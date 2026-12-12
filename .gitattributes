@@ -1,0 +1,2 @@
+# Keep research deliverables byte-exact: their SHA-256 is recorded in vlsit_deliverables.csv.
+/research/** -text
