@@ -1,0 +1,151 @@
+source_id,manifest_source_id,feature_id,status,locator,paraphrase,confidence,notes
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,VER,P,"3.4.1.18 Debug, PDF p306",MCPU debug hardware stated to follow RISC-V Debug Specification 1.0; dmstatus.version reads 3.,high,"debug spec 1.0 (dmstatus.version=0x3, p318)"
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F01,P,"3.4.1.18 Debug, PDF p328; 2.x pin list PDF p47",JTAG/cJTAG DTM option for core-complex debug; SoC pins JTAG0-2 TCK/TMS/TDI/TDO (JTAG2 adds TRST).,medium,DTM register names (dtmcs/dmi) not listed; IDCODE fields mcput_debug_systemjtag_* p160
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F02,P,"3.4.1.18 Debug, PDF p328","Core-complex debug interface may be APB instead of JTAG, and cJTAG is offered as a JTAG option.",medium,which option EIC7700X instantiates is not stated; pins suggest 4-wire JTAG
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F03,P,"3.4.1.18 Debug, PDF p306, p328",Most DM logic runs on debug_clock; DTM sits in separate always-on supply domain from the gated core complex.,medium,explicit CDC circuit not described
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F04,P,"3.4.1.18 Debug dmcontrol/dmstatus, PDF p319-320","haltreq, resumereq, ndmreset, ackhavereset, setresethaltreq and havereset status bits documented.",high,no hartreset field listed
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F05,P,"3.4.1.18 Debug hawindow/haltsum0, PDF p307, p325",Four harts; hartsel plus hasel/hawindow hart array and haltsum0 provided for multi-hart operations.,high,4 x P550 harts (p187)
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F06,P,"3.4.1.18 Debug Abstract Commands, PDF p322-323",Access Register supported for GPRs only (0x1000-0x101F); CSRs and FPRs via program buffer.,high,aarpostincrement not supported
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F07,A,"3.4.1.18 Debug Table 3-157, PDF p324",Quick Access abstract command is explicitly not supported.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F08,A,"3.4.1.18 Debug Table 3-157, PDF p324",Access Memory abstract command not supported; memory access uses program buffer or SBA.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F09,P,"3.4.1.18 Debug abstractcs, PDF p321, p315",Program buffer of 16 words; impebreak reads 0.,high,progbufsize=16; impebreak=0; datacount=2
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F10,P,"3.4.1.18 Debug System Bus Access, PDF p326-327","SBA bus master on the crossbar, 64-bit max width, not subject to PMP, works while hart runs.",high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F11,P,"3.4.1.18 Debug abstractauto, PDF p322, p324",autoexecdata and autoexecprogbuf both supported; used for fast block download.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F12,P,"3.4.1.18 Debug dcsr/dpc/dscratch0, PDF p309-311","dcsr, dpc, dscratch0 present; step bit for single step; ebreakm/s/u/vs/vu enter debug mode.",high,stoptime/stopcount/stepie not used
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F13,P,"3.4.1.18 Debug Debug ROM, PDF p308-309, p316","Execution-based DM: hart runs debug ROM at 0x800, park loop with FLAGS, abstract commands built as instructions.",high,rocket-chip debug_rom.S
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F14,P,"3.4.1.18 Debug Breakpoints, PDF p309, p312-315","Four mcontrol6 address triggers per hart with exact, NAPOT and range match; data value compare not supported.",high,triggers=4 per hart (select fixed 0)
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F15,NR,"3.4.1.18 Debug, PDF p309-312",Only trigger type 6 is implemented; no icount trigger described.,medium,type field lists only 0x6
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F16,NR,"3.4.1.18 Debug, PDF p311",No interrupt or exception trigger types described; only address/data match type.,medium,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F17,P,"3.4.1.18 Debug mcontrol6, PDF p313-314","chain bit for range pairs; actions: breakpoint exception, debug mode, trace on/off, trace sync, external trigger out.",high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F18,P,"3.4.1.18 Debug dmcs2, PDF p323, p325-326",One halt group and one resume group configured through dmcs2.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F19,P,"3.4.1.18 Debug Halt Groups and External Triggers, PDF p325-326; TE p339-340",DM external trigger request/ack pairs to cross-trigger logic; trace encoder has 3 trigger inputs and outputs.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F20,AMB,"3.4.1.18 Debug dmstatus, PDF p318",dmstatus has authbusy/authenticated (reset 1) mentioning an authentication module; no authdata or unlock flow described.,low,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F21,NR,3.4.1.18 Debug; SYSCON PDF p162,No fuse or lifecycle debug disable for the MCPU documented; only JTAG chain bypass bits for other cores.,low,u84_jtag_bypass etc. p162
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F22,P,"3.4.1.19 Trace System, PDF p328-329",Per-core Instruction Trace Encoder producing branch-trace messages.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F23,P,"3.4.1.19 Trace System, PDF p329, p331",Trace messages follow IEEE-ISTO 5001-2012 Nexus format.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F24,P,"3.4.1.19 Trace Funnel, PDF p328, p349",System memory sink: funnel has SBA sink (hasSBASink=1); no on-chip SRAM sink.,high,hasSRAMSink=0
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F25,P,"3.4.1.19 Trace Funnel, PDF p329, p347, p349",Trace funnel combines all core encoders; no PIB off-chip trace port implemented.,high,"funnel P; hasPIBSink=0, hasATBSink=0"
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F26,NR,"3.4.1.19 Trace System, PDF p328-365","Trace covers branch, watchpoint and ITC messages; load/store data trace not described.",medium,"ITC instrumentation writes are software data, not data trace"
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F27,P,"3.4.1.19 Timestamp Unit, PDF p338",40-bit timestamp; encoders in slave mode fed by funnel timestamp unit.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F28,P,"3.4.1.18 Debug Power Gating, PDF p327-328; dmcontrol PDF p306",WFI marks hart unavailable; DTM stays powered when core complex is off; dmcontrol writable without debug_clock.,high,
+D01,datasheet_eic7700x_soc_technical_refer_f1d7adef27,F29,P,"3.4.1.18 Debug Autoexec, PDF p324",States OpenOCD uses abstract autoexec for memory block transfers.,high,GDB not mentioned
+D02,datasheet_rp2350_datasheet_b048edd5be,VER,P,"3.8.5 Debug, PDF p264-265; DCSR PDF p302",Hazard3 debug implements RISC-V debug specification 0.13.2; dcsr.xdebugver hardwired to 4.,high,debug spec 0.13.2
+D02,datasheet_rp2350_datasheet_b048edd5be,F01,A,3.5 Debug PDF p84; 10.10 Factory test JTAG PDF p790-791,"Debug access is via SWD only; the on-chip JTAG is a non-public factory test port, not a RISC-V DTM.",medium,no RISC-V JTAG DTM
+D02,datasheet_rp2350_datasheet_b048edd5be,F02,P,"3.5.3 RISC-V debug, PDF p85; Fig.10 PDF p84",SW-DP plus CoreSight APB-AP act jointly as the DTM; DM also reachable via self-hosted debug window.,high,SWD multidrop-capable; DM regs at APB addr x4
+D02,datasheet_rp2350_datasheet_b048edd5be,F03,NR,"3.5 Debug, PDF p84-86",DM sits in switched core domain on clk_sys; no DMI clock-domain crossing described.,low,SW-DP/RP-AP in always-on domain
+D02,datasheet_rp2350_datasheet_b048edd5be,F04,P,"3.5.3 RISC-V debug, PDF p85; 3.8.5.3 PDF p265","Run/halt control, halt-on-reset, dmcontrol.hartreset per core, ndmreset resets both cores only.",high,havereset not described
+D02,datasheet_rp2350_datasheet_b048edd5be,F05,P,"3.8.5 Debug, PDF p264-265",Two harts; hartsel writable 0/1 and hart array mask for simultaneous halt/resume/reset.,high,2 Hazard3 harts
+D02,datasheet_rp2350_datasheet_b048edd5be,F06,P,"3.8.5 Debug, PDF p264-265",Abstract access to GPRs supported; abstract CSR access and post-increment not implemented.,high,
+D02,datasheet_rp2350_datasheet_b048edd5be,F07,NR,"3.8.5 Debug, PDF p264-265",Quick Access command not mentioned.,medium,
+D02,datasheet_rp2350_datasheet_b048edd5be,F08,A,3.8.5.4 PDF p265,Abstract access memory explicitly not implemented.,high,
+D02,datasheet_rp2350_datasheet_b048edd5be,F09,P,"3.8.5 Debug, PDF p264-265",Program buffer of 2 words with implicit ebreak.,high,progbufsize=2; impebreak=1
+D02,datasheet_rp2350_datasheet_b048edd5be,F10,P,"3.5.3 RISC-V debug, PDF p85; 3.8.5 Debug, PDF p264-265","SBA arbitrates with core 1 load/store port; usable without halting cores, e.g. for RTT.",high,bus filtering treats SBA as debug access
+D02,datasheet_rp2350_datasheet_b048edd5be,F11,P,"3.8.5 Debug, PDF p264-265",Automatic trigger of abstract commands (abstractauto) supported.,high,
+D02,datasheet_rp2350_datasheet_b048edd5be,F12,P,3.8.5.4 PDF p265; DCSR/DPC PDF p302,dcsr and dpc present with step and ebreakm/ebreaku; dscratch and dret not implemented.,high,resume via DM-to-core signal
+D02,datasheet_rp2350_datasheet_b048edd5be,F13,NR,3.8.5.4 PDF p265,No debug ROM described; resume uses dedicated DM signal and data0 maps to a core CSR.,low,suggests non-ROM DM; not stated explicitly
+D02,datasheet_rp2350_datasheet_b048edd5be,F14,P,"3.8.5 Debug, PDF p264-265; TSELECT/TDATA1 PDF p300-301",Four exact instruction-address match triggers (mcontrol type 2); no load/store or data match.,high,triggers=4
+D02,datasheet_rp2350_datasheet_b048edd5be,F15,NR,TDATA1 PDF p301,Only type 2 trigger hardwired; no icount described.,medium,
+D02,datasheet_rp2350_datasheet_b048edd5be,F16,NR,TDATA1 PDF p301,No interrupt or exception triggers described.,medium,
+D02,datasheet_rp2350_datasheet_b048edd5be,F17,P,TDATA1 PDF p301,Action selects breakpoint exception or debug mode; chain hardwired to 0 (not supported).,high,"chaining absent, actions present"
+D02,datasheet_rp2350_datasheet_b048edd5be,F18,NR,"3.5.3 RISC-V debug, PDF p85; 3.8.5 Debug, PDF p264-265",Halt or resume groups (dmcs2) not mentioned for the RISC-V DM.,medium,
+D02,datasheet_rp2350_datasheet_b048edd5be,F19,NR,3.7.4.12 CTI PDF p134,Cross-trigger interface documented only for Cortex-M33; no RISC-V DM external triggers.,medium,Arm CTI only
+D02,datasheet_rp2350_datasheet_b048edd5be,F20,P,3.5.9.2 Debug keys PDF p90,128-bit OTP debug key must be written via RP-AP DBGKEY to unlock debug.,high,"fixed key, not challenge-response"
+D02,datasheet_rp2350_datasheet_b048edd5be,F21,P,3.5.9 Security PDF p89-90,OTP CRIT1.DEBUG_DISABLE cuts DM APB-AP; DEBUGEN register with DEBUGEN_LOCK re-enables or locks.,high,
+D02,datasheet_rp2350_datasheet_b048edd5be,F22,A,3.5 Debug PDF p84; 3.5.7 PDF p87,CoreSight trace hardware is stated as Arm-only; trace sources are Cortex-M33 ETM/ITM.,medium,no RISC-V trace encoder
+D02,datasheet_rp2350_datasheet_b048edd5be,F23,NR,3.5.7 PDF p87,No Nexus trace.,medium,
+D02,datasheet_rp2350_datasheet_b048edd5be,F24,A,3.5.7.2 Trace FIFO PDF p87-88,Trace FIFO with DMA to SRAM exists but captures only Arm TPIU stream.,medium,"present for Arm, absent for RISC-V"
+D02,datasheet_rp2350_datasheet_b048edd5be,F25,A,3.5.7 PDF p87,4-bit DDR TPIU port and ATB funnel serve Cortex-M33 sources only.,medium,"present for Arm, absent for RISC-V"
+D02,datasheet_rp2350_datasheet_b048edd5be,F26,NR,3.5.7 PDF p87,No data trace for RISC-V cores.,medium,
+D02,datasheet_rp2350_datasheet_b048edd5be,F27,A,3.5.7 PDF p87,Timestamp generator feeds Cortex-M33 ETM/ITM only.,medium,Arm only
+D02,datasheet_rp2350_datasheet_b048edd5be,F28,P,"3.5.1, 3.5.4 PDF p85-86; 3.5.8 PDF p89",SW-DP and RP-AP always on; CDBGPWRUPREQ powers core domain; rescue reset works with clocks stopped.,high,
+D02,datasheet_rp2350_datasheet_b048edd5be,F29,NR,"3.5.3 RISC-V debug, PDF p85; 3.8.5 Debug, PDF p264-265",No OpenOCD or GDB mention; refers to generic 0.13.2 debug translators and Segger RTT.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,VER,P,"1.10 Debug, PDF p71-73; 3.4 PDF p118",Debug scheme complies with RISC-V External Debug Support 0.13; trigger text cites 0.13.2.,high,"debug spec 0.13 (triggers ref 0.13.2, p76)"
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F01,P,"1.10 Debug, PDF p71-73; IO MUX PDF p262",JTAG DTM reached via standard JTAG; pad JTAG on MTMS/MTDI/MTCK/MTDO (GPIO4-7).,high,DTM registers not listed; no TRST pin
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F02,P,"32 USB Serial/JTAG, PDF p1027-1028; 1.10.4 PDF p72",USB Serial/JTAG controller acts as built-in USB-to-JTAG adapter driving the CPU debug unit over two USB pins.,high,USB_to_JTAG vs PAD_to_JTAG selected by eFuse/strap GPIO15
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F03,NR,"1.10 Debug, PDF p71-73","DTM-DM over DMI shown, but no clock-domain crossing or debug clock domain described.",medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F04,P,"1.10.2 Features, PDF p72","Halt/resume, debug from first instruction after reset, and core reset through debugger listed.",medium,register-level fields (ndmreset/hartreset) not listed
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F05,P,"3.4 Debugging, PDF p118",One DM controls HP CPU (hart 0) and LP CPU (hart 1); hart selected via OpenOCD.,high,2 harts; hasel/haltsum not stated
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F06,P,"1.10.1, PDF p71-72",Abstract commands provide access to GPRs; other state via program buffer.,high,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F07,NR,"1.10 Debug, PDF p71-73",Quick Access not mentioned.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F08,NR,"1.10 Debug, PDF p71-73",Access Memory abstract command not mentioned.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F09,P,"1.10.2 Features, PDF p72",16-word program buffer for executing arbitrary instructions on halted CPU.,high,progbufsize=16 (HP); impebreak not stated
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F10,P,"1.10.1-1.10.2, PDF p72","System bus access block reads/writes memory and peripherals without the core, word-aligned only.",high,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F11,NR,"1.10 Debug, PDF p71-73",abstractauto not mentioned.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F12,P,"1.10.5-1.10.6 dcsr/dpc, PDF p73-75","dcsr, dpc, dscratch0/1; hardware single step; ebreakm/ebreaku enter debug mode.",high,step does not mask interrupts (deviation)
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F13,AMB,"1.10.6 dscratch, PDF p75","dscratch0/1 reserved for internal DM use, hinting execution-based DM; no debug ROM described.",low,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F14,P,"1.11 Hardware Trigger, PDF p76-80; 3.4.1 PDF p118","Four mcontrol triggers on HP core (exact or NAPOT, execute/load/store address); LP core has two.",high,"triggers=4 (HP), 2 (LP); address only"
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F15,A,"1.11 Hardware Trigger, PDF p76-80",Only match type 0x2 triggers supported.,high,type fixed 0x2
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F16,A,"1.11 Hardware Trigger, PDF p76-80",Only match type 0x2 triggers supported; no interrupt/exception triggers.,high,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F17,P,"Register 1.43 mcontrol, PDF p80",Action selects breakpoint exception or debug mode; no chain field in mcontrol.,medium,chain absent (reserved bit 11)
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F18,NR,"1.13 Debug Cross-Triggering, PDF p83",Standard dmcs2 halt/resume groups not described; a custom cross-trigger register is used instead.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F19,P,"1.13 Debug Cross-Triggering, PDF p83-84",CORE_XT_EN in DM halts other cores when one halts on trigger or ebreak; resume needs debugger.,high,"HP/LP cross-trigger, also overrides RunStall"
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F20,P,"21.2.2 HMAC Downstream JTAG, PDF p664",Soft-disabled JTAG re-enabled when supplied HMAC matches value computed from an eFuse key.,medium,"software-side HMAC compare, not authdata"
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F21,P,1.10.4 PDF p73; 21.2.2 PDF p664,"eFuses DIS_PAD_JTAG, DIS_USB_JTAG permanently disable JTAG; SOFT_DIS_JTAG disables temporarily.",high,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F22,P,"2 RISC-V Trace Encoder, PDF p90-94","Trace encoder compatible with RISC-V Processor Trace 1.0, branch (delta) trace of HP CPU.",high,E-Trace; HP CPU only
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F23,NR,"2 RISC-V Trace Encoder, PDF p90-94",No Nexus/N-Trace mentioned.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F24,P,"2.4 Architectural Overview, PDF p93","Packets buffered in 128x8 FIFO and written over AHB into internal SRAM, loop or non-loop mode.",high,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F25,NR,"2 RISC-V Trace Encoder, PDF p90-94",No off-chip trace pins or funnel; trace dumped from memory via JTAG.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F26,NR,"2 RISC-V Trace Encoder, PDF p90-94",Only instruction delta trace; no data trace described.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F27,NR,"2 RISC-V Trace Encoder, PDF p90-94",No timestamp unit described for trace.,medium,
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F28,P,3.4.2 PDF p118,LP CPU defaults to unavail state until register cleared; little else on debug across sleep.,low,no statement on DM retention across light or deep sleep
+D03,datasheet_esp32_c6_technical_reference_e08d5b61eb,F29,P,1.10.1 PDF p71; 3.4 PDF p118,Debug flow names gdb as debugger and OpenOCD as debug translator with ESP-Prog adapter.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,VER,P,2.1.3 PDF p49; 2.8.1 PDF p89,Debug complies with RISC-V External Debug Support 0.13.2; dmstatus.version fixed to 2; some triggers follow 1.0.0-STABLE.,high,"debug spec 0.13.2 (match 8/9/12/13 from 1.0.0-STABLE, p98)"
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F01,P,2.5.6 DTM PDF p62; 2.8.3.4 PDF p99-100,"DTM implements IEEE 1149.1-style TAP with BYPASS, IDCODE, dtmcs and dmi instructions.",high,IDCODE 0x0E000447; abits=14; idle=4
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F02,P,2.2 cJTAG Interface PDF p50; 2.8.2 PDF p91,"External port is 2-wire IEEE 1149.7-style cJTAG (TCKC/TMSC), OScan1 with short connect sequence.",high,no 4-wire JTAG pins
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F03,P,2.8.3.4.3 dmi PDF p100,DMI uses an asynchronous bridge needing two extra cycles after Update-DR.,high,TCKC up to 6.25 MHz vs CPU 48 MHz
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F04,P,2.8.3.1.2 dmcontrol PDF p91-92; 2.4.5.2 PDF p54,"haltreq, resumereq, ndmreset (edge-triggered), ackhavereset, resethaltreq supported; hartreset not supported.",high,ndmreset hold not supported
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F05,A,2.8.1 PDF p89; dmcontrol PDF p91-92,"Single hart; hartsel and hasel fixed to 0, haltsum0 only bit 0.",high,1 hart
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F06,P,2.8.3.1.7.1 Access Register PDF p94,"Access Register for CSRs (dpc gives PC) and GPRs, 32-bit only, postincrement and postexec supported.",high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F07,P,2.8.3.1.7.2 Quick Access PDF p95,Quick Access supported; s0/a0 saved in dscratch0/1 during program buffer execution.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F08,P,2.8.3.1.7.3 Access Memory PDF p95,Access Memory supported for 8/16/32-bit sizes with post-increment.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F09,P,abstractcs PDF p93-94; dmstatus PDF p92,Program buffer of 8 words; impebreak fixed to 0.,high,progbufsize=8; impebreak=0; datacount=4
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F10,A,2.5.1 Address Spaces PDF p55,States there is no direct system bus access by the debugger; CPU executes commands instead.,high,sbcs absent from DM register table p90
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F11,P,2.8.3.1.8 abstractauto PDF p95-96,autoexecdata and autoexecprogbuf supported for implemented registers.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F12,P,2.8.3.2 dcsr/dpc/dscratch PDF p96-97,"dcsr with step, ebreakm/ebreaku, stepie, stopcount, stoptime; dpc and dscratch0/1 present.",high,ebreaks fixed 0 (M/U only)
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F13,AMB,2.5.5 PDF p61; 2.8.1 PDF p89,DM supports a debug monitor program; program buffer and data mapped into CPU space; no debug ROM described.,low,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F14,P,2.8.3.3 Trigger Registers PDF p97-98,"Four type-2 mcontrol triggers; exact, NAPOT, compare and mask match modes; address only.",high,triggers=4; select fixed 0
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F15,A,Table 2.25 PDF p90,Only trigger type 2 supported.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F16,A,Table 2.25 PDF p90,Only trigger type 2 supported; no interrupt or exception triggers.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F17,P,mcontrol PDF p98-99,Chain supported in pairs on even triggers; action 0 (breakpoint) or 1 (debug mode).,high,2-chain only
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F18,NR,Table 2.27 PDF p90,No dmcs2 or halt groups; single hart.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F19,NR,2.3-2.5 PDF p50-66,No external debug trigger signals described.,medium,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F20,P,2.4.1 Debug Authentication PDF p51-53,128-bit authdata compared with unlock ID in option-setting memory; dmstatus.authenticated reports result.,high,ALeRASE code erases flash
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F21,P,"2.4.1, 2.4.3 PDF p52-54",OCDDIS bit disables cJTAG debug; FAPR clear locks permanently; UART boot mode locks debug.,high,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F22,NR,2.1-2.8 PDF p49-100,No instruction trace encoder described.,medium,overview lists Debug and Trace but only debug spec cited (p33)
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F23,NR,2.1-2.8 PDF p49-100,No Nexus trace described.,medium,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F24,NR,2.1-2.8 PDF p49-100,No trace buffer described.,medium,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F25,NR,2.1-2.8 PDF p49-100,No trace port described.,medium,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F26,NR,2.1-2.8 PDF p49-100,No data trace described.,medium,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F27,NR,2.1-2.8 PDF p49-100,No trace timestamp described.,medium,
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F28,P,2.3.2.1 Low Power Mode PDF p51; 2.5.7 PDF p62-63,Debug registers retained in Snooze/Standby but DM unresponsive; OCDREG MCUCTRL.DBIRQ wakes MCU and halts.,high,dmihardreset then DBIRQ
+D04,datasheet_r9a02g021_group_user_s_manua_2e6930160f,F29,NR,2 CPU PDF p49-100,No OpenOCD or GDB mention; refers to generic OCD emulator.,medium,
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,VER,P,"43.1 Overview, PDF p2412",Debug interface follows RISC-V External Debug Support (TD003) V0.13 using Andes NCEPLDM200/NCEJDTM200.,high,debug spec 0.13
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F01,P,43.1.2 External Pins PDF p2413; 43.3.1 BSID PDF p2417,"Andes JTAG DTM over 5-pin JTAG (TCK, TMS, TDI, TDO, TRST#); same TAP serves boundary scan.",high,dtmcs/dmi details refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F02,AMB,48.5.6 Debugger IF Timing PDF p2471,"Chapter 43 states JTAG only, yet timing table names pins TCK_SWCLK/TMS_SWDIO and gives SWDIO delay.",low,likely inherited naming; no SWD described
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F03,NR,"43.1 Overview, PDF p2412; 7.3.2.1 PDF p341",Separate DTM and DM resets shown; no DMI clock-domain crossing described.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F04,P,7.3.2.1 Range of Reset Application PDF p341,Reset table includes ndmreset non-debug-module reset and separate TRST#/debug resets of DTM and DM.,medium,haltreq/hartreset not listed in this UM
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F05,AMB,"43.2 Address Space, PDF p2416; 2 Table 2.2 PDF p62","Single AX45MP core, yet DM map lists hart summary and hart array window registers.",medium,1 hart; registers present
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F06,NR,"43.2 Address Space, PDF p2416",Abstract command register listed; supported command types deferred to Andes manual.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F07,NR,"43.2 Address Space, PDF p2416",Quick Access not described.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F08,NR,"43.2 Address Space, PDF p2416",Access Memory not described.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F09,P,"43.2 Address Space, PDF p2416",DM map shows program buffer 0-15 from DTM and 0x40-byte program buffer window from system bus.,medium,progbufsize up to 16 by DMI map; exact value refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F10,P,43.1.1 PDF p2412; 43.2.3 PDF p2416; 5 Table 5.2 PDF p104,System Bus Access lets debugger control IP without CPU over the 0-0x3_FFFF_FFFF system bus space.,high,DM is a system-bus master
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F11,P,"43.2 Address Space, PDF p2416",Abstract Command Autoexec register present in DM map.,medium,bit support refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F12,NR,43 Debug Interface PDF p2412-2419,dcsr/dpc not described in this UM; deferred to Andes manual.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F13,P,43.2.1 PDF p2416,"System-bus view of DM contains Debug ROM, program buffer and abstract data, indicating execution-based DM.",medium,
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F14,P,1.2.1 PDF p52; 2 Table 2.2 PDF p63,Embedded DM with 8 triggers used as hardware breakpoints.,high,triggers=8; types refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F15,NR,2 Table 2.2 PDF p63,Trigger types not detailed.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F16,NR,2 Table 2.2 PDF p63,Trigger types not detailed.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F17,NR,2 Table 2.2 PDF p63,Chaining and actions not detailed.,low,refers to AX45MP-1C Processor Reference Manual
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F18,NR,"43.2 Address Space, PDF p2416",No dmcs2 in DM register map; single hart.,medium,
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F19,NR,43.6 Operation PDF p2419,"Debug events stop WDT and GTM counters, but no external halt/trigger signals described.",medium,WDT/GTM stop is not cross-trigger
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F20,P,43.4.1 Debug Connection Mode PDF p2418,SEC authentication mode requires debugger to enter code checked by security IP on secure products.,medium,details only from Renesas sales
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F21,P,43.1.2 PDF p2413; 43.4.1 PDF p2418,DEBUGEN pin must be high at power-on for debug; authentication-refusal mode blocks debugger on secure parts.,high,
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F22,A,2 Table 2.2 PDF p63,Core configuration states trace interface is not supported.,high,
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F23,A,2 Table 2.2 PDF p63,"No trace interface, so no Nexus trace.",medium,derived from trace interface none
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F24,A,2 Table 2.2 PDF p63,"No trace interface, so no trace buffer.",medium,derived
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F25,A,2 Table 2.2 PDF p63,No trace interface or trace pins.,medium,derived
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F26,A,2 Table 2.2 PDF p63,"No trace interface, so no data trace.",medium,derived
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F27,A,2 Table 2.2 PDF p63,"No trace interface, so no trace timestamp.",medium,derived
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F28,P,7.3.2.1 Table 7.11 PDF p341,AX45MP debug circuit is not reset by WDT system reset; DM survives ndmreset.,medium,no low-power behaviour stated
+D05,datasheet_rz_five_group_user_s_manual_9bfe5b2a09,F29,NR,43 Debug Interface PDF p2412-2419,No OpenOCD or GDB mention.,medium,

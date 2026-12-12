@@ -1,0 +1,151 @@
+source_id,manifest_source_id,feature_id,status,locator,paraphrase,confidence,notes
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F01,NR,Ch.2 p3-7,Only a single-wire transport is described; no JTAG TAP or DTM registers appear anywhere in the manual.,medium,silence on JTAG; not stated as absent
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F02,P,Ch.1 Fig 1-1 p2; Ch.2 p3-7,Debug host reaches the DM through a WCH-LINK USB adapter driving a single-wire SWIO serial debug interface with its own packet format.,high,"1-wire SDI; 7-bit address packets, even parity, fast/normal speed modes"
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F03,AMB,2.2 p3-4; 2.4 p7,"Debug interface runs on its own divided clock (CH32V003: HSI/3 = 8 MHz), but no DMI clock-domain crossing is described.",low,"separate interface clock, no CDC description"
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F04,P,Table 3-4 p9; Table 3-5 p9-10; 3.2 p14-16,"dmcontrol provides haltreq, resumereq, ackhavereset and ndmreset; dmstatus reports havereset; examples show halt, resume and reset-then-halt flows.",high,no hartreset field (bits 27:2 reserved)
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F05,A,Table 3-4 p9; Table 3-11 p13,dmcontrol hartsel bits are reserved; haltsum0 uses only bit 0 because there is a single core.,medium,single hart
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F06,P,Table 3-8 p11-12; 3.2 p16-17,"Access Register abstract command reads and writes GPRs and CSRs through data0, with aarpostincrement and postexec.",high,FPRs not supported by V2
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F07,A,Table 3-8 p11,cmdtype 1 Quick Access is marked as not supported.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F08,A,Table 3-8 p11; 3.2 p18,cmdtype 2 Access Memory is not supported; memory is read or written via program buffer load/store instructions.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F09,P,3.1 p8-9; Table 3-7 p11,"Eight program buffer words; ebreak needed unless the 32-byte buffer is full, in which case the DM appends ebreak automatically.",high,progbufsize=8; implicit ebreak only when full
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F10,A,Table 3-1 p8,"Implemented DM register list contains no sbcs, sbaddress or sbdata registers.",medium,inferred from exhaustive implemented-register list
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F11,P,3.1 p8; Table 3-9 p12,abstractauto implemented with autoexecprogbuf bits 23:16 and autoexecdata bits 1:0.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F12,P,Tables 3-12..3-14 p13-14; 3.2 p20-21,"dcsr with ebreakm/ebreaku, stepie, stoptime, step and cause; dpc defined; single-step procedure documented.",high,hartinfo nscratch=2
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F13,AMB,Table 3-6 p10,"hartinfo says data registers are memory-mapped at 0xE00000F4, hinting the hart accesses DM memory, but no debug ROM is described.",low,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F14,AMB,Table 3-12 p12-13; Table 3-14 p14,"dcsr cause lists trigger-module entry, yet dpc update for trigger entry is ""temporarily not supported""; no tdata or trigger count given.",medium,trigger count not stated; only software breakpoints listed in 3.1
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F15,NR,whole document,No icount trigger is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F16,NR,whole document,No interrupt or exception triggers are mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F17,NR,whole document,No trigger chaining or action selection is described.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F18,A,Table 3-1 p8,No dmcs2 register in the implemented list; single-hart design has no halt groups.,low,dmcs2 is not part of 0.13.2 anyway
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F19,NR,whole document,No external halt or cross-trigger signals are described.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F20,A,Table 3-1 p8; Table 3-5 p10,"authdata is not implemented and dmstatus.authenticated resets to 1, so no authentication step exists.",medium,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F21,NR,whole document,"No fuse, life-cycle or register mechanism disabling debug is described.",medium,CFGR KEY 0x5AA5 only guards interface config writes
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F22,NR,whole document,No instruction trace is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F23,NR,whole document,No Nexus or N-Trace is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F24,NR,whole document,No trace buffer is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F25,NR,whole document,No trace port is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F26,NR,whole document,No data trace is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F27,NR,whole document,No trace timestamp is mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F28,NR,whole document,Debug behaviour in sleep or WFE is not described; dcsr.stoptime can stop the system timer in debug mode.,medium,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,F29,NR,Ch.1 p2,Only the WCH-LINK adapter is named; OpenOCD and GDB are not mentioned.,high,
+D06,datasheet_qingkev2_microprocessor_debu_1c0e159501,VER,na,Ch.3 p8; Table 3-5 p10; Table 3-12 p12,DM claims RISC-V External Debug Support 0.13.2; dmstatus.version reads 2 (0.13); dcsr.xdebugver=4.,high,0.13.2
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F01,P,3.1.13 p28; 3.1.13.4.1 p32,MSS JTAG debug port conforming to RISC-V debug 0.13 reaches all cores; 8-bit instruction register.,medium,IDCODE/dtmcs/dmi not named; IR is 8 bits
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F02,AMB,3.1.13.4.1 Fig 3-6 p32; 3.1.14.4.2 p35,Debug JTAG can come from fabric JTAG I/Os or on-chip JTAG pins; JPAM bridges the trace message bus to the DM.,low,still JTAG; fabric routing resembles FPGA virtual JTAG
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F03,AMB,3.1.13 p28; 3.1.14.4.3 p36,JTAG port inside the MSS runs at 50 MHz while pins run at 25 MHz; no DMI CDC is documented.,low,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F04,P,Table 8-1 p149; 7.1.1 p139-140,"Debugger can assert DEBUGER_RESET, equal to an MSS reset; boot mode 0 keeps harts looping until the debugger sets the PC.",medium,haltreq/resumereq not named explicitly
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F05,P,3.1.13 p28; 3.1.13.4.2 p33,One debug port debugs all five cores; SoftConsole supports multi-core debug with one core debugged at a time.,medium,hartsel/haltsum not named
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F06,P,3.1.13.3.1 p32,"Only GPR access via Access Register abstract command while harts are halted, using one word of debug data RAM.",high,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F07,A,3.1.13.3.1 p32,Only GPR register access is supported; all other commands must run from the program buffer.,medium,"inferred from ""only GPR access"""
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F08,A,3.1.13.3.1 p32,Only GPR register access is supported; memory access must be done by program buffer code.,medium,inferred
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F09,P,3.1.13.3.1 p32,Core complex provides sixteen 32-bit program buffer words contiguous with the debug data RAM.,high,progbufsize=16
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F10,NR,3.1.13 p28-33,System Bus Access registers are not mentioned.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F11,NR,3.1.13 p28-33,abstractauto is not mentioned.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F12,P,Table 3-22 p28; 3.1.13.1.3-5 p29,"dcsr, dpc and dscratch exist and are accessible only in Debug mode.",high,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F13,P,3.1.13.3 p31-32,"Debug memory map holds program buffer, debug data RAM, debug ROM at 0x800-0xFFF and hart flags; harts execute debug ROM.",high,SiFive execution-based DM
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F14,P,3.1.13.2 p29-31,"Two hardware breakpoint registers per core (mcontrol type 2) with exact, NAPOT and range matching, shareable with M-mode.",high,trigger count=2; maskmax=4
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F15,A,Table 3-26 p29,"Only TDR type 2 address/data match is defined; types 3 and above are reserved, so no icount.",medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F16,A,Table 3-26 p29,Only address/data match triggers exist; interrupt and exception trigger types are not implemented.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F17,P,Table 3-28 p30; p31,"mcontrol has chain bit for range pairs; action 0 raises breakpoint exception, 1 enters Debug mode.",high,no trace actions
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F18,NR,3.1.13 p28-33,Halt or resume groups are not mentioned.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F19,NR,3.1.13-3.1.14 p28-39,No cross-trigger or external halt signals to fabric are described.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F20,NR,3.1.13 p28-33,No debug authentication is described.,medium,"secure boot authenticates eNVM only (7.1, p139-147)"
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F21,NR,3.1.13 p28-33; p117,No debug disable or lock is described; SCB system registers configure trace and debug connectivity.,low,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F22,P,3.1.14 p33-34; 3.1.14.4.9 p36,"Five RISC-V trace modules give per-core instruction trace with filtering, fed by a retirement/exception packet interface.",high,UltraSoC-style analytic modules; Lauterbach referenced
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F23,NR,3.1.14.2 p34,"Trace uses a message-based protocol to the IDE, not identified as Nexus or N-Trace.",medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F24,P,3.1.14.4.8 p36,System Memory Buffer stores trace messages in a region of shared system memory via the AXI switch.,high,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F25,AMB,3.1.14 p33; 3.1.14.4.1 p35,Trace leaves the chip through the JTAG communicator; a message bus merges several monitors; no dedicated trace pins described.,medium,funnel-like message bus; output is JTAG
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F26,P,3.1.14.4.4-5 p36,AXI Monitor 0 traces address and data on a selected AXI switch slave; Monitor 1 traces L2-to-DDR addresses.,medium,"bus-level, not core load/store trace"
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F27,NR,3.1.14 p33-39,Trace timestamps are not mentioned.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F28,AMB,7.1.1 p139-140; p103,Boot mode 0 holds harts in a loop for debugger attach; watchdog halts in Debug state; low-power behaviour not described.,low,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,F29,NR,3.1.13.4 p32; 3.1.14 p33,SoftConsole and Lauterbach Trace IDE are named; OpenOCD and GDB are not stated.,medium,
+D07,datasheet_polarfire_soc_fpga_mss_techn_871c237d25,VER,na,3.1.13 p28,JTAG interface conforms to RISC-V External Debug Support version 0.13.,high,0.13
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F01,P,11.1 PDF p78 (printed 61),C906 uses a standard 5-wire JTAG debug interface compatible with RISC-V debug 0.13.2; probe connects over JTAG.,high,DTM registers (dtmcs/dmi) not listed
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F02,NR,Ch.11 PDF p78-81,"Only 5-wire JTAG is described; no cJTAG, SWD or other transport is mentioned.",medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F03,NR,Ch.11 PDF p78-81,DMI clocking and any clock-domain crossing are not described.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F04,P,11.1 PDF p78; Table 11.1 p79; 11.3 p81,"DMCONTROL and DMSTATUS exist; synchronous and asynchronous debug entry, and entering debug after reset, are supported.",medium,"fields (ndmreset, hartreset) not detailed"
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F05,P,Table 11.1 PDF p79; Table 11.3 p80,DM implements HAWINDOW and HALTSUM0; custom commands act on the currently selected core.,medium,register-level only; C906 itself is single-core
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F06,AMB,11.1 PDF p78; Table 11.1 p79,"COMMAND register exists and CPU registers can be read and set, but supported cmdtypes are not listed.",medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F07,NR,Ch.11 PDF p78-81,Quick Access command is not mentioned.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F08,NR,Ch.11 PDF p78-81,Access Memory abstract command is not mentioned; memory access is described via the system bus port.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F09,P,Table 11.1 PDF p79; 11.3 p80; Table 1.1 p19,Program buffer configurable: 1 or 2 entries with implicit ebreak per 11.3; register map reserves PROGBUF0-15.,medium,"progbufsize=1 (min) / 2 (typical,max); Table 1.1 says 4 for max - inconsistent"
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F10,P,Table 11.1 PDF p79; 11.1 p78; 11.3 p80,"SBCS, SBADDRESS0 and SBDATA0 implemented; memory accessible while CPU runs; maximum config adds dedicated debug AXI port.",high,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F11,P,Table 11.1 PDF p79,ABSTRACTAUTO register is implemented in the DM register map.,medium,bit widths not described
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F12,P,11.1 PDF p78; 11.3 p81; 14.1.20 p112,"Instruction single and multi-step, soft breakpoints, and ebreak entering Debug mode are supported.",medium,dcsr/dpc fields not documented in Ch.11
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F13,AMB,Table 11.1 PDF p79; p80,"Custom ITR register sends instructions straight to the LSU, bypassing fetch; no debug ROM is described.",low,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F14,P,11.1 PDF p78; 11.3 p80,"Hardware breakpoints: 1 (minimum), 3 (typical) or 8 (maximum configuration).",high,trigger count=1/3/8 by config; tdata layout not given
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F15,NR,Ch.11 PDF p78-81,No icount trigger is mentioned.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F16,NR,Ch.11 PDF p78-81,No interrupt or exception trigger is mentioned.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F17,P,11.3 PDF p80,In the maximum configuration the eight hardware breakpoints can form trigger chains.,medium,action select not described
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F18,P,Table 11.1 PDF p79,DMCS2 is implemented in the DM register map.,low,halt-group semantics not described
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F19,NR,Ch.11 PDF p78-81,No external cross-trigger or halt signals are described.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F20,NR,Ch.11 PDF p78-81,No authdata or debug authentication is described.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F21,NR,whole document,No debug disable or lock is described.,medium,13.6 power-down flow says external debug requests should be forbidden by software
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F22,AMB,11.3 PDF p80,Typical and maximum configurations include an 8- or 16-entry PCFIFO recording recent PC jumps; no streaming trace encoder.,low,"PC history, not E-Trace"
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F23,NR,whole document,No Nexus or N-Trace is mentioned.,high,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F24,AMB,11.3 PDF p80; Table 11.3 p80,PCFIFO stores past branch targets on chip; CUSTOMCMD PC sampling copies last jump target to DATA.,low,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F25,NR,whole document,No trace port or funnel is mentioned.,high,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F26,NR,whole document,No data trace is mentioned.,high,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F27,NR,whole document,No trace timestamp is mentioned.,high,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F28,AMB,13.6 PDF p101; 14.1.61 p132,"Power-down flow requires external debug requests forbidden before WFI, which gates the CPU clock; debug in low power undescribed.",low,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,F29,NR,16.1.9.1 PDF p328,Only T-Head DebugServer agent is named; OpenOCD and GDB are not mentioned.,medium,
+D08,datasheet_xuantie_c906_user_manual_ope_4efc610ab8,VER,na,11.1 PDF p78; 1.x PDF p20,Debug interface is compatible with RISC-V External Debug Support 0.13.2.,high,0.13.2
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F01,NR,Debug & Trigger (Note),Core has no JTAG TAP; an external DM and DTM compliant with the debug spec must be added.,high,DM/DTM external: PULP riscv-dbg recommended
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F02,NR,whole page,No alternative transport is discussed; transport belongs to the external DTM.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F03,NR,whole page,No DMI or debug clock domain is described; debug_req_i is synchronous to clk_i.,medium,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F04,P,Debug Interface Table 62; Debug state,"Core exposes debug_req_i halt input and havereset, running and halted status outputs for the external DM.",medium,core-side support; haltreq/ndmreset live in external DM
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F05,NR,whole page,Multi-hart selection is a DM function and is not described.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F06,AMB,Debug & Trigger intro,Abstract GPR/FPR/CSR access is realised by debug code moving values to the external DM.,medium,execution-based; DM implements command
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F07,NR,whole page,Quick Access is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F08,NR,whole page,Access Memory abstract command is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F09,AMB,Debug & Trigger intro,Program buffer resides in the external DM; core omits optional features 10-12 about program buffer control transfers.,low,progbufsize set by external DM
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F10,NR,whole page,System Bus Access is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F11,NR,whole page,abstractauto is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F12,P,Core Debug Registers; EBREAK Behavior,"dcsr, dpc and two dscratch registers; ebreak with ebreakm enters Debug mode; single-step interrupt behaviour documented.",high,single-step interrupt behaviour non-compliant with 1.0 intent
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F13,P,Debug & Trigger intro; Debug Interface,Execution-based debug: on entry PC jumps to dm_halt_addr_i and runs DM debug code; exceptions go to dm_exception_addr_i.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F14,P,Debug & Trigger intro,Trigger module with one trigger register supporting instruction address match (mcontrol).,high,trigger count=1; tdata1.dmode hardwired 1
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F15,A,Debug & Trigger intro,"Supported trigger types are limited to instruction address match, so no icount.",medium,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F16,A,Debug & Trigger intro,Only instruction address match triggers are supported; no interrupt or exception triggers.,medium,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F17,NR,whole page,Trigger chaining or action selection is not described.,medium,single trigger makes chaining moot
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F18,NR,whole page,Halt groups are not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F19,NR,whole page,No cross-trigger signals beyond the DM debug_req_i are described.,medium,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F20,NR,whole page,Debug authentication is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F21,NR,whole page,Debug disable or lock is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F22,NR,whole page,Instruction trace is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F23,NR,whole page,Nexus is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F24,NR,whole page,Trace buffer is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F25,NR,whole page,Trace port is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F26,NR,whole page,Data trace is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F27,NR,whole page,Timestamp is not mentioned.,high,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F28,P,Debug state,Core is unavailable during reset; asserting debug_req_i before fetch_enable_i guarantees a direct halt out of reset.,medium,reset-hold style halt-on-reset; no low-power text
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,F29,AMB,Debug & Trigger (Note),"GDB over JTAG is mentioned only as an illustration of run-control debug, not as tested support.",low,
+D09,datasheet_cv32e40p_user_manual_debug_a_e03f0ea82c,VER,na,Debug & Trigger intro,Execution-based debug per RISC-V Debug Specification 0.13.2.,high,0.13.2
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F01,NR,Debug Support (note),Core has no JTAG TAP; a separate DM and DTM compliant with the debug spec are required.,high,DM/DTM external: PULP riscv-dbg; OpenTitan as integration example
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F02,NR,whole file,No alternative transport is discussed.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F03,NR,whole file,No DMI or debug clock domain is described.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F04,AMB,Interface,Core exposes only the debug_req_i halt input; reset and resume controls belong to the external DM.,low,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F05,NR,whole file,Multi-hart selection is not described.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F06,AMB,Debug Mode in CHERIoT,Abstract commands of the external DM are executed as Debug-mode code on the core.,low,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F07,NR,whole file,Quick Access is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F08,NR,whole file,Access Memory command is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F09,AMB,Debug Mode in CHERIoT,Program buffer of the external DM is mentioned as code executed in Debug mode; size not given.,low,progbufsize set by external DM
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F10,NR,whole file,System Bus Access is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F11,NR,whole file,abstractauto is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F12,P,Core Debug Registers,"Four core debug registers: dcsr, dpc and two dscratch, accessible only in Debug mode.",high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F13,P,Debug Support intro; Parameters,"Execution-based debug: DmHaltAddr and DmExceptionAddr point into the DM, whose debug ROM the core executes.",high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F14,P,Parameters; Core Debug Registers,DbgTriggerEn enables tselect/tdata1/tdata2 triggers; DbgHwBreakNum sets the number of triggers.,high,trigger count=DbgHwBreakNum (parameter)
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F15,NR,whole file,icount is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F16,NR,whole file,Interrupt or exception triggers are not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F17,NR,whole file,Trigger chaining or actions are not described.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F18,NR,whole file,Halt groups are not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F19,NR,whole file,No cross-trigger signals are described.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F20,NR,whole file,Debug authentication is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F21,NR,Debug Mode in CHERIoT,No lock mechanism; text warns that Debug mode bypasses CHERIoT protection so untrusted DM access must be prevented.,medium,security left to integrator
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F22,NR,whole file,Instruction trace is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F23,NR,whole file,Nexus is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F24,NR,whole file,Trace buffer is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F25,NR,whole file,Trace port is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F26,NR,whole file,Data trace is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F27,NR,whole file,Timestamp is not mentioned.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F28,NR,whole file,Debug across low power or reset is not described.,high,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,F29,AMB,Debug Support (note),GDB over JTAG is cited only as an illustration of run-control debug.,low,
+D10,datasheet_ibex_reference_guide_debug_s_08a1bb47b2,VER,na,Debug Support intro,Execution-based debug per RISC-V Debug Specification 0.13 (links 0.13-test-release).,high,0.13

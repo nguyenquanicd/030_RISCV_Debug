@@ -1,0 +1,19 @@
+deliverable_id,kind,status,version,path,sha256,supersedes,reason,updated_utc
+report,report,final,1,vlsit_research_report.md,7e0dd39223197a7629e9dd3c001458d2eaca620450e503a23532f9551494aa97,,,2026-12-12T00:22:15+00:00
+manifest,manifest,final,1,vlsit_source_manifest.csv,f3dabaf46689d3b408ffa35ca531b7b58f7fe0ddd106af9edf56e352604ddff3,,,2026-12-12T00:22:15+00:00
+block_diagram,diagram,final,1,vlsit_riscv_debug_system.drawio,ba39ca58d55171862027ac6910498a1fb0dbb0fc7920bbd24cef6af744195cd4,,,2026-12-12T00:22:16+00:00
+evidence_products_a,data,final,1,work/evidence_ds_a.csv,a94562c144c639ed64bcab0d1ed8df5d6d4485adc4df5ddc022619f3dd821e77,,,2026-12-12T00:22:16+00:00
+evidence_products_b,data,final,1,work/evidence_ds_b.csv,7cfb8cfd20837fa86b0b4fd96d3fcd02a0d5ff3e5378fe6d1ac1bc31f567122f,,,2026-12-12T00:22:16+00:00
+evidence_papers,data,final,1,work/evidence_papers.csv,7dcec3e1e5d6c912bd755b351e1a249f070b741ad5996d0692e63892e67207f2,,,2026-12-12T00:22:17+00:00
+evidence_repos,data,final,1,work/evidence_repos.csv,ff01135706ef92e4c109c2ae76199c1ea649ac1d2944cba8401a99edbe714b16,,,2026-12-12T00:22:17+00:00
+feature_rates,data,final,1,work/feature_rates.csv,03f2867198a85d9b19cfc647980562d2e4860d283696c3d19adbefb48f9e738f,,,2026-12-12T00:22:17+00:00
+rates_script,other,final,1,work/vlsit_feature_rates.py,5c7d18a06bb7892e3f66a9141072ecffc991da3ae7ea3de3056c4b2dc4123992,,,2026-12-12T00:22:18+00:00
+notes_ds_a,other,final,1,work/notes_ds_a.md,bc2d734bf2f1ba208ce6befcfd38280bd3095a3d1d843f844f4092daeefeb64f,,,2026-12-12T00:22:18+00:00
+notes_ds_b,other,final,1,work/notes_ds_b.md,f55e1c5cd14ab425a752dd21ad48010e63b27aeffcf2c18b5000f354f8a5910e,,,2026-12-12T00:22:18+00:00
+notes_papers,other,final,1,work/notes_papers.md,2360b09f07133ea867952b79207c88d2549ff49e0387b29d669c56f93d40239e,,,2026-12-12T00:22:19+00:00
+notes_repos,other,final,1,work/notes_repos.md,f64f70bc431cb075b2c0d6c3a1033ecb67df3f9ec611567c159db7231b637fdf,,,2026-12-12T00:22:19+00:00
+protocol,other,final,1,vlsit_research_protocol.md,5806f2086b245c9ad89032d28d7b2588ccd9f2941f47d419bd0cd3acd737434d,,,2026-12-12T00:22:19+00:00
+batch1_candidates,other,final,1,vlsit_batch1_candidates.md,20c9d544fbdd71438092dc095991953dd87e1a079195f4cd67d5b1786afb4fd8,,,2026-12-12T00:22:20+00:00
+taxonomy,other,final,1,vlsit_feature_taxonomy.md,23a6c9e9ad41687261d324913cbdb0fcf5281273683cadf453aa11f397f415c8,,,2026-12-12T00:22:20+00:00
+fsm_figure,figure,not-produced,1,,,,abstract-command state sets differ by DM style (report 6.2); a single FSM would imply one design; deferred to the specification stage,2026-12-12T00:22:20+00:00
+waveform,figure,not-produced,1,,,,no corpus source gives a cycle-level DMI or halt sequence that can be drawn without inference,2026-12-12T00:22:21+00:00

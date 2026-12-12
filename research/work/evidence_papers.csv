@@ -1,0 +1,331 @@
+source_id,manifest_source_id,feature_id,status,locator,paraphrase,confidence,notes
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F01,P,"Sec. 3.6, p.7; Sec. 5 p.10 (test board JTAG header)",Debug unit is reached through a standard JTAG interface; test board exposes a JTAG header.,medium,"No IDCODE, IR length or DTM register detail given. Debug content limited to one-paragraph Sec. 3.6 plus extension list; no register-level detail."
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F02,AMB,"Sec. 3.2, p.6",Debug Module is attached to the AHB system bus; no non-JTAG debug transport is described.,low,"DM on AHB is a bus-slave placement, not stated as an alternative host transport."
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F03,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F04,P,"Sec. 3.6, p.7",Claims full CPU control including halt and resume; reset controls not mentioned.,low,haltreq/resumereq implied by DM 1.0 compliance; ndmreset/hartreset not stated. Debug content limited to one-paragraph Sec. 3.6 plus extension list; no register-level detail.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F05,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F06,AMB,"Sec. 3.6, p.7","All core registers reachable, but via program buffer; abstract register command not named.",low,Execution-based scheme suggests register access through progbuf.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F07,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F08,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F09,P,"Sec. 3.6, p.7",Program Buffer used together with System Bus Access to reach registers and whole address space.,medium,progbufsize not given. Debug content limited to one-paragraph Sec. 3.6 plus extension list; no register-level detail.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F10,P,"Sec. 3.6, p.7",Debug unit supports System Bus Access covering the whole address space.,medium,SBA widths/features not given.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F11,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F12,P,Sec. 3.6 p.7; Table 1 p.5,"Sdext external debug extension supported, including single-step.",medium,dcsr/dpc not named explicitly.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F13,P,"Sec. 3.6, p.7",Debug unit follows the execution-based debug scheme.,medium,No debug ROM detail.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F14,AMB,Table 1 p.5; Sec. 6.2 p.11,Sdtrig trigger module listed as a supported extension without description.,low,Trigger types and count not reported.
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F15,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F16,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F17,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F18,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F19,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F20,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F21,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F22,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F23,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F24,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F25,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F26,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F27,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F28,NR,,Not reported in the paper.,high,
+P01,paper_a_portable_compact_and_fault_8cc5624a46,F29,P,"Sec. 3.6, p.7",Debug unit stated compatible with OpenOCD and GDB.,medium,"Claim only; no configuration, adapter or session shown."
+P01,paper_a_portable_compact_and_fault_8cc5624a46,VER,P,"Sec. 3.6, p.7",Claims compliance with the minimal RISC-V Debug Specification version 1.0.,high,1.0 (minimal).
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F01,P,"Sec. 1 p.1300; Sec. 3 p.1301-1302, Table 2","On-chip debug module receives commands over IEEE 1149.1 JTAG with four pins TCK, TMS, TDI, TDO.",medium,"No IDCODE, IR length, dtmcs or dmi detail. Turkish text extracted and translated by the analyst."
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F02,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F03,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F04,AMB,"Sec. 3, p.1301",Debug module loads and runs compiled programs and controls system state; halt/resume/reset not named.,low,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F05,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F06,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F07,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F08,AMB,"Sec. 3, p.1301",OpenOCD loads programs through the debug module; memory access mechanism unspecified.,low,"Could be abstract memory access, progbuf or SBA; not stated. Turkish text extracted and translated by the analyst."
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F09,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F10,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F11,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F12,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F13,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F14,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F15,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F16,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F17,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F18,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F19,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F20,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F21,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F22,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F23,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F24,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F25,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F26,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F27,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F28,NR,,Not reported in the paper.,high,Turkish text extracted and translated by the analyst.
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,F29,P,"Sec. 3 p.1301, Fig. 3, Table 2 p.1302",OpenOCD on Raspberry Pi 4 drives JTAG via GPIO pins; Eclipse and GNU toolchain used for debugging.,high,"Adapter: Raspberry Pi GPIO bit-bang (GPIO4 TDI, GPIO5 TDO, GPIO12 TMS, GPIO13 TCK). GDB not named explicitly. Turkish text extracted and translated by the analyst."
+P02,paper_fpga_prototyping_on_chip_deb_4b2bc95a40,VER,AMB,"Ref. [11], p.1305",Cites a 2019 RISC-V Debug Specification release document; version not stated in text.,low,URL riscv-debug-release.pdf (2019) suggests 0.13; inference only. Turkish text extracted and translated by the analyst.
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F01,P,"Sec. 2.1 p.2, Fig. 1; Fig. 3 p.4","JTAG TAP with IDCODE, bypass and custom HALT/INTERRUPT/STEP data registers; 41-bit bus access register (2 op, 34 data, 5 address).",high,"IDCODE value and IR length not given; custom instruction set, not dtmcs/dmi. Debug RAM 0x400 / ROM 0x800 and 41-bit dbus-like register suggest a 0.11-style design; signal names resemble Hummingbird E203 (inference)."
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F02,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F03,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F04,P,Table 1 p.2; Sec. 2.2 p.3; Sec. 3 Fig. 3-4,Supports halt and run of the core; debug reset logic follows the core reset signal.,high,No ndmreset/hartreset/havereset.
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F05,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F06,AMB,Table 1 p.2,"Debugger can read and write registers; mechanism is Debug RAM code, not abstract commands.",medium,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F07,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F08,AMB,Table 1 p.2,Debugger can read and write memory; access path (Debug RAM or system bus) not specified.,medium,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F09,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F10,AMB,"Sec. 2.2 p.3, Fig. 2","Processing module contains system bus comparator, selector and register group; function only loosely described.",low,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F11,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F12,P,Table 1 p.2; Sec. 3 Fig. 3,"Single step implemented; core enters debug mode via debug interrupt, waveform shows debug_mode and dcause signals.",medium,dcsr/dpc not named in this paper.
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F13,P,Sec. 2.2 p.3; Sec. 3 p.3,Debug interrupt jumps to handler at 0x800 then Debug RAM at 0x400 where debugger-written code runs.,high,Debug RAM 0x400 / ROM 0x800 and 41-bit dbus-like register suggest a 0.11-style design; signal names resemble Hummingbird E203 (inference).
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F14,P,Table 1 p.2; Sec. 2.2 p.3,Breakpoint function stops the core at a given PC.,medium,Trigger registers and count not described.
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F15,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F16,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F17,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F18,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F19,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F20,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F21,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F22,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F23,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F24,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F25,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F26,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F27,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F28,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,F29,NR,,Not reported in the paper.,high,
+P03,paper_a_fast_on_chip_debugging_des_0cc08392a4,VER,AMB,"Sec. 3, Fig. 3",No spec version claimed; Debug RAM/ROM layout matches the 0.11 draft style.,low,Debug RAM 0x400 / ROM 0x800 and 41-bit dbus-like register suggest a 0.11-style design; signal names resemble Hummingbird E203 (inference).
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F01,P,"Sec. 3.1 p.2, Fig. 1; Fig. 3 p.4","Debug operations are sent as JTAG instructions (IDCODE, STEP, INTERRUPT) through TDI to the debug module.",medium,IDCODE value and IR length not given.
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F02,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F03,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F04,P,Abstract; Sec. 3.2 p.2-3,Run control implemented through a debug interrupt that flushes the two-stage pipeline.,medium,Reset controls not described.
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F05,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F06,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F07,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F08,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F09,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F10,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F11,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F12,P,Sec. 3.3.1 p.3; Sec. 3.3.4 p.4; Fig. 3,Debug mode above M-mode saves PC to dpc and cause in dcsr; single step via a step-state register.,high,dscratch not mentioned.
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F13,P,"Experiment p.4, Fig. 3",Debug interrupt enters handler then Debug RAM to run single-step code before exiting debug mode.,high,Same core and Debug RAM 0x400 / ROM 0x800 flow as P03; 0.11-style (inference).
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F14,P,Sec. 3.3.2 p.3,"Hardware breakpoint module with tselect, tdata and mcontrol registers; match enters debug mode.",high,Number of triggers not given; address match only.
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F15,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F16,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F17,AMB,Sec. 3.3.2 p.3,mcontrol decides match behaviour and whether the triggering instruction executes; chaining not mentioned.,low,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F18,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F19,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F20,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F21,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F22,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F23,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F24,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F25,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F26,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F27,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F28,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,F29,NR,,Not reported in the paper.,high,
+P04,paper_a_novel_method_for_on_chip_d_415519e34d,VER,AMB,Sec. 3.3,No spec version claimed; uses mcontrol naming and 0.11-style Debug RAM flow.,low,Same core and Debug RAM 0x400 / ROM 0x800 flow as P03; 0.11-style (inference).
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F01,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F02,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F03,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F04,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F05,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F06,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F07,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F08,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F09,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F10,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F11,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F12,AMB,"Sec. V-A, p.6","Trigger breakpoints raise exceptions to a trap handler; debug mode, dcsr and dpc are not discussed.",medium,
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F13,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F14,P,Sec. II p.2; Sec. IV-C Table I p.4; Sec. V-A p.6-7; Table II p.8,Uses PC and store-address match triggers with greater/less/equal comparisons to write-protect a shadow stack; prototype has 8 address-match breakpoints.,high,"Baseline area run used 4 triggers (Sec. VII-F). Notes SiFive FU540/FU740 have 2 triggers, FE310 has 8. Opcode/data-value match not implemented anywhere known to authors."
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F15,AMB,"Sec. II, p.2",Background notes triggers can fire after a configurable number of instructions; not used or implemented.,medium,
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F16,AMB,"Sec. II, p.2",Background notes triggers can fire before entering a trap handler; not used or implemented.,medium,
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F17,P,Sec. II p.2; Sec. IV-C p.4; Sec. V-A p.6-7,Chains PC and memory triggers; fixes Rocket so mixed PC/memory chains match across pipeline stages via pretrigger registers; action is breakpoint exception.,high,"Most implementations limit chains to two triggers; action used is breakpoint exception to M-mode handler, not debug mode."
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F18,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F19,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F20,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F21,AMB,Sec. IV-H p.6 (code scanner),Software scanner forbids untrusted code from reconfiguring triggers; no hardware debug lock is proposed.,low,"Software policy, not debug disable hardware."
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F22,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F23,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F24,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F25,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F26,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F27,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F28,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,F29,NR,,Not reported in the paper.,high,Paper uses triggers from M-mode software for security; DM/DTM/trace not in scope.
+P06,paper_detrap_risc_v_return_address_e8ba773a9d,VER,P,"Sec. V-A, p.6",Upstream Rocket breakpoint module follows the 0.13 debug draft; authors implement a more recent trigger ISA.,medium,0.13 baseline; newer trigger spec version not named.
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F01,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F02,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F03,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F04,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F05,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F06,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F07,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F08,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F09,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F10,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F11,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F12,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F13,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F14,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F15,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F16,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F17,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F18,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F19,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F20,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F21,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F22,P,"Sec. III-B p.3-4; Sec. IV-B p.5; Sec. VI-B, Table IV p.7-8","Uses the pulp-platform RISC-V E-Trace encoder (formats 0-3, branch map, address filter) and adds an option emitting a packet per discontinuity.",high,TE 184 slices on Artix-7; extension adds 2 slices (186). Encoder attached to Ibex.
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F23,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F24,AMB,TV FIFO description,"Trace packets are buffered in a FIFO inside the Trace Verifier, a security checker rather than a debug trace sink.",medium,Not a debug trace buffer; FIFO depth up to 512 entries in some variants.
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F25,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F26,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F27,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F28,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,F29,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P07,paper_a_cfi_verification_system_ba_fc17dccea1,VER,AMB,Ref. list (riscv-trace-spec GitHub),Cites the RISC-V trace specification GitHub repository as of late 2020; E-Trace version number not stated.,medium,Trace spec snapshot ~Nov 2020; debug spec not used.
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F01,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F02,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F03,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F04,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F05,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F06,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F07,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F08,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F09,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F10,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F11,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F12,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F13,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F14,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F15,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F16,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F17,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F18,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F19,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F20,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F21,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F22,P,Sec. IV-A p.5-6; Sec. VI-C p.10,"Extends the pulp E-Trace encoder with a control-flow-and-execution-integrity mode that also signs pipeline control signals, keeping backward compatibility.",high,"Base TE 239 slices, CFEI enhancements +46 slices (285 total) on Artix-7 with Ibex."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F23,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F24,AMB,TV FIFO description,"Trace packets are buffered in a FIFO inside the Trace Verifier, a security checker rather than a debug trace sink.",medium,Not a debug trace buffer; FIFO depth up to 512 entries in some variants.
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F25,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F26,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F27,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F28,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,F29,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P08,paper_cifer_code_integrity_and_con_0412ce4f64,VER,AMB,Ref. list (riscv-trace-spec GitHub),Cites the RISC-V trace specification GitHub repository as of late 2020; E-Trace version number not stated.,medium,Trace spec snapshot ~Nov 2020; debug spec not used.
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F01,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F02,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F03,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F04,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F05,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F06,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F07,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F08,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F09,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F10,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F11,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F12,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F13,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F14,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F15,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F16,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F17,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F18,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F19,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F20,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F21,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F22,P,Sec. 4.1 p.7-8; Sec. 6.2 p.14,Extends the pulp E-Trace encoder with a code-and-control-flow-integrity mode adding per-instruction hash signatures; describes standard packet conditions and formats.,high,"Base TE 239 slices, signature module +62 slices (301 total) on Artix-7 with Ibex."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F23,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F24,AMB,TV FIFO description,"Trace packets are buffered in a FIFO inside the Trace Verifier, a security checker rather than a debug trace sink.",medium,Not a debug trace buffer; FIFO depth up to 512 entries in some variants.
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F25,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F26,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F27,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F28,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,F29,NR,,Not reported in the paper.,high,"Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P09,paper_a_ccfi_verification_scheme_b_80aca50bc5,VER,AMB,Ref. list (riscv-trace-spec GitHub),Cites the RISC-V trace specification GitHub repository as of late 2020; E-Trace version number not stated.,medium,Trace spec snapshot ~Nov 2020; debug spec not used.
+P10,paper_experimental_emfi_detection_030525a6e7,F01,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F02,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F03,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F04,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F05,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F06,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F07,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F08,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F09,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F10,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F11,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F12,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F13,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F14,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F15,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F16,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F17,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F18,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F19,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F20,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F21,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F22,P,"Sec. III-B p.3-4; Sec. IV-B p.5; Sec. VI-B, Table V p.9-10","Same E-Trace-based verifier as the DSD 2022 paper, with per-discontinuity packet option, plus an EM fault-injection experiment on FPGA.",high,Duplicate of P07 (same work_key). TE 184/186 slices; journal extension of P07. HAL title equals P07 title; manifest title differs.
+P10,paper_experimental_emfi_detection_030525a6e7,F23,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F24,AMB,TV FIFO description,"Trace packets are buffered in a FIFO inside the Trace Verifier, a security checker rather than a debug trace sink.",medium,Duplicate of P07 (same work_key). Not a debug trace buffer; FIFO depth up to 512 entries in some variants.
+P10,paper_experimental_emfi_detection_030525a6e7,F25,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F26,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F27,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F28,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,F29,NR,,Not reported in the paper.,high,"Duplicate of P07 (same work_key). Security use of the trace encoder; no debug module, triggers or trace sink for a debugger."
+P10,paper_experimental_emfi_detection_030525a6e7,VER,AMB,Ref. list (riscv-trace-spec GitHub),Cites the RISC-V trace specification GitHub repository as of late 2020; E-Trace version number not stated.,medium,Duplicate of P07 (same work_key). Trace spec snapshot ~Nov 2020; debug spec not used.
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F01,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F02,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F03,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F04,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F05,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F06,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F07,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F08,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F09,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F10,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F11,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F12,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F13,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F14,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F15,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F16,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F17,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F18,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F19,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F20,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F21,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F22,AMB,Sec. 3.2 p.7-8; Sec. 4.2 p.15-16,Software-inserted custom trace instruction executes in a parallel pipeline; no automatic branch or instruction trace encoder.,high,"Instrumentation-point trace (RapiTime IDs), not E-Trace-like encoding. Zero cycle overhead claimed."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F23,AMB,Sec. 2 p.5; Ref. [42],Nexus 5001 cited only as an example of hardware trace interfaces in related work.,high,
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F24,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F25,P,Sec. 3.3 p.10; Sec. 3.2 p.7-8,Trace identifier register R_TRACE drives external monitoring hardware; a logic analyser captures and time-tags trace IDs.,medium,"Off-chip output of an ID register, not a PIB/funnel; pin count and protocol not given."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F26,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F27,AMB,Sec. 3.2 p.8; Sec. 1 p.2,"Timestamps are applied by the external logic analyser, not by an on-chip timestamp unit.",high,
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F28,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,F29,NR,,No OpenOCD/GDB; host tool is RapiTime with a logic analyser.,high,RapiTime (commercial WCET tool) used for instrumentation.
+P12,paper_a_risc_v_processor_design_fo_e8e081a5c9,VER,NR,,Not reported in the paper.,high,"Paper adds a custom trace instruction and parallel trace pipeline; no debug module, triggers or spec-based trace."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F01,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F02,P,Sec. IV-A1 p.7; Fig. 2-3,Host reaches a global debug unit over a system UART using a request-response message protocol instead of JTAG.,high,"Non-standard UART transport to a non-standard debug unit. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F03,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F04,P,Sec. IV-A1 p.7; Sec. IV-A3 p.8; Fig. 4,"CPU local debug unit can halt, reset, resume and query the core state and program counter.",high,"Custom commands, not dmcontrol. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F05,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F06,AMB,Sec. IV-A1 p.7; Sec. IV-A3 p.8,Debug messages read and write CPU registers and performance counters through a custom local debug unit.,medium,"Equivalent function, not abstract command cmdtype 0. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F07,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F08,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F09,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F10,AMB,Sec. IV-A1 p.7,Global debug unit is a Wishbone bus master that reads and writes memory-mapped slaves directly.,medium,"Functional equivalent of system bus access, not sbcs-based. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F11,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F12,AMB,Sec. IV-A1 p.7; Sec. IV-A3 p.8,"Debug unit can single-step the CPU; no Sdext debug mode, dcsr or dpc described.",medium,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F13,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F14,P,Sec. IV-A2 p.7-8; Fig. 3,Configurable table of PC-match breakpoints halts the CPU until a resume command arrives.,high,"Entry count configurable; PC match only. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F15,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F16,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F17,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F18,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F19,P,Sec. IV-A2 p.8; Sec. V-A3 p.10,Triggerpoint table toggles a board I/O pin on PC match to trigger an oscilloscope without halting the CPU.,high,"External trigger output for SCA acquisition. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F20,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F21,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F22,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F23,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F24,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F25,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F26,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F27,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F28,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,F29,AMB,Sec. IV-A p.7,Describes a GDB-like debug interface; actual GDB or OpenOCD support is not stated.,medium,"Host side uses framework Python scripts. Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
+P13,paper_an_fpga_based_open_source_ha_99b12450d7,VER,NR,,Not reported in the paper.,high,"Custom message-based debug infrastructure, not RISC-V Debug Spec compliant."
