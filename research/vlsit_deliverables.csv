@@ -17,3 +17,10 @@ batch1_candidates,other,final,1,vlsit_batch1_candidates.md,20c9d544fbdd71438092d
 taxonomy,other,final,1,vlsit_feature_taxonomy.md,23a6c9e9ad41687261d324913cbdb0fcf5281273683cadf453aa11f397f415c8,,,2026-12-12T00:22:20+00:00
 fsm_figure,figure,not-produced,1,,,,abstract-command state sets differ by DM style (report 6.2); a single FSM would imply one design; deferred to the specification stage,2026-12-12T00:22:20+00:00
 waveform,figure,not-produced,1,,,,no corpus source gives a cycle-level DMI or halt sequence that can be drawn without inference,2026-12-12T00:22:21+00:00
+hostsw_study,report,final,1,vlsit_host_software_study.md,59d14b48c4553f7d2be2bb4418d59271e0581625bfeaef614fcaf585fd7b2869,,,2026-12-12T04:29:30+00:00
+evidence_hostsw_openocd,data,final,1,work/evidence_hostsw_openocd.csv,50d5847e20e32dbe3690c93643876fcbc950ead79544b512792a258c204891cf,,,2026-12-12T04:29:31+00:00
+notes_hostsw_openocd,other,final,1,work/notes_hostsw_openocd.md,db9a70b8f9804230f28cf7699db2bcff0476783ef2a2c6932563261c37d176c3,,,2026-12-12T04:29:31+00:00
+evidence_hostsw_tools,data,final,1,work/evidence_hostsw_tools.csv,918a8e4d7ef558a6b5a2bd3cf5b79c03ee18677d3a929a38536c792f5e4ce0cd,,,2026-12-12T04:29:31+00:00
+notes_hostsw_tools,other,final,1,work/notes_hostsw_tools.md,11f567ca1882ba72c490189b3a11b4f9cbf5cd47a10706545e9829dfeebe261a,,,2026-12-12T04:29:31+00:00
+evidence_hostsw_vendors,data,final,1,work/evidence_hostsw_vendors.csv,45084e0d1fa92bb63a693d81b6db9c73d8fcb304b9021fdedc7230caec51013f,,,2026-12-12T04:29:31+00:00
+notes_hostsw_vendors,other,final,1,work/notes_hostsw_vendors.md,55b12e6b20bbf272083b162fd9b1236a85db3215c89dd8c9b01ca3c50e4acfd5,,,2026-12-12T04:29:32+00:00
