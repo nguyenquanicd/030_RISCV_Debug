@@ -1,0 +1,54 @@
+RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS03_f1 test=SYS03
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[200005000] cycle 20000 phase=reset done=00 checks 4/0 dm rd/wr 0/0
+[239989000] CHECK FAIL: allhalted for the hart array (hasel)
+[243661000] CHECK FAIL: haltsum0 shows both harts halted by one haltreq
+[262021000] CHECK FAIL: read register 0x07b0: cmderr 4
+[265693000] CHECK FAIL: hart 0 dcsr.cause = 3
+[280381000] CHECK FAIL: read register 0x07b0: cmderr 4
+[284053000] CHECK FAIL: hart 1 dcsr.cause = 3
+[298741000] CHECK FAIL: read register 0x07a4: cmderr 4
+[302413000] CHECK FAIL: tinfo = 0x01008040 (version 1, types 6 and 15), got 00000000
+[317101000] CHECK FAIL: write register 0x07a0: cmderr 4
+[331789000] CHECK FAIL: write register 0x07a2: cmderr 4
+[346477000] CHECK FAIL: write register 0x07a1: cmderr 4
+[357493000] CHECK FAIL: read register 0x07a1: cmderr 4
+[372181000] CHECK FAIL: read register 0x07a2: cmderr 4
+[375853000] CHECK FAIL: trigger 0 tdata2 read back
+[390541000] CHECK FAIL: write register 0x07a0: cmderr 4
+[400005000] cycle 40000 phase=reset done=00 checks 5/15 dm rd/wr 0/0
+[405229000] CHECK FAIL: write register 0x07a2: cmderr 4
+[419917000] CHECK FAIL: write register 0x07a1: cmderr 4
+[430933000] CHECK FAIL: read register 0x07a1: cmderr 4
+[452965000] CHECK FAIL: write memory 80010340: cmderr 4
+[600005000] cycle 60000 phase=SYS03 execute trigger done=00 checks 6/19 dm rd/wr 0/0
+[643909000] CHECK FAIL: hart 1 acknowledges resumereq
+[800005000] cycle 80000 phase=SYS03 execute trigger done=00 checks 6/20 dm rd/wr 0/0
+[1000005000] cycle 100000 phase=SYS03 execute trigger done=00 checks 6/20 dm rd/wr 0/0
+[1200005000] cycle 120000 phase=SYS03 execute trigger done=00 checks 6/20 dm rd/wr 0/0
+[1381981000] CHECK FAIL: hart 1 halts on the execute trigger
+[1392997000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1396669000] CHECK FAIL: execute trigger: dcsr.cause = 2, got 0
+[1400005000] cycle 140000 phase=SYS03 execute trigger done=00 checks 6/23 dm rd/wr 0/0
+[1407685000] CHECK FAIL: read register 0x07b1: cmderr 4
+[1411357000] CHECK FAIL: execute trigger: dpc 00000001 = fn_h1
+[1422373000] CHECK FAIL: read register 0x1015: cmderr 4
+[1426045000] CHECK FAIL: execute trigger: s5 = 0, the matched instruction has not run
+[1433389000] CHECK FAIL: hart 0 stays halted while hart 1 runs
+[1451749000] CHECK FAIL: write register 0x07a0: cmderr 4
+[1466437000] CHECK FAIL: write register 0x07a1: cmderr 4
+[1477453000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1495813000] CHECK FAIL: write register 0x07b0: cmderr 4
+CHECK watchdog FAIL: done=00 after 150001 cycles
+CHECK h0 count FAIL got 0 values, expected 1
+CHECK h1 count FAIL got 0 values, expected 2
+CHECK FAIL: no hart access reached the DM (reads 0, writes 0)
+hart accesses to the DM: 0 reads, 0 writes
+signature checks passed: 0, failed: 2
+debugger checks passed: 6, failed: 34
+testbench errors: 0
+RESULT: FAIL cycles=150001
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
+- Verilator: $finish at 2ms; walltime 5.956 s; speed 251.840 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

@@ -1,0 +1,68 @@
+RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS03W test=SYS03W
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[200005000] cycle 20000 phase=reset done=00 checks 22/0 dm rd/wr 4254/29
+[400005000] cycle 40000 phase=SYS03 step over execute trigger done=00 checks 46/0 dm rd/wr 10024/66
+[600005000] cycle 60000 phase=SYS03 load trigger done=00 checks 51/0 dm rd/wr 13626/74
+[800005000] cycle 80000 phase=SYS03 load trigger done=00 checks 51/0 dm rd/wr 16784/74
+[1000005000] cycle 100000 phase=SYS03 load trigger done=00 checks 51/0 dm rd/wr 19942/74
+[1176349000] CHECK FAIL: hart 1 halts on the load trigger
+[1187365000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1191037000] CHECK FAIL: load trigger: dcsr.cause = 2, got 0
+[1200005000] cycle 120000 phase=SYS03 load trigger done=00 checks 51/3 dm rd/wr 23100/74
+[1202053000] CHECK FAIL: read register 0x07b1: cmderr 4
+[1205725000] CHECK FAIL: load trigger: dpc 00000001 = the load
+[1216741000] CHECK FAIL: read register 0x1015: cmderr 4
+[1231429000] CHECK FAIL: read register 0x100e: cmderr 4
+[1235101000] CHECK FAIL: load trigger: a4 = 0, the load has not been performed
+[1249789000] CHECK FAIL: write register 0x07a0: cmderr 4
+[1264477000] CHECK FAIL: write register 0x07a1: cmderr 4
+[1275493000] CHECK FAIL: read register 0x07a1: cmderr 4
+[1293853000] CHECK FAIL: write register 0x07a0: cmderr 4
+[1308541000] CHECK FAIL: write register 0x07a1: cmderr 4
+[1319557000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1337917000] CHECK FAIL: write register 0x07b0: cmderr 4
+[1400005000] cycle 140000 phase=SYS03 step over load trigger done=00 checks 54/15 dm rd/wr 26258/74
+[1600005000] cycle 160000 phase=SYS03 step over load trigger done=00 checks 54/15 dm rd/wr 29415/74
+[1719805000] CHECK FAIL: step over trigger 1: hart halts after one step
+[1730821000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1734493000] CHECK FAIL: step over trigger 1: dcsr.cause = 4, got 0
+[1745509000] CHECK FAIL: read register 0x07b1: cmderr 4
+[1749181000] CHECK FAIL: step over trigger 1: dpc 00000004, expected 80000098
+[1763869000] CHECK FAIL: write register 0x07a0: cmderr 4
+[1778557000] CHECK FAIL: write register 0x07a2: cmderr 4
+[1793245000] CHECK FAIL: write register 0x07a1: cmderr 4
+[1800005000] cycle 180000 phase=SYS03 step over load trigger done=00 checks 54/23 dm rd/wr 32574/74
+[1807933000] CHECK FAIL: write register 0x07b0: cmderr 4
+[1818949000] CHECK FAIL: read register 0x100e: cmderr 4
+[1822621000] CHECK FAIL: after the step over the load: a4 = 0x5A5A
+[2000005000] cycle 200000 phase=SYS03 load trigger again done=00 checks 55/26 dm rd/wr 35732/74
+[2200005000] cycle 220000 phase=SYS03 load trigger again done=00 checks 55/26 dm rd/wr 38889/74
+[2400005000] cycle 240000 phase=SYS03 load trigger again done=00 checks 55/26 dm rd/wr 42047/74
+[2571709000] CHECK FAIL: hart 1 halts on the load trigger again
+[2582725000] CHECK FAIL: read register 0x07b1: cmderr 4
+[2586397000] CHECK FAIL: second load hit: dpc = the load
+[2597413000] CHECK FAIL: read register 0x1015: cmderr 4
+[2600005000] cycle 260000 phase=SYS03 load trigger again done=00 checks 55/30 dm rd/wr 45205/74
+[2601085000] CHECK FAIL: second load hit: s5 = 2, the removed execute trigger did not fire
+[2615773000] CHECK FAIL: write register 0x07a0: cmderr 4
+[2630461000] CHECK FAIL: write register 0x07a1: cmderr 4
+CHECK h0 #0 PASS 00000001
+[2672555000] hart 0 done
+[2800005000] cycle 280000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+[3000005000] cycle 300000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+[3200005000] cycle 320000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+[3400005000] cycle 340000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+[3600005000] cycle 360000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+[3800005000] cycle 380000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+[4000005000] cycle 400000 phase=SYS03 run to end done=01 checks 58/33 dm rd/wr 46294/77
+CHECK watchdog FAIL: done=01 after 400001 cycles
+CHECK h1 count FAIL got 0 values, expected 2
+hart accesses to the DM: 46294 reads, 77 writes
+signature checks passed: 1, failed: 1
+debugger checks passed: 58, failed: 34
+testbench errors: 0
+RESULT: FAIL cycles=400001
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
+- Verilator: $finish at 4ms; walltime 14.196 s; speed 281.770 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

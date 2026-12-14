@@ -1,0 +1,35 @@
+RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS02_f2 test=SYS02
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+CHECK h1 #0 PASS 00000037
+[6205000] hart 1 done
+[200005000] cycle 20000 phase=SYS02 run to breakpoint done=10 checks 18/0 dm rd/wr 2244/24
+[372181000] CHECK FAIL: hart 0 acknowledges resumereq
+[390541000] CHECK FAIL: dcsr.cause = 1 (ebreak), got 3
+[400005000] cycle 40000 phase=SYS02 run to breakpoint done=10 checks 21/2 dm rd/wr 5387/30
+[401557000] CHECK FAIL: dpc 80000040 = breakpoint address
+[412573000] CHECK FAIL: a2 = 0x100: the breakpoint instruction has not run
+[600005000] cycle 60000 phase=SYS02 run to breakpoint done=10 checks 26/4 dm rd/wr 8390/42
+[662269000] CHECK FAIL: hart 0 acknowledges resumereq
+[680629000] CHECK FAIL: step 1: dcsr.cause = 4 (step), got 3
+[691645000] CHECK FAIL: step 1: dpc 80000040 = breakpoint + 4
+[800005000] cycle 80000 phase=SYS02 run to breakpoint done=10 checks 29/7 dm rd/wr 11533/48
+[882589000] CHECK FAIL: hart 0 acknowledges resumereq
+[900949000] CHECK FAIL: step 2: dcsr.cause = 4 (step), got 3
+[911965000] CHECK FAIL: step 2: dpc 80000040 = breakpoint + 8
+[922981000] CHECK FAIL: a2 = 0x101 after the stepped instruction
+[933997000] CHECK FAIL: a3 = 0x111 after the second step
+[1000005000] cycle 100000 phase=SYS02 run to end done=10 checks 37/12 dm rd/wr 14640/67
+[1157989000] CHECK FAIL: hart 0 acknowledges resumereq
+[1200005000] cycle 120000 phase=SYS02 run to end done=10 checks 37/13 dm rd/wr 17799/67
+[1400005000] cycle 140000 phase=SYS02 run to end done=10 checks 37/13 dm rd/wr 20956/67
+CHECK watchdog FAIL: done=10 after 150001 cycles
+CHECK h0 count FAIL got 0 values, expected 3
+hart accesses to the DM: 22536 reads, 67 writes
+signature checks passed: 1, failed: 1
+debugger checks passed: 37, failed: 14
+testbench errors: 0
+RESULT: FAIL cycles=150001
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
+- Verilator: $finish at 2ms; walltime 5.501 s; speed 272.703 us/s
+- Verilator: cpu 5.359 s on 1 threads; allocated 10 MB

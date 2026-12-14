@@ -1,0 +1,19 @@
+RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS02 test=SYS02
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+CHECK h1 #0 PASS 00000037
+[6205000] hart 1 done
+[200005000] cycle 20000 phase=SYS02 run to breakpoint done=10 checks 20/0 dm rd/wr 2191/26
+[400005000] cycle 40000 phase=SYS02 run to breakpoint done=10 checks 46/0 dm rd/wr 5034/66
+CHECK h0 #0 PASS 00000103
+CHECK h0 #1 PASS 00000113
+CHECK h0 #2 PASS a5a50001
+[436655000] hart 0 done
+hart accesses to the DM: 5539 reads, 74 writes
+signature checks passed: 4, failed: 0
+debugger checks passed: 51, failed: 0
+testbench errors: 0
+RESULT: PASS cycles=44195
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
+- Verilator: $finish at 442us; walltime 2.363 s; speed 186.994 us/s
+- Verilator: cpu 1.953 s on 1 threads; allocated 10 MB

@@ -242,6 +242,9 @@ module tb_rvdbg_top;
   // SBA AXI4 subordinate over the system memory. Regions: 0xE000_0000 SLVERR, 0xF000_0000
   // DECERR, 0xD000_0000 answers after sba_hang_cycles (timeout tests).
   int sba_hang_cycles = 400;
+  // Region 0xC: the subordinate holds ARREADY / AWREADY low for sba_addr_hold cycles (address-phase
+  // timeout, REQ-ERR-004); AXI allows any delay before READY.
+  int sba_addr_hold = 0;
   int sba_lat = 2;
   int n_sba_rd = 0, n_sba_wr = 0;
   function automatic logic [1:0] sba_resp(input logic [63:0] a);
@@ -255,6 +258,7 @@ module tb_rvdbg_top;
     forever begin
       @(posedge clk_dm);
       if (s_arvalid && rst_n_dm) begin
+        if (s_araddr[31:28] == 4'hC) repeat (sba_addr_hold) @(posedge clk_dm);
         s_arready <= 1; @(posedge clk_dm); s_arready <= 0;
         a = 64'(s_araddr); sz = s_arsize; s_rid <= s_arid;
         lat = (a[31:28] == 4'hD) ? sba_hang_cycles : $urandom_range(sba_lat, 0);
@@ -272,6 +276,7 @@ module tb_rvdbg_top;
     forever begin
       @(posedge clk_dm);
       if (s_awvalid && rst_n_dm) begin
+        if (s_awaddr[31:28] == 4'hC) repeat (sba_addr_hold) @(posedge clk_dm);
         s_awready <= 1; @(posedge clk_dm); s_awready <= 0;
         a = 64'(s_awaddr); s_bid <= s_awid;
         s_wready <= 1;
@@ -619,6 +624,23 @@ module tb_rvdbg_top;
   // Each fault is compiled in by -DTB_FAULT=<n> (a separate build): Verilator 5 does not finish
   // optimizing a model that holds all the force statements at once.
   int fault_id = 0;
+// Hardened-gate injection for TEST-037 (REQ-SEC-008), used by TC09 in configurations with
+// PARA_GATE_HARDEN = 1: a rising edge of inj_gate makes the gate pair equal for 3 cycles, a rising
+// edge of inj_lock writes an illegal lock code. Both must raise the sticky alarm.
+  logic inj_gate = 1'b0, inj_lock = 1'b0;
+  if (HARD == 1) begin : g_gate_inj
+    always @(posedge inj_gate) begin
+      force dut.u_sec.gen_harden.reg_gate_n = dut.u_sec.reg_gate;
+      repeat (3) @(posedge clk_dm);
+      release dut.u_sec.gen_harden.reg_gate_n;
+    end
+    always @(posedge inj_lock) begin
+      force dut.u_sec.reg_sw_lock = 4'b0001;
+      repeat (3) @(posedge clk_dm);
+      release dut.u_sec.reg_sw_lock;
+    end
+  end
+
 `ifdef TB_FAULT
   initial begin
     fault_id = `TB_FAULT;

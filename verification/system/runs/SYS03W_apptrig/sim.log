@@ -1,0 +1,29 @@
+RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS03W_apptrig test=SYS03W
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[200005000] cycle 20000 phase=SYS03 load trigger done=00 checks 24/0 dm rd/wr 4218/29
+[400005000] cycle 40000 phase=SYS03 load trigger again done=00 checks 44/0 dm rd/wr 9582/63
+[600005000] cycle 60000 phase=SYS03 load trigger again done=00 checks 44/0 dm rd/wr 12740/63
+[800005000] cycle 80000 phase=SYS03 load trigger again done=00 checks 44/0 dm rd/wr 15897/63
+[1000005000] cycle 100000 phase=SYS03 load trigger again done=00 checks 44/0 dm rd/wr 19055/63
+[1110253000] CHECK FAIL: hart 1 halts on the load trigger again
+[1121269000] CHECK FAIL: read register 0x07b1: cmderr 4
+[1124941000] CHECK FAIL: second load hit: dpc = the load
+[1135957000] CHECK FAIL: read register 0x1015: cmderr 4
+[1139629000] CHECK FAIL: second load hit: s5 = 2, the removed execute trigger did not fire
+[1154317000] CHECK FAIL: write register 0x07a0: cmderr 4
+[1169005000] CHECK FAIL: write register 0x07a1: cmderr 4
+[1200005000] cycle 120000 phase=SYS03 run to end done=00 checks 45/7 dm rd/wr 22207/65
+CHECK h0 #0 PASS 00000001
+[1211175000] hart 0 done
+[1400005000] cycle 140000 phase=SYS03 run to end done=01 checks 47/7 dm rd/wr 22333/66
+CHECK watchdog FAIL: done=01 after 150001 cycles
+CHECK h1 count FAIL got 0 values, expected 2
+hart accesses to the DM: 22333 reads, 66 writes
+signature checks passed: 1, failed: 1
+debugger checks passed: 47, failed: 8
+testbench errors: 0
+RESULT: FAIL cycles=150001
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
+- Verilator: $finish at 2ms; walltime 5.179 s; speed 289.616 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

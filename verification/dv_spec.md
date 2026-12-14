@@ -4,15 +4,15 @@
 |---|---|
 | Document | `verification/dv_spec.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, folder `030_RISCV_Debug/` |
-| Version | 0.2 |
-| Issue | as-built (after the regression of 2026-12-14) |
-| Date | 2026-12-14 |
+| Version | 0.3 |
+| Issue | as-built (after the regression of 2026-12-15) |
+| Date | 2026-12-15 |
 | Status | Draft for engineering review. No part of this document is a sign-off. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/bug_report.md` (defects, R-106). Regression, negative runs, coverage and the waveform comparison are Appendices B to E of this document |
 | Diagram source | `figures/dv_env.drawio`, `figures/dv_tb_structure.drawio` (with their JSON sources `figures/dv_env.json`, `figures/dv_tb_structure.json`) |
 
-**How to read this document.** Every number was read from a named file on 2026-12-14: run logs under `verification/sim/`, the summaries listed above and the source files. File references use `path:line` relative to `030_RISCV_Debug/verification/` unless they start with `rtl/` or `spec/`. Where no file shows a fact, the document says "not measured" or "not implemented". Sections 1 to 8 describe the environment and the method; section 9 gives the inventory; sections 10 and 11 give the results; sections 12 and 13 list the gaps and risks. Two RTL lines were changed while the testbench was brought up (BUG-001 and BUG-002 of `bug_report.md`); no other RTL file was changed to write this document.
+**How to read this document.** Every number was read from a named file on 2026-12-14 or, for the results updated in version 0.3, on 2026-12-15: run logs under `verification/sim/`, the summaries listed above and the source files. File references use `path:line` relative to `030_RISCV_Debug/verification/` unless they start with `rtl/` or `spec/`. Where no file shows a fact, the document says "not measured" or "not implemented". Sections 1 to 8 describe the environment and the method; section 9 gives the inventory; sections 10 and 11 give the results; sections 12 and 13 list the gaps and risks. Two RTL lines were changed while the testbench was brought up (BUG-001 and BUG-002 of `bug_report.md`); no other RTL file was changed to write this document.
 
 Written from the template `vlsit_dv_spec.md.tpl` of the `vlsit-rtl-generator` skill (R-105, R-248). This is the only narrative document of the verification environment (R-297): defects live in `bug_report.md` and are referred to here by their bug IDs. The verification plan of the skill flow (test plan, waveform plan, coverage choice) is folded into this document; there is no separate `verification_plan.md` or `vplan.csv`.
 
@@ -96,6 +96,7 @@ Out of scope (each with the reason and where the gap is recorded):
 | 0 Models | Behavioral hart, AXI4 manager, system memory, reset and authentication models | `tb/tb_rvdbg_hart.sv`, `tb/tb_rvdbg_dmem_mgr.sv`, `tb/tb_rvdbg_top.sv` | Verilator 5.050 (MSYS2 UCRT64) | Exercised through the system tests; no separate self-test (section 12.2, G4) |
 | Qualification | Protocol checkers and testcase checks against deliberate faults | `tb/tb_rvdbg_top.sv` (`TB_FAULT`), `scripts/run_sim.py faults` | Verilator 5.050 | 13 negative runs, each must fail |
 | 3 System | `m_rvdbg_top` with all models | `tb/` | Verilator 5.050 | Testcase checks, 94 assertions, hart register comparison |
+| 4 Integration | `m_rvdbg_top` with the real VLSIT RV32 cluster (2 CVA6 harts) running application code | `system/` (Appendix F) | Verilator 5.053 (OSS CAD Suite, the CPU flow) | Debugger checks over DMI, application signatures, 2 negative runs per test |
 
 Unit and block levels are not used: the module behavior is reached through the top in every case.
 
@@ -123,7 +124,7 @@ Unit and block levels are not used: the module behavior is reached through the t
 | Security gate, lock, CSR, interrupts (REQ-SEC-001..003, REQ-REG-*, REQ-DFT-001) | - | TC09 | - | A01-A20 | Measured |
 | Authentication (REQ-SEC-004..006) | - | TC13 (CFG-ALT) | Authentication model | - | Measured |
 | Clock ratios, random resets (REQ-CLK-*, REQ-RESET-001) | - | - | - | - | Not implemented (G2) |
-| Hardened gate fault behavior (REQ-SEC-007, -008) | - | CFG-ALT runs only with the open code | - | - | Not implemented (G3) |
+| Hardened gate fault behavior (REQ-SEC-007, -008) | - | TC09 in CFG-ALT forces a gate register / the lock code (`inj_gate`, `inj_lock`) | - | - | Alarm path covered; glitch timing not modelled (G3) |
 
 ### 2.5 Goals that drive the environment
 
@@ -273,7 +274,7 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | `+AFIFO_MSYNC_EN/SEED/WIN_PCT` | plusargs | off | `run_sim.py --branch meta` | Metastability model of the synchronizers |
 | `+HART_TRACE`, `+DBG_AXI` | plusargs | off | command line | Debug traces |
 
-Configurations: CFG-BASE = defaults; CFG-ALT = `ABS_MEM` 1, `AUTH_EN` 1, `GATE_HARDEN` 1, `WR_SPLIT` 1, `EVENT_DUAL` 1, `PROGBUF` 4; CFG-RV32 = 1 hart, XLEN 32, AXI 32/32; CFG-MIN = CFG-RV32 with `PROGBUF` 1, SBA, groups and triggers off.
+Configurations: CFG-BASE = defaults; CFG-ALT = `ABS_MEM` 1, `AUTH_EN` 1, `GATE_HARDEN` 1, `WR_SPLIT` 1, `EVENT_DUAL` 1, `PROGBUF` 4; CFG-RV32 = 1 hart, XLEN 32, AXI 32/32, `ABS_MEM` 1 (added 2026-12-15 so that TC12 also runs with XLEN 32); CFG-MIN = CFG-RV32 with `PROGBUF` 1, SBA, groups and triggers off.
 
 ### 4.5 Directory layout
 
@@ -453,7 +454,7 @@ Directed, self-checking system tests with random bus delays. Each testcase is an
 
 | Metric | Kind | Target | Measured by | Merged over |
 |---|---|---|---|---|
-| Line | code | Not set: baseline measured, target to be chosen by the designer (R-047) | Verilator `--coverage-line`, `verilator_coverage` | CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1 |
+| Line | code | 99 % line (designer, 2026-12-15); baseline 97.8 % (R-047) | Verilator `--coverage-line`, `verilator_coverage` | CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1 |
 | Functional covergroups | functional | Not implemented | - | - |
 | Assertion cover | every antecedent reached | 100 percent of the 94 assertions per configuration that builds the interface | `finish_report` "assertions never exercised: 0" | each ALL run |
 | Requirement coverage | requirements with a passing check | 100 percent of section 2.6 rows with tests | `scripts/trace_table.py` | - |
@@ -583,7 +584,7 @@ python scripts/run_sim.py run base TC04 --branch meta --seed 2 --wave
 
 | Oracle part | Qualification (without the DUT where possible) | Result and date |
 |---|---|---|
-| Testcase checks and checkers | 13 negative runs, one deliberate RTL fault per testcase (`TB_FAULT` 1-13, Appendix C); the first fault chosen for TC12 (a forced command word) was missed and replaced by a forced `w_aam_inc` = 0 | PASS: 13 of 13 detected, 2026-12-14 |
+| Testcase checks and checkers | 13 negative runs, one deliberate RTL fault per testcase (`TB_FAULT` 1-13, Appendix C); the first fault chosen for TC12 (a forced command word) was missed and replaced by a forced `w_aam_inc` = 0 | PASS: 13 of 13 detected, 2026-12-15 |
 | D20 constant | Compared with the WF-019 drawing (BUG-004) | corrected 2026-12-14 |
 | Hart model | Exercised by every test; the BUG-001/002 traces showed the executed words | no separate self-test (G4) |
 
@@ -635,18 +636,18 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 
 | Test (build options) | Scenario IDs | Purpose | Checks listed in the header | Requirements | Environment parts | Disturbance or injection | Waveform | Result and date |
 |---|---|---|---|---|---|---|---|---|
-| TC01 (all configurations) | TEST-001, -002, -004, -025 | TAP, IDCODE, BYPASS, `dtmcs`, DMI read/write, busy Example 1, `dmireset`, `dtmhardreset` | C1-C20 | REQ-IF-001..007, DEC-023 | JTAG server, `u_chk_jtag`, `u_chk_dmi` | `dm_clk_stop` holds a request outstanding | WF-001, -002, -003, -004, -025 | pass, 20 checks, 2026-12-14 |
+| TC01 (all configurations) | TEST-001, -002, -004, -025 | TAP, IDCODE, BYPASS, `dtmcs`, DMI read/write, busy Example 1, `dmireset`, `dtmhardreset`, Pause-IR / Pause-DR / Exit2 walk | C1-C21 | REQ-IF-001..007, DEC-023 | JTAG server, `u_chk_jtag`, `u_chk_dmi` | `dm_clk_stop` holds a request outstanding | WF-001, -002, -003, -004, -025 | pass, 21 checks, 2026-12-15 |
 | TC02 (all) | TEST-005, -006, -026, -027 | Halt, resume, hart array mask, `haltreq` + `resumereq` in one write, unavailable hart | C1-C16 (13 with one hart) | REQ-FUNC-001..004, -010 | harts, `u_mgr`, `u_chk_dmem` | none | WF-005, -006, -026, -027 | pass, 16 / 13 checks |
 | TC03 (all) | TEST-007, -029 | GPR read/write 32/64-bit, s0/s1 preservation, `aarpostincrement`, `autoexecdata` | C1-C13 | REQ-FUNC-012, -018 | harts | none | WF-007, -029 | pass, 13 checks |
 | TC04 (all) | TEST-008, -009 | `dpc`, `mscratch`, FPR, `cmderr` 2 and 3, exception, Quick Access, dscratch1 | C1-C15 | REQ-FUNC-013..015 | harts | none | WF-008, -009 | pass, 15 checks |
 | TC05 (all) | TEST-010 | `postexec`, `autoexecprogbuf`, illegal instruction, busy error | C1-C11 | REQ-FUNC-016..018 | harts | `hold` keeps a hart off the bus | WF-010 | pass, 11 checks |
-| TC06 (`PARA_SBA_EN` = 1) | TEST-011..014, -028 | SBA sizes, odd byte, auto-increment, 64-bit, `sberror` 2/3/4/7, timeout | C1-C20 (19 in CFG-RV32) | REQ-FUNC-020..023, REQ-ERR-004 | SBA subordinate, `u_chk_sba` | SLVERR, DECERR and hang regions | WF-011..014, -028 | pass, 20 / 19 checks; SKIP in CFG-MIN |
+| TC06 (`PARA_SBA_EN` = 1) | TEST-011..014, -028 | SBA sizes, odd byte, auto-increment, 64-bit write and read, `sberror` 2/3/4/7, timeouts in the response, address and write-response phases | C1-C25 (22 in CFG-RV32) | REQ-FUNC-020..023, REQ-ERR-004 | SBA subordinate, `u_chk_sba` | SLVERR, DECERR, hang and address-hold regions | WF-011..014, -028 | pass, 25 / 22 checks, 2026-12-15; SKIP in CFG-MIN |
 | TC07 (groups, 3+ harts, triggers) | TEST-018 | Halt groups, resume groups, external trigger in/out | C1-C13 | REQ-FUNC-024, -025 | harts, trigger pins | none | WF-018 | pass, 13 checks; SKIP in CFG-RV32, CFG-MIN |
 | TC08 (all) | TEST-009, -015 | `cmderr` 4, nonexistent hart, busy `cmderr` 1, command timeout | C1-C11 | REQ-FUNC-013, -016, REQ-ERR-003 | harts | `hold`, `custom0` timeout values | WF-015 | pass, 11 checks |
-| TC09 (all) | TEST-022..024, -035 | Interrupts, injection, scan mode, gate close, lock, PSLVERR, CSR reads | C1-C22 | REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001 | APB driver, `u_chk_apb` | `i_ctrl_debug_en`, `i_dft_scan_mode` | WF-022, -023, -024 | pass, 22 checks |
+| TC09 (all) | TEST-022..024, -035 | Interrupts, injection, scan mode, gate close, lock, PSLVERR, CSR reads; with HARD = 1 the gate alarm (TEST-037) | C1-C22 (27 in CFG-ALT) | REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001 | APB driver, `u_chk_apb` | `i_ctrl_debug_en`, `i_dft_scan_mode`, `inj_gate` / `inj_lock` forces (CFG-ALT) | WF-022, -023, -024 | pass, 22 / 27 checks, 2026-12-15 |
 | TC10 (all) | TEST-016, -017, -030 | `ndmreset`, `havereset`, `resethaltreq`, `hartreset`, `dmactive` = 0 during a command | C1-C15 (14 with one hart) | REQ-FUNC-005..009, REQ-RESET-002 | reset model | `hold` | WF-016, -017, -030 | pass, 15 / 14 checks |
-| TC11 (all) | TEST-019, -020 | Debug memory bursts INCR/WRAP/FIXED, ignored ROM write, unmapped, data window | C1-C9 | REQ-IF-008..010 | `u_mgr` bursts, `u_chk_dmem` | `lock` stops the harts | WF-019, -020 | pass, 9 checks |
-| TC12 (`PARA_ABS_MEM_EN` = 1) | TEST-031 | Access Memory sizes, `aampostincrement`, `aamvirtual`, s0/s1 preservation | C1-C10 | REQ-FUNC-019 | harts, system memory | none | WF-031 | pass, 10 checks (CFG-ALT); SKIP elsewhere |
+| TC11 (all) | TEST-019, -020 | Debug memory bursts INCR/WRAP/FIXED, ignored ROM write, unmapped, data window, IMPEBREAK and pad word | C1-C11 | REQ-IF-008..010 | `u_mgr` bursts, `u_chk_dmem` | `lock` stops the harts | WF-019, -020 | pass, 11 checks, 2026-12-15 |
+| TC12 (`PARA_ABS_MEM_EN` = 1) | TEST-031 | Access Memory sizes, `aampostincrement`, `aamvirtual`, s0/s1 preservation | C1-C10 | REQ-FUNC-019 | harts, system memory | none | WF-031 | pass, 10 checks (CFG-ALT, CFG-RV32); SKIP elsewhere |
 | TC13 (`PARA_AUTH_EN` = 1) | TEST-021 | Challenge, failure, success, access before and after | C1-C8 | REQ-SEC-004..006 | authentication model | wrong key | WF-021 | pass, 8 checks (CFG-ALT); SKIP elsewhere |
 
 ---
@@ -655,21 +656,24 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 
 ### 10.1 Summary
 
-Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log` and Appendices B to E on 2026-12-14.
+Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` and Appendices B to F on 2026-12-15 (final RTL and final testbench).
 
 | Campaign | Date | Tests or rows | Pass | Fail | Not evidenced |
 |---|---|---|---|---|---|
-| Regression, synthesis branch (CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1) | 2026-12-14 | 52 | 52 | 0 | 0 (SKIP rows listed in section 9) |
-| Regression, metastability branch (CFG-BASE, CFG-ALT, seeds 1, 2, 3) | 2026-12-14 | 78 | 78 | 0 | 0 |
-| ALL runs with the assertion table (4 configurations) | 2026-12-14 | 4 | 4 | 0 | 0; checks 166 / 182 / 149 / 131; 94 assertions, 0 failures, 0 required assertions never exercised |
-| Negative runs (one RTL fault per testcase) | 2026-12-14 | 13 | 13 detected | 0 missed | 0 |
-| Waveform evidence (R-033) | 2026-12-14 | 31 | 12 match | 19 different (explained in Appendix E) | 0 |
+| Regression, synthesis branch (CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1) | 2026-12-15 | 52 | 52 | 0 | 0 (SKIP rows listed in section 9) |
+| Regression, metastability branch (CFG-BASE, CFG-ALT, seeds 1, 2, 3) | 2026-12-15 | 78 | 78 | 0 | 0 |
+| ALL runs with the assertion table (4 configurations) | 2026-12-15 | 4 | 4 | 0 | 0; checks 175 / 196 / 165 / 135; 94 assertions, 0 failures, 0 required assertions never exercised |
+| Negative runs (one RTL fault per testcase) | 2026-12-15 | 13 | 13 detected | 0 missed | 0 |
+| Line coverage (Appendix D) | 2026-12-15 | 1178 points | 1167 hit (99.07 %) | 11 not hit (unreachable `default`) | 0 |
+| Waveform evidence (R-033) | 2026-12-14 | 31 | 12 match | 19 different (explained in Appendix E) | 0; not regenerated after the 2026-12-15 test additions (the WF windows were not changed) |
+| System tests with two CVA6 harts (Appendix F) | 2026-12-15 | 3 | 3 | 0 | SYS03W (load watchpoint) fails, known CPU defect BUG-014 |
+| System negative runs (Appendix F) | 2026-12-15 | 6 | 6 detected | 0 missed | 0 |
 
 ### 10.2 Failing tests
 
 | Test | First failure line (`run.log:line`) | Checker | Triage status |
 |---|---|---|---|
-| None in the final runs | - | - | Failures seen during bring-up are BUG-001..BUG-010 of `bug_report.md` |
+| SYS03W (`system/`) | `system/runs/SYS03W/sim.log:8` | debugger check "hart 1 halts on the load trigger" | Known: CPU defect BUG-014; no other failure in the final runs. Failures seen during bring-up are BUG-001..BUG-013 and BUG-015 |
 
 ---
 
@@ -677,7 +681,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log` and Appendices B to E on 2
 
 | Kind | Status | Evidence |
 |---|---|---|
-| Code coverage | Measured: line coverage 97.8 % (1152 of 1178 points) merged over four configurations; no target set (R-047) | Appendix D, `sim/coverage_merged.info` |
+| Code coverage | Line coverage 99.07 % (1167 of 1178 points) merged over four configurations, target 99 % (designer, 2026-12-15) met; the 11 lines not hit are unreachable `default` branches (Appendix D); baseline 2026-12-14 was 97.8 % | Appendix D, `sim/coverage_merged.info` |
 | Functional coverage | Not implemented | no output exists |
 | Assertions | 94 bound and active (J22, D22, S22, A20, M8); every required assertion fired in every ALL run, lowest count 1 in CFG-BASE; the 22 SBA assertions are not required in CFG-MIN (21 have 0 hits there) | `sim/{cfg}_syn_ALL_s1/sim.log`, lines `ASSERT` |
 | Requirement coverage | Counted by hand from section 2.6: requirements with a passing check except those listed under section 2.6 | this document |
@@ -700,9 +704,9 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log` and Appendices B to E on 2
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | No OpenOCD or real CPU in the loop (TEST-034) | Interoperability with a real debugger and core is unproven |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; load and store watchpoints are blocked by CPU defect BUG-014 |
 | G2 | One clock ratio; no resets at random times during traffic (TEST-002 ratios, TEST-032) | Crossing defects that need other ratios or reset races can go undetected |
-| G3 | Hardened gate tested only with the open code (TEST-036, -037) | A fault in the duplicated gate or the alarm path can go undetected |
+| G3 | Hardened gate: the alarm path is exercised by forcing one gate register or the lock code for 3 cycles in TC09 (TEST-037); TEST-036 (glitch attack timing) is not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
 | G5 | No functional coverage | Rare orderings are not measured |
 | G6 | No formal verification | Corner cases of the FSMs are not proven |
@@ -717,11 +721,12 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log` and Appendices B to E on 2
 
 | Item | Risk, question or recommendation | Options | Owner |
 |---|---|---|---|
-| R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15, not yet committed | Commit the RTL to close them | Designer |
-| R2 | Line coverage baseline only; no target | Choose a target (for example 95 percent line) after reading section 11 | Designer |
+| R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15 and committed (c72275b) | Fill the Resolution rows of `bug_report.md` with the commit and run IDs to close them | Designer |
+| R2 | Line coverage 99.07 %, target 99 % met; branch, toggle and functional coverage not measured | Decide whether branch or toggle coverage is needed | Designer |
 | R3 | Gaps G2, G3 cover security and crossing requirements | Add TEST-032 and TEST-036/037 as TC14-TC16 | Verification |
 | R4 | RTL not under version control: results cannot name a commit | Commit the 030 RTL and testbench | Designer |
-| R5 | Interoperability (G1) | Run OpenOCD with a JTAG VPI against a Verilator model | Verification |
+| R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
+| R6 | Data watchpoints hang the CVA6 hart when the debugger writes the trigger (BUG-014, CPU repository) | Hand SYS03W to the VLSIT_RISCV_CPU owner; rerun SYS03W after the CPU fix | CPU designer |
 
 Recommendations are ordered by the risk they remove.
 
@@ -731,7 +736,7 @@ Recommendations are ordered by the risk they remove.
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.2 | Pending (Nguyen Quan, designer) | - | Pending | - |
+| as-built | 0.3 | Pending (Nguyen Quan, designer) | - | Pending | - |
 
 ---
 
@@ -754,7 +759,7 @@ python {vlsit-rtl-generator}/scripts/vlsit_sim_evidence.py check ../spec/VLSIT_R
 
 ## Appendix B - Regression runs
 
-Every run of the final regression of 2026-12-14 (`python scripts/run_sim.py regress --configs base,alt,rv32,min --meta base,alt --seeds 1,2,3 --jobs 4`). Each log path is relative to `verification/`.
+Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regress --configs base,alt,rv32,min --meta base,alt --seeds 1,2,3 --jobs 4`, final RTL and testbench). Each log path is relative to `verification/`. PASS (SKIP) = the testcase is not applicable to the configuration and reports so.
 
 | Config | Branch | Test | Seed | Result | Log |
 |---|---|---|---|---|---|
@@ -769,8 +774,8 @@ Every run of the final regression of 2026-12-14 (`python scripts/run_sim.py regr
 | base | syn | TC09 | 1 | PASS | sim/base_syn_TC09_s1/sim.log |
 | base | syn | TC10 | 1 | PASS | sim/base_syn_TC10_s1/sim.log |
 | base | syn | TC11 | 1 | PASS | sim/base_syn_TC11_s1/sim.log |
-| base | syn | TC12 | 1 | PASS | sim/base_syn_TC12_s1/sim.log |
-| base | syn | TC13 | 1 | PASS | sim/base_syn_TC13_s1/sim.log |
+| base | syn | TC12 | 1 | PASS (SKIP) | sim/base_syn_TC12_s1/sim.log |
+| base | syn | TC13 | 1 | PASS (SKIP) | sim/base_syn_TC13_s1/sim.log |
 | alt | syn | TC01 | 1 | PASS | sim/alt_syn_TC01_s1/sim.log |
 | alt | syn | TC02 | 1 | PASS | sim/alt_syn_TC02_s1/sim.log |
 | alt | syn | TC03 | 1 | PASS | sim/alt_syn_TC03_s1/sim.log |
@@ -790,108 +795,108 @@ Every run of the final regression of 2026-12-14 (`python scripts/run_sim.py regr
 | rv32 | syn | TC04 | 1 | PASS | sim/rv32_syn_TC04_s1/sim.log |
 | rv32 | syn | TC05 | 1 | PASS | sim/rv32_syn_TC05_s1/sim.log |
 | rv32 | syn | TC06 | 1 | PASS | sim/rv32_syn_TC06_s1/sim.log |
-| rv32 | syn | TC07 | 1 | PASS | sim/rv32_syn_TC07_s1/sim.log |
+| rv32 | syn | TC07 | 1 | PASS (SKIP) | sim/rv32_syn_TC07_s1/sim.log |
 | rv32 | syn | TC08 | 1 | PASS | sim/rv32_syn_TC08_s1/sim.log |
 | rv32 | syn | TC09 | 1 | PASS | sim/rv32_syn_TC09_s1/sim.log |
 | rv32 | syn | TC10 | 1 | PASS | sim/rv32_syn_TC10_s1/sim.log |
 | rv32 | syn | TC11 | 1 | PASS | sim/rv32_syn_TC11_s1/sim.log |
 | rv32 | syn | TC12 | 1 | PASS | sim/rv32_syn_TC12_s1/sim.log |
-| rv32 | syn | TC13 | 1 | PASS | sim/rv32_syn_TC13_s1/sim.log |
+| rv32 | syn | TC13 | 1 | PASS (SKIP) | sim/rv32_syn_TC13_s1/sim.log |
 | min | syn | TC01 | 1 | PASS | sim/min_syn_TC01_s1/sim.log |
 | min | syn | TC02 | 1 | PASS | sim/min_syn_TC02_s1/sim.log |
 | min | syn | TC03 | 1 | PASS | sim/min_syn_TC03_s1/sim.log |
 | min | syn | TC04 | 1 | PASS | sim/min_syn_TC04_s1/sim.log |
 | min | syn | TC05 | 1 | PASS | sim/min_syn_TC05_s1/sim.log |
-| min | syn | TC06 | 1 | PASS | sim/min_syn_TC06_s1/sim.log |
-| min | syn | TC07 | 1 | PASS | sim/min_syn_TC07_s1/sim.log |
+| min | syn | TC06 | 1 | PASS (SKIP) | sim/min_syn_TC06_s1/sim.log |
+| min | syn | TC07 | 1 | PASS (SKIP) | sim/min_syn_TC07_s1/sim.log |
 | min | syn | TC08 | 1 | PASS | sim/min_syn_TC08_s1/sim.log |
 | min | syn | TC09 | 1 | PASS | sim/min_syn_TC09_s1/sim.log |
 | min | syn | TC10 | 1 | PASS | sim/min_syn_TC10_s1/sim.log |
 | min | syn | TC11 | 1 | PASS | sim/min_syn_TC11_s1/sim.log |
-| min | syn | TC12 | 1 | PASS | sim/min_syn_TC12_s1/sim.log |
-| min | syn | TC13 | 1 | PASS | sim/min_syn_TC13_s1/sim.log |
+| min | syn | TC12 | 1 | PASS (SKIP) | sim/min_syn_TC12_s1/sim.log |
+| min | syn | TC13 | 1 | PASS (SKIP) | sim/min_syn_TC13_s1/sim.log |
 | base | meta | TC01 | 1 | PASS | sim/base_meta_TC01_s1/sim.log |
-| base | meta | TC02 | 1 | PASS | sim/base_meta_TC02_s1/sim.log |
-| base | meta | TC03 | 1 | PASS | sim/base_meta_TC03_s1/sim.log |
-| base | meta | TC04 | 1 | PASS | sim/base_meta_TC04_s1/sim.log |
-| base | meta | TC05 | 1 | PASS | sim/base_meta_TC05_s1/sim.log |
-| base | meta | TC06 | 1 | PASS | sim/base_meta_TC06_s1/sim.log |
-| base | meta | TC07 | 1 | PASS | sim/base_meta_TC07_s1/sim.log |
-| base | meta | TC08 | 1 | PASS | sim/base_meta_TC08_s1/sim.log |
-| base | meta | TC09 | 1 | PASS | sim/base_meta_TC09_s1/sim.log |
-| base | meta | TC10 | 1 | PASS | sim/base_meta_TC10_s1/sim.log |
-| base | meta | TC11 | 1 | PASS | sim/base_meta_TC11_s1/sim.log |
-| base | meta | TC12 | 1 | PASS | sim/base_meta_TC12_s1/sim.log |
-| base | meta | TC13 | 1 | PASS | sim/base_meta_TC13_s1/sim.log |
 | base | meta | TC01 | 2 | PASS | sim/base_meta_TC01_s2/sim.log |
-| base | meta | TC02 | 2 | PASS | sim/base_meta_TC02_s2/sim.log |
-| base | meta | TC03 | 2 | PASS | sim/base_meta_TC03_s2/sim.log |
-| base | meta | TC04 | 2 | PASS | sim/base_meta_TC04_s2/sim.log |
-| base | meta | TC05 | 2 | PASS | sim/base_meta_TC05_s2/sim.log |
-| base | meta | TC06 | 2 | PASS | sim/base_meta_TC06_s2/sim.log |
-| base | meta | TC07 | 2 | PASS | sim/base_meta_TC07_s2/sim.log |
-| base | meta | TC08 | 2 | PASS | sim/base_meta_TC08_s2/sim.log |
-| base | meta | TC09 | 2 | PASS | sim/base_meta_TC09_s2/sim.log |
-| base | meta | TC10 | 2 | PASS | sim/base_meta_TC10_s2/sim.log |
-| base | meta | TC11 | 2 | PASS | sim/base_meta_TC11_s2/sim.log |
-| base | meta | TC12 | 2 | PASS | sim/base_meta_TC12_s2/sim.log |
-| base | meta | TC13 | 2 | PASS | sim/base_meta_TC13_s2/sim.log |
 | base | meta | TC01 | 3 | PASS | sim/base_meta_TC01_s3/sim.log |
+| base | meta | TC02 | 1 | PASS | sim/base_meta_TC02_s1/sim.log |
+| base | meta | TC02 | 2 | PASS | sim/base_meta_TC02_s2/sim.log |
 | base | meta | TC02 | 3 | PASS | sim/base_meta_TC02_s3/sim.log |
+| base | meta | TC03 | 1 | PASS | sim/base_meta_TC03_s1/sim.log |
+| base | meta | TC03 | 2 | PASS | sim/base_meta_TC03_s2/sim.log |
 | base | meta | TC03 | 3 | PASS | sim/base_meta_TC03_s3/sim.log |
+| base | meta | TC04 | 1 | PASS | sim/base_meta_TC04_s1/sim.log |
+| base | meta | TC04 | 2 | PASS | sim/base_meta_TC04_s2/sim.log |
 | base | meta | TC04 | 3 | PASS | sim/base_meta_TC04_s3/sim.log |
+| base | meta | TC05 | 1 | PASS | sim/base_meta_TC05_s1/sim.log |
+| base | meta | TC05 | 2 | PASS | sim/base_meta_TC05_s2/sim.log |
 | base | meta | TC05 | 3 | PASS | sim/base_meta_TC05_s3/sim.log |
+| base | meta | TC06 | 1 | PASS | sim/base_meta_TC06_s1/sim.log |
+| base | meta | TC06 | 2 | PASS | sim/base_meta_TC06_s2/sim.log |
 | base | meta | TC06 | 3 | PASS | sim/base_meta_TC06_s3/sim.log |
+| base | meta | TC07 | 1 | PASS | sim/base_meta_TC07_s1/sim.log |
+| base | meta | TC07 | 2 | PASS | sim/base_meta_TC07_s2/sim.log |
 | base | meta | TC07 | 3 | PASS | sim/base_meta_TC07_s3/sim.log |
+| base | meta | TC08 | 1 | PASS | sim/base_meta_TC08_s1/sim.log |
+| base | meta | TC08 | 2 | PASS | sim/base_meta_TC08_s2/sim.log |
 | base | meta | TC08 | 3 | PASS | sim/base_meta_TC08_s3/sim.log |
+| base | meta | TC09 | 1 | PASS | sim/base_meta_TC09_s1/sim.log |
+| base | meta | TC09 | 2 | PASS | sim/base_meta_TC09_s2/sim.log |
 | base | meta | TC09 | 3 | PASS | sim/base_meta_TC09_s3/sim.log |
+| base | meta | TC10 | 1 | PASS | sim/base_meta_TC10_s1/sim.log |
+| base | meta | TC10 | 2 | PASS | sim/base_meta_TC10_s2/sim.log |
 | base | meta | TC10 | 3 | PASS | sim/base_meta_TC10_s3/sim.log |
+| base | meta | TC11 | 1 | PASS | sim/base_meta_TC11_s1/sim.log |
+| base | meta | TC11 | 2 | PASS | sim/base_meta_TC11_s2/sim.log |
 | base | meta | TC11 | 3 | PASS | sim/base_meta_TC11_s3/sim.log |
-| base | meta | TC12 | 3 | PASS | sim/base_meta_TC12_s3/sim.log |
-| base | meta | TC13 | 3 | PASS | sim/base_meta_TC13_s3/sim.log |
+| base | meta | TC12 | 1 | PASS (SKIP) | sim/base_meta_TC12_s1/sim.log |
+| base | meta | TC12 | 2 | PASS (SKIP) | sim/base_meta_TC12_s2/sim.log |
+| base | meta | TC12 | 3 | PASS (SKIP) | sim/base_meta_TC12_s3/sim.log |
+| base | meta | TC13 | 1 | PASS (SKIP) | sim/base_meta_TC13_s1/sim.log |
+| base | meta | TC13 | 2 | PASS (SKIP) | sim/base_meta_TC13_s2/sim.log |
+| base | meta | TC13 | 3 | PASS (SKIP) | sim/base_meta_TC13_s3/sim.log |
 | alt | meta | TC01 | 1 | PASS | sim/alt_meta_TC01_s1/sim.log |
-| alt | meta | TC02 | 1 | PASS | sim/alt_meta_TC02_s1/sim.log |
-| alt | meta | TC03 | 1 | PASS | sim/alt_meta_TC03_s1/sim.log |
-| alt | meta | TC04 | 1 | PASS | sim/alt_meta_TC04_s1/sim.log |
-| alt | meta | TC05 | 1 | PASS | sim/alt_meta_TC05_s1/sim.log |
-| alt | meta | TC06 | 1 | PASS | sim/alt_meta_TC06_s1/sim.log |
-| alt | meta | TC07 | 1 | PASS | sim/alt_meta_TC07_s1/sim.log |
-| alt | meta | TC08 | 1 | PASS | sim/alt_meta_TC08_s1/sim.log |
-| alt | meta | TC09 | 1 | PASS | sim/alt_meta_TC09_s1/sim.log |
-| alt | meta | TC10 | 1 | PASS | sim/alt_meta_TC10_s1/sim.log |
-| alt | meta | TC11 | 1 | PASS | sim/alt_meta_TC11_s1/sim.log |
-| alt | meta | TC12 | 1 | PASS | sim/alt_meta_TC12_s1/sim.log |
-| alt | meta | TC13 | 1 | PASS | sim/alt_meta_TC13_s1/sim.log |
 | alt | meta | TC01 | 2 | PASS | sim/alt_meta_TC01_s2/sim.log |
-| alt | meta | TC02 | 2 | PASS | sim/alt_meta_TC02_s2/sim.log |
-| alt | meta | TC03 | 2 | PASS | sim/alt_meta_TC03_s2/sim.log |
-| alt | meta | TC04 | 2 | PASS | sim/alt_meta_TC04_s2/sim.log |
-| alt | meta | TC05 | 2 | PASS | sim/alt_meta_TC05_s2/sim.log |
-| alt | meta | TC06 | 2 | PASS | sim/alt_meta_TC06_s2/sim.log |
-| alt | meta | TC07 | 2 | PASS | sim/alt_meta_TC07_s2/sim.log |
-| alt | meta | TC08 | 2 | PASS | sim/alt_meta_TC08_s2/sim.log |
-| alt | meta | TC09 | 2 | PASS | sim/alt_meta_TC09_s2/sim.log |
-| alt | meta | TC10 | 2 | PASS | sim/alt_meta_TC10_s2/sim.log |
-| alt | meta | TC11 | 2 | PASS | sim/alt_meta_TC11_s2/sim.log |
-| alt | meta | TC12 | 2 | PASS | sim/alt_meta_TC12_s2/sim.log |
-| alt | meta | TC13 | 2 | PASS | sim/alt_meta_TC13_s2/sim.log |
 | alt | meta | TC01 | 3 | PASS | sim/alt_meta_TC01_s3/sim.log |
+| alt | meta | TC02 | 1 | PASS | sim/alt_meta_TC02_s1/sim.log |
+| alt | meta | TC02 | 2 | PASS | sim/alt_meta_TC02_s2/sim.log |
 | alt | meta | TC02 | 3 | PASS | sim/alt_meta_TC02_s3/sim.log |
+| alt | meta | TC03 | 1 | PASS | sim/alt_meta_TC03_s1/sim.log |
+| alt | meta | TC03 | 2 | PASS | sim/alt_meta_TC03_s2/sim.log |
 | alt | meta | TC03 | 3 | PASS | sim/alt_meta_TC03_s3/sim.log |
+| alt | meta | TC04 | 1 | PASS | sim/alt_meta_TC04_s1/sim.log |
+| alt | meta | TC04 | 2 | PASS | sim/alt_meta_TC04_s2/sim.log |
 | alt | meta | TC04 | 3 | PASS | sim/alt_meta_TC04_s3/sim.log |
+| alt | meta | TC05 | 1 | PASS | sim/alt_meta_TC05_s1/sim.log |
+| alt | meta | TC05 | 2 | PASS | sim/alt_meta_TC05_s2/sim.log |
 | alt | meta | TC05 | 3 | PASS | sim/alt_meta_TC05_s3/sim.log |
+| alt | meta | TC06 | 1 | PASS | sim/alt_meta_TC06_s1/sim.log |
+| alt | meta | TC06 | 2 | PASS | sim/alt_meta_TC06_s2/sim.log |
 | alt | meta | TC06 | 3 | PASS | sim/alt_meta_TC06_s3/sim.log |
+| alt | meta | TC07 | 1 | PASS | sim/alt_meta_TC07_s1/sim.log |
+| alt | meta | TC07 | 2 | PASS | sim/alt_meta_TC07_s2/sim.log |
 | alt | meta | TC07 | 3 | PASS | sim/alt_meta_TC07_s3/sim.log |
+| alt | meta | TC08 | 1 | PASS | sim/alt_meta_TC08_s1/sim.log |
+| alt | meta | TC08 | 2 | PASS | sim/alt_meta_TC08_s2/sim.log |
 | alt | meta | TC08 | 3 | PASS | sim/alt_meta_TC08_s3/sim.log |
+| alt | meta | TC09 | 1 | PASS | sim/alt_meta_TC09_s1/sim.log |
+| alt | meta | TC09 | 2 | PASS | sim/alt_meta_TC09_s2/sim.log |
 | alt | meta | TC09 | 3 | PASS | sim/alt_meta_TC09_s3/sim.log |
+| alt | meta | TC10 | 1 | PASS | sim/alt_meta_TC10_s1/sim.log |
+| alt | meta | TC10 | 2 | PASS | sim/alt_meta_TC10_s2/sim.log |
 | alt | meta | TC10 | 3 | PASS | sim/alt_meta_TC10_s3/sim.log |
+| alt | meta | TC11 | 1 | PASS | sim/alt_meta_TC11_s1/sim.log |
+| alt | meta | TC11 | 2 | PASS | sim/alt_meta_TC11_s2/sim.log |
 | alt | meta | TC11 | 3 | PASS | sim/alt_meta_TC11_s3/sim.log |
+| alt | meta | TC12 | 1 | PASS | sim/alt_meta_TC12_s1/sim.log |
+| alt | meta | TC12 | 2 | PASS | sim/alt_meta_TC12_s2/sim.log |
 | alt | meta | TC12 | 3 | PASS | sim/alt_meta_TC12_s3/sim.log |
+| alt | meta | TC13 | 1 | PASS | sim/alt_meta_TC13_s1/sim.log |
+| alt | meta | TC13 | 2 | PASS | sim/alt_meta_TC13_s2/sim.log |
 | alt | meta | TC13 | 3 | PASS | sim/alt_meta_TC13_s3/sim.log |
 
 ## Appendix C - Negative runs (R-096)
 
-One deliberate RTL fault per testcase, built with `-DTB_FAULT=n` and run with `python scripts/run_sim.py faults --jobs 3` on 2026-12-14. A fault is DETECTED when the run fails; logs in `sim/{cfg}_syn_{TEST}_s1_f{n}/sim.log`.
+One deliberate RTL fault per testcase, built with `-DTB_FAULT=n` and run with `python scripts/run_sim.py faults --jobs 3` on 2026-12-15 (final testbench). A fault is DETECTED when the run fails; logs in `sim/{cfg}_syn_{TEST}_s1_f{n}/sim.log`.
 
 | Fault | Testcase | Result |
 |---|---|---|
@@ -925,11 +930,14 @@ One deliberate RTL fault per testcase, built with `-DTB_FAULT=n` and run with `p
 | 12 | `w_aam_inc` = 0 (replaces a forced command word that TC12 missed) |
 | 13 | `o_auth_wr_valid` |
 
-## Appendix D - Line coverage baseline
+## Appendix D - Line coverage
 
+Verilator 5.050 `--coverage-line`, merged on 2026-12-15 over the ALL runs of CFG-BASE, CFG-ALT, CFG-RV32 and CFG-MIN (seed 1, synthesis branch; `sim/{cfg}_syn_ALL_s1_cov/`) and the run `sim/base_syn_TC06_s1_cov/` of the final TC06 (the write-response timeout was added to TC06 after the ALL coverage runs; every other test is unchanged in those builds). Data: `sim/coverage_merged.dat`, `sim/coverage_merged.info`. Baseline 2026-12-14: 97.8 % (1152 of 1178). Target set by the designer on 2026-12-15: 99 % line (R-047).
 
-Verilator 5.050 `--coverage-line`, merged over the ALL runs of CFG-BASE, CFG-ALT, CFG-RV32 and CFG-MIN (seed 1, synthesis branch).
-Data: `sim/coverage_merged.dat`, `sim/coverage_merged.info`; runs `sim/{cfg}_syn_ALL_s1_cov/`. No target set yet (R-047).
+```powershell
+verilator_coverage --write sim/coverage_merged.dat sim/base_syn_ALL_s1_cov/coverage.dat sim/alt_syn_ALL_s1_cov/coverage.dat sim/rv32_syn_ALL_s1_cov/coverage.dat sim/min_syn_ALL_s1_cov/coverage.dat sim/base_syn_TC06_s1_cov/coverage.dat
+verilator_coverage --write-info sim/coverage_merged.info sim/coverage_merged.dat
+```
 
 | File | Line points | Hit | Coverage | Lines not hit |
 |---|---|---|---|---|
@@ -938,25 +946,33 @@ Data: `sim/coverage_merged.dat`, `sim/coverage_merged.info`; runs `sim/{cfg}_syn
 | `m_vlsit_ahs2_dst.sv` | 7 | 7 | 100.0 % | - |
 | `m_vlsit_ahs2_src.sv` | 8 | 8 | 100.0 % | - |
 | `m_vlsit_csr_rvdbg.sv` | 150 | 150 | 100.0 % | - |
-| `m_rvdbg_dm_ctrl.sv` | 542 | 537 | 99.1 % | 846, 905, 906, 1054, 1261 |
-| `m_rvdbg_dm_mem.sv` | 171 | 168 | 98.2 % | 264, 265, 445 |
-| `m_rvdbg_dtm.sv` | 148 | 138 | 93.2 % | 144, 145, 158, 159, 160, 161, 164, 165, 292, 293 |
-| `m_rvdbg_sba.sv` | 96 | 89 | 92.7 % | 183, 184, 195, 196, 204, 210, 211 |
-| `m_rvdbg_sec.sv` | 51 | 50 | 98.0 % | 214 |
-| **Total** | 1178 | 1152 | **97.8 %** | |
+| `m_rvdbg_dm_ctrl.sv` | 542 | 539 | 99.4 % | 846, 905, 906 |
+| `m_rvdbg_dm_mem.sv` | 171 | 169 | 98.8 % | 264, 265 |
+| `m_rvdbg_dtm.sv` | 148 | 144 | 97.3 % | 164, 165, 292, 293 |
+| `m_rvdbg_sba.sv` | 96 | 94 | 97.9 % | 210, 211 |
+| `m_rvdbg_sec.sv` | 51 | 51 | 100.0 % | - |
+| **Total** | 1178 | 1167 | **99.07 %** | |
 
-#### What the lines not hit are
+#### Lines added to the hit set on 2026-12-15
 
-| Lines | Code | Why not hit | Gap |
-|---|---|---|---|
-| `m_rvdbg_dtm.sv` 144-145, 158-161 | TAP states Pause-DR, Pause-IR and their exits | TC01 walks the TAP through every scan path except the pause states | TEST-001 asks for all TAP transitions: add pause walks to TC01 |
-| `m_rvdbg_dtm.sv` 164, 292; `m_rvdbg_sba.sv` 210; `m_rvdbg_dm_mem.sv` 264; `m_rvdbg_dm_ctrl.sv` 905 | `default` branches of complete `case` statements | Unreachable by design (safe-state recovery) | None (expected) |
-| `m_rvdbg_sba.sv` 183-184, 195-196, 204 | Timeout or abort while waiting for AWREADY/ARREADY, drain | The SBA subordinate model always accepts the address; timeout and abort are tested in the response phase only | Add an address-phase hang to the subordinate model |
-| `m_rvdbg_dm_ctrl.sv` 846 | Default of the AAM load-size selection | Unreachable for legal sizes (aamsize > 3 is rejected first) | None (expected) |
-| `m_rvdbg_dm_ctrl.sv` 1054 | `data1` address write-back of `aampostincrement` when XLEN = 32 | TC12 runs only in CFG-ALT (XLEN 64) | Run TC12 in a configuration with XLEN 32 and ABS_MEM |
-| `m_rvdbg_dm_ctrl.sv` 1261 | Upper `sbdata1` word of a 64-bit SBA read | TC06 makes a 64-bit SBA write but no 64-bit read | Add a 64-bit SBA read to TC06 |
-| `m_rvdbg_dm_mem.sv` 445 | Read of the last program-buffer pad word | No test reads the debug memory at that offset | Add the offset to TC11 |
-| `m_rvdbg_sec.sv` 214 | Gate alarm when the duplicated enable registers disagree | Needs a fault on one gate register (TEST-037) | G3 of `dv_spec.md` |
+| Lines | Code | Test added |
+|---|---|---|
+| `m_rvdbg_dtm.sv` 144-145, 158-161 | Pause-DR, Pause-IR and Exit2 | TC01 walks Pause-IR / Pause-DR / Exit2 and reads IDCODE in two 16-bit halves |
+| `m_rvdbg_sba.sv` 183-184, 195-196 | Timeout while ARREADY / AWREADY are held low, drain | TC06: `sba_addr_hold` = 300 cycles in region 0xC, read and write |
+| `m_rvdbg_sba.sv` 204 | Timeout while BVALID is held low (WR_RESP to DRAIN) | TC06: write to 0xD000_0010 with `sba_hang_cycles` = 300 and `custom1` = 60 |
+| `m_rvdbg_dm_ctrl.sv` 1054 | `aampostincrement` address write-back, XLEN 32 | CFG-RV32 now has `PARA_ABS_MEM_EN` = 1, TC12 runs there |
+| `m_rvdbg_dm_ctrl.sv` 1261 | Upper `sbdata1` word of a 64-bit SBA read | TC06: 64-bit SBA read at 0x8000_3000 |
+| `m_rvdbg_dm_mem.sv` 445 | Program-buffer pad word | TC11 reads 0x380 (IMPEBREAK only when PB = 16) and 0x340 + 4 x PB |
+| `m_rvdbg_sec.sv` 214 | Gate alarm on disagreeing duplicated gate or illegal lock code | TC09 (HARD = 1): `inj_gate` / `inj_lock` force the registers for 3 cycles (TEST-037) |
+
+#### The 11 lines not hit
+
+| Lines | Code | Why not hit |
+|---|---|---|
+| `m_rvdbg_dtm.sv` 164-165, 292-293; `m_rvdbg_sba.sv` 210-211; `m_rvdbg_dm_mem.sv` 264-265; `m_rvdbg_dm_ctrl.sv` 905-906 | `default` branches of complete `case` statements | Unreachable by design (safe-state recovery of an illegal state encoding); reachable only with a forced state |
+| `m_rvdbg_dm_ctrl.sv` 846 | Default of the AAM load-size selection | Unreachable for legal sizes: `aamsize` > 3 is rejected before this point |
+
+No line is excluded; the 11 lines are listed, not waived.
 
 ## Appendix E - Waveform comparison (R-033)
 
@@ -1150,4 +1166,46 @@ Line numbers refer to `../spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md`.
 - **What matches.** GO 1 cycle after the request, and GOING to EXEC in 2 cycles, which is how this figure is drawn.
 - **Which is right.** OP-012 (line 2587). The testbench checks the increment by reading `data2` ("post-increment by 4").
 - **Points at:** the testbench window and scenario. Arm the window on a read command and lengthen it.
+
+## Appendix F - System tests with the CVA6 cluster
+
+**Purpose.** TEST-005 and REQ-IF-010 ask for the debug module to work with the VLSIT CPU. Appendix F runs `m_rvdbg_top` with the real RV32 cluster of the VLSIT_RISCV_CPU repository: two CVA6 harts execute application code from DRAM while a debugger model drives only the JTAG pins, as OpenOCD does. The CPU repository is read, never written: its filelist `rtl/rv32_profile/filelist_rv32.f` (with the uncommitted Sdtrig trigger module of DEC-051, state of 2026-12-15), its port lists `verification/rv32_profile/tb/dut_ports_*.svh` and its instruction encoder `asm_rv32.py`.
+
+**Environment** (`system/tb/tb_rvdbg_sys.sv`).
+
+| Part | Function |
+|---|---|
+| `u_cpu` | `m_vlsit_riscv_cluster_axi_top`, 2 harts, region 2 = debug window 0x0-0xFFF on the MMIO port (HaltAddress 0x800, ExceptionAddress 0x808) |
+| `u_dm` | `m_rvdbg_top`: 2 harts, XLEN 32, program buffer 8, `ABS_MEM` 1, SBA off, AXI 32-bit address / 64-bit data, ID 6 bits; `i_clk_dm` = cluster clock (100 MHz), TCK 29.4 MHz asynchronous |
+| MMIO router | One transaction per direction; AR/AW below 0x1000 go to the DM debug memory port, the rest to the signature device; W follows the accepted AW |
+| Memory model | AXI4 subordinate on the memory port, 1 MiB at 0x8000_0000, ready on some cycles only |
+| Signature device | 32-bit stores to 0x1000_0000 + 0x100 x h compared with `exp_h{h}.hex`; 0x600D at +0x80 ends hart h |
+| Debugger model | JTAG server process (IR 0x10 `dtmcs`, 0x11 `dmi`, busy recovery), tasks `halt`, `resume`, `reg_rd`/`reg_wr` (Access Register), `mem_rd`/`mem_wr` (Access Memory), `fence_i` (program buffer, `postexec`), `step_over` (OpenOCD trigger step-over) |
+| Debug request | `o_ctrl_hart_debug_req` drives `i_hart_debug_req` directly (same clock) |
+
+**Tests** (`system/tb/tb_rvdbg_sys_tests.svh`; programs and symbols from `system/scripts/sys_run.py`).
+
+| Test | Debug functions | Application | Result 2026-12-15 |
+|---|---|---|---|
+| SYS01 | DM activation, `hartinfo`, halt one hart while the other runs, `dcsr`/`dpc`, GPR and memory read/write, `haltsum0`, resume both | Both harts count and poll a poke word | PASS: 46 debugger checks, 4 signatures; 7996 hart reads and 57 writes of the DM |
+| SYS02 | Software breakpoint (`dcsr.ebreakm`, `ebreak` patched by Access Memory, `fence.i` through the program buffer), halt cause 1, restore, two single steps (cause 4), register write, run to end | Hart 0 runs a 3-pass loop with the breakpoint; hart 1 adds 10..1 | PASS: 51 debugger checks, 4 signatures (`a2` = 0x103: the patched instruction ran once) |
+| SYS03 | Hart-array halt (`hasel`, `hawindow`), `tinfo`, two mcontrol6 execute triggers (`dmode` 1, action 1) with read-back, halt cause 2 before the instruction, step-over, selective resume, trigger removal | Hart 1 calls a function 4 times; hart 0 waits | PASS: 93 debugger checks, 3 signatures (`s5` = 4: no pass skipped or repeated) |
+| SYS03W | SYS03 with trigger 1 as a load watchpoint | same | FAIL, known: CPU defect BUG-014 (hart hangs on a load trigger written in Debug Mode) |
+
+**Negative runs (R-096).** `python scripts/sys_run.py faults` on 2026-12-15: fault 1 (`+FAULT=1`, the debug request never reaches the harts) and fault 2 (`+FAULT=2`, the RESUME bit of the FLAGS bytes read by the harts is cleared) on SYS01-SYS03: 6 of 6 DETECTED (`system/runs/faults_summary.md`). Fault 1 fails at the first halt check, fault 2 at the first resume acknowledgement.
+
+**Reproduction.**
+
+```powershell
+cd 030_RISCV_Debug/verification/system
+python scripts/sys_run.py build --jobs 4
+python scripts/sys_run.py run ALL
+python scripts/sys_run.py faults
+python scripts/sys_run.py run SYS03W
+python scripts/sys_run.py clean
+```
+
+`VLSIT_RV32_CPU` names the CPU checkout (default: `VLSIT_RISCV_CPU` beside `VLSIT_OPEN_IP_CORE`); `--wave` writes `wave.vcd` (about 30 kB per cycle, 1.3 GB for SYS01). Build 140-170 s, each test 2-4 s.
+
+**Limits.** The debugger sequences are written in SystemVerilog, not run by OpenOCD (G1). SBA, authentication, halt groups and `ndmreset` are not exercised with the CPU. No assertion is bound on the DM debug memory port in this environment; protocol checks of that port are in the level-3 environment. The draw.io diagram of this environment is not drawn yet.
 

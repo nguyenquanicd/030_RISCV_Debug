@@ -1,12 +1,6 @@
 SIM-BRANCH: synthesis
 CONFIG: CFG-BASE harts=4 xlen=64 progbuf=2 absmem=0 sba=1 auth=0 harden=0 groups=4 trig=2 aw=64 dw=64 split=0 dual=0
 TEST-START TC10 at 315000
-WF-MARK WF-016 begin 5857500
-WF-MARK WF-016 end 6007875
-WF-MARK WF-017 begin 23497500
-WF-MARK WF-017 end 23647875
-WF-MARK WF-030 begin 47613750
-WF-MARK WF-030 end 47664125
 TEST-END TC10 PASS checks=15 failures=0
 ASSERT J1 hits=3376 fails=0
 ASSERT J2 hits=13 fails=0
@@ -105,7 +99,7 @@ ASSERT M8 hits=31 fails=0
 SUMMARY test=TC10 checks=15 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:664: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 69us; walltime 0.575 s; speed 119.282 us/s
+- Verilator: $finish at 69us; walltime 0.224 s; speed 306.833 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

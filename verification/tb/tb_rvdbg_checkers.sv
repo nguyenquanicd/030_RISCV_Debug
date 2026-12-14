@@ -94,7 +94,8 @@ module tb_chk_jtag #(parameter logic [31:0] IDCODE = 32'h1) (
       if (st == SHIR || st == SHDR) begin
         if (st == SHIR) cap = {tdi, cap[31:1]};
         shift_n++;
-      end else begin
+      end else if (st == CDR || st == CIR) begin
+        // Only Capture starts a new shift: Exit1, Pause and Exit2 keep the register (REF-006).
         shift_n = 0;
       end
       if (st == UIR) ir_ref = cap[31:27];

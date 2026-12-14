@@ -22,29 +22,29 @@ RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_tck.gen_sim_msync seed=1 e
 SIM-BRANCH: metastable seed=1
 CONFIG: CFG-ALT harts=4 xlen=64 progbuf=4 absmem=1 sba=1 auth=1 harden=1 groups=4 trig=2 aw=64 dw=64 split=1 dual=1
 TEST-START TC01 at 315000
-TEST-END TC01 PASS checks=20 failures=0
-ASSERT J1 hits=2169 fails=0
+TEST-END TC01 PASS checks=21 failures=0
+ASSERT J1 hits=2229 fails=0
 ASSERT J2 hits=17 fails=0
-ASSERT J3 hits=1581 fails=0
-ASSERT J4 hits=102 fails=0
-ASSERT J5 hits=371 fails=0
-ASSERT J6 hits=2169 fails=0
-ASSERT J7 hits=1581 fails=0
-ASSERT J8 hits=11 fails=0
-ASSERT J9 hits=11 fails=0
-ASSERT J10 hits=11 fails=0
-ASSERT J11 hits=40 fails=0
+ASSERT J3 hits=1618 fails=0
+ASSERT J4 hits=108 fails=0
+ASSERT J5 hits=379 fails=0
+ASSERT J6 hits=2229 fails=0
+ASSERT J7 hits=1618 fails=0
+ASSERT J8 hits=12 fails=0
+ASSERT J9 hits=12 fails=0
+ASSERT J10 hits=12 fails=0
+ASSERT J11 hits=41 fails=0
 ASSERT J12 hits=15 fails=0
-ASSERT J13 hits=32 fails=0
+ASSERT J13 hits=64 fails=0
 ASSERT J14 hits=1 fails=0
 ASSERT J15 hits=32 fails=0
 ASSERT J16 hits=48 fails=0
 ASSERT J17 hits=24 fails=0
 ASSERT J18 hits=112 fails=0
 ASSERT J19 hits=30 fails=0
-ASSERT J20 hits=1581 fails=0
-ASSERT J21 hits=2172 fails=0
-ASSERT J22 hits=2172 fails=0
+ASSERT J20 hits=1618 fails=0
+ASSERT J21 hits=2232 fails=0
+ASSERT J22 hits=2232 fails=0
 ASSERT D1 hits=0 fails=0
 ASSERT D2 hits=0 fails=0
 ASSERT D3 hits=0 fails=0
@@ -58,7 +58,7 @@ ASSERT D10 hits=0 fails=0
 ASSERT D11 hits=0 fails=0
 ASSERT D12 hits=0 fails=0
 ASSERT D13 hits=0 fails=0
-ASSERT D14 hits=28069 fails=0
+ASSERT D14 hits=29044 fails=0
 ASSERT D15 hits=0 fails=0
 ASSERT D16 hits=0 fails=0
 ASSERT D17 hits=21 fails=0
@@ -105,7 +105,7 @@ ASSERT A13 hits=0 fails=0
 ASSERT A14 hits=0 fails=0
 ASSERT A15 hits=0 fails=0
 ASSERT A16 hits=0 fails=0
-ASSERT A17 hits=28067 fails=0
+ASSERT A17 hits=29042 fails=0
 ASSERT A18 hits=1 fails=0
 ASSERT A19 hits=0 fails=0
 ASSERT A20 hits=0 fails=0
@@ -113,14 +113,14 @@ ASSERT M1 hits=13 fails=0
 ASSERT M2 hits=13 fails=0
 ASSERT M3 hits=13 fails=0
 ASSERT M4 hits=13 fails=0
-ASSERT M5 hits=28056 fails=0
-ASSERT M6 hits=28056 fails=0
+ASSERT M5 hits=29031 fails=0
+ASSERT M6 hits=29031 fails=0
 ASSERT M7 hits=13 fails=0
 ASSERT M8 hits=13 fails=0
-SUMMARY test=TC01 checks=20 check_failures=0 assertions=94
+SUMMARY test=TC01 checks=21 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:664: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
@@ -137,9 +137,9 @@ AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_en[1].u_sync.gen_sim_msync win
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_en[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.u_sync_ndmrst.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=0 old_value_captures=0
-AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=5 old_value_captures=1
-AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=9 old_value_captures=3
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=11 old_value_captures=4
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=2 old_value_captures=1
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=0 old_value_captures=0
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 44us; walltime 0.179 s; speed 246.342 us/s
-- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB
+- Verilator: $finish at 45us; walltime 0.204 s; speed 221.564 us/s
+- Verilator: cpu 0.188 s on 1 threads; allocated 6 MB

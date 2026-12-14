@@ -1,129 +1,129 @@
 SIM-BRANCH: synthesis
 CONFIG: CFG-ALT harts=4 xlen=64 progbuf=4 absmem=1 sba=1 auth=1 harden=1 groups=4 trig=2 aw=64 dw=64 split=1 dual=1
 TEST-START TC01 at 315000
-TEST-END TC01 PASS checks=20 failures=0
-TEST-START TC02 at 44406000
+TEST-END TC01 PASS checks=21 failures=0
+TEST-START TC02 at 45624000
 TEST-END TC02 PASS checks=16 failures=0
-TEST-START TC03 at 100170000
+TEST-START TC03 at 101388000
 TEST-END TC03 PASS checks=13 failures=0
-TEST-START TC04 at 227979000
+TEST-START TC04 at 229197000
 TEST-END TC04 PASS checks=15 failures=0
-TEST-START TC05 at 309748000
+TEST-START TC05 at 310966000
 TEST-END TC05 PASS checks=11 failures=0
-TEST-START TC06 at 389263000
-TEST-END TC06 PASS checks=20 failures=0
-TEST-START TC07 at 529312000
+TEST-START TC06 at 390481000
+TEST-END TC06 PASS checks=24 failures=0
+TEST-START TC07 at 560189000
 TEST-END TC07 PASS checks=13 failures=0
-TEST-START TC08 at 611020000
+TEST-START TC08 at 641896000
 TEST-END TC08 PASS checks=11 failures=0
-TEST-START TC09 at 703933000
-TEST-END TC09 PASS checks=22 failures=0
-TEST-START TC10 at 734058000
+TEST-START TC09 at 734809000
+TEST-END TC09 PASS checks=27 failures=0
+TEST-START TC10 at 765300000
 TEST-END TC10 PASS checks=15 failures=0
-TEST-START TC11 at 804905000
-TEST-END TC11 PASS checks=9 failures=0
-TEST-START TC12 at 814345000
+TEST-START TC11 at 836147000
+TEST-END TC11 PASS checks=11 failures=0
+TEST-START TC12 at 845586000
 TEST-END TC12 PASS checks=10 failures=0
-TEST-START TC13 at 876381000
+TEST-START TC13 at 907623000
 TEST-END TC13 PASS checks=8 failures=0
-ASSERT J1 hits=44334 fails=0
-ASSERT J2 hits=173 fails=0
-ASSERT J3 hits=33047 fails=0
-ASSERT J4 hits=1658 fails=0
-ASSERT J5 hits=7946 fails=0
-ASSERT J6 hits=44334 fails=0
-ASSERT J7 hits=33047 fails=0
-ASSERT J8 hits=23 fails=0
-ASSERT J9 hits=23 fails=0
-ASSERT J10 hits=23 fails=0
-ASSERT J11 hits=806 fails=0
-ASSERT J12 hits=159 fails=0
-ASSERT J13 hits=32 fails=0
+ASSERT J1 hits=45870 fails=0
+ASSERT J2 hits=186 fails=0
+ASSERT J3 hits=34150 fails=0
+ASSERT J4 hits=1716 fails=0
+ASSERT J5 hits=8260 fails=0
+ASSERT J6 hits=45870 fails=0
+ASSERT J7 hits=34150 fails=0
+ASSERT J8 hits=24 fails=0
+ASSERT J9 hits=24 fails=0
+ASSERT J10 hits=24 fails=0
+ASSERT J11 hits=833 fails=0
+ASSERT J12 hits=171 fails=0
+ASSERT J13 hits=64 fails=0
 ASSERT J14 hits=1 fails=0
 ASSERT J15 hits=32 fails=0
 ASSERT J16 hits=48 fails=0
 ASSERT J17 hits=24 fails=0
 ASSERT J18 hits=112 fails=0
-ASSERT J19 hits=796 fails=0
-ASSERT J20 hits=33047 fails=0
-ASSERT J21 hits=44373 fails=0
-ASSERT J22 hits=44373 fails=0
-ASSERT D1 hits=104 fails=0
-ASSERT D2 hits=104 fails=0
-ASSERT D3 hits=15598 fails=0
-ASSERT D4 hits=15598 fails=0
-ASSERT D5 hits=212 fails=0
-ASSERT D6 hits=61728 fails=0
+ASSERT J19 hits=822 fails=0
+ASSERT J20 hits=34150 fails=0
+ASSERT J21 hits=45912 fails=0
+ASSERT J22 hits=45912 fails=0
+ASSERT D1 hits=109 fails=0
+ASSERT D2 hits=109 fails=0
+ASSERT D3 hits=15585 fails=0
+ASSERT D4 hits=15585 fails=0
+ASSERT D5 hits=217 fails=0
+ASSERT D6 hits=61714 fails=0
 ASSERT D7 hits=108 fails=0
-ASSERT D8 hits=46130 fails=0
-ASSERT D9 hits=46130 fails=0
-ASSERT D10 hits=61728 fails=0
-ASSERT D11 hits=212 fails=0
+ASSERT D8 hits=46129 fails=0
+ASSERT D9 hits=46129 fails=0
+ASSERT D10 hits=61714 fails=0
+ASSERT D11 hits=217 fails=0
 ASSERT D12 hits=108 fails=0
 ASSERT D13 hits=108 fails=0
-ASSERT D14 hits=713175 fails=0
+ASSERT D14 hits=738147 fails=0
 ASSERT D15 hits=108 fails=0
-ASSERT D16 hits=46119 fails=0
-ASSERT D17 hits=273 fails=0
-ASSERT D18 hits=61728 fails=0
+ASSERT D16 hits=46118 fails=0
+ASSERT D17 hits=294 fails=0
+ASSERT D18 hits=61714 fails=0
 ASSERT D19 hits=108 fails=0
-ASSERT D20 hits=46119 fails=0
+ASSERT D20 hits=46118 fails=0
 ASSERT D21 hits=108 fails=0
-ASSERT D22 hits=212 fails=0
-ASSERT S1 hits=6 fails=0
-ASSERT S2 hits=6 fails=0
-ASSERT S3 hits=12 fails=0
-ASSERT S4 hits=12 fails=0
-ASSERT S5 hits=9 fails=0
-ASSERT S6 hits=9 fails=0
-ASSERT S7 hits=12 fails=0
-ASSERT S8 hits=18 fails=0
-ASSERT S9 hits=18 fails=0
-ASSERT S10 hits=12 fails=0
-ASSERT S11 hits=18 fails=0
-ASSERT S12 hits=12 fails=0
-ASSERT S13 hits=18 fails=0
-ASSERT S14 hits=12 fails=0
-ASSERT S15 hits=18 fails=0
-ASSERT S16 hits=12 fails=0
-ASSERT S17 hits=9 fails=0
-ASSERT S18 hits=6 fails=0
-ASSERT S19 hits=6 fails=0
-ASSERT S20 hits=9 fails=0
-ASSERT S21 hits=18 fails=0
-ASSERT S22 hits=273 fails=0
-ASSERT A1 hits=48 fails=0
-ASSERT A2 hits=48 fails=0
-ASSERT A3 hits=25 fails=0
-ASSERT A4 hits=15 fails=0
-ASSERT A5 hits=48 fails=0
+ASSERT D22 hits=217 fails=0
+ASSERT S1 hits=307 fails=0
+ASSERT S2 hits=307 fails=0
+ASSERT S3 hits=314 fails=0
+ASSERT S4 hits=314 fails=0
+ASSERT S5 hits=311 fails=0
+ASSERT S6 hits=311 fails=0
+ASSERT S7 hits=314 fails=0
+ASSERT S8 hits=322 fails=0
+ASSERT S9 hits=321 fails=0
+ASSERT S10 hits=314 fails=0
+ASSERT S11 hits=322 fails=0
+ASSERT S12 hits=314 fails=0
+ASSERT S13 hits=322 fails=0
+ASSERT S14 hits=314 fails=0
+ASSERT S15 hits=321 fails=0
+ASSERT S16 hits=314 fails=0
+ASSERT S17 hits=11 fails=0
+ASSERT S18 hits=7 fails=0
+ASSERT S19 hits=7 fails=0
+ASSERT S20 hits=11 fails=0
+ASSERT S21 hits=322 fails=0
+ASSERT S22 hits=294 fails=0
+ASSERT A1 hits=50 fails=0
+ASSERT A2 hits=50 fails=0
+ASSERT A3 hits=26 fails=0
+ASSERT A4 hits=16 fails=0
+ASSERT A5 hits=50 fails=0
 ASSERT A6 hits=1 fails=0
 ASSERT A7 hits=1 fails=0
 ASSERT A8 hits=1 fails=0
 ASSERT A9 hits=1 fails=0
-ASSERT A10 hits=4 fails=0
+ASSERT A10 hits=5 fails=0
 ASSERT A11 hits=1 fails=0
 ASSERT A12 hits=2 fails=0
 ASSERT A13 hits=2 fails=0
 ASSERT A14 hits=1 fails=0
 ASSERT A15 hits=1 fails=0
 ASSERT A16 hits=1 fails=0
-ASSERT A17 hits=713102 fails=0
-ASSERT A18 hits=25 fails=0
-ASSERT A19 hits=25 fails=0
+ASSERT A17 hits=738071 fails=0
+ASSERT A18 hits=26 fails=0
+ASSERT A19 hits=26 fails=0
 ASSERT A20 hits=9 fails=0
-ASSERT M1 hits=396 fails=0
-ASSERT M2 hits=396 fails=0
-ASSERT M3 hits=396 fails=0
-ASSERT M4 hits=396 fails=0
-ASSERT M5 hits=712779 fails=0
-ASSERT M6 hits=712779 fails=0
-ASSERT M7 hits=396 fails=0
-ASSERT M8 hits=396 fails=0
-SUMMARY test=ALL checks=183 check_failures=0 assertions=94
+ASSERT M1 hits=409 fails=0
+ASSERT M2 hits=409 fails=0
+ASSERT M3 hits=409 fails=0
+ASSERT M4 hits=409 fails=0
+ASSERT M5 hits=737738 fails=0
+ASSERT M6 hits=737738 fails=0
+ASSERT M7 hits=409 fails=0
+ASSERT M8 hits=409 fails=0
+SUMMARY test=ALL checks=195 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:664: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 901us; walltime 3.399 s; speed 265.036 us/s
-- Verilator: cpu 3.344 s on 1 threads; allocated 9 MB
+- Verilator: $finish at 932us; walltime 3.456 s; speed 269.704 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

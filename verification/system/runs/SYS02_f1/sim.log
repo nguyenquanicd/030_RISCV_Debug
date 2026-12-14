@@ -1,0 +1,47 @@
+RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS02_f1 test=SYS02
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+CHECK h1 #0 PASS 00000037
+[6205000] hart 1 done
+[200005000] cycle 20000 phase=reset done=10 checks 4/0 dm rd/wr 0/0
+[236317000] CHECK FAIL: hart 0 halts on haltreq
+[251005000] CHECK FAIL: read register 0x07b1: cmderr 4
+[254677000] CHECK FAIL: hart 0 dpc 00000000 inside the wait loop
+[265693000] CHECK FAIL: read register 0x07b0: cmderr 4
+[284053000] CHECK FAIL: write register 0x07b0: cmderr 4
+[295069000] CHECK FAIL: read register 0x07b0: cmderr 4
+[313429000] CHECK FAIL: read memory 80000050: cmderr 4
+[317101000] CHECK FAIL: instruction at the breakpoint 00008000 = 00160613
+[335461000] CHECK FAIL: write memory 80000050: cmderr 4
+[350149000] CHECK FAIL: read memory 80000050: cmderr 4
+[372181000] CHECK FAIL: program buffer fence.i: cmderr 4
+[390541000] CHECK FAIL: write memory 80010200: cmderr 4
+[400005000] cycle 40000 phase=SYS02 run to breakpoint done=10 checks 6/12 dm rd/wr 0/0
+[581485000] CHECK FAIL: hart 0 acknowledges resumereq
+[600005000] cycle 60000 phase=SYS02 run to breakpoint done=10 checks 6/13 dm rd/wr 0/0
+[800005000] cycle 80000 phase=SYS02 run to breakpoint done=10 checks 6/13 dm rd/wr 0/0
+[1000005000] cycle 100000 phase=SYS02 run to breakpoint done=10 checks 6/13 dm rd/wr 0/0
+[1200005000] cycle 120000 phase=SYS02 run to breakpoint done=10 checks 6/13 dm rd/wr 0/0
+[1319557000] CHECK FAIL: hart 0 halts on the software breakpoint
+[1330573000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1334245000] CHECK FAIL: dcsr.cause = 1 (ebreak), got 0
+[1345261000] CHECK FAIL: read register 0x07b1: cmderr 4
+[1348933000] CHECK FAIL: dpc 00000001 = breakpoint address
+[1359949000] CHECK FAIL: read register 0x100c: cmderr 4
+[1363621000] CHECK FAIL: a2 = 0x100: the breakpoint instruction has not run
+[1381981000] CHECK FAIL: write memory 80000050: cmderr 4
+[1400005000] cycle 140000 phase=SYS02 run to breakpoint done=10 checks 6/21 dm rd/wr 0/0
+[1400341000] CHECK FAIL: program buffer fence.i: cmderr 4
+[1411357000] CHECK FAIL: read register 0x07b0: cmderr 4
+[1429717000] CHECK FAIL: write register 0x07b0: cmderr 4
+CHECK watchdog FAIL: done=10 after 150001 cycles
+CHECK h0 count FAIL got 0 values, expected 3
+CHECK FAIL: no hart access reached the DM (reads 0, writes 0)
+hart accesses to the DM: 0 reads, 0 writes
+signature checks passed: 1, failed: 1
+debugger checks passed: 6, failed: 26
+testbench errors: 0
+RESULT: FAIL cycles=150001
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
+- Verilator: $finish at 2ms; walltime 6.367 s; speed 235.607 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

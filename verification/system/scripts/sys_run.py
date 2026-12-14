@@ -1,0 +1,316 @@
+"""System test of the 030 RISC-V debug module with the VLSIT RV32 CVA6 cluster (2 harts).
+
+Usage:
+  python sys_run.py build [--jobs 4]
+  python sys_run.py run SYS01 [SYS02 SYS03 | ALL] [--timeout CYCLES] [--wave]
+  python sys_run.py faults         # negative runs: FAULT 1 and 2 on every test, each must fail
+  python sys_run.py clean          # remove the build tree, keep run logs
+Outputs: verification/system/build/ (model), verification/system/runs/<test>/ (program, sym.txt, sim.log,
+wave.vcd). The CPU repository (VLSIT_RV32_CPU, environment variable, default ../../VLSIT_RISCV_CPU next to
+VLSIT_OPEN_IP_CORE) is only read: its RTL filelist, testbench port lists and RV32 instruction encoder.
+"""
+from pathlib import Path
+import argparse
+import concurrent.futures
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True                     # never write __pycache__ into the CPU repository
+HERE = Path(__file__).resolve().parent
+SYS = HERE.parent                                  # verification/system
+VER = SYS.parent                                   # verification
+IP = VER.parent                                    # 030_RISCV_Debug
+RTL = IP / 'rtl'
+CELLS = IP.parent / '000_Common' / 'rtl_cells'
+CPU = Path(os.environ.get('VLSIT_RV32_CPU', str(IP.parents[1] / 'VLSIT_RISCV_CPU')))
+CPU_TB = CPU / 'verification/rv32_profile'
+TOOLS = Path(os.environ.get('VLSIT_TOOLS', 'C:/Users/PC/Tools'))
+VERILATOR = TOOLS / 'oss-cad-suite/bin/verilator_bin.exe'
+VROOT = TOOLS / 'oss-cad-suite/share/verilator'
+GXX = TOOLS / 'msys64/ucrt64/bin/g++.exe'
+BUILD = SYS / 'build'
+RUNS = SYS / 'runs'
+TESTS = ['SYS01', 'SYS02', 'SYS03']
+KNOWN_FAIL = ['SYS03W']                            # reproduces CPU defect BUG-014 (load trigger set in Debug Mode)
+WAVE = False                                       # --wave: write wave.vcd (large: about 30 kB per cycle)
+
+sys.path.insert(0, str(CPU_TB))
+from asm_rv32 import Prog, BASE, MMIO_BASE, u32   # noqa: E402  (RV32 encoder of the CPU testbench)
+
+DATA = BASE + 0x10000
+
+
+# ============================================================================ application programs
+def prologue(p):
+    """s10 = signature port of this hart; unexpected traps report mcause and stop the hart."""
+    p.csrr('t0', 'mhartid')
+    p.li('s10', MMIO_BASE)
+    p.slli('t1', 't0', 8)
+    p.add('s10', 's10', 't1')
+    p.la('t2', 'trap')
+    p.csrw('mtvec', 't2')
+    p.li('t1', 1)
+    p.beq('t0', 't1', 'main_h1')
+    p.j('main_h0')
+    p.align(4)
+    p.label('trap')
+    p.csrr('t5', 'mcause')
+    p.sw('t5', 's10', 0)
+    p.label('trap_spin')
+    p.j('trap_spin')
+
+
+def sys01(p):
+    cnt = [DATA + 0x100 * h for h in range(2)]
+    for h in range(2):
+        p.label(f'main_h{h}')
+        p.li('a0', cnt[h])
+        p.li('s2', 0)
+        p.li('s3', 0x1111 * (h + 1))
+        p.label(f'loop_h{h}')
+        p.addi('s2', 's2', 1)
+        p.sw('s2', 'a0', 0)
+        p.lw('t0', 'a0', 4)                       # POKE(h), written by the debugger
+        p.beqz('t0', f'loop_h{h}')
+        p.label(f'loop_end_h{h}')
+        p.check(h, 'poke', 't0', 0xC0DE_0000 + h)
+        p.check(h, 's3', 's3', 0x5EED_0000 + h)
+        p.done()
+    return [('loop_h0', p.addr('loop_h0')), ('loop_end_h0', p.addr('loop_end_h0')),
+            ('loop_h1', p.addr('loop_h1')), ('loop_end_h1', p.addr('loop_end_h1')),
+            ('CNT0', cnt[0]), ('CNT1', cnt[1])]
+
+
+def sys02(p):
+    go0 = DATA + 0x200
+    p.label('main_h0')
+    p.li('a0', go0)
+    p.label('wait_h0')
+    p.lw('t0', 'a0', 0)
+    p.beqz('t0', 'wait_h0')
+    p.label('wait_end_h0')
+    p.li('a2', 0x100)
+    p.li('s4', 3)
+    p.li('a5', 0)
+    p.label('iter_h0')
+    p.label('bp_h0')
+    p.addi('a2', 'a2', 1)                         # software breakpoint target
+    p.addi('a3', 'a2', 0x10)
+    p.addi('s4', 's4', -1)
+    p.bnez('s4', 'iter_h0')
+    p.check(0, 'a2', 'a2', 0x103)
+    p.check(0, 'a3', 'a3', 0x113)
+    p.check(0, 'a5', 'a5', 0xA5A5_0001)
+    p.done()
+    p.label('main_h1')
+    p.li('s2', 0)
+    p.li('t1', 10)
+    p.label('sum_h1')
+    p.add('s2', 's2', 't1')
+    p.addi('t1', 't1', -1)
+    p.bnez('t1', 'sum_h1')
+    p.check(1, 'sum', 's2', 55)
+    p.done()
+    return [('wait_h0', p.addr('wait_h0')), ('wait_end_h0', p.addr('wait_end_h0')),
+            ('bp_h0', p.addr('bp_h0')), ('bp_word', None), ('GO0', go0)]
+
+
+def sys03(p):
+    watch, go1, go0 = DATA + 0x300, DATA + 0x340, DATA + 0x380
+    p.label('main_h0')
+    p.li('a0', go0)
+    p.li('s2', 0)
+    p.label('loop_h0')
+    p.addi('s2', 's2', 1)
+    p.lw('t0', 'a0', 0)
+    p.beqz('t0', 'loop_h0')
+    p.check(0, 'go', 't0', 1)
+    p.done()
+    p.label('main_h1')
+    p.li('a1', watch)
+    p.li('t0', 0x5A5A)
+    p.sw('t0', 'a1', 0)
+    if os.environ.get('SYS_APP_TRIG'):            # experiment: M-mode code sets load trigger 1 (as CPU TC-13)
+        p.li('t0', 1)
+        p.csrw('tselect', 't0')
+        p.csrw('tdata2', 'a1')
+        p.li('t2', int(os.environ['SYS_APP_TRIG'], 16))
+        p.csrw('tdata1', 't2')
+    p.li('a0', go1)
+    p.label('wait_h1')
+    p.lw('t0', 'a0', 0)
+    p.beqz('t0', 'wait_h1')
+    p.li('s5', 0)
+    p.li('s6', 4)
+    p.li('a4', 0)
+    p.label('pass_h1')
+    p.j('fn_h1', rd='ra')
+    if os.environ.get('SYS_LD_NOP'):              # experiment: the load is not the jalr target
+        p.nop()
+    p.label('ld_h1')
+    p.lw('a4', 'a1', 0)                           # load watchpoint target
+    p.addi('s6', 's6', -1)
+    p.bnez('s6', 'pass_h1')
+    p.check(1, 'calls', 's5', 4)
+    p.check(1, 'a4', 'a4', 0x5A5A)
+    p.done()
+    p.label('fn_h1')
+    p.addi('s5', 's5', 1)                         # execute trigger target
+    p.jalr('zero', 'ra', 0)
+    return [('fn_h1', p.addr('fn_h1')), ('ld_h1', p.addr('ld_h1')), ('WATCH', watch), ('GO1', go1), ('GO0', go0)]
+
+
+PROGRAMS = {'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03}
+
+
+def write_case(test, run_dir):
+    p = Prog()
+    prologue(p)
+    syms = PROGRAMS[test](p)
+    img = p.image64(131072)                       # resolves the labels
+    for i, (name, val) in enumerate(syms):
+        if name == 'bp_word':                     # instruction word at bp_h0
+            off = p.labels['bp_h0']
+            syms[i] = (name, p.hw[off // 2] | (p.hw[off // 2 + 1] << 16))
+    last = max(i for i, v in enumerate(img) if v) + 1
+    (run_dir / 'program.hex').write_text('\n'.join('%016x' % v for v in img[:last]) + '\n')
+    meta = [0] * 8
+    for h in range(2):
+        vals = [u32(v) for _, v in p.expect.get(h, [])]
+        meta[h] = len(vals)
+        (run_dir / f'exp_h{h}.hex').write_text('\n'.join('%08x' % v for v in vals) + '\n')
+    (run_dir / 'meta.hex').write_text('\n'.join('%08x' % v for v in meta) + '\n')
+    (run_dir / 'sym.hex').write_text(''.join('%08x\n' % u32(v) for _, v in syms))
+    (run_dir / 'sym.txt').write_text(''.join(f'{i:2d} {n:12s} {u32(v):08x}\n' for i, (n, v) in enumerate(syms)))
+    names = [f'h{h}#{i} {n} {u32(v):08x}' for h in range(2) for i, (n, v) in enumerate(p.expect.get(h, []))]
+    (run_dir / 'checks.txt').write_text('\n'.join(names) + '\n')
+    (run_dir / 'listing.txt').write_text('\n'.join(p.listing) + '\n')
+
+
+# ============================================================================ build and run
+def dm_files():
+    files = []
+    for line in (RTL / 'filelist.f').read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith('//'):
+            files.append((RTL / line).resolve())
+    have = {f.name for f in files}
+    return [c for c in sorted(CELLS.glob('VLSIT_CELL_*.sv')) if c.name not in have] + files
+
+
+def build(jobs):
+    if BUILD.exists():
+        shutil.rmtree(BUILD)
+    mdir = BUILD / 'obj'
+    mdir.mkdir(parents=True)
+    env = os.environ.copy()
+    env['VERILATOR_ROOT'] = str(VROOT)
+    inc = [CPU / p for p in (
+        'rtl/common/third_party/axi_llc_locked/common_cells/include', 'rtl/common/third_party/axi_llc_locked/axi/include',
+        'rtl/common/third_party/apb/include', 'rtl/common/third_party/register_interface/include',
+        'rtl/common/third_party/tech_cells_generic/include', 'rtl/common/third_party/axi_llc/include')]
+    cmd = [str(VERILATOR), '--cc', '--exe', '--main', '--timing', '--assert', '--trace', '--trace-depth', '2',
+           '--timescale', '1ns/1ps', '--top-module', 'tb_rvdbg_sys', '-Wno-fatal', '-Wno-lint', '-Wno-style',
+           '-Wno-TIMESCALEMOD', '-Wno-MULTIDRIVEN', '--output-split', '10000', '--Mdir', str(mdir),
+           '-DVLSIT_SYNTHESIS', str(CPU / 'rtl/rv32_profile/lint/rv32_upstream_waivers.vlt')]
+    cmd += [f'+incdir+{p.as_posix()}' for p in inc + [CPU_TB / 'tb', SYS / 'tb']]
+    cmd += ['-f', str(CPU / 'rtl/rv32_profile/filelist_rv32.f')] + [str(f) for f in dm_files()]
+    cmd += [str(SYS / 'tb/tb_rvdbg_sys.sv')]
+    t0 = time.monotonic()
+    log = BUILD / 'verilate.log'
+    with log.open('w') as f:
+        res = subprocess.run(cmd, cwd=BUILD, env=env, stdout=f, stderr=subprocess.STDOUT)
+    print(f'verilate rc={res.returncode} ({time.monotonic() - t0:.0f}s) {log}', flush=True)
+    if res.returncode:
+        print(log.read_text(errors='replace')[-5000:])
+        return 1
+    rt = VROOT / 'include'
+    srcs = sorted(mdir.glob('*.cpp')) + [rt / x for x in ('verilated.cpp', 'verilated_timing.cpp', 'verilated_threads.cpp',
+                                                          'verilated_dpi.cpp', 'verilated_vcd_c.cpp')]
+
+    def cc(s):
+        o = mdir / (s.stem + '.o')
+        c = [str(GXX), '-std=gnu++20', '-fcoroutines', '-O1', '-DVL_TIME_CONTEXT', '-DVM_TIMING=1', '-DVM_TRACE=1',
+             '-DVM_TRACE_VCD=1', '-DVM_SC=0', '-DVM_COVERAGE=0', '-DVM_VPI=0', '-Wno-attributes', f'-I{mdir}', f'-I{rt}',
+             f'-I{rt / "vltstd"}', '-c', str(s), '-o', str(o)]
+        r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True)
+        if r.returncode:
+            raise RuntimeError(f'{s}: {r.stdout[-3000:]}')
+        return o
+    objs = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        for fut in concurrent.futures.as_completed([pool.submit(cc, s) for s in srcs]):
+            objs.append(fut.result())
+    rsp = mdir / 'link.rsp'
+    rsp.write_text(''.join(o.as_posix() + '\n' for o in objs))
+    exe = BUILD / 'Vtb_rvdbg_sys.exe'
+    r = subprocess.run([str(GXX), f'@{rsp.as_posix()}', '-pthread', '-latomic', '-o', str(exe)],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode:
+        print(r.stdout[-4000:])
+        return 1
+    print(f'built {exe} in {time.monotonic() - t0:.0f}s', flush=True)
+    return 0
+
+
+def run(test, timeout):
+    run_dir = RUNS / (test + os.environ.get('SYS_TAG', ''))
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    run_dir.mkdir(parents=True)
+    write_case(test, run_dir)
+    exe = BUILD / 'Vtb_rvdbg_sys.exe'
+    env = os.environ.copy()
+    env['PATH'] = str(GXX.parent) + os.pathsep + env.get('PATH', '')
+    t0 = time.monotonic()
+    with (run_dir / 'sim.log').open('w') as f:
+        subprocess.run([str(exe), f"+RUN={run_dir.as_posix()}", f"+TEST={test}", f"+TIMEOUT={timeout}"] + (["+WAVE"] if WAVE else []) + os.environ.get("SYS_PLUSARGS", "").split(),
+                       cwd=run_dir, env=env, stdout=f, stderr=subprocess.STDOUT)
+    text = (run_dir / 'sim.log').read_text(errors='replace')
+    res = [l for l in text.splitlines() if l.startswith('RESULT')]
+    print(f'{test}: {res[-1] if res else "RESULT: none (crash)"} ({time.monotonic() - t0:.0f}s)', flush=True)
+    return bool(res) and 'PASS' in res[-1]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd')
+    ap.add_argument('tests', nargs='*')
+    ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--timeout', type=int, default=400_000)
+    ap.add_argument('--wave', action='store_true')
+    a = ap.parse_args()
+    global WAVE
+    WAVE = a.wave
+    if a.cmd == 'build':
+        return build(a.jobs)
+    if a.cmd == 'run':
+        tests = TESTS if not a.tests or a.tests == ['ALL'] else a.tests
+        ok = [run(t, a.timeout) for t in tests]
+        print(f'PASS {sum(ok)} / {len(ok)}')
+        return 0 if all(ok) else 1
+    if a.cmd == 'faults':                         # R-096: every fault must make every test fail
+        rows = []
+        for f in (1, 2):
+            for t in TESTS:
+                os.environ['SYS_TAG'] = f'_f{f}'
+                os.environ['SYS_PLUSARGS'] = f'+FAULT={f}'
+                rows.append((f, t, 'DETECTED' if not run(t, 150_000) else 'MISSED'))
+        os.environ.pop('SYS_TAG'); os.environ.pop('SYS_PLUSARGS')
+        table = '| Fault | Test | Result |\n|---|---|---|\n' + ''.join(f'| {f} | {t} | {r} |\n' for f, t, r in rows)
+        (RUNS / 'faults_summary.md').write_text(table)
+        print(table)
+        return 0 if all(r == 'DETECTED' for *_, r in rows) else 1
+    if a.cmd == 'clean':
+        shutil.rmtree(BUILD, ignore_errors=True)
+        for v in RUNS.glob('*/wave.vcd'):
+            v.unlink()
+        return 0
+    ap.error('unknown command')
+
+
+if __name__ == '__main__':
+    sys.exit(main())

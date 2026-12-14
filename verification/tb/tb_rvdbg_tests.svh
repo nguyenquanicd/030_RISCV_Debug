@@ -51,6 +51,23 @@
     chk(c[1:0] == 2'b01, "IR capture pattern 01");
     dr_scan(64'h5A, 8, o);
     chk(o[7:0] == 8'hB4, "BYPASS delays TDI by one bit and captures 0");
+    // IR and DR scans through Pause-IR / Pause-DR and Exit2 (TEST-001, all TAP transitions).
+    begin
+      logic b;
+      jstep(1, 1, b); jstep(1, 1, b); jstep(0, 1, b); jstep(0, 1, b);       // Shift-IR
+      jstep(0, 1, b); jstep(0, 0, b); jstep(0, 0, b); jstep(1, 0, b);       // IR[3:0], Exit1-IR
+      jstep(0, 0, b); jstep(0, 0, b); jstep(1, 0, b); jstep(0, 0, b);       // Pause, Exit2, Shift
+      jstep(1, 0, b);                                                       // IR[4], Exit1-IR
+      jstep(0, 0, b); jstep(1, 0, b); jstep(1, 0, b); jstep(0, 0, b);       // Pause, Exit2, Update, RTI
+      cur_ir = 5'h01;
+      o = 0;
+      jstep(1, 0, b); jstep(0, 0, b); jstep(0, 0, b);                       // Shift-DR
+      for (int i = 0; i < 16; i++) begin jstep(i == 15, 0, b); o[i] = b; end
+      jstep(0, 0, b); jstep(0, 0, b); jstep(1, 0, b); jstep(0, 0, b);       // Pause, Exit2, Shift
+      for (int i = 16; i < 32; i++) begin jstep(i == 31, 0, b); o[i] = b; end
+      jstep(0, 0, b); jstep(1, 0, b); jstep(1, 0, b); jstep(0, 0, b);       // Pause, Exit2, Update, RTI
+      chk(o[31:0] == IDCODE, "IR and DR scans through Pause-IR and Pause-DR keep the IDCODE");
+    end
     dtmcs_wr(32'd0, cs);
     chk(cs[3:0] == 4'd1 && cs[9:4] == 6'd7 && cs[14:12] == 3'd2 && cs[11:10] == 2'd0,
         "dtmcs version 1, abits 7, idle 2, dmistat 0");
@@ -370,6 +387,13 @@
       dmi_wr(A_SBD0, 32'h4433_2211);
       repeat (20) @(posedge clk_dm);
       chk(smem_rd(64'h8000_3000, 8) == 64'h8877_6655_4433_2211, "64-bit SBA write");
+      dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd3, 17'd0});
+      dmi_wr(A_SBA0, 32'h8000_3000);
+      repeat (20) @(posedge clk_dm);
+      dmi_rd(A_SBD1, v);
+      chk(v == 32'h8877_6655, "64-bit SBA read: sbdata1 holds the upper word");
+      dmi_rd(A_SBD0, v);
+      chk(v == 32'h4433_2211, "64-bit SBA read: sbdata0 holds the lower word");
     end
     // Alignment error.
     dmi_wr(A_SBCS, {12'd0, 3'd2, 17'd0});
@@ -413,6 +437,32 @@
     dmi_wr(A_SBCS, {9'd0, 1'b1, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
     dmi_rd(A_SBCS, cs);
     chk(cs[22] == 1'b0 && cs[14:12] == 3'd0, "sbbusyerror and sberror cleared");
+    // Timeout while the subordinate holds ARREADY / AWREADY low (region 0xC); the drain ends at
+    // the late response (REQ-ERR-004, FSM sba RD_ADDR / WR_REQ to DRAIN).
+    sba_addr_hold = 300;
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0});
+    dmi_wr(A_SBA0, 32'hC000_0000);
+    repeat (450) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd1 && cs[21] == 1'b0, "read address-phase timeout: sberror 1, drain finished");
+    dmi_wr(A_SBCS, {9'd0, 1'b1, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
+    dmi_wr(A_SBCS, {12'd0, 3'd2, 17'd0});
+    dmi_wr(A_SBA0, 32'hC000_0010);
+    dmi_wr(A_SBD0, 32'h5A5A_5A5A);
+    repeat (450) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd1 && cs[21] == 1'b0, "write address-phase timeout: sberror 1, drain finished");
+    dmi_wr(A_SBCS, {9'd0, 1'b1, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
+    // Timeout while the subordinate holds BVALID low (region 0xD); FSM sba WR_RESP to DRAIN.
+    sba_hang_cycles = 300;
+    dmi_wr(A_SBCS, {12'd0, 3'd2, 17'd0});
+    dmi_wr(A_SBA0, 32'hD000_0010);
+    dmi_wr(A_SBD0, 32'hA5A5_A5A5);
+    repeat (450) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd1 && cs[21] == 1'b0, "write response timeout: sberror 1, drain finished");
+    dmi_wr(A_SBCS, {9'd0, 1'b1, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
+    sba_addr_hold = 0;
     sba_hang_cycles = 400;
     dmi_wr(A_CUST1, 32'hFFFF_FFFF);
   endtask
@@ -508,7 +558,7 @@
 
   // =============================================================================================
   // TC09 Debug gate, software lock, CSR status, interrupts, APB errors
-  // Spec   : REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001, 11.3, 11.4, 6.4, WF-022..024 (REQ-SEC-007 only with the open code, see dv_spec G3)
+  // Spec   : REQ-SEC-001..003, REQ-SEC-008, REQ-REG-001..004, REQ-DFT-001, 11.3, 11.4, 6.4, WF-022..024
   // =============================================================================================
   task automatic tc09();
     logic [31:0] v; logic e; logic [31:0] r;
@@ -582,6 +632,21 @@
     apb_rd(16'h14, v);
     chk(v == 32'h3, "rvdbg_irq_en reads back conn and disc");
     apb_rd(16'hC, v); apb_rd(16'h18, v); apb_rd(16'h1C, v);
+    // Hardened gate faults (TEST-037, REQ-SEC-008): equal gate registers, then an illegal lock code.
+    if (HARD == 1) begin
+      chk(sec_alarm == 1'b0, "no alarm before the injection");
+      inj_gate = 1'b1; repeat (6) @(posedge clk_dm); inj_gate = 1'b0;
+      repeat (4) @(posedge clk_dm);
+      apb_rd(16'h4, v);
+      chk(sec_alarm == 1'b1 && v[6] == 1'b1, "equal gate registers raise o_sec_alarm and gate_alarm");
+      repeat (20) @(posedge clk_dm);
+      chk(sec_alarm == 1'b1, "the alarm is sticky after the fault is gone");
+      reset_all();
+      chk(sec_alarm == 1'b0, "RST-DM clears the alarm");
+      inj_lock = 1'b1; repeat (6) @(posedge clk_dm); inj_lock = 1'b0;
+      repeat (4) @(posedge clk_dm);
+      chk(sec_alarm == 1'b1, "an illegal lock code raises o_sec_alarm");
+    end
   endtask
 
   // =============================================================================================
@@ -676,6 +741,13 @@
     u_mgr.burst_wr(64'h3C0, 0, 3'd2, 2'b01, b, s, r);
     u_mgr.burst_rd(64'h500, 0, 3'd2, 2'b01, b, r, nb);
     chk(b[0] == 0, "unmapped offset reads 0");
+    u_mgr.burst_rd(64'h380, 0, 3'd2, 2'b01, b, r, nb);
+    // IMPEBREAK sits at 0x340 + 4 * PROGBUF_SIZE (section 9): 0x380 holds it only with 16 words,
+    // otherwise 0x380 is an unused offset that reads 0.
+    chk(b[0][31:0] == ((PB == 16) ? 32'h0010_0073 : 32'h0), "offset 0x380 after the program buffer (section 9)");
+    u_mgr.burst_rd(64'h340 + 4 * PB, 0, 3'd2, 2'b01, b, r, nb);
+    w[0] = (DW == 64 && ((64'h340 + 4 * PB) & 4)) ? b[0][63:32] : b[0][31:0];
+    chk(w[0] == 32'h0010_0073, "IMPEBREAK directly after the last program buffer word (DEC-018)");
     mgr_lock = 0;
     dmi_rd(A_DATA0, v);
     chk(v == 32'hC0FF_EE00, "a hart write to 0x3C0 updates data0");

@@ -1,98 +1,98 @@
 SIM-BRANCH: synthesis
 CONFIG: CFG-BASE harts=4 xlen=64 progbuf=2 absmem=0 sba=1 auth=0 harden=0 groups=4 trig=2 aw=64 dw=64 split=0 dual=0
 TEST-START TC01 at 315000
-TEST-END TC01 PASS checks=20 failures=0
-TEST-START TC02 at 42173000
+TEST-END TC01 PASS checks=21 failures=0
+TEST-START TC02 at 43391000
 TEST-END TC02 PASS checks=16 failures=0
-TEST-START TC03 at 95704000
+TEST-START TC03 at 96922000
 TEST-END TC03 PASS checks=13 failures=0
-TEST-START TC04 at 221280000
+TEST-START TC04 at 222498000
 TEST-END TC04 PASS checks=15 failures=0
-TEST-START TC05 at 300816000
+TEST-START TC05 at 302034000
 TEST-END TC05 PASS checks=11 failures=0
-TEST-START TC06 at 378098000
-TEST-END TC06 PASS checks=20 failures=0
-TEST-START TC07 at 515914000
+TEST-START TC06 at 379316000
+TEST-END TC06 PASS checks=25 failures=0
+TEST-START TC07 at 558321000
 TEST-END TC07 PASS checks=13 failures=0
-TEST-START TC08 at 595389000
+TEST-START TC08 at 637796000
 TEST-END TC08 PASS checks=11 failures=0
-TEST-START TC09 at 686069000
+TEST-START TC09 at 728476000
 TEST-END TC09 PASS checks=22 failures=0
-TEST-START TC10 at 713961000
+TEST-START TC10 at 756368000
 TEST-END TC10 PASS checks=15 failures=0
-TEST-START TC11 at 782575000
-TEST-END TC11 PASS checks=9 failures=0
-TEST-START TC12 at 789782000
+TEST-START TC11 at 824982000
+TEST-END TC11 PASS checks=11 failures=0
+TEST-START TC12 at 832188000
 SKIP TC12: PARA_ABS_MEM_EN = 0
 TEST-END TC12 PASS checks=1 failures=0
-TEST-START TC13 at 790106000
+TEST-START TC13 at 832513000
 SKIP TC13: PARA_AUTH_EN = 0
 TEST-END TC13 PASS checks=1 failures=0
-ASSERT J1 hits=38882 fails=0
+ASSERT J1 hits=40971 fails=0
 ASSERT J2 hits=172 fails=0
-ASSERT J3 hits=28937 fails=0
-ASSERT J4 hits=1454 fails=0
-ASSERT J5 hits=7014 fails=0
-ASSERT J6 hits=38882 fails=0
-ASSERT J7 hits=28937 fails=0
-ASSERT J8 hits=21 fails=0
-ASSERT J9 hits=21 fails=0
-ASSERT J10 hits=21 fails=0
-ASSERT J11 hits=706 fails=0
+ASSERT J3 hits=30450 fails=0
+ASSERT J4 hits=1532 fails=0
+ASSERT J5 hits=7431 fails=0
+ASSERT J6 hits=40971 fails=0
+ASSERT J7 hits=30450 fails=0
+ASSERT J8 hits=22 fails=0
+ASSERT J9 hits=22 fails=0
+ASSERT J10 hits=22 fails=0
+ASSERT J11 hits=743 fails=0
 ASSERT J12 hits=160 fails=0
-ASSERT J13 hits=32 fails=0
+ASSERT J13 hits=64 fails=0
 ASSERT J14 hits=1 fails=0
 ASSERT J15 hits=32 fails=0
 ASSERT J16 hits=48 fails=0
 ASSERT J17 hits=24 fails=0
 ASSERT J18 hits=112 fails=0
-ASSERT J19 hits=696 fails=0
-ASSERT J20 hits=28937 fails=0
-ASSERT J21 hits=38921 fails=0
-ASSERT J22 hits=38921 fails=0
-ASSERT D1 hits=93 fails=0
-ASSERT D2 hits=93 fails=0
-ASSERT D3 hits=13768 fails=0
-ASSERT D4 hits=13768 fails=0
-ASSERT D5 hits=188 fails=0
-ASSERT D6 hits=54406 fails=0
+ASSERT J19 hits=732 fails=0
+ASSERT J20 hits=30450 fails=0
+ASSERT J21 hits=41010 fails=0
+ASSERT J22 hits=41010 fails=0
+ASSERT D1 hits=92 fails=0
+ASSERT D2 hits=92 fails=0
+ASSERT D3 hits=13767 fails=0
+ASSERT D4 hits=13767 fails=0
+ASSERT D5 hits=187 fails=0
+ASSERT D6 hits=54407 fails=0
 ASSERT D7 hits=95 fails=0
-ASSERT D8 hits=40638 fails=0
-ASSERT D9 hits=40638 fails=0
-ASSERT D10 hits=54406 fails=0
-ASSERT D11 hits=188 fails=0
+ASSERT D8 hits=40640 fails=0
+ASSERT D9 hits=40640 fails=0
+ASSERT D10 hits=54407 fails=0
+ASSERT D11 hits=187 fails=0
 ASSERT D12 hits=95 fails=0
 ASSERT D13 hits=95 fails=0
-ASSERT D14 hits=624634 fails=0
+ASSERT D14 hits=658560 fails=0
 ASSERT D15 hits=95 fails=0
-ASSERT D16 hits=40627 fails=0
+ASSERT D16 hits=40629 fails=0
 ASSERT D17 hits=273 fails=0
-ASSERT D18 hits=54406 fails=0
+ASSERT D18 hits=54407 fails=0
 ASSERT D19 hits=95 fails=0
-ASSERT D20 hits=40627 fails=0
+ASSERT D20 hits=40629 fails=0
 ASSERT D21 hits=95 fails=0
-ASSERT D22 hits=188 fails=0
-ASSERT S1 hits=6 fails=0
-ASSERT S2 hits=6 fails=0
-ASSERT S3 hits=12 fails=0
-ASSERT S4 hits=12 fails=0
-ASSERT S5 hits=9 fails=0
-ASSERT S6 hits=9 fails=0
-ASSERT S7 hits=12 fails=0
-ASSERT S8 hits=18 fails=0
-ASSERT S9 hits=18 fails=0
-ASSERT S10 hits=12 fails=0
-ASSERT S11 hits=18 fails=0
-ASSERT S12 hits=12 fails=0
-ASSERT S13 hits=18 fails=0
-ASSERT S14 hits=12 fails=0
-ASSERT S15 hits=18 fails=0
-ASSERT S16 hits=12 fails=0
-ASSERT S17 hits=9 fails=0
-ASSERT S18 hits=6 fails=0
-ASSERT S19 hits=6 fails=0
-ASSERT S20 hits=9 fails=0
-ASSERT S21 hits=18 fails=0
+ASSERT D22 hits=187 fails=0
+ASSERT S1 hits=308 fails=0
+ASSERT S2 hits=308 fails=0
+ASSERT S3 hits=316 fails=0
+ASSERT S4 hits=316 fails=0
+ASSERT S5 hits=311 fails=0
+ASSERT S6 hits=311 fails=0
+ASSERT S7 hits=316 fails=0
+ASSERT S8 hits=322 fails=0
+ASSERT S9 hits=324 fails=0
+ASSERT S10 hits=316 fails=0
+ASSERT S11 hits=322 fails=0
+ASSERT S12 hits=316 fails=0
+ASSERT S13 hits=322 fails=0
+ASSERT S14 hits=316 fails=0
+ASSERT S15 hits=324 fails=0
+ASSERT S16 hits=316 fails=0
+ASSERT S17 hits=11 fails=0
+ASSERT S18 hits=8 fails=0
+ASSERT S19 hits=8 fails=0
+ASSERT S20 hits=11 fails=0
+ASSERT S21 hits=322 fails=0
 ASSERT S22 hits=273 fails=0
 ASSERT A1 hits=44 fails=0
 ASSERT A2 hits=44 fails=0
@@ -110,22 +110,22 @@ ASSERT A13 hits=2 fails=0
 ASSERT A14 hits=1 fails=0
 ASSERT A15 hits=1 fails=0
 ASSERT A16 hits=1 fails=0
-ASSERT A17 hits=624567 fails=0
+ASSERT A17 hits=658493 fails=0
 ASSERT A18 hits=23 fails=0
 ASSERT A19 hits=23 fails=0
 ASSERT A20 hits=8 fails=0
-ASSERT M1 hits=346 fails=0
-ASSERT M2 hits=346 fails=0
-ASSERT M3 hits=346 fails=0
-ASSERT M4 hits=346 fails=0
-ASSERT M5 hits=624288 fails=0
-ASSERT M6 hits=624288 fails=0
-ASSERT M7 hits=346 fails=0
-ASSERT M8 hits=346 fails=0
-SUMMARY test=ALL checks=167 check_failures=0 assertions=94
+ASSERT M1 hits=364 fails=0
+ASSERT M2 hits=364 fails=0
+ASSERT M3 hits=364 fails=0
+ASSERT M4 hits=364 fails=0
+ASSERT M5 hits=658196 fails=0
+ASSERT M6 hits=658196 fails=0
+ASSERT M7 hits=364 fails=0
+ASSERT M8 hits=364 fails=0
+SUMMARY test=ALL checks=175 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:664: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 790us; walltime 2.602 s; speed 303.659 us/s
-- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB
+- Verilator: $finish at 833us; walltime 1.686 s; speed 493.757 us/s
+- Verilator: cpu 1.672 s on 1 threads; allocated 7 MB

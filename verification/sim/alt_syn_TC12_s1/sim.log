@@ -1,8 +1,6 @@
 SIM-BRANCH: synthesis
 CONFIG: CFG-ALT harts=4 xlen=64 progbuf=4 absmem=1 sba=1 auth=1 harden=1 groups=4 trig=2 aw=64 dw=64 split=1 dual=1
 TEST-START TC12 at 315000
-WF-MARK WF-031 begin 21245000
-WF-MARK WF-031 end 21445375
 TEST-END TC12 PASS checks=10 failures=0
 ASSERT J1 hits=3053 fails=0
 ASSERT J2 hits=13 fails=0
@@ -101,7 +99,7 @@ ASSERT M8 hits=28 fails=0
 SUMMARY test=TC12 checks=10 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:664: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 62us; walltime 0.290 s; speed 214.115 us/s
-- Verilator: cpu 0.156 s on 1 threads; allocated 6 MB
+- Verilator: $finish at 62us; walltime 0.245 s; speed 253.530 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB
