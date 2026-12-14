@@ -95,7 +95,13 @@ module tb_rvdbg_top;
   logic clk_dm = 0, clk_tck = 0;
   logic rst_n_dm = 0, rst_n_tck = 0;
   logic dm_clk_stop = 0;               // stops the DM clock (keeps a DMI request outstanding)
-  always #0.625 if (!dm_clk_stop) clk_dm = ~clk_dm;
+  // CLK-DM half period in ns: default 0.625 (800 MHz, about 16 x f(TCK)); +DMRATIO=r sets
+  // f(CLK-DM) to r / 1.03 times f(CLK-TCK), slightly off an integer ratio so that the edges drift
+  // (TEST-002 runs r = 1, 2, 4, 8, 16).
+  real dm_half = 0.625;
+  int  dm_ratio = 16;
+  initial if ($value$plusargs("DMRATIO=%d", dm_ratio)) dm_half = 10.15 * 1.03 / dm_ratio;
+  always #(dm_half) if (!dm_clk_stop) clk_dm = ~clk_dm;
   always #10.15 clk_tck = ~clk_tck;
 
   logic tms = 1, tdi = 1, tdo, tdo_oe;
@@ -265,7 +271,7 @@ module tb_rvdbg_top;
         repeat (lat) @(posedge clk_dm);
         s_rdata <= DW'(smem_rd(a & ~64'(DW/8 - 1), DW/8));
         s_rresp <= sba_resp(a); s_rlast <= 1; s_rvalid <= 1;
-        do @(posedge clk_dm); while (!s_rready);
+        do @(posedge clk_dm); while (!s_rready && rst_n_dm);
         s_rvalid <= 0; s_rlast <= 0; n_sba_rd++;
       end
     end
@@ -280,17 +286,17 @@ module tb_rvdbg_top;
         s_awready <= 1; @(posedge clk_dm); s_awready <= 0;
         a = 64'(s_awaddr); s_bid <= s_awid;
         s_wready <= 1;
-        do @(posedge clk_dm); while (!s_wvalid);
+        do @(posedge clk_dm); while (!s_wvalid && rst_n_dm);
         s_wready <= 0;
-        if (sba_resp(a) == 2'b00) begin
+        if (sba_resp(a) == 2'b00 && rst_n_dm) begin
           for (int i = 0; i < DW/8; i++)
             if (s_wstrb[i]) smem[(a & ~64'(DW/8 - 1)) + i] = s_wdata[8*i +: 8];
         end
         lat = (a[31:28] == 4'hD) ? sba_hang_cycles : $urandom_range(sba_lat, 0);
         repeat (lat) @(posedge clk_dm);
         s_bresp <= sba_resp(a); s_bvalid <= 1;
-        do @(posedge clk_dm); while (!s_bready);
-        s_bvalid <= 0; n_sba_wr++;
+        do @(posedge clk_dm); while (!s_bready && rst_n_dm);
+        s_bvalid <= 0; if (rst_n_dm) n_sba_wr++;
       end
     end
   end
@@ -365,7 +371,8 @@ module tb_rvdbg_top;
     .clk (clk_dm), .rst_n (dut.w_rst_n_dm), .psel (psel), .penable (penable), .pwrite (pwrite),
     .paddr (paddr), .pstrb (pstrb), .pready (pready), .pslverr (pslverr), .prdata (prdata));
   tb_chk_dmi u_chk_dmi (
-    .clk_dm (clk_dm), .rst_n_dm (dut.w_rst_n_dm), .req_dm (dut.w_dmi_req_data_dm),
+    .clk_dm (clk_dm), .rst_n_dm (dut.w_rst_n_dm), .rst_n_tck (dut.w_rst_n_tck),
+    .req_dm (dut.w_dmi_req_data_dm),
     .resp_req (dut.w_dmi_resp_req), .resp_data (dut.w_dmi_resp_data_dm));
 
   // ---------------------------------------------------------------------------------------------
@@ -385,6 +392,9 @@ module tb_rvdbg_top;
   // JTAG and DMI driver (REF-006 6, REF-001 6.1)
   // ---------------------------------------------------------------------------------------------
   int dmi_idle = 8;
+  int n_dmi_busy = 0;                  // busy answers seen by the JTAG server (REQ-PERF-001)
+  logic [1:0] q_stat = 2'd0;           // op status of the last DMI access
+  logic tolerate_busy = 0;             // TC15: a reset may leave the DTM busy; no check failure
   task automatic jstep(input logic m, input logic d, output logic o);
     @(negedge clk_tck); tms <= m; tdi <= d;
     @(posedge clk_tck); o = tdo;
@@ -436,11 +446,13 @@ module tb_rvdbg_top;
       dmi_scan(a, d, op, cap);
       dmi_scan(7'd0, 32'd0, 2'd0, cap);
       if (cap[1:0] == 2'd3) begin
+        n_dmi_busy++;
         srv_dtmcs(32'h0001_0000, c);
         dmi_idle += 4; tries++;
-        if (tries > 6) begin chk(0, "DMI stays busy"); break; end
+        if (tries > 6) begin if (!tolerate_busy) chk(0, "DMI stays busy"); break; end
       end else break;
     end
+    q_stat = cap[1:0];
     rd = cap[33:2];
   endtask
   // JTAG server: one process owns the JTAG pins and runs every DMI and dtmcs access, so that the
@@ -659,6 +671,10 @@ module tb_rvdbg_top;
   if (`TB_FAULT == 11) begin : g_fault11 initial force dut.u_dm_mem.w_addr_nxt = dut.u_dm_mem.reg_addr; end // TC11
   if (`TB_FAULT == 12) begin : g_fault12 initial force dut.u_dm_ctrl.w_aam_inc = 1'b0; end // TC12
   if (`TB_FAULT == 13) begin : g_fault13 initial force dut.u_dm_ctrl.o_auth_wr_valid = 1'b0; end // TC13
+  if (`TB_FAULT == 14) begin : g_fault14 initial force dut.u_dm_ctrl.reg_progbuf[0][31] = 1'b0; end // TC14
+  if (`TB_FAULT == 15) begin : g_fault15 // TC15: sbaddress auto-increment by twice the size
+    initial force dut.u_dm_ctrl.gen_sba.w_sb_addr_inc = dut.u_dm_ctrl.gen_sba.reg_sbaddr + 64'd8;
+  end
 `endif
 
   // ---------------------------------------------------------------------------------------------

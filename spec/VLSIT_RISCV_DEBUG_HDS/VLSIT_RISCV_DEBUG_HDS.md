@@ -2657,54 +2657,68 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 {
  "signal": [
   {
-   "name": "i_clk_tck",
-   "wave": "ppppppp|pppp"
+   "name": "i_clk_dm",
+   "wave": "pppppppppp"
   },
   {
-   "name": "i_rst_n_tck",
-   "wave": "01.....|...."
+   "name": "i_axi_dmem_arvalid",
+   "wave": "010......."
   },
   {
-   "name": "i_jtag_tms",
-   "wave": "1010...|1.0."
+   "name": "o_axi_dmem_arready",
+   "wave": "1.0......."
   },
   {
-   "name": "TAP state",
-   "wave": "=.====.|.===",
+   "name": "i_axi_dmem_araddr",
+   "wave": "x=x.......",
    "data": [
-    "TLR",
-    "RTI",
-    "SelDR",
-    "CapDR",
-    "ShiftDR",
-    "Exit1",
-    "Upd",
-    "RTI"
+    "0x800"
    ]
   },
   {
-   "name": "IR",
-   "wave": "=......|....",
+   "name": "FSM mem",
+   "wave": "=.=....=..",
    "data": [
-    "IDCODE"
+    "IDLE",
+    "RD",
+    "IDLE"
    ]
   },
   {
-   "name": "o_jtag_tdo_oe",
-   "wave": "0....1.|.0..",
-   "phase": 0.5
+   "name": "o_axi_dmem_rvalid",
+   "wave": "0..1...0.."
   },
   {
-   "name": "o_jtag_tdo",
-   "wave": "z....10|.z..",
-   "phase": 0.5
+   "name": "i_axi_dmem_rready",
+   "wave": "1........."
+  },
+  {
+   "name": "o_axi_dmem_rdata",
+   "wave": "x..====x..",
+   "data": [
+    "ROM0",
+    "ROM1",
+    "ROM2",
+    "ROM3"
+   ]
+  },
+  {
+   "name": "o_axi_dmem_rlast",
+   "wave": "0.....10.."
+  },
+  {
+   "name": "o_axi_dmem_rresp",
+   "wave": "x..=...x..",
+   "data": [
+    "OKAY"
+   ]
   }
  ],
  "head": {
-  "text": "WF-001 TAP reset and IDCODE scan (OP-001)"
+  "text": "WF-019 Hart fetch with an INCR burst of 4 beats (OP-018)"
  },
  "foot": {
-  "text": "TRST* low, then TMS 0-1-0-0 reaches Shift-DR; IDCODE shifts LSB first on falling TCK edges; | = 28 shift cycles omitted."
+  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first R beat is valid in the second cycle after the AR handshake (one idle cycle); RLAST on beat 4; then FSM mem returns to IDLE."
  },
  "config": {
   "hscale": 2
@@ -2978,7 +2992,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-9. WF-004 DMI busy and dmireset (OP-002, ERR-001). Source: `figures/wf_004_dmi_busy.json` (WaveJSON).*
 
-**WF-005.** haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); halted is set 1 cycle after the beat; | = hart entry time.
+**WF-005.** haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); `halted` is set 2 cycles after the W handshake (event registered in `u_dm_mem`, then the hart state in `u_dm_ctrl`, DEC-027) and `allhalted` 1 cycle later (registered summary, DP-002); | = hart entry time. Redrawn from simulation 2026-12-15 (TBD-006).
 
 ![WF-005 Halt of hart 0 (OP-004)](figures/wf_005_halt.svg)
 
@@ -3053,7 +3067,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-10. WF-005 Halt of hart 0 (OP-004). Source: `figures/wf_005_halt.json` (WaveJSON).*
 
-**WF-006.** resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400), executes dret after writing RESUMING (0x108).
+**WF-006.** resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400) and writes RESUMING (0x108) before dret; `halted` falls and `resumeack` rises 2 cycles after the W handshake (DEC-027), `allresumeack` 1 cycle later. Redrawn from simulation 2026-12-15 (TBD-006).
 
 ![WF-006 Resume of hart 0 (OP-005)](figures/wf_006_resume.svg)
 
@@ -3992,7 +4006,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-23. WF-018 Halt group 1 and external trigger (OP-015). Source: `figures/wf_018_halt_group.json` (WaveJSON).*
 
-**WF-019.** ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first beat follows AR by 1 cycle; RLAST on beat 4; then FSM mem returns to IDLE.
+**WF-019.** ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first R beat is valid in the second cycle after the AR handshake (one idle cycle, in which the read data register is loaded); RLAST on beat 4; then FSM mem returns to IDLE (BUG-003).
 
 ![WF-019 Hart fetch with an INCR burst of 4 beats (OP-018)](figures/wf_019_dmem_burst.svg)
 
@@ -4071,7 +4085,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-24. WF-019 Hart fetch with an INCR burst of 4 beats (OP-018). Source: `figures/wf_019_dmem_burst.json` (WaveJSON).*
 
-**WF-020.** AW to 0x800 (ROM): the beat is accepted, no storage changes and BRESP = OKAY; the same holds for unmapped and read-only offsets.
+**WF-020.** AW to 0x800 (ROM) is accepted in cycle 1; WREADY is high in the next cycle (2), BVALID with BRESP = OKAY in cycle 3 and FSM `mem` is back in IDLE in cycle 4. No storage changes; the same holds for unmapped and read-only offsets. Redrawn from simulation 2026-12-15 (TBD-006).
 
 ![WF-020 Write to the ROM is ignored with OKAY (OP-018, DEC-004)](figures/wf_020_dmem_ignored.svg)
 
@@ -5461,10 +5475,10 @@ Status precedence for simultaneous events:
 | DP-002 | `u_dm_ctrl` all/any summaries of `dmstatus` over 32 harts with the hart array mask | Hart state flops -> DMI response register | About 26 FO4 when computed in the read path: mask selection (3), 32-input AND/OR trees (8), plus DP-001 | FREQ-001 | Precompute: the summaries are registered every cycle (DEC-017) | The summaries lag hart events by 1 CLK-DM cycle, which is invisible to the debugger (a DMI access takes more than 5 cycles) | REQ-FUNC-004 |
 | DP-003 | `u_dm_mem` read decode | AxADDR register -> RDATA register | About 18 FO4: 12-bit decode (4) plus a 72-word multiplexer (7 levels × 2) | FREQ-001 | Meets target; RDATA is registered (1 cycle read latency) | Included in section 6.3 | REQ-IF-008 |
 | DP-004 | `u_dm_ctrl` instruction generation from `command` | DMI request register -> ABSCMD word flops | About 12 FO4: range compare of `regno` (4), opcode multiplexer (4), field insertion (4) | FREQ-001 | Meets target; words are written at command acceptance | None | REQ-FUNC-012 |
-| DP-005 | Timeout counters in `u_dm_ctrl` and `u_sba` | Counter flops -> counter flops and error flag | About 14 FO4: 32-bit decrement with carry look-ahead (10) plus zero detect (4) | FREQ-001 | Meets target; zero detect taken from the next-state value | None | REQ-ERR-003, REQ-ERR-004 |
+| DP-005 | Timeout counters in `u_dm_ctrl` and `u_sba` | Counter flops -> counter flops and error flag | About 14 FO4: 32-bit decrement with carry look-ahead (10) plus zero detect (4) | FREQ-001 | Meets target; zero detect taken from the next-state value (`u_sba` registers a zero flag, `reg_to_zero`, since 2026-12-15) | None | REQ-ERR-003, REQ-ERR-004 |
 | DP-006 | `u_sba` byte-lane selection | R data register of the AXI interface -> `sbdata` flops | About 8 FO4: 8:1 lane multiplexer (3 levels × 2) plus zero extension | FREQ-001 | Meets target | None | REQ-FUNC-020 |
-| DP-007 | `u_sba` address auto-increment | `sbaddress` flops -> `sbaddress` flops | About 14 FO4: 64-bit adder with carry look-ahead | FREQ-001 | Meets target | None | REQ-FUNC-020 |
-| DP-008 | `u_dm_ctrl` group halt broadcast over 32 harts | HALTED event -> halt request flops | About 22 FO4: index decode (3), group match of 32 harts (4), 32-input OR per group (8), request merge (4), plus event logic (3) | FREQ-001 | Pipeline: the HALTED event vector is registered first | Group halt in 3 cycles instead of 2 (REQ-FUNC-024, section 10.3) | REQ-FUNC-024 |
+| DP-007 | `u_dm_ctrl` `sbaddress` auto-increment | `sbaddress`, `sbaccess` flops -> `sbaddress` flops | About 14 FO4: size decode (2), 6-level prefix AND of a power-of-two incrementer, toggle (1), register load multiplexer (3) | FREQ-001 | Meets target when written as a prefix incrementer (a generic `+` measured 58 generic gate levels on 2026-12-14; 20 after the change, 2026-12-15) | None | REQ-FUNC-020 |
+| DP-008 | `u_dm_ctrl` group halt broadcast over 32 harts | HALTED event -> halt request flops | About 22 FO4: index decode (3), group match of 32 harts (4), 32-input OR per group (8), request merge (4), plus event logic (3) | FREQ-001 | Pipeline: the 32-bit group fire vector is registered (stage 1: event decode and group OR; stage 2: group select of each hart and request merge). Before 2026-12-15 the HALTED event vector was registered instead, which left 22 generic gate levels in stage 2 | Group halt in 3 cycles instead of 2 (REQ-FUNC-024, section 10.3), unchanged by the move | REQ-FUNC-024 |
 | DP-009 | `u_dm_mem` WRAP and INCR burst address | Address register -> address register | About 10 FO4: 12-bit add and wrap mask | FREQ-001 | Meets target | None | REQ-IF-008 |
 | DP-010 | `u_dtm` capture multiplexer and shift register | Register flops -> shift register (rising edge) | About 8 FO4 | FREQ-002 | Meets target | None | REQ-IF-001 |
 | DP-011 | `u_dtm` TDO path | Shift register bit 0 -> falling-edge TDO flop | About 4 FO4 (instruction multiplexer) in half a cycle | FREQ-002 | Meets target | None | REQ-IF-001 |
@@ -5819,11 +5833,12 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | DEC-024 | Decision | Debug ROM content (section 9 table): 32 words, XLEN independent, hart index in `s1` = (`mhartid` − `PARA_HARTID_BASE`[4:0]) AND 31, HALTED written once per entry, flags polled with `lbu`; exception entry saves nothing (RTL generation, 2026-12-13) | REQ-IF-010, DEP-001 | Recorded by the RTL author |
 | DEC-025 | Decision | `PARA_DMEM_WR_SPLIT` selects the data-word write port: 0 one slice per word (option A), 1 one 32-bit lane per cycle with a W stall (option B). Designer answer 2026-12-13: "a parameter selects option A or B" | REQ-IF-008, MEM-003 | Confirmed by the designer |
 | DEC-026 | Decision | `PARA_DMEM_EVENT_DUAL` selects how two events in one 64-bit beat are reported: 0 lane 0 only, 1 both, with `o_mem_hart_idx_hi`; `u_dm_ctrl` takes HALTED and RESUMING from `i_mem_hart_idx` and GOING and EXCEPTION from `i_mem_hart_idx_hi`. Designer answer 2026-12-13 | OP-018 | Confirmed by the designer |
-| DEC-027 | Decision | Hart events are registered in `u_dm_mem` and the hart state in `u_dm_ctrl`, so `dmstatus` and the command FSM see a HALTED, GOING, RESUMING or EXCEPTION write 2 CLK-DM cycles after the W handshake. WF-005, WF-006 and WF-020 still show 1 cycle and are to be redrawn (TBD-006) | OP-018, REQ-FUNC-001 | Recorded by the RTL author |
+| DEC-027 | Decision | Hart events are registered in `u_dm_mem` and the hart state in `u_dm_ctrl`, so `dmstatus` and the command FSM see a HALTED, GOING, RESUMING or EXCEPTION write 2 CLK-DM cycles after the W handshake. WF-005, WF-006 and WF-020 were redrawn from simulation on 2026-12-15 (TBD-006 closed) | OP-018, REQ-FUNC-001 | Recorded by the RTL author |
 | DEC-028 | Decision | Access Memory writes need two scratch registers: the ROM also keeps `s1` in `dscratch0`, `hartinfo.nscratch` = 0, and no `dscratch` register is free for the debugger; OpenOCD still works through `dataaccess` = 1. Designer answer 2026-12-13: "use dscratch0 too". Supersedes DEC-011 | REQ-FUNC-019, REF-001 §3.14.3 | Confirmed by the designer |
 | DEC-029 | Decision | The REQ-PARAM-001 configuration check uses `$fatal` inside the `VLSIT_SYNTHESIS` simulation branch (rule SCP-03, P14): simulation, lint and elaboration without the macro stop on an illegal configuration; synthesis flows skip the check | REQ-PARAM-001 | Recorded by the RTL author |
 | DEC-030 | Decision | `i_auth_fail` is not a port of `u_dm_ctrl`: only `u_sec` uses it (REQ-SEC-006) | M02 section 6 | Recorded by the RTL author |
-| TBD-006 | Open item | Redraw WF-005, WF-006 (2-cycle event latency, DEC-027) and WF-020 (WREADY in the cycle after AW, BVALID one cycle later) from simulation | Waveforms of section 10.3 | RTL author |
+| DEC-031 | Decision | CLK-DM logic depth closure (FREQ-001, R-104): the `sbaddress` auto-increment is a prefix incrementer (DP-007), the `u_sba` timeout uses a registered zero flag (DP-005) and the group-halt pipeline register holds the group fire vector instead of the HALTED events (DP-008). No cycle of any port changes. Measured with `vlsit_logic_depth.py` (default parameters): 58 generic gate levels before, 20 after (target 20) | `m_rvdbg_dm_ctrl.sv`, `m_rvdbg_sba.sv`; section 13.2 | Recorded 2026-12-15 (designer request "fix the open issues") |
+| TBD-006 | Closed 2026-12-15 | Redraw WF-005, WF-006 (2-cycle event latency, DEC-027) and WF-020 (WREADY in the cycle after AW, BVALID one cycle later) from simulation: done, WaveJSON and SVG updated | Waveforms of section 10.3 | RTL author |
 | ASM-012 | Assumption | The SoC address-region table of the VLSIT CPU (`PARA_ADDR_REGION_*`, type 0 = cached) does not mark the debug window 0x0 to 0xFFF as cached | A cached window would make the hart read stale flags | Integration check (DEC-020) |
 | TBD-005 | Open item | The VLSIT CPU configuration enables Sdtrig (`Sdtrig` = 1 with `mcontrol6`) so that GDB hardware breakpoints and watchpoints work (DEP-002) | Debug feature set of the SoC, not this IP | CPU owner |
 

@@ -30,28 +30,39 @@ TEST-END TC12 PASS checks=1 failures=0
 TEST-START TC13 at 517680000
 SKIP TC13: PARA_AUTH_EN = 0
 TEST-END TC13 PASS checks=1 failures=0
-ASSERT J1 hits=25462 fails=0
-ASSERT J2 hits=172 fails=0
-ASSERT J3 hits=19042 fails=0
-ASSERT J4 hits=972 fails=0
-ASSERT J5 hits=4452 fails=0
-ASSERT J6 hits=25462 fails=0
-ASSERT J7 hits=19042 fails=0
-ASSERT J8 hits=20 fails=0
-ASSERT J9 hits=20 fails=0
-ASSERT J10 hits=20 fails=0
-ASSERT J11 hits=465 fails=0
-ASSERT J12 hits=162 fails=0
-ASSERT J13 hits=64 fails=0
-ASSERT J14 hits=1 fails=0
-ASSERT J15 hits=32 fails=0
-ASSERT J16 hits=48 fails=0
-ASSERT J17 hits=24 fails=0
-ASSERT J18 hits=112 fails=0
-ASSERT J19 hits=454 fails=0
-ASSERT J20 hits=19042 fails=0
-ASSERT J21 hits=25501 fails=0
-ASSERT J22 hits=25501 fails=0
+TEST-START TC14 at 518005000
+TC14 clock ratio 16 (CLK-DM half period 0.6250 ns)
+TEST-END TC14 PASS checks=9 failures=0
+TEST-START TC15 at 577017000
+TC15 reset i_rst_n_tck at 601665000 for 2 TCK cycles
+TC15 reset  i_rst_n_dm at 642959000 for 2 TCK cycles
+TC15 reset i_rst_n_tck at 703127000 for 5 TCK cycles
+TC15 reset  i_rst_n_dm at 752597000 for 3 TCK cycles
+TC15 reset i_rst_n_tck at 823275000 for 3 TCK cycles
+TC15 reset  i_rst_n_dm at 889098000 for 6 TCK cycles
+TEST-END TC15 PASS checks=30 failures=0
+ASSERT J1 hits=45257 fails=0
+ASSERT J2 hits=229 fails=0
+ASSERT J3 hits=33742 fails=0
+ASSERT J4 hits=1728 fails=0
+ASSERT J5 hits=7988 fails=0
+ASSERT J6 hits=45257 fails=0
+ASSERT J7 hits=33742 fails=0
+ASSERT J8 hits=42 fails=0
+ASSERT J9 hits=42 fails=0
+ASSERT J10 hits=42 fails=0
+ASSERT J11 hits=821 fails=0
+ASSERT J12 hits=205 fails=0
+ASSERT J13 hits=128 fails=0
+ASSERT J14 hits=52 fails=0
+ASSERT J15 hits=64 fails=0
+ASSERT J16 hits=96 fails=0
+ASSERT J17 hits=48 fails=0
+ASSERT J18 hits=224 fails=0
+ASSERT J19 hits=749 fails=0
+ASSERT J20 hits=33742 fails=0
+ASSERT J21 hits=45258 fails=0
+ASSERT J22 hits=45258 fails=0
 ASSERT D1 hits=89 fails=0
 ASSERT D2 hits=89 fails=0
 ASSERT D3 hits=10438 fails=0
@@ -65,10 +76,10 @@ ASSERT D10 hits=41147 fails=0
 ASSERT D11 hits=168 fails=0
 ASSERT D12 hits=79 fails=0
 ASSERT D13 hits=79 fails=0
-ASSERT D14 hits=406693 fails=0
+ASSERT D14 hits=728560 fails=0
 ASSERT D15 hits=79 fails=0
 ASSERT D16 hits=30698 fails=0
-ASSERT D17 hits=273 fails=0
+ASSERT D17 hits=494 fails=0
 ASSERT D18 hits=41147 fails=0
 ASSERT D19 hits=79 fails=0
 ASSERT D20 hits=30698 fails=0
@@ -95,7 +106,7 @@ ASSERT S18 hits=0 fails=0
 ASSERT S19 hits=0 fails=0
 ASSERT S20 hits=0 fails=0
 ASSERT S21 hits=0 fails=0
-ASSERT S22 hits=273 fails=0
+ASSERT S22 hits=494 fails=0
 ASSERT A1 hits=44 fails=0
 ASSERT A2 hits=44 fails=0
 ASSERT A3 hits=23 fails=0
@@ -112,22 +123,22 @@ ASSERT A13 hits=2 fails=0
 ASSERT A14 hits=1 fails=0
 ASSERT A15 hits=1 fails=0
 ASSERT A16 hits=1 fails=0
-ASSERT A17 hits=406626 fails=0
+ASSERT A17 hits=728493 fails=0
 ASSERT A18 hits=23 fails=0
 ASSERT A19 hits=23 fails=0
 ASSERT A20 hits=8 fails=0
-ASSERT M1 hits=225 fails=0
-ASSERT M2 hits=225 fails=0
-ASSERT M3 hits=225 fails=0
-ASSERT M4 hits=225 fails=0
-ASSERT M5 hits=406468 fails=0
-ASSERT M6 hits=406468 fails=0
-ASSERT M7 hits=225 fails=0
-ASSERT M8 hits=225 fails=0
-SUMMARY test=ALL checks=135 check_failures=0 assertions=94
+ASSERT M1 hits=376 fails=0
+ASSERT M2 hits=376 fails=0
+ASSERT M3 hits=376 fails=0
+ASSERT M4 hits=376 fails=0
+ASSERT M5 hits=728184 fails=0
+ASSERT M6 hits=728184 fails=0
+ASSERT M7 hits=376 fails=0
+ASSERT M8 hits=376 fails=0
+SUMMARY test=ALL checks=174 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 518us; walltime 1.748 s; speed 296.088 us/s
-- Verilator: cpu 1.688 s on 1 threads; allocated 9 MB
+- Verilator: $finish at 920us; walltime 3.449 s; speed 266.804 us/s
+- Verilator: cpu 3.422 s on 1 threads; allocated 9 MB

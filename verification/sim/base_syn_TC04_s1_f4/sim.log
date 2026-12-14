@@ -26,8 +26,8 @@ ASSERT J17 hits=0 fails=0
 ASSERT J18 hits=0 fails=0
 ASSERT J19 hits=72 fails=0
 ASSERT J20 hits=2957 fails=0
-ASSERT J21 hits=3918 fails=0
-ASSERT J22 hits=3918 fails=0
+ASSERT J21 hits=3916 fails=0
+ASSERT J22 hits=3916 fails=0
 ASSERT D1 hits=24 fails=0
 ASSERT D2 hits=24 fails=0
 ASSERT D3 hits=2622 fails=0
@@ -103,7 +103,7 @@ ASSERT M8 hits=36 fails=0
 SUMMARY test=TC04 checks=15 check_failures=3 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: FAIL
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 80us; walltime 0.265 s; speed 299.877 us/s
+- Verilator: $finish at 80us; walltime 0.268 s; speed 296.911 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

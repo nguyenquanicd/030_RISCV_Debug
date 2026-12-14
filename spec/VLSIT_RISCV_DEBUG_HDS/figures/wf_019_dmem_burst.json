@@ -62,7 +62,7 @@
   "text": "WF-019 Hart fetch with an INCR burst of 4 beats (OP-018)"
  },
  "foot": {
-  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first beat follows AR by 1 cycle; RLAST on beat 4; then FSM mem returns to IDLE."
+  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first R beat is valid in the second cycle after the AR handshake (one idle cycle); RLAST on beat 4; then FSM mem returns to IDLE."
  },
  "config": {
   "hscale": 2

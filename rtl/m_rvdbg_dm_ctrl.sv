@@ -22,7 +22,9 @@
  *                Timing choices: the command timeout fires when the counter loaded with custom0
  *                reaches 1, so busy lasts exactly custom0 cycles (WF-015); the group halt is
  *                pipelined once (DP-008), halt request and trigger pulse 2 cycles after the
- *                HALTED event (WF-018); summaries are registered (DEC-017).
+ *                HALTED event (WF-018); summaries are registered (DEC-017). DEC-031: the
+ *                group fire vector is the pipeline register of DP-008 and the sbaddress
+ *                auto-increment is a prefix incrementer (DP-007), for the 20-level CLK-DM target.
  *                Kept by RST-SOFT-DM (dmactive = 0): dmactive, custom0, custom1, halted,
  *                havereset, resethaltreq and the pending halt on reset (section 7.3).
  *                Groups: an external trigger has a halt group only; dmcs2 writes of a resume group
@@ -574,9 +576,10 @@ module m_rvdbg_dm_ctrl #(
       logic                                reg_hgselect;
       logic                                reg_grouptype;
       logic [3:0]                          reg_exttrig;
-      logic [PARA_HART_NUM-1:0]            reg_halt_new;
-      logic [LPARA_EXT_TRIGGER_W-1:0]      reg_trig_in;
+      logic [PARA_HART_NUM-1:0]            w_halt_new;
+      logic [LPARA_EXT_TRIGGER_W-1:0]      w_trig_in;
       logic [LPARA_EXT_TRIGGER_W-1:0]      reg_trig_out;
+      logic [31:0]                         reg_fire;
       logic [31:0]                         w_fire;
       logic [31:0]                         w_fire_hart;
       logic [31:0]                         w_fire_trig;
@@ -645,15 +648,19 @@ module m_rvdbg_dm_ctrl #(
       // dmcs2 read value.
       assign w_dmcs2 = {20'd0, reg_grouptype, reg_exttrig, w_grp_rd, 1'b0, reg_hgselect};
 
-      // Event pipeline stage (DP-008): newly halted harts and synchronized trigger edges.
+      // Event sources of a group fire: newly halted harts and synchronized trigger edges.
+      assign w_halt_new = w_ev_halted & ~reg_halted;
+      assign w_trig_in = (PARA_EXT_TRIGGER_NUM > 0) ? i_sec_ext_trigger : '0;
+
+      // Event pipeline stage (DP-008): the group fire vector is registered, so that the event
+      // decode and the 32-input group OR are in one stage and the group select of every hart in
+      // the next. Same latency as registering the events first (group halt in 3 cycles).
       always_ff @(posedge i_clk_dm, negedge i_rst_n_dm) begin : p_ff_grp_ev
         if (!i_rst_n_dm) begin
-          reg_halt_new <= '0;
-          reg_trig_in <= '0;
+          reg_fire <= '0;
           reg_trig_out <= '0;
         end else begin
-          reg_halt_new <= w_ev_halted & ~reg_halted;
-          reg_trig_in <= (PARA_EXT_TRIGGER_NUM > 0) ? i_sec_ext_trigger : '0;
+          reg_fire <= (w_fire_hart | w_fire_trig) & 32'hFFFF_FFFE;
           reg_trig_out <= w_trig_out_nxt & {LPARA_EXT_TRIGGER_W{w_auth & reg_dmactive}};
         end
       end
@@ -663,7 +670,7 @@ module m_rvdbg_dm_ctrl #(
       always_comb begin : p_com_fire_hart
         w_fire_hart = 32'd0;
         for (int i = 0; i < PARA_HART_NUM; i++) begin
-          if (reg_halt_new[i])
+          if (w_halt_new[i])
             w_fire_hart[reg_hgrp[i]] = 1'b1;
         end
       end
@@ -672,13 +679,13 @@ module m_rvdbg_dm_ctrl #(
       always_comb begin : p_com_fire_trig
         w_fire_trig = 32'd0;
         for (int k = 0; k < PARA_EXT_TRIGGER_NUM; k++) begin
-          if (reg_trig_in[k])
+          if (w_trig_in[k])
             w_fire_trig[reg_tgrp[k]] = 1'b1;
         end
       end
 
-      // Group fire of both sources; group 0 never fires.
-      assign w_fire = (w_fire_hart | w_fire_trig) & 32'hFFFF_FFFE;
+      // Group fire of both sources, from the pipeline stage; group 0 never fires.
+      assign w_fire = reg_fire;
 
       // Resume group fire (REQ-FUNC-025): bit g = 1 when the debugger resumed a hart of resume
       // group g in the previous cycle.
@@ -1156,7 +1163,10 @@ module m_rvdbg_dm_ctrl #(
       logic                       w_size_bad;
       logic                       w_align_bad;
       logic                       w_sb_start;
-      logic [63:0]                w_sb_inc;
+      logic [2:0]                 w_sb_lowmask;
+      logic [62:0]                w_sb_ones;
+      logic [6:0][63:0]           w_sb_pfx;
+      logic [63:0]                w_sb_addr_inc;
 
       // SBA register accesses with full access; an access while sbbusy sets sbbusyerror.
       assign w_sb_acc = w_dmi_acc & w_acc &
@@ -1189,11 +1199,25 @@ module m_rvdbg_dm_ctrl #(
 
       // Size and alignment checks (REQ-FUNC-021): sizes 8 to 32 bits, 64 bits with a 64-bit bus.
       assign w_size_bad = (reg_sbaccess > ((PARA_AXI_DATA_W == 64) ? 3'd3 : 3'd2));
-      assign w_align_bad = |(w_sb_addr_now[2:0] & 3'((4'd1 << reg_sbaccess) - 4'd1));
+      // Byte-offset bits below the access size: 2^sbaccess - 1 for sizes 0 to 3, all ones above
+      // (written as a decode, same value as (1 << sbaccess) - 1 on 3 bits).
+      assign w_sb_lowmask = {reg_sbaccess[2] | (&reg_sbaccess[1:0]), |reg_sbaccess[2:1], |reg_sbaccess};
+      assign w_align_bad = |(w_sb_addr_now[2:0] & w_sb_lowmask);
       assign w_sb_start = w_sb_req & ~w_size_bad & ~w_align_bad;
 
-      // Auto-increment step: the access size in bytes.
-      assign w_sb_inc = 64'd1 << reg_sbaccess;
+      // Auto-increment (DP-007): sbaddress + 2^sbaccess as a prefix incrementer of 6 AND levels,
+      // so that the path stays within FREQ-001 (a generic '+' maps to a ripple carry chain).
+      // Bit i toggles when every bit from sbaccess to i-1 is 1; the bits below sbaccess are forced
+      // to 1 in w_sb_ones (bit 63 has no carry-out use) and never toggle (the access is
+      // aligned, REQ-FUNC-021).
+      assign w_sb_ones = reg_sbaddr[62:0] | {60'd0, w_sb_lowmask};
+      assign w_sb_pfx[0] = {w_sb_ones, 1'b1};
+      for (genvar lv = 0; lv < 6; lv++) begin : gen_sb_pfx
+        // Prefix level lv: AND with the value 2^lv bits lower (Kogge-Stone).
+        assign w_sb_pfx[lv+1] = w_sb_pfx[lv] & {w_sb_pfx[lv][63-(2**lv):0], {(2**lv){1'b1}}};
+      end
+      // Incremented address: toggle the bits whose carry-in is 1, at or above sbaccess.
+      assign w_sb_addr_inc = reg_sbaddr ^ (w_sb_pfx[6] & ~{61'd0, w_sb_lowmask});
 
       // SBA registers (REF-001 3.14.22 to 3.14.28): sbcs fields with write-1-to-clear errors,
       // sbaddress and sbdata; the result of an access updates sbdata (read), sberror and the
@@ -1249,7 +1273,7 @@ module m_rvdbg_dm_ctrl #(
           if (w_wr_addr1)
             reg_sbaddr[63:32] <= w_req_wdata;
           if (i_sba_done && (i_sba_err == 3'd0) && reg_sbautoinc)
-            reg_sbaddr <= reg_sbaddr + w_sb_inc;
+            reg_sbaddr <= w_sb_addr_inc;
           // Data: DMI writes, then the read result (sbdata1 only for a 64-bit read).
           if (w_wr_data0)
             reg_sbdata[31:0] <= w_req_wdata;

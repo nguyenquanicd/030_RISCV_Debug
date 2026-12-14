@@ -13,7 +13,7 @@ signature checks passed: 3, failed: 0
 debugger checks passed: 93, failed: 0
 testbench errors: 0
 RESULT: PASS cycles=77977
-- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:554: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
-- Verilator: $finish at 780us; walltime 5.149 s; speed 151.427 us/s
-- Verilator: cpu 4.656 s on 1 threads; allocated 10 MB
+- Verilator: $finish at 780us; walltime 3.415 s; speed 228.323 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

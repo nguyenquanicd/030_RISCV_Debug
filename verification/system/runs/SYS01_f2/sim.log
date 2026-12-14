@@ -18,7 +18,7 @@ signature checks passed: 0, failed: 2
 debugger checks passed: 42, failed: 4
 testbench errors: 0
 RESULT: FAIL cycles=150001
-- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:553: Verilog $finish
+- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:554: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
-- Verilator: $finish at 2ms; walltime 5.393 s; speed 278.116 us/s
+- Verilator: $finish at 2ms; walltime 7.019 s; speed 213.720 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

@@ -17,7 +17,7 @@
   },
   {
    "name": "FSM mem",
-   "wave": "=.=.=.=..",
+   "wave": "=.===....",
    "data": [
     "IDLE",
     "WR",
@@ -27,23 +27,23 @@
   },
   {
    "name": "i_axi_dmem_wvalid",
-   "wave": "0.1.0...."
+   "wave": "0.10....."
   },
   {
    "name": "o_axi_dmem_wready",
-   "wave": "0..10...."
+   "wave": "0.10....."
   },
   {
    "name": "o_axi_dmem_bvalid",
-   "wave": "0...1.0.."
+   "wave": "0..10...."
   },
   {
    "name": "i_axi_dmem_bready",
-   "wave": "0....10.."
+   "wave": "0..10...."
   },
   {
    "name": "o_axi_dmem_bresp",
-   "wave": "x...=.x..",
+   "wave": "x..=x....",
    "data": [
     "OKAY"
    ]
@@ -60,7 +60,7 @@
   "text": "WF-020 Write to the ROM is ignored with OKAY (OP-018, DEC-004)"
  },
  "foot": {
-  "text": "AW to 0x800 (ROM): the beat is accepted, no storage changes and BRESP = OKAY; the same holds for unmapped and read-only offsets."
+  "text": "AW to 0x800 (ROM) accepted in cycle 1; WREADY in cycle 2; BVALID with BRESP = OKAY in cycle 3; FSM mem IDLE in cycle 4. No storage changes."
  },
  "config": {
   "hscale": 2

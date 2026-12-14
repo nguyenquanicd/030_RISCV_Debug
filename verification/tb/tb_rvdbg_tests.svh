@@ -829,11 +829,184 @@
     chk(v == 32'h77, "data0 accessible after authentication");
   endtask
 
+  // =============================================================================================
+  // TC14 DTM and DMI at the clock ratio set by +DMRATIO (1, 2, 4, 8 or 16; default about 16)
+  // Spec   : REQ-IF-005, REQ-IF-007, REQ-PERF-001, REQ-CLK-002, TEST-002
+  // Flow: dtmcs fields -> activate -> write and read back every data and program-buffer word,
+  //       custom0/1 and sbaddress0 -> read-only registers -> 16 accesses with 2 Run-Test/Idle
+  //       cycles: no busy answer when the ratio is 8 or more (REQ-PERF-001), otherwise the busy
+  //       recovery (dmireset, more idle cycles) must deliver every value.
+  // Method: values read back over DMI; the JTAG server counts busy answers.
+  // =============================================================================================
+  task automatic tc14();
+    logic [31:0] v, c, w;
+    int nb, nd, bad;
+    nd = (XLEN / 32) * (1 + AMEM);
+    $display("TC14 clock ratio %0d (CLK-DM half period %0.4f ns)", dm_ratio, dm_half);
+    dtmcs_wr(32'd0, c);
+    chk(c[3:0] == 4'd1 && c[9:4] == 6'd7, "dtmcs version 1, abits 7");
+    chk(c[14:12] == 3'd2 && c[20:18] == 3'd0, "dtmcs idle 2, errinfo 0");
+    activate();
+    bad = 0;
+    for (int i = 0; i < nd; i++) begin
+      w = 32'h5A00_0000 ^ (32'(i) << 12) ^ 32'(dm_ratio);
+      dmi_wr(7'(A_DATA0 + i), w); dmi_rd(7'(A_DATA0 + i), v);
+      if (v !== w) bad++;
+    end
+    for (int i = 0; i < PB; i++) begin
+      w = 32'hA500_0000 ^ (32'(i) << 8) ^ 32'(dm_ratio);
+      dmi_wr(7'(A_PB0 + i), w); dmi_rd(7'(A_PB0 + i), v);
+      if (v !== w) bad++;
+    end
+    chk(bad == 0, "every data and program-buffer word reads back what was written");
+    dmi_wr(A_CUST0, 32'h0001_2345); dmi_rd(A_CUST0, v); w = v;
+    dmi_wr(A_CUST1, 32'h0006_789A); dmi_rd(A_CUST1, v);
+    chk(w == 32'h0001_2345 && v == 32'h0006_789A, "custom0 and custom1 read back");
+    if (SBA != 0) begin
+      dmi_wr(A_SBA0, 32'h8000_7770); dmi_rd(A_SBA0, v);
+      chk(v == 32'h8000_7770, "sbaddress0 reads back");
+    end
+    dmi_rd(A_DMSTS, v);
+    chk(v[3:0] == 4'd3, "dmstatus version 3");
+    dmi_rd(A_ABSCS, v);
+    chk(v[28:24] == 5'(PB) && v[3:0] == 4'(nd), "abstractcs progbufsize and datacount");
+    nb = n_dmi_busy; bad = 0;
+    dmi_idle = 2;
+    for (int i = 0; i < 8; i++) begin
+      w = 32'h3C00_0000 | (32'(dm_ratio) << 8) | 32'(i);
+      dmi_wr(A_DATA0, w); dmi_rd(A_DATA0, v);
+      if (v !== w) bad++;
+    end
+    chk(bad == 0, "16 accesses with 2 idle cycles deliver every value");
+    if (dm_ratio >= 8)
+      chk(n_dmi_busy == nb, "no busy answer with 2 idle cycles at ratio >= 8 (REQ-PERF-001)");
+    else
+      $display("TC14 ratio %0d < 8: %0d busy answers recovered by dmireset", dm_ratio, n_dmi_busy - nb);
+  endtask
+
+  // =============================================================================================
+  // TC15 Resets of each domain at random times during DMI traffic
+  // Spec   : REQ-CLK-001..003, REQ-RESET-001, DEC-005, TEST-032
+  // Flow: 6 rounds, alternately i_rst_n_tck and i_rst_n_dm pulsed for 2 to 6 TCK cycles at a
+  //       random time (100 to 1200 TCK cycles, random phase) while 12 DMI writes run (sbdata0 with
+  //       auto-increment when SBA is built, data0 otherwise) -> TAP reset, dmireset, activate ->
+  //       checks -> 4 new SBA writes.
+  // Method: an access is acknowledged when its status is 0, no reset fell inside it and it ended
+  //       before the reset (after a TAP reset the server is out of step until recovery). Bus
+  //       writes are counted at the SBA subordinate. Every acknowledged write is performed
+  //       exactly once, no value is written twice or out of order, sbaddress0 advanced once per
+  //       bus write (TCK reset); after recovery every access is performed once.
+  // =============================================================================================
+  int rst_inj_cnt = 0;
+  task automatic inj_reset(input int kind, input int dly_tck, input int len);
+    repeat (dly_tck) @(posedge clk_tck);
+    #($urandom_range(19000, 0) / 1000.0);
+    rst_inj_cnt++;
+    $display("TC15 reset %s at %0t for %0d TCK cycles", (kind == 0) ? "i_rst_n_tck" : "i_rst_n_dm",
+             $time, len);
+    if (kind == 0) rst_n_tck = 0; else rst_n_dm = 0;
+    repeat (len) @(posedge clk_tck);
+    #($urandom_range(19000, 0) / 1000.0);
+    if (kind == 0) rst_n_tck = 1; else rst_n_dm = 1;
+  endtask
+
+  task automatic tc15();
+    logic [31:0] v, c, d, base;
+    logic [31:0] vals [12];
+    logic        ack [12];
+    logic        pre [12];
+    int          seen [12];
+    int          inj0, nw0, nbus, last, j, bad, lost, kind;
+    for (int it = 0; it < 6; it++) begin
+      kind = it % 2;
+      activate();
+      base = 32'h8000_4000 + 32'(it) * 32'h100;
+      if (SBA != 0) begin
+        dmi_wr(A_SBCS, 32'h0045_7000);          // sbaccess 32 bits, auto-increment, clear errors
+        dmi_wr(A_SBA0, base);
+      end
+      inj0 = rst_inj_cnt; nw0 = n_sba_wr;
+      tolerate_busy = 1;
+      fork
+        inj_reset(kind, $urandom_range(1200, 100), $urandom_range(6, 2));
+        begin
+          for (int k = 0; k < 12; k++) begin
+            int r0;
+            r0 = rst_inj_cnt;
+            d = 32'hC0DE_0000 | (32'(it) << 8) | 32'(k);
+            vals[k] = d;
+            if (SBA != 0) dmi_wr(A_SBD0, d); else dmi_wr(A_DATA0, d);
+            ack[k] = (rst_inj_cnt == r0) && (q_stat == 2'd0);
+            pre[k] = (rst_inj_cnt == inj0);
+          end
+        end
+      join
+      tolerate_busy = 0;
+      // Recovery: TAP reset, dmireset, DM activation.
+      wait (rst_n_tck && rst_n_dm);
+      repeat (8) @(posedge clk_tck);
+      jtag_tlr(); cur_ir = 5'h01; dmi_idle = 8;
+      dtmcs_wr(32'h0001_0000, c);
+      activate();
+      chk(rst_inj_cnt == inj0 + 1, $sformatf("round %0d: one reset injected during the traffic", it));
+      dmi_rd(A_DMSTS, v);
+      chk(v[3:0] == 4'd3, $sformatf("round %0d: dmstatus readable after recovery", it));
+      if (SBA != 0) begin
+        nbus = n_sba_wr - nw0;
+        foreach (seen[k]) seen[k] = 0;
+        bad = 0; last = -1;
+        for (int m = 0; m < nbus; m++) begin
+          v = 32'(smem_rd(64'(base) + 64'(4 * m), 4));
+          j = -1;
+          for (int k = 0; k < 12; k++) if (vals[k] == v) j = k;
+          if (j < 0 || j <= last) bad++;
+          else begin seen[j]++; last = j; end
+        end
+        lost = 0;
+        for (int k = 0; k < 12; k++)
+          if (ack[k] && pre[k] && seen[k] != 1) lost++;
+        if (bad != 0 || lost != 0) begin
+          for (int k = 0; k < 12; k++)
+            $display("TC15 round %0d write %0d value %h ack %0d before-reset %0d performed %0d", it, k,
+                     vals[k], ack[k], pre[k], seen[k]);
+          for (int m = 0; m < nbus; m++)
+            $display("TC15 round %0d bus word %0d = %h", it, m, 32'(smem_rd(64'(base) + 64'(4 * m), 4)));
+        end
+        chk(bad == 0, $sformatf("round %0d: %0d bus writes, no value twice or out of order", it, nbus));
+        chk(lost == 0, $sformatf("round %0d: every acknowledged write performed exactly once", it));
+        if (kind == 0) begin
+          dmi_rd(A_SBA0, v);
+          chk(v == base + 32'(4 * nbus), $sformatf("round %0d: sbaddress0 advanced once per bus write", it));
+        end
+        // After recovery: 4 writes, each performed once.
+        base = base + 32'h80;
+        nw0 = n_sba_wr;
+        dmi_wr(A_SBCS, 32'h0045_7000);
+        dmi_wr(A_SBA0, base);
+        for (int k = 0; k < 4; k++) dmi_wr(A_SBD0, 32'h0B0B_0000 | 32'(k));
+        repeat (20) @(posedge clk_dm);
+        bad = 0;
+        for (int k = 0; k < 4; k++)
+          if (32'(smem_rd(64'(base) + 64'(4 * k), 4)) != (32'h0B0B_0000 | 32'(k))) bad++;
+        dmi_rd(A_SBA0, v);
+        chk(bad == 0 && n_sba_wr - nw0 == 4 && v == base + 32'd16,
+            $sformatf("round %0d: after recovery 4 writes give 4 bus writes", it));
+      end else begin
+        bad = 0;
+        for (int k = 0; k < 4; k++) begin
+          dmi_wr(A_DATA0, 32'h0B0B_0000 | 32'(k)); dmi_rd(A_DATA0, v);
+          if (v != (32'h0B0B_0000 | 32'(k))) bad++;
+        end
+        chk(bad == 0, $sformatf("round %0d: after recovery data0 accesses are exact", it));
+      end
+    end
+  endtask
+
   // ---------------------------------------------------------------------------------------------
   // Test runner and final report
   // ---------------------------------------------------------------------------------------------
-  string tests [13] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
-                        "TC10", "TC11", "TC12", "TC13"};
+  string tests [15] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
+                        "TC10", "TC11", "TC12", "TC13", "TC14", "TC15"};
   task automatic run_one(input string t);
     cur_test = t; t_chk = 0; t_err = 0;
     reset_all();
@@ -841,7 +1014,7 @@
     case (t)
       "TC01": tc01(); "TC02": tc02(); "TC03": tc03(); "TC04": tc04(); "TC05": tc05();
       "TC06": tc06(); "TC07": tc07(); "TC08": tc08(); "TC09": tc09(); "TC10": tc10();
-      "TC11": tc11(); "TC12": tc12(); "TC13": tc13();
+      "TC11": tc11(); "TC12": tc12(); "TC13": tc13(); "TC14": tc14(); "TC15": tc15();
       default: begin $display("CHECK-FAIL unknown test %s", t); n_err++; end
     endcase
     $display("TEST-END %s %s checks=%0d failures=%0d", t, (t_err == 0) ? "PASS" : "FAIL", t_chk, t_err);

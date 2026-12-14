@@ -5,6 +5,7 @@ Usage:
   python run_sim.py run   <config> <TEST|ALL> [--branch syn|meta] [--seed N] [--wave] [--fault N]
   python run_sim.py regress [--configs base,alt,rv32,min] [--meta base,alt] [--seeds 1,2,3] [--jobs 4]
   python run_sim.py faults [1,2,...] [--jobs 4]   (negative runs, R-096: each must be DETECTED)
+  python run_sim.py ratios [--configs base] [--jobs 4]  (TEST-002: TC14 and TC15 at clock ratios 1, 2, 4, 8, 16)
 
 Configurations (section 8 of the TOP specification plus the DEC-025/026 options):
   base  defaults (CFG-BASE)
@@ -42,7 +43,7 @@ CONFIGS = {
     "min": ["CFG_HART_NUM=1", "CFG_XLEN=32", "CFG_PROGBUF=1", "CFG_SBA_EN=0", "CFG_HALT_GROUP=0",
             "CFG_EXT_TRIG=0", "CFG_AXI_ADDR_W=32", "CFG_AXI_DATA_W=32", 'CFG_NAME="CFG-MIN"'],
 }
-TESTS = ["TC%02d" % i for i in range(1, 14)]
+TESTS = ["TC%02d" % i for i in range(1, 16)]
 
 
 def env():
@@ -106,7 +107,7 @@ def build(cfg, branch, coverage=False, fault=0):
     return exe
 
 
-def run(cfg, test, branch="syn", seed=1, wave=False, fault=0, tag=None, coverage=False):
+def run(cfg, test, branch="syn", seed=1, wave=False, fault=0, tag=None, coverage=False, extra=None):
     exe = bdir(cfg, branch, coverage, fault) / ("sim" + EXE)
     tag = tag or "%s_%s_%s_s%d%s%s" % (cfg, branch, test, seed, "_f%d" % fault if fault else "", "_cov" if coverage else "")
     d = VER / "sim" / tag
@@ -118,13 +119,14 @@ def run(cfg, test, branch="syn", seed=1, wave=False, fault=0, tag=None, coverage
         args.append("+wave")
     if branch == "meta":
         args += ["+AFIFO_MSYNC_EN=1", "+AFIFO_MSYNC_SEED=%d" % seed, "+AFIFO_MSYNC_WIN_PCT=50"]
+    args += extra or []
     rc = sh(args, d, log)
     text = log.read_text(errors="replace")
     ok = rc == 0 and "RESULT: PASS" in text
     return ok, d
 
 
-FAULT_TEST = {n: ("TC%02d" % n, "alt" if n in (12, 13) else "base") for n in range(1, 14)}
+FAULT_TEST = {n: ("TC%02d" % n, "alt" if n in (12, 13) else "base") for n in range(1, 16)}
 
 
 def fault_one(n):
@@ -170,7 +172,7 @@ def main():
         print("%s %s" % ("PASS" if ok else "FAIL", d))
         sys.exit(0 if ok else 1)
     if a.cmd == "faults":
-        ids = [int(x) for x in a.args[0].split(",")] if a.args else list(range(1, 14))
+        ids = [int(x) for x in a.args[0].split(",")] if a.args else list(range(1, 16))
         with ThreadPoolExecutor(max_workers=a.jobs) as ex:
             out = list(ex.map(fault_one, ids))
         lines = ["| Fault | Testcase | Result |", "|---|---|---|"]
@@ -178,6 +180,18 @@ def main():
         (VER / "sim" / "faults_summary.md").write_text("\n".join(lines) + "\n")
         print("\n".join(lines))
         sys.exit(0 if all(r[2] == "DETECTED" for r in out) else 1)
+    if a.cmd == "ratios":
+        jobs_list = [(c, t, r) for c in a.configs.split(",") for t in ("TC14", "TC15") for r in (1, 2, 4, 8, 16)]
+        def one(j):
+            c, t, r = j
+            ok, d = run(c, t, "syn", 1, tag="%s_syn_%s_r%d" % (c, t, r), extra=["+DMRATIO=%d" % r])
+            return c, t, r, ok, d
+        with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+            res = list(ex.map(one, jobs_list))
+        for c, t, r, ok, d in res:
+            print("%s %s ratio %d: %s sim/%s/sim.log" % (c, t, r, "PASS" if ok else "FAIL", d.name))
+        print("PASS %d / %d" % (sum(r[3] for r in res), len(res)))
+        sys.exit(0 if all(r[3] for r in res) else 1)
     if a.cmd == "regress":
         res = regress(a.configs.split(","), [int(s) for s in a.seeds.split(",")], a.jobs,
                       [c for c in a.meta.split(",") if c])

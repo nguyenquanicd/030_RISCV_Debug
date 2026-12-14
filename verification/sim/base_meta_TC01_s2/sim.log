@@ -40,8 +40,8 @@ ASSERT J17 hits=24 fails=0
 ASSERT J18 hits=112 fails=0
 ASSERT J19 hits=28 fails=0
 ASSERT J20 hits=1536 fails=0
-ASSERT J21 hits=2122 fails=0
-ASSERT J22 hits=2122 fails=0
+ASSERT J21 hits=2120 fails=0
+ASSERT J22 hits=2120 fails=0
 ASSERT D1 hits=0 fails=0
 ASSERT D2 hits=0 fails=0
 ASSERT D3 hits=0 fails=0
@@ -117,7 +117,7 @@ ASSERT M8 hits=12 fails=0
 SUMMARY test=TC01 checks=21 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
@@ -135,5 +135,5 @@ AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=8 old_value_captures=3
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=0 old_value_captures=0
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 43us; walltime 0.198 s; speed 217.537 us/s
+- Verilator: $finish at 43us; walltime 0.167 s; speed 257.720 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

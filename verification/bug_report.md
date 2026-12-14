@@ -28,7 +28,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 |---|---|---|---|---|---|---|
 | BUG-001 | Hart events at 0x100-0x10C never decoded (word index compared with 0x40) | Critical | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
 | BUG-002 | Access Memory write generates the read program | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-003 | WF-019 caption "the first beat follows AR by 1 cycle" is ambiguous | Low | Specification ambiguity | Update document | Pending | Open |
+| BUG-003 | WF-019 caption "the first beat follows AR by 1 cycle" is ambiguous | Low | Specification ambiguity | Update document (done) | Pending | Fixed - awaiting regression |
 | BUG-004 | Checker D20 expected the first R beat two edges after the wrong reference | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-005 | TC01 could not create a busy Update-DR | Medium | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-006 | Access Memory command word built with 30 bits | Medium | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
@@ -39,19 +39,22 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-011 | Verilator 5.050 does not finish optimizing the first testbench | Medium | Tool or flow issue | Need more info (keep the workaround) | Pending | Open |
 | BUG-012 | JTAG checker J8/J13 restarted the shift count in Pause and Exit states | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-013 | TC11 expected IMPEBREAK at 0x380 for every program buffer size | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-014 | CVA6 hart hangs on a load trigger written from Debug Mode (CPU repository, not this IP) | High | Not a defect | Need more info (report to the VLSIT_RISCV_CPU owner) | Pending | Open |
+| BUG-014 | CVA6 load-address trigger reports its exception on the wrong scoreboard entry (CPU repository, not this IP) | High | Not a defect | Need more info (report to the VLSIT_RISCV_CPU owner) | Pending | Open |
 | BUG-015 | System test resumed on an armed execute trigger without stepping over it | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-016 | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-017 | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-018 | TC15 counted DMI writes acknowledged after a TCK reset as lost | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 15 |
+| Bugs | 18 |
 | Critical | 1 |
 | High | 2 |
 | Medium | 3 |
-| Low | 9 |
-| Pending confirmation | 13 |
+| Low | 12 |
+| Pending confirmation | 16 |
 | Engineer confirmed | 2 |
 | Closed | 0 |
 
@@ -135,12 +138,12 @@ Regression on the final RTL and testbench, 2026-12-15: 130 of 130 runs pass (`dv
 | Confidence | FACT |
 | Severity | Low: documentation only |
 | Proposed action | Update document: "the first R beat is valid in the second cycle after the AR handshake (one idle cycle)" |
-| Conclusion | The drawing and the RTL agree; only the caption needs rewording |
+| Conclusion | The drawing and the RTL agree; only the caption needed rewording. Done 2026-12-15 in the TOP specification (WF-019 caption and WaveJSON `foot`, SVG re-rendered); not committed |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Open |
+| Status | Fixed - awaiting regression |
 
 ### BUG-004 Checker D20 reference
 
@@ -418,26 +421,26 @@ Regression on the final RTL and testbench, 2026-12-15: 130 of 130 runs pass (`dv
 
 ---
 
-### BUG-014 CVA6 hart hangs on a load trigger written from Debug Mode
+### BUG-014 CVA6 load-address trigger reports its exception on the wrong scoreboard entry
 
 | Field | Value |
 |---|---|
 | ID | BUG-014 |
-| Title | CVA6 hart hangs on a load trigger written from Debug Mode (CPU repository, not this IP) |
+| Title | CVA6 load-address trigger reports its exception on the wrong scoreboard entry, the hart hangs (CPU repository, not this IP) |
 | Level | system |
 | Found by | System test SYS03W (`verification/system`, real RV32 cluster, 2 CVA6 harts, uncommitted Sdtrig RTL of VLSIT_RISCV_CPU on disk 2026-12-15) |
-| Testcase | SYS03W; isolation runs SYS03W with `+NOEXEC`, `+LDTD1=60000041`, `+H0RUN`, `SYS_APP_TRIG=60001041 +NOEXEC +NOLDSET` |
+| Testcase | SYS03W; isolation runs with `+NOEXEC`, `+LDTD1=...`, `+H0RUN`, `SYS_APP_TRIG`; probe runs `SYS03W_probe` and `SYS03W_apptrig_probe` (`+PROBE`, `tb/tb_rvdbg_sys_probe.svh`) |
 | Seed | not applicable (no random stimulus) |
-| Log | `system/runs/SYS03W/sim.log:8` (first failure: "hart 1 halts on the load trigger"); `system/runs/SYS03W_apptrig/sim.log:8` |
+| Log | `system/runs/SYS03W/sim.log:8` (first failure: "hart 1 halts on the load trigger"); probe evidence `system/runs/SYS03W_probe/sim.log` (cycles 17958-17970) and `system/runs/SYS03W_apptrig_probe/sim.log` (cycles 13544-13545, 37029-37039) |
 | Reproduction | `python system/scripts/sys_run.py run SYS03W` |
 | Symptom | After the debugger writes `tselect` = 1, `tdata2` = WATCH, `tdata1` = 0x6800_1041 (mcontrol6, load, action 1) through Access Register commands and resumes, hart 1 retires the `jalr` before `lw a4, 0(a1)` (trace cycle 43600) and then retires nothing: no Debug Mode entry, no fetch of 0x800 on the MMIO port (`+ARLOG`), no trap. Every later abstract command ends with `cmderr` 4 |
 | Expected | Debug Mode entry with `dcsr.cause` = 2 and `dpc` = the load (CPU HDS DEC-051) |
-| Root-cause analysis | Isolation (no CPU file changed): the hang stays with `dmode` 0, with action 0 (breakpoint exception: no trap either), without the execute trigger (`+NOEXEC`), with a `nop` between `jalr` and the load, and with hart 0 running instead of parked in the ROM (`+H0RUN`). It disappears when the application writes the same trigger with `csrw` in M-mode (`SYS_APP_TRIG`): the first load hit halts correctly and an action-0 hit traps with `mcause` 3; the hang comes back as soon as the debugger rewrites the trigger from Debug Mode during the step-over. Execute triggers written from Debug Mode work (SYS03 passes). The defect is therefore in the CPU handling of a load trigger whose CSRs were written in Debug Mode (`rtl/common/modified/cva6/core/trigger_module.sv` and the LSU match path of the VLSIT_RISCV_CPU repository); the exact line is not traced because that repository is owned by another session and was only read. The DM side is excluded: the hart issues no MMIO request at all after the `jalr` |
-| Evidence | Retire traces `system/runs/SYS03W*/trace_hart_1.dasm`; MMIO address log of `+ARLOG`; the passing first load hit of `SYS03W_apptrig` |
+| Root-cause analysis | Probe on hart 1 (2026-12-15): the trigger matches the load in its issue cycle (`fire_req_LA`), but `trigger_module` only registers the cancel (VLSIT_RISCV_CPU `rtl/common/modified/cva6/core/trigger_module.sv:811-816`). One cycle later the load unit kills the request and raises the exception with `trans_id_o = lsu_ctrl_i.trans_id` (`load_unit.sv:520-524`, upstream CVA6 code), but `lsu_ctrl_i` is then zero: the exception goes to scoreboard entry 0 instead of the load entry (1 in SYS03W), the load never completes and commit stops. It works only when the load holds entry 0, which happens right after the flush of a `csrw tdata1` (`scoreboard.sv:285` resets the issue pointer); this is why the application-armed case and CPU TC-13 pass and why the first analysis wrongly blamed Debug Mode writes. Second defect in the same cycles: the load is sent to the cache and granted before the kill (`dreq=1 gnt=1`), so a "before" load trigger still accesses memory. The DM is not involved: the hart issues no request to the debug window |
+| Evidence | Probe lines: failing `c=17958 fireLA=1 ... ctrl_tid=1`, `c=17959 cancel_q=1 ... vout=1 exv=1 tid_o=0`; passing `c=13544 ... ctrl_tid=0`, `c=13545 ... tid_o=0`. Full report in VLSIT_RISCV_CPU `project_support/reports/sdtrig_load_trigger_trans_id_2026-12-15/BUG_REPORT.md` |
 | Classification | Not a defect |
-| Confidence | INFERENCE (cause localised to the CPU by the isolation runs; the CPU line is not identified) |
-| Severity | High for the system: data watchpoints set by a debugger hang the hart. No effect on the 030 RTL |
-| Proposed action | Need more info: hand the reproduction to the owner of VLSIT_RISCV_CPU (Sdtrig, DEC-051); CPU TC-13 does not cover triggers written in Debug Mode. Keep SYS03W as the known failing test until the CPU is fixed |
+| Confidence | FACT (traced cycle by cycle; the CPU fix itself is not tried) |
+| Severity | High for the system: any data watchpoint whose load is not in scoreboard entry 0 hangs the hart. No effect on the 030 RTL |
+| Proposed action | Need more info: the VLSIT_RISCV_CPU owner fixes `load_unit`/`trigger_module` (options A and B of the CPU report); keep SYS03W as the known failing test until then, then rerun it |
 | Conclusion | Not a defect of `m_rvdbg_top`; open dependency DEP-002 |
 | Engineer Confirmation | Pending |
 | Engineer |  |
@@ -465,6 +468,87 @@ Regression on the final RTL and testbench, 2026-12-15: 130 of 130 runs pass (`dv
 | Evidence | SYS03 passes with 93 debugger checks after the change |
 | Classification | Testbench defect |
 | Confidence | FACT (reproduced, and the corrected sequence passes) |
+| Severity | Low: false failure, no escape |
+| Proposed action | Fix testbench (done) |
+| Conclusion | No RTL change |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - awaiting regression |
+
+### BUG-016 JTAG checker J21/J22 and the asynchronous TAP reset
+
+| Field | Value |
+|---|---|
+| ID | BUG-016 |
+| Title | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change |
+| Level | testbench |
+| Found by | First run of TC15 (TEST-032), 2026-12-15: `ASSERT-FAIL J21 at 150190000` and `J22` at the same time |
+| Testcase | TC15 |
+| Seed | 1 |
+| Log | `verification/sim/base_syn_TC15_s1/sim.log` (first run replaced by the passing rerun) |
+| Reproduction | In `verification/tb/tb_rvdbg_checkers.sv`, `tb_chk_jtag`, set the antecedent of J21 and J22 back to `1'b1` and run `python scripts/run_sim.py run base TC15` |
+| Symptom | TDO and TDO_OE differ at a rising TCK edge from the value sampled at the previous falling edge |
+| Expected | IEEE 1149.1 lets TDO change only at the falling edge in normal operation; an asserted TRST* resets the TAP asynchronously, and TDO_OE then falls at once (REF-006) |
+| Root-cause analysis | The checker compared every rising edge with the last falling edge, including the cycle in which `i_jtag_trst_n` fell. The RTL reset TDO_OE asynchronously, as specified. Fixed: a cycle with a TRST* assertion since the last falling edge is not checked (`verification/tb/tb_rvdbg_checkers.sv:111`, `rst_seen`) |
+| Evidence | The failing time 150190000 is 10 ns after the TCK reset at 150180000 printed by TC15; no failure in normal operation in 150 regression runs |
+| Classification | Testbench defect |
+| Confidence | FACT |
+| Severity | Low: false failure, no escape |
+| Proposed action | Fix testbench (done) |
+| Conclusion | No RTL change |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - awaiting regression |
+
+### BUG-017 DMI checker M8 and the spurious nop word after a TCK-only reset
+
+| Field | Value |
+|---|---|
+| ID | BUG-017 |
+| Title | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset |
+| Level | testbench |
+| Found by | TC15, 2026-12-15: `ASSERT-FAIL M8 at 257319000: only op 1 and 2 reach the DM`, 4 ns after a TCK reset |
+| Testcase | TC15 |
+| Seed | 1 |
+| Log | `verification/sim/base_syn_TC15_s1/sim.log` (first run replaced by the passing rerun) |
+| Reproduction | In `tb_chk_dmi`, remove the `nop_ok` term of M8 and run TC15 |
+| Symptom | A request word with op 0 reaches `u_dm_ctrl` after `i_rst_n_tck` alone was asserted |
+| Expected | TOP section 7.2 CDC-001 and DEC-005: the TCK reset clears the source half of `u_dmi_req_cdc` only; when its toggle was 1 the destination sees one new word with payload 0, that is op 0 (nop), which has no effect |
+| Root-cause analysis | M8 was written for normal operation and did not include the documented reset case. Fixed: M8 accepts one op-0 word after each TCK reset (`verification/tb/tb_rvdbg_checkers.sv:382`, `nop_ok`) |
+| Evidence | TC15 checks that no DMI write is lost or duplicated after that word (6 rounds, ratios 1-16, all pass); the DM decodes only op 1 and 2 (`m_rvdbg_dm_ctrl.sv`, `w_dmi_rd` / `w_dmi_wr`) |
+| Classification | Testbench defect |
+| Confidence | FACT |
+| Severity | Low: false failure, no escape |
+| Proposed action | Fix testbench (done) |
+| Conclusion | No RTL change; the behavior is the documented one |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - awaiting regression |
+
+### BUG-018 TC15 lost-write check after a TCK reset
+
+| Field | Value |
+|---|---|
+| ID | BUG-018 |
+| Title | TC15 counted DMI writes acknowledged after a TCK reset as lost |
+| Level | testbench |
+| Found by | First run of TC15, 2026-12-15: `round 0: every acknowledged write performed exactly once` failed; writes 4 to 11 reported acknowledged but never performed |
+| Testcase | TC15 |
+| Seed | 1 |
+| Log | `verification/sim/base_syn_TC15_s1/sim.log` (first run replaced by the passing rerun) |
+| Reproduction | In `tc15`, change the lost condition back to `ack[k] && (kind == 0 \|\| pre[k])` |
+| Symptom | Writes after the TCK reset read status 0 but are not on the bus |
+| Expected | After a TAP reset the JTAG server is out of step (instruction register back to IDCODE) until the test resets the TAP and selects dmi again; its scans in that window are not DMI accesses, so their status 0 is not an acknowledgement |
+| Root-cause analysis | The first version of the check counted those scans as acknowledged. Fixed: only accesses that ended before the reset count (`pre[k]`), for both reset kinds (`verification/tb/tb_rvdbg_tests.svh:967`) |
+| Evidence | The four writes before the reset were each performed once; the fifth (cut by the reset) was performed once (allowed); the 4 writes after recovery are performed once in every round |
+| Classification | Testbench defect |
+| Confidence | FACT |
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change |

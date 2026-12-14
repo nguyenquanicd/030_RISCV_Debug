@@ -13,11 +13,11 @@
   },
   {
    "name": "flag_resume[0]",
-   "wave": "0.1.|.......0.."
+   "wave": "0.1.|........0."
   },
   {
    "name": "resumeack[0]",
-   "wave": "1.0.|.......1.."
+   "wave": "1.0.|........1."
   },
   {
    "name": "i_axi_dmem_araddr",
@@ -46,18 +46,18 @@
   },
   {
    "name": "halted[0]",
-   "wave": "1...|.......0.."
+   "wave": "1...|........0."
   },
   {
    "name": "allresumeack",
-   "wave": "1.0.|........1."
+   "wave": "1.0.|.........1"
   }
  ],
  "head": {
   "text": "WF-006 Resume of hart 0 (OP-005)"
  },
  "foot": {
-  "text": "resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400), executes dret after writing RESUMING (0x108)."
+  "text": "resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400) and writes RESUMING (0x108); halted falls and resumeack rises 2 cycles after the W handshake (DEC-027)."
  },
  "config": {
   "hscale": 2

@@ -20,12 +20,12 @@ SIM-BRANCH: metastable seed=1
 CONFIG: CFG-BASE harts=4 xlen=64 progbuf=2 absmem=0 sba=1 auth=0 harden=0 groups=4 trig=2 aw=64 dw=64 split=0 dual=0
 TEST-START TC10 at 315000
 TEST-END TC10 PASS checks=15 failures=0
-ASSERT J1 hits=3376 fails=0
+ASSERT J1 hits=3377 fails=0
 ASSERT J2 hits=13 fails=0
 ASSERT J3 hits=2547 fails=0
 ASSERT J4 hits=126 fails=0
-ASSERT J5 hits=576 fails=0
-ASSERT J6 hits=3376 fails=0
+ASSERT J5 hits=577 fails=0
+ASSERT J6 hits=3377 fails=0
 ASSERT J7 hits=2547 fails=0
 ASSERT J8 hits=1 fails=0
 ASSERT J9 hits=1 fails=0
@@ -40,8 +40,8 @@ ASSERT J17 hits=0 fails=0
 ASSERT J18 hits=0 fails=0
 ASSERT J19 hits=62 fails=0
 ASSERT J20 hits=2547 fails=0
-ASSERT J21 hits=3379 fails=0
-ASSERT J22 hits=3379 fails=0
+ASSERT J21 hits=3378 fails=0
+ASSERT J22 hits=3378 fails=0
 ASSERT D1 hits=3 fails=0
 ASSERT D2 hits=3 fails=0
 ASSERT D3 hits=1110 fails=0
@@ -117,7 +117,7 @@ ASSERT M8 hits=31 fails=0
 SUMMARY test=TC10 checks=15 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
@@ -135,5 +135,5 @@ AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=18 old_value_captures=9
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=0 old_value_captures=0
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 69us; walltime 0.335 s; speed 205.037 us/s
-- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB
+- Verilator: $finish at 69us; walltime 0.301 s; speed 228.178 us/s
+- Verilator: cpu 0.281 s on 1 threads; allocated 6 MB

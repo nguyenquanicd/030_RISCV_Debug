@@ -54,8 +54,8 @@
 <polyline points="810.0,93.0 882.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="882.0,93.0 954.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,93.0 1026.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,93.0 1026.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,111.0 1098.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1026.0,93.0 1098.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1098.0,93.0 1098.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,111.0 1170.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1170.0,111.0 1242.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="139" font-size="12" text-anchor="end">resumeack[0]</text>
@@ -73,8 +73,8 @@
 <polyline points="810.0,141.0 882.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="882.0,141.0 954.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,141.0 1026.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,141.0 1026.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,123.0 1098.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1026.0,141.0 1098.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1098.0,141.0 1098.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,123.0 1170.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1170.0,123.0 1242.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="169" font-size="12" text-anchor="end">i_axi_dmem_araddr</text>
@@ -164,8 +164,8 @@
 <polyline points="810.0,273.0 882.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="882.0,273.0 954.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,273.0 1026.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,273.0 1026.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,291.0 1098.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1026.0,273.0 1098.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1098.0,273.0 1098.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,291.0 1170.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1170.0,291.0 1242.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="319" font-size="12" text-anchor="end">allresumeack</text>
@@ -184,8 +184,8 @@
 <polyline points="882.0,321.0 954.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,321.0 1026.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1026.0,321.0 1098.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1098.0,321.0 1098.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1098.0,303.0 1170.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1098.0,321.0 1170.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1170.0,321.0 1170.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1170.0,303.0 1242.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<text x="12" y="350" font-size="11" fill="#444">resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400), executes dret after writing RESUMING (0x108).</text>
+<text x="12" y="350" font-size="11" fill="#444">resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400) and writes RESUMING (0x108); halted falls and resumeack rises 2 cycles after the W handshake (DEC-027).</text>
 </svg>

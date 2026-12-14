@@ -2,12 +2,12 @@ SIM-BRANCH: synthesis
 CONFIG: CFG-MIN harts=1 xlen=32 progbuf=1 absmem=0 sba=0 auth=0 harden=0 groups=0 trig=0 aw=32 dw=32 split=0 dual=0
 TEST-START TC05 at 315000
 TEST-END TC05 PASS checks=11 failures=0
-ASSERT J1 hits=3587 fails=0
+ASSERT J1 hits=3588 fails=0
 ASSERT J2 hits=13 fails=0
 ASSERT J3 hits=2711 fails=0
 ASSERT J4 hits=134 fails=0
-ASSERT J5 hits=607 fails=0
-ASSERT J6 hits=3587 fails=0
+ASSERT J5 hits=608 fails=0
+ASSERT J6 hits=3588 fails=0
 ASSERT J7 hits=2711 fails=0
 ASSERT J8 hits=1 fails=0
 ASSERT J9 hits=1 fails=0
@@ -22,8 +22,8 @@ ASSERT J17 hits=0 fails=0
 ASSERT J18 hits=0 fails=0
 ASSERT J19 hits=66 fails=0
 ASSERT J20 hits=2711 fails=0
-ASSERT J21 hits=3590 fails=0
-ASSERT J22 hits=3590 fails=0
+ASSERT J21 hits=3589 fails=0
+ASSERT J22 hits=3589 fails=0
 ASSERT D1 hits=15 fails=0
 ASSERT D2 hits=15 fails=0
 ASSERT D3 hits=1979 fails=0
@@ -99,7 +99,7 @@ ASSERT M8 hits=33 fails=0
 SUMMARY test=TC05 checks=11 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 73us; walltime 0.197 s; speed 369.173 us/s
+- Verilator: $finish at 73us; walltime 0.214 s; speed 339.824 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

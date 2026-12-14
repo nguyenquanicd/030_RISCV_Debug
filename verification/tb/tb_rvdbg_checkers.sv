@@ -104,14 +104,18 @@ module tb_chk_jtag #(parameter logic [31:0] IDCODE = 32'h1) (
     end
   end
 
-  // Falling edge: TDO and TDO_OE change only here (REF-006 3.5.1).
+  // Falling edge: TDO and TDO_OE change only here (REF-006 3.5.1). An asynchronous TAP reset
+  // may change them at any time (REF-006 3.5.1 and 5.3), so a cycle with a reset assertion since
+  // the last falling edge is not checked (TEST-032, BUG-016 analysis).
+  logic rst_seen = 1'b0;
+  always @(negedge trst_n) rst_seen = 1'b1;
   always @(posedge tck) begin
-    `TB_CHK(21, 1'b1, tdo == tdo_p, "TDO changed at the rising edge")
-    `TB_CHK(22, 1'b1, tdo_oe == oe_p, "TDO_OE changed at the rising edge")
+    `TB_CHK(21, !rst_seen, tdo == tdo_p, "TDO changed at the rising edge")
+    `TB_CHK(22, !rst_seen, tdo_oe == oe_p, "TDO_OE changed at the rising edge")
   end
   always @(negedge tck) begin
     #0.1;
-    tdo_p = tdo; oe_p = tdo_oe;
+    tdo_p = tdo; oe_p = tdo_oe; rst_seen = !trst_n;
   end
 endmodule
 
@@ -347,6 +351,7 @@ endmodule
 module tb_chk_dmi (
   input logic        clk_dm,
   input logic        rst_n_dm,
+  input logic        rst_n_tck,
   input logic [41:0] req_dm,
   input logic        resp_req,
   input logic [34:0] resp_data
@@ -357,6 +362,10 @@ module tb_chk_dmi (
   logic        seq_q;
   logic [41:0] req_q;
   logic        new_q;
+  // DEC-005, CDC-001: after a TCK-only reset the request crossing may deliver one spurious word
+  // with op 0 (nop); M8 accepts one op-0 word per TCK reset (TEST-032).
+  int          nop_ok = 0;
+  always @(negedge rst_n_tck) nop_ok = 1;
   initial begin for (int i = 1; i <= 8; i++) begin hit[i] = 0; fail[i] = 0; end seq_q = 0; new_q = 0; end
   always @(posedge clk_dm) begin
     if (!rst_n_dm) begin
@@ -369,7 +378,9 @@ module tb_chk_dmi (
       `TB_CHK(5, req_dm[41] == seq_q, req_dm == req_q, "request word stable between requests")
       `TB_CHK(6, !new_q, !resp_req, "no response without a request")
       `TB_CHK(7, req_dm[41] != seq_q, !$isunknown(req_dm), "new request word known")
-      `TB_CHK(8, req_dm[41] != seq_q, req_dm[1:0] == 2'b01 || req_dm[1:0] == 2'b10, "only op 1 and 2 reach the DM (DEC-023)")
+      `TB_CHK(8, req_dm[41] != seq_q, req_dm[1:0] == 2'b01 || req_dm[1:0] == 2'b10 ||
+              (nop_ok > 0 && req_dm[1:0] == 2'b00), "only op 1 and 2 reach the DM (DEC-023)")
+      if (req_dm[41] != seq_q && nop_ok > 0) nop_ok = 0;
       new_q = (req_dm[41] != seq_q);
       seq_q = req_dm[41];
       req_q = req_dm;

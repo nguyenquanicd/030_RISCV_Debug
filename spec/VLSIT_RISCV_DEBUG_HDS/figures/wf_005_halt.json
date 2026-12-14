@@ -47,18 +47,18 @@
   },
   {
    "name": "halted[0]",
-   "wave": "0.....|...1..."
+   "wave": "0.....|....1.."
   },
   {
    "name": "allhalted",
-   "wave": "0.....|....1.."
+   "wave": "0.....|.....1."
   }
  ],
  "head": {
   "text": "WF-005 Halt of hart 0 (OP-004)"
  },
  "foot": {
-  "text": "haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); halted is set 1 cycle after the beat; | = hart entry time."
+  "text": "haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); halted is set 2 cycles after the W handshake (DEC-027), allhalted 1 cycle later; | = hart entry time."
  },
  "config": {
   "hscale": 2

@@ -1,0 +1,249 @@
+FAULT-INJECTION: 15
+SIM-BRANCH: synthesis
+CONFIG: CFG-BASE harts=4 xlen=64 progbuf=2 absmem=0 sba=1 auth=0 harden=0 groups=4 trig=2 aw=64 dw=64 split=0 dual=0
+TEST-START TC15 at 315000
+TC15 reset i_rst_n_tck at 17921000 for 6 TCK cycles
+TC15 round 0 write 0 value c0de0000 ack 1 before-reset 1 performed 1
+TC15 round 0 write 1 value c0de0001 ack 1 before-reset 1 performed 1
+TC15 round 0 write 2 value c0de0002 ack 1 before-reset 1 performed 0
+TC15 round 0 write 3 value c0de0003 ack 0 before-reset 0 performed 0
+TC15 round 0 write 4 value c0de0004 ack 1 before-reset 0 performed 0
+TC15 round 0 write 5 value c0de0005 ack 1 before-reset 0 performed 0
+TC15 round 0 write 6 value c0de0006 ack 1 before-reset 0 performed 0
+TC15 round 0 write 7 value c0de0007 ack 1 before-reset 0 performed 0
+TC15 round 0 write 8 value c0de0008 ack 1 before-reset 0 performed 0
+TC15 round 0 write 9 value c0de0009 ack 1 before-reset 0 performed 0
+TC15 round 0 write 10 value c0de000a ack 1 before-reset 0 performed 0
+TC15 round 0 write 11 value c0de000b ack 1 before-reset 0 performed 0
+TC15 round 0 bus word 0 = c0de0000
+TC15 round 0 bus word 1 = 00000000
+TC15 round 0 bus word 2 = c0de0001
+TC15 round 0 bus word 3 = 00000000
+CHECK-FAIL [TC15] 43696000: round 0: 4 bus writes, no value twice or out of order
+CHECK-FAIL [TC15] 43696000: round 0: every acknowledged write performed exactly once
+CHECK-FAIL [TC15] 45888000: round 0: sbaddress0 advanced once per bus write
+CHECK-FAIL [TC15] 61255000: round 0: after recovery 4 writes give 4 bus writes
+TC15 reset  i_rst_n_dm at 86350000 for 5 TCK cycles
+TC15 round 1 write 0 value c0de0100 ack 1 before-reset 1 performed 1
+TC15 round 1 write 1 value c0de0101 ack 1 before-reset 1 performed 1
+TC15 round 1 write 2 value c0de0102 ack 1 before-reset 1 performed 1
+TC15 round 1 write 3 value c0de0103 ack 1 before-reset 1 performed 1
+TC15 round 1 write 4 value c0de0104 ack 1 before-reset 1 performed 0
+TC15 round 1 write 5 value c0de0105 ack 1 before-reset 1 performed 0
+TC15 round 1 write 6 value c0de0106 ack 1 before-reset 1 performed 0
+TC15 round 1 write 7 value c0de0107 ack 0 before-reset 0 performed 0
+TC15 round 1 write 8 value c0de0108 ack 1 before-reset 0 performed 0
+TC15 round 1 write 9 value c0de0109 ack 1 before-reset 0 performed 0
+TC15 round 1 write 10 value c0de010a ack 1 before-reset 0 performed 0
+TC15 round 1 write 11 value c0de010b ack 1 before-reset 0 performed 0
+TC15 round 1 bus word 0 = c0de0100
+TC15 round 1 bus word 1 = 00000000
+TC15 round 1 bus word 2 = c0de0101
+TC15 round 1 bus word 3 = 00000000
+TC15 round 1 bus word 4 = c0de0102
+TC15 round 1 bus word 5 = 00000000
+TC15 round 1 bus word 6 = c0de0103
+TC15 round 1 bus word 7 = 00000000
+CHECK-FAIL [TC15] 104413000: round 1: 8 bus writes, no value twice or out of order
+CHECK-FAIL [TC15] 104413000: round 1: every acknowledged write performed exactly once
+CHECK-FAIL [TC15] 119780000: round 1: after recovery 4 writes give 4 bus writes
+TC15 reset i_rst_n_tck at 150180000 for 4 TCK cycles
+TC15 round 2 write 0 value c0de0200 ack 1 before-reset 1 performed 1
+TC15 round 2 write 1 value c0de0201 ack 1 before-reset 1 performed 1
+TC15 round 2 write 2 value c0de0202 ack 1 before-reset 1 performed 1
+TC15 round 2 write 3 value c0de0203 ack 1 before-reset 1 performed 1
+TC15 round 2 write 4 value c0de0204 ack 1 before-reset 1 performed 1
+TC15 round 2 write 5 value c0de0205 ack 1 before-reset 1 performed 1
+TC15 round 2 write 6 value c0de0206 ack 1 before-reset 1 performed 0
+TC15 round 2 write 7 value c0de0207 ack 1 before-reset 1 performed 0
+TC15 round 2 write 8 value c0de0208 ack 1 before-reset 1 performed 0
+TC15 round 2 write 9 value c0de0209 ack 0 before-reset 0 performed 0
+TC15 round 2 write 10 value c0de020a ack 1 before-reset 0 performed 0
+TC15 round 2 write 11 value c0de020b ack 1 before-reset 0 performed 0
+TC15 round 2 bus word 0 = c0de0200
+TC15 round 2 bus word 1 = 00000000
+TC15 round 2 bus word 2 = c0de0201
+TC15 round 2 bus word 3 = 00000000
+TC15 round 2 bus word 4 = c0de0202
+TC15 round 2 bus word 5 = 00000000
+TC15 round 2 bus word 6 = c0de0203
+TC15 round 2 bus word 7 = 00000000
+TC15 round 2 bus word 8 = c0de0204
+TC15 round 2 bus word 9 = 00000000
+TC15 round 2 bus word 10 = c0de0205
+TC15 round 2 bus word 11 = 00000000
+CHECK-FAIL [TC15] 166653000: round 2: 12 bus writes, no value twice or out of order
+CHECK-FAIL [TC15] 166653000: round 2: every acknowledged write performed exactly once
+CHECK-FAIL [TC15] 168845000: round 2: sbaddress0 advanced once per bus write
+CHECK-FAIL [TC15] 184212000: round 2: after recovery 4 writes give 4 bus writes
+TC15 reset  i_rst_n_dm at 212593000 for 6 TCK cycles
+TC15 round 3 write 0 value c0de0300 ack 1 before-reset 1 performed 1
+TC15 round 3 write 1 value c0de0301 ack 1 before-reset 1 performed 1
+TC15 round 3 write 2 value c0de0302 ack 1 before-reset 1 performed 1
+TC15 round 3 write 3 value c0de0303 ack 1 before-reset 1 performed 1
+TC15 round 3 write 4 value c0de0304 ack 1 before-reset 1 performed 1
+TC15 round 3 write 5 value c0de0305 ack 1 before-reset 1 performed 0
+TC15 round 3 write 6 value c0de0306 ack 1 before-reset 1 performed 0
+TC15 round 3 write 7 value c0de0307 ack 1 before-reset 1 performed 0
+TC15 round 3 write 8 value c0de0308 ack 0 before-reset 0 performed 0
+TC15 round 3 write 9 value c0de0309 ack 1 before-reset 0 performed 0
+TC15 round 3 write 10 value c0de030a ack 1 before-reset 0 performed 0
+TC15 round 3 write 11 value c0de030b ack 1 before-reset 0 performed 0
+TC15 round 3 bus word 0 = c0de0300
+TC15 round 3 bus word 1 = 00000000
+TC15 round 3 bus word 2 = c0de0301
+TC15 round 3 bus word 3 = 00000000
+TC15 round 3 bus word 4 = c0de0302
+TC15 round 3 bus word 5 = 00000000
+TC15 round 3 bus word 6 = c0de0303
+TC15 round 3 bus word 7 = 00000000
+TC15 round 3 bus word 8 = c0de0304
+CHECK-FAIL [TC15] 227370000: round 3: 9 bus writes, no value twice or out of order
+CHECK-FAIL [TC15] 227370000: round 3: every acknowledged write performed exactly once
+CHECK-FAIL [TC15] 242737000: round 3: after recovery 4 writes give 4 bus writes
+TC15 reset i_rst_n_tck at 257315000 for 5 TCK cycles
+TC15 round 4 write 0 value c0de0400 ack 1 before-reset 1 performed 1
+TC15 round 4 write 1 value c0de0401 ack 1 before-reset 1 performed 1
+TC15 round 4 write 2 value c0de0402 ack 0 before-reset 0 performed 0
+TC15 round 4 write 3 value c0de0403 ack 1 before-reset 0 performed 0
+TC15 round 4 write 4 value c0de0404 ack 1 before-reset 0 performed 0
+TC15 round 4 write 5 value c0de0405 ack 1 before-reset 0 performed 0
+TC15 round 4 write 6 value c0de0406 ack 1 before-reset 0 performed 0
+TC15 round 4 write 7 value c0de0407 ack 1 before-reset 0 performed 0
+TC15 round 4 write 8 value c0de0408 ack 1 before-reset 0 performed 0
+TC15 round 4 write 9 value c0de0409 ack 1 before-reset 0 performed 0
+TC15 round 4 write 10 value c0de040a ack 1 before-reset 0 performed 0
+TC15 round 4 write 11 value c0de040b ack 1 before-reset 0 performed 0
+TC15 round 4 bus word 0 = c0de0400
+TC15 round 4 bus word 1 = 00000000
+TC15 round 4 bus word 2 = c0de0401
+CHECK-FAIL [TC15] 285895000: round 4: 3 bus writes, no value twice or out of order
+CHECK-FAIL [TC15] 288087000: round 4: sbaddress0 advanced once per bus write
+CHECK-FAIL [TC15] 303455000: round 4: after recovery 4 writes give 4 bus writes
+TC15 reset  i_rst_n_dm at 332058000 for 6 TCK cycles
+TC15 round 5 write 0 value c0de0500 ack 1 before-reset 1 performed 1
+TC15 round 5 write 1 value c0de0501 ack 1 before-reset 1 performed 1
+TC15 round 5 write 2 value c0de0502 ack 1 before-reset 1 performed 1
+TC15 round 5 write 3 value c0de0503 ack 1 before-reset 1 performed 1
+TC15 round 5 write 4 value c0de0504 ack 1 before-reset 1 performed 1
+TC15 round 5 write 5 value c0de0505 ack 1 before-reset 1 performed 0
+TC15 round 5 write 6 value c0de0506 ack 1 before-reset 1 performed 0
+TC15 round 5 write 7 value c0de0507 ack 1 before-reset 1 performed 0
+TC15 round 5 write 8 value c0de0508 ack 1 before-reset 1 performed 0
+TC15 round 5 write 9 value c0de0509 ack 0 before-reset 0 performed 0
+TC15 round 5 write 10 value c0de050a ack 1 before-reset 0 performed 0
+TC15 round 5 write 11 value c0de050b ack 1 before-reset 0 performed 0
+TC15 round 5 bus word 0 = c0de0500
+TC15 round 5 bus word 1 = 00000000
+TC15 round 5 bus word 2 = c0de0501
+TC15 round 5 bus word 3 = 00000000
+TC15 round 5 bus word 4 = c0de0502
+TC15 round 5 bus word 5 = 00000000
+TC15 round 5 bus word 6 = c0de0503
+TC15 round 5 bus word 7 = 00000000
+TC15 round 5 bus word 8 = c0de0504
+CHECK-FAIL [TC15] 346612000: round 5: 9 bus writes, no value twice or out of order
+CHECK-FAIL [TC15] 346612000: round 5: every acknowledged write performed exactly once
+CHECK-FAIL [TC15] 361979000: round 5: after recovery 4 writes give 4 bus writes
+TEST-END TC15 FAIL checks=45 failures=20
+ASSERT J1 hits=17785 fails=0
+ASSERT J2 hits=44 fails=0
+ASSERT J3 hits=13059 fails=0
+ASSERT J4 hits=672 fails=0
+ASSERT J5 hits=3339 fails=0
+ASSERT J6 hits=17785 fails=0
+ASSERT J7 hits=13059 fails=0
+ASSERT J8 hits=20 fails=0
+ASSERT J9 hits=20 fails=0
+ASSERT J10 hits=20 fails=0
+ASSERT J11 hits=316 fails=0
+ASSERT J12 hits=31 fails=0
+ASSERT J13 hits=64 fails=0
+ASSERT J14 hits=46 fails=0
+ASSERT J15 hits=28 fails=0
+ASSERT J16 hits=42 fails=0
+ASSERT J17 hits=21 fails=0
+ASSERT J18 hits=98 fails=0
+ASSERT J19 hits=261 fails=0
+ASSERT J20 hits=13059 fails=0
+ASSERT J21 hits=17786 fails=0
+ASSERT J22 hits=17786 fails=0
+ASSERT D1 hits=0 fails=0
+ASSERT D2 hits=0 fails=0
+ASSERT D3 hits=0 fails=0
+ASSERT D4 hits=0 fails=0
+ASSERT D5 hits=0 fails=0
+ASSERT D6 hits=0 fails=0
+ASSERT D7 hits=0 fails=0
+ASSERT D8 hits=0 fails=0
+ASSERT D9 hits=0 fails=0
+ASSERT D10 hits=0 fails=0
+ASSERT D11 hits=0 fails=0
+ASSERT D12 hits=0 fails=0
+ASSERT D13 hits=0 fails=0
+ASSERT D14 hits=289275 fails=0
+ASSERT D15 hits=0 fails=0
+ASSERT D16 hits=0 fails=0
+ASSERT D17 hits=309 fails=0
+ASSERT D18 hits=0 fails=0
+ASSERT D19 hits=0 fails=0
+ASSERT D20 hits=0 fails=0
+ASSERT D21 hits=0 fails=0
+ASSERT D22 hits=0 fails=0
+ASSERT S1 hits=69 fails=0
+ASSERT S2 hits=69 fails=0
+ASSERT S3 hits=138 fails=0
+ASSERT S4 hits=138 fails=0
+ASSERT S5 hits=0 fails=0
+ASSERT S6 hits=0 fails=0
+ASSERT S7 hits=138 fails=0
+ASSERT S8 hits=0 fails=0
+ASSERT S9 hits=207 fails=0
+ASSERT S10 hits=138 fails=0
+ASSERT S11 hits=0 fails=0
+ASSERT S12 hits=138 fails=0
+ASSERT S13 hits=0 fails=0
+ASSERT S14 hits=138 fails=0
+ASSERT S15 hits=207 fails=0
+ASSERT S16 hits=138 fails=0
+ASSERT S17 hits=0 fails=0
+ASSERT S18 hits=69 fails=0
+ASSERT S19 hits=69 fails=0
+ASSERT S20 hits=0 fails=0
+ASSERT S21 hits=0 fails=0
+ASSERT S22 hits=309 fails=0
+ASSERT A1 hits=0 fails=0
+ASSERT A2 hits=0 fails=0
+ASSERT A3 hits=0 fails=0
+ASSERT A4 hits=0 fails=0
+ASSERT A5 hits=0 fails=0
+ASSERT A6 hits=0 fails=0
+ASSERT A7 hits=0 fails=0
+ASSERT A8 hits=0 fails=0
+ASSERT A9 hits=0 fails=0
+ASSERT A10 hits=0 fails=0
+ASSERT A11 hits=0 fails=0
+ASSERT A12 hits=0 fails=0
+ASSERT A13 hits=0 fails=0
+ASSERT A14 hits=0 fails=0
+ASSERT A15 hits=0 fails=0
+ASSERT A16 hits=0 fails=0
+ASSERT A17 hits=289275 fails=0
+ASSERT A18 hits=0 fails=0
+ASSERT A19 hits=0 fails=0
+ASSERT A20 hits=0 fails=0
+ASSERT M1 hits=133 fails=0
+ASSERT M2 hits=133 fails=0
+ASSERT M3 hits=133 fails=0
+ASSERT M4 hits=133 fails=0
+ASSERT M5 hits=289142 fails=0
+ASSERT M6 hits=289142 fails=0
+ASSERT M7 hits=133 fails=0
+ASSERT M8 hits=133 fails=0
+SUMMARY test=TC15 checks=45 check_failures=20 assertions=94
+assertion failures: 0, assertions never exercised: 0
+RESULT: FAIL
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 362us; walltime 0.803 s; speed 450.815 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

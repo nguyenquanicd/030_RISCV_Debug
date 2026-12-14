@@ -11,43 +11,54 @@ TEST-END TC04 PASS checks=15 failures=0
 TEST-START TC05 at 310966000
 TEST-END TC05 PASS checks=11 failures=0
 TEST-START TC06 at 390481000
-TEST-END TC06 PASS checks=24 failures=0
-TEST-START TC07 at 560189000
+TEST-END TC06 PASS checks=25 failures=0
+TEST-START TC07 at 571719000
 TEST-END TC07 PASS checks=13 failures=0
-TEST-START TC08 at 641896000
+TEST-START TC08 at 653427000
 TEST-END TC08 PASS checks=11 failures=0
-TEST-START TC09 at 734809000
+TEST-START TC09 at 746340000
 TEST-END TC09 PASS checks=27 failures=0
-TEST-START TC10 at 765300000
+TEST-START TC10 at 776830000
 TEST-END TC10 PASS checks=15 failures=0
-TEST-START TC11 at 836147000
+TEST-START TC11 at 847677000
 TEST-END TC11 PASS checks=11 failures=0
-TEST-START TC12 at 845586000
+TEST-START TC12 at 857117000
 TEST-END TC12 PASS checks=10 failures=0
-TEST-START TC13 at 907623000
+TEST-START TC13 at 919154000
 TEST-END TC13 PASS checks=8 failures=0
-ASSERT J1 hits=45870 fails=0
-ASSERT J2 hits=186 fails=0
-ASSERT J3 hits=34150 fails=0
-ASSERT J4 hits=1716 fails=0
-ASSERT J5 hits=8260 fails=0
-ASSERT J6 hits=45870 fails=0
-ASSERT J7 hits=34150 fails=0
-ASSERT J8 hits=24 fails=0
-ASSERT J9 hits=24 fails=0
-ASSERT J10 hits=24 fails=0
-ASSERT J11 hits=833 fails=0
-ASSERT J12 hits=171 fails=0
-ASSERT J13 hits=64 fails=0
-ASSERT J14 hits=1 fails=0
-ASSERT J15 hits=32 fails=0
-ASSERT J16 hits=48 fails=0
-ASSERT J17 hits=24 fails=0
-ASSERT J18 hits=112 fails=0
-ASSERT J19 hits=822 fails=0
-ASSERT J20 hits=34150 fails=0
-ASSERT J21 hits=45912 fails=0
-ASSERT J22 hits=45912 fails=0
+TEST-START TC14 at 943879000
+TC14 clock ratio 16 (CLK-DM half period 0.6250 ns)
+TEST-END TC14 PASS checks=10 failures=0
+TEST-START TC15 at 1035818000
+TC15 reset i_rst_n_tck at 1053052000 for 3 TCK cycles
+TC15 reset  i_rst_n_dm at 1130670000 for 3 TCK cycles
+TC15 reset i_rst_n_tck at 1188875000 for 5 TCK cycles
+TC15 reset  i_rst_n_dm at 1250128000 for 3 TCK cycles
+TC15 reset i_rst_n_tck at 1316615000 for 2 TCK cycles
+TC15 reset  i_rst_n_dm at 1355991000 for 5 TCK cycles
+TEST-END TC15 PASS checks=45 failures=0
+ASSERT J1 hits=69062 fails=0
+ASSERT J2 hits=244 fails=0
+ASSERT J3 hits=51502 fails=0
+ASSERT J4 hits=2602 fails=0
+ASSERT J5 hits=12281 fails=0
+ASSERT J6 hits=69062 fails=0
+ASSERT J7 hits=51502 fails=0
+ASSERT J8 hits=47 fails=0
+ASSERT J9 hits=47 fails=0
+ASSERT J10 hits=47 fails=0
+ASSERT J11 hits=1253 fails=0
+ASSERT J12 hits=215 fails=0
+ASSERT J13 hits=160 fails=0
+ASSERT J14 hits=44 fails=0
+ASSERT J15 hits=68 fails=0
+ASSERT J16 hits=102 fails=0
+ASSERT J17 hits=51 fails=0
+ASSERT J18 hits=238 fails=0
+ASSERT J19 hits=1187 fails=0
+ASSERT J20 hits=51502 fails=0
+ASSERT J21 hits=69063 fails=0
+ASSERT J22 hits=69063 fails=0
 ASSERT D1 hits=109 fails=0
 ASSERT D2 hits=109 fails=0
 ASSERT D3 hits=15585 fails=0
@@ -61,37 +72,37 @@ ASSERT D10 hits=61714 fails=0
 ASSERT D11 hits=217 fails=0
 ASSERT D12 hits=108 fails=0
 ASSERT D13 hits=108 fails=0
-ASSERT D14 hits=738147 fails=0
+ASSERT D14 hits=1115162 fails=0
 ASSERT D15 hits=108 fails=0
 ASSERT D16 hits=46118 fails=0
-ASSERT D17 hits=294 fails=0
+ASSERT D17 hits=534 fails=0
 ASSERT D18 hits=61714 fails=0
 ASSERT D19 hits=108 fails=0
 ASSERT D20 hits=46118 fails=0
 ASSERT D21 hits=108 fails=0
 ASSERT D22 hits=217 fails=0
-ASSERT S1 hits=307 fails=0
-ASSERT S2 hits=307 fails=0
-ASSERT S3 hits=314 fails=0
-ASSERT S4 hits=314 fails=0
+ASSERT S1 hits=376 fails=0
+ASSERT S2 hits=376 fails=0
+ASSERT S3 hits=452 fails=0
+ASSERT S4 hits=452 fails=0
 ASSERT S5 hits=311 fails=0
 ASSERT S6 hits=311 fails=0
-ASSERT S7 hits=314 fails=0
+ASSERT S7 hits=452 fails=0
 ASSERT S8 hits=322 fails=0
-ASSERT S9 hits=321 fails=0
-ASSERT S10 hits=314 fails=0
+ASSERT S9 hits=528 fails=0
+ASSERT S10 hits=452 fails=0
 ASSERT S11 hits=322 fails=0
-ASSERT S12 hits=314 fails=0
+ASSERT S12 hits=452 fails=0
 ASSERT S13 hits=322 fails=0
-ASSERT S14 hits=314 fails=0
-ASSERT S15 hits=321 fails=0
-ASSERT S16 hits=314 fails=0
+ASSERT S14 hits=452 fails=0
+ASSERT S15 hits=528 fails=0
+ASSERT S16 hits=452 fails=0
 ASSERT S17 hits=11 fails=0
-ASSERT S18 hits=7 fails=0
-ASSERT S19 hits=7 fails=0
+ASSERT S18 hits=76 fails=0
+ASSERT S19 hits=76 fails=0
 ASSERT S20 hits=11 fails=0
 ASSERT S21 hits=322 fails=0
-ASSERT S22 hits=294 fails=0
+ASSERT S22 hits=534 fails=0
 ASSERT A1 hits=50 fails=0
 ASSERT A2 hits=50 fails=0
 ASSERT A3 hits=26 fails=0
@@ -108,22 +119,22 @@ ASSERT A13 hits=2 fails=0
 ASSERT A14 hits=1 fails=0
 ASSERT A15 hits=1 fails=0
 ASSERT A16 hits=1 fails=0
-ASSERT A17 hits=738071 fails=0
+ASSERT A17 hits=1115086 fails=0
 ASSERT A18 hits=26 fails=0
 ASSERT A19 hits=26 fails=0
 ASSERT A20 hits=9 fails=0
-ASSERT M1 hits=409 fails=0
-ASSERT M2 hits=409 fails=0
-ASSERT M3 hits=409 fails=0
-ASSERT M4 hits=409 fails=0
-ASSERT M5 hits=737738 fails=0
-ASSERT M6 hits=737738 fails=0
-ASSERT M7 hits=409 fails=0
-ASSERT M8 hits=409 fails=0
-SUMMARY test=ALL checks=195 check_failures=0 assertions=94
+ASSERT M1 hits=595 fails=0
+ASSERT M2 hits=595 fails=0
+ASSERT M3 hits=595 fails=0
+ASSERT M4 hits=595 fails=0
+ASSERT M5 hits=1114567 fails=0
+ASSERT M6 hits=1114567 fails=0
+ASSERT M7 hits=595 fails=0
+ASSERT M8 hits=595 fails=0
+SUMMARY test=ALL checks=251 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:686: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 932us; walltime 3.456 s; speed 269.704 us/s
+- Verilator: $finish at 1ms; walltime 6.060 s; speed 231.631 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

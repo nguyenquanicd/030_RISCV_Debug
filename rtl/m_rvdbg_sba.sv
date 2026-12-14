@@ -10,6 +10,7 @@
  *                response. o_sba_done, o_sba_rdata and o_sba_err are valid in the cycle of the
  *                R or B handshake, or of the timeout, so that sbdata0 loads one cycle after RVALID
  *                (WF-011). A response and a timeout in the same cycle: the response wins.
+ *                DEC-031: the timeout zero flag is registered from the next-state value (DP-005).
  *                Unused inputs: BID, RID and RLAST are ignored by the specification (IF-003).
  */
 `timescale 1ns/1ps
@@ -130,6 +131,7 @@ module m_rvdbg_sba #(
   logic                        reg_aw_done;
   logic                        reg_w_done;
   logic [31:0]                 reg_to_cnt;
+  logic                        reg_to_zero;
   logic                        reg_to_en;
   logic                        w_in_txn;
   logic                        w_drain;
@@ -166,8 +168,8 @@ module m_rvdbg_sba #(
                        ((reg_fsm_sba_current_state == ENUM_ST_SBA_WR_RESP) & w_b_hs);
 
   // Timeout (REQ-ERR-004, DP-005): the enabled counter has reached 0 in a transaction state and
-  // no response completes in this cycle.
-  assign w_timeout = w_in_txn & reg_to_en & (reg_to_cnt == 32'd0) & ~w_resp_done;
+  // no response completes in this cycle; the zero flag is registered from the next-state value.
+  assign w_timeout = w_in_txn & reg_to_en & reg_to_zero & ~w_resp_done;
 
   // FSM sba next-state logic (TOP 10.1): start to RD_ADDR or WR_REQ; address phase to data or
   // response phase; response to IDLE; timeout or abort to DRAIN; DRAIN to IDLE at the last
@@ -276,16 +278,21 @@ module m_rvdbg_sba #(
   end
 
   // Timeout counter (DP-005, OP-020): loaded with custom1 at the start (0 disables it) and
-  // decremented each cycle of the transaction until 0.
+  // decremented each cycle of the transaction until 0. reg_to_zero is 1 exactly when reg_to_cnt
+  // is 0; it is computed from the next-state value so that the timeout does not wait for the
+  // decrement carry chain.
   always_ff @(posedge i_clk_dm, negedge i_rst_n_dm) begin : p_ff_timeout
     if (!i_rst_n_dm) begin
       reg_to_cnt <= '0;
       reg_to_en <= 1'b0;
+      reg_to_zero <= 1'b1;
     end else if (reg_fsm_sba_current_state == ENUM_ST_SBA_IDLE) begin
       reg_to_cnt <= i_sba_timeout;
       reg_to_en <= (i_sba_timeout != 32'd0);
-    end else if (w_in_txn && (reg_to_cnt != 32'd0)) begin
+      reg_to_zero <= (i_sba_timeout == 32'd0);
+    end else if (w_in_txn && !reg_to_zero) begin
       reg_to_cnt <= reg_to_cnt - 32'd1;
+      reg_to_zero <= (reg_to_cnt == 32'd1);
     end
   end
 

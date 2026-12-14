@@ -487,6 +487,7 @@ module tb_rvdbg_sys;
   endtask
 
 `include "tb_rvdbg_sys_tests.svh"
+`include "tb_rvdbg_sys_probe.svh"
 
   initial begin
     if (!$value$plusargs("RUN=%s", run_dir)) $fatal(1, "+RUN=<folder> required");
