@@ -1,0 +1,84 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=..........",
+   "data": [
+    "wr sbaddress0"
+   ]
+  },
+  {
+   "name": "FSM sba",
+   "wave": "=.=.=..=....",
+   "data": [
+    "IDLE",
+    "RD_ADDR",
+    "RD_DATA",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "sbbusy",
+   "wave": "0.1....0...."
+  },
+  {
+   "name": "o_axi_sba_arvalid",
+   "wave": "0.1.0......."
+  },
+  {
+   "name": "o_axi_sba_araddr",
+   "wave": "x.=.x.......",
+   "data": [
+    "0x8000_0000"
+   ]
+  },
+  {
+   "name": "i_axi_sba_arready",
+   "wave": "0..10......."
+  },
+  {
+   "name": "o_axi_sba_rready",
+   "wave": "0...1..0...."
+  },
+  {
+   "name": "i_axi_sba_rvalid",
+   "wave": "0.....10...."
+  },
+  {
+   "name": "i_axi_sba_rdata",
+   "wave": "x.....=x....",
+   "data": [
+    "D0"
+   ]
+  },
+  {
+   "name": "sbdata0",
+   "wave": "=......=....",
+   "data": [
+    "old",
+    "D0"
+   ]
+  },
+  {
+   "name": "sbaddress0",
+   "wave": "=......=....",
+   "data": [
+    "0x8000_0000",
+    "0x8000_0004"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-011 SBA read with sbreadonaddr (OP-013)"
+ },
+ "foot": {
+  "text": "The sbaddress0 write starts the read; one AXI4 single beat (ARLEN 0, ARSIZE from sbaccess); sbdata0 loads R data; sbaddress0 auto-increments."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

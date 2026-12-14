@@ -1,0 +1,16 @@
+FSM: FSM tap (m_rvdbg_dtm)
+STATES: 16, TRANSITIONS: 32
+GLOBAL CONTROLS: 0 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: manual
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 20.0 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 44
+MINIMUM GAP: 190.0 px (minimum 180 px)
+TEXT FIT: PASS (worst fill ratio 0.73)
+DISTRIBUTION: PASS (3 x-centers, 8 y-centers)
+PAGE: 2179 x 2246 px
+RESULT: PASS

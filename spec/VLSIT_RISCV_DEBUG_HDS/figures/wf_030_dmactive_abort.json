@@ -1,0 +1,69 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x.=...........",
+   "data": [
+    "wr dmactive=0"
+   ]
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=...=.........",
+   "data": [
+    "EXEC",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "dmactive",
+   "wave": "1...0........."
+  },
+  {
+   "name": "flag_go[0]",
+   "wave": "0............."
+  },
+  {
+   "name": "busy",
+   "wave": "1...0........."
+  },
+  {
+   "name": "FSM mem",
+   "wave": "=..=...=......",
+   "data": [
+    "IDLE",
+    "RD",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "o_axi_dmem_rvalid",
+   "wave": "0...1..0......"
+  },
+  {
+   "name": "o_axi_dmem_rlast",
+   "wave": "0.....10......"
+  },
+  {
+   "name": "data0",
+   "wave": "=...=.........",
+   "data": [
+    "V",
+    "0"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-030 dmactive = 0 during a command (OP-003, RDC-002)"
+ },
+ "foot": {
+  "text": "RST-SOFT-DM clears the command FSM, flags, data and progbuf in 1 cycle; an AXI read beat already accepted still completes (FSM mem is not reset)."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

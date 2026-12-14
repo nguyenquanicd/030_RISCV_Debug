@@ -1,0 +1,111 @@
+{
+  "page_name": "FSM_MEM",
+  "out_name": "rvdbg_fsm_mem.drawio",
+  "function": "FSM mem (m_rvdbg_dm_mem)",
+  "initial": "ENUM_ST_MEM_IDLE",
+  "reset": {
+    "signal": "i_rst_n_dm",
+    "active_level": "low"
+  },
+  "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
+  "states": [
+    {
+      "name": "ENUM_ST_MEM_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_MEM_RD",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_MEM_WR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_MEM_BRESP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_MEM_IDLE",
+      "dst": "ENUM_ST_MEM_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_MEM_RD",
+      "dst": "ENUM_ST_MEM_RD",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_MEM_WR",
+      "dst": "ENUM_ST_MEM_WR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_MEM_BRESP",
+      "dst": "ENUM_ST_MEM_BRESP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_MEM_IDLE",
+      "dst": "ENUM_ST_MEM_RD",
+      "label": "read accepted",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_MEM_RD",
+      "dst": "ENUM_ST_MEM_IDLE",
+      "label": "read done",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_MEM_IDLE",
+      "dst": "ENUM_ST_MEM_WR",
+      "label": "write accepted",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_MEM_WR",
+      "dst": "ENUM_ST_MEM_BRESP",
+      "label": "write data done",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_MEM_BRESP",
+      "dst": "ENUM_ST_MEM_IDLE",
+      "label": "response done",
+      "route_type": "curved"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "read accepted",
+      "expression": "i_axi_dmem_arvalid && o_axi_dmem_arready (AR chosen: pointer at read || !i_axi_dmem_awvalid)"
+    },
+    {
+      "label": "read done",
+      "expression": "o_axi_dmem_rvalid && i_axi_dmem_rready && o_axi_dmem_rlast"
+    },
+    {
+      "label": "write accepted",
+      "expression": "i_axi_dmem_awvalid && o_axi_dmem_awready (AW chosen: pointer at write || !i_axi_dmem_arvalid)"
+    },
+    {
+      "label": "write data done",
+      "expression": "i_axi_dmem_wvalid && o_axi_dmem_wready && beat == AxLEN + 1"
+    },
+    {
+      "label": "response done",
+      "expression": "o_axi_dmem_bvalid && i_axi_dmem_bready"
+    }
+  ]
+}

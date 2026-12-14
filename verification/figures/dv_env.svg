@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="660" viewBox="550 380 1230 660" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="550" y="380" width="1230" height="660" fill="#FFFFFF"/>
+<rect x="580" y="410" width="1170" height="500" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="620" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">p_jtag_server</text>
+<text x="700" y="558" text-anchor="middle">(JTAG driver)</text>
+<rect x="630" y="660" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="686" text-anchor="middle">APB driver</text>
+<text x="700" y="708" text-anchor="middle">(task apb)</text>
+<rect x="630" y="810" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="836" text-anchor="middle">auth model</text>
+<text x="700" y="858" text-anchor="middle">(p_auth)</text>
+<rect x="890" y="660" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="970" y="686" text-anchor="middle">dut</text>
+<text x="970" y="708" text-anchor="middle">(m_rvdbg_top)</text>
+<rect x="1160" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1270" y="536" text-anchor="middle">u_mgr</text>
+<text x="1270" y="558" text-anchor="middle">(tb_rvdbg_dmem_mgr)</text>
+<rect x="1490" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1600" y="536" text-anchor="middle">gen_hart[N]</text>
+<text x="1600" y="558" text-anchor="middle">(tb_rvdbg_hart)</text>
+<rect x="1490" y="660" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1600" y="686" text-anchor="middle">smem + SBA sub</text>
+<text x="1600" y="708" text-anchor="middle">(p_sba_rd, p_sba_wr)</text>
+<rect x="1490" y="810" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1600" y="836" text-anchor="middle">hart reset model</text>
+<text x="1600" y="858" text-anchor="middle">(rst_cnt)</text>
+<text x="970" y="981" text-anchor="middle">CLK</text>
+<text x="970" y="1003" text-anchor="middle">clk_dm 800 MHz, clk_tck 49 MHz</text>
+<text x="1728" y="451" text-anchor="end">Environment</text>
+<text x="1728" y="473" text-anchor="end">(tb_rvdbg_top)</text>
+<text x="820" y="526" text-anchor="middle">JTAG</text>
+<text x="795" y="676" text-anchor="middle">APB</text>
+<text x="810" y="826" text-anchor="middle">AUTH</text>
+<text x="970" y="626" text-anchor="middle">DMEM</text>
+<text x="1420" y="516" text-anchor="middle">HREQ</text>
+<text x="1330" y="656" text-anchor="middle">DREQ</text>
+<text x="1115" y="718" text-anchor="middle">SBA</text>
+<text x="1638" y="602" text-anchor="middle">SMEM</text>
+<text x="1070" y="868" text-anchor="middle">RREQ</text>
+<text x="1643" y="752" text-anchor="middle">INRST</text>
+<path d="M 970 960 L 970 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="970,720 976,732 964,732" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 690 L 890 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="890,690 878,696 878,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1490 530 L 1380 530" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1380,530 1392,524 1392,536" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 690 L 1490 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1490,690 1478,696 1478,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1600 570 L 1600 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1600,660 1594,648 1606,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1600 810 L 1600 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1600,720 1606,732 1594,732" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 780 540 L 870 540 L 870 670 L 890 670" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="890,670 878,676 878,664" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 890 710 L 870 710 L 870 840 L 770 840" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="770,840 782,834 782,846" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1270 570 L 1270 640 L 970 640 L 970 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="970,660 964,648 976,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 670 L 1470 670 L 1470 550 L 1490 550" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1490,550 1478,556 1478,544" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 710 L 1070 710 L 1070 840 L 1490 840" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1490,840 1478,846 1478,834" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

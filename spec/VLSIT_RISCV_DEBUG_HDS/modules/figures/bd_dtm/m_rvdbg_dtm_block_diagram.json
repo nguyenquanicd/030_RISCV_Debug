@@ -1,0 +1,309 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_rvdbg_dtm_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "m_rvdbg_dtm",
+      "(module)"
+    ],
+    "block_label": [
+      "m_rvdbg_dtm",
+      "(module)"
+    ],
+    "block_row": [
+      "m_rvdbg_dtm (module)",
+      "JTAG Debug Transport Module",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_rvdbg_dtm frame",
+    "JTAG Debug Transport Module: the IEEE 1149",
+    "Section 1"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "TAP",
+      "label": [
+        "TAP controller",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 0,
+      "row_name": "TAP controller (function)",
+      "function": "FSM tap (TOP 10.1) and the decode of the 16 states",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "IR",
+      "label": [
+        "Instruction register",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 0,
+      "col": 1,
+      "row_name": "Instruction register (function)",
+      "function": "5-bit IR shift stage and the parallel IR (falling edge)",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "TDO",
+      "label": [
+        "TDO output",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 2,
+      "row_name": "TDO output (function)",
+      "function": "Selects the LSB of the selected shift register and drives TDO and its enable on the falling TCK edge",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "IDC",
+      "label": [
+        "IDCODE and BYPASS",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 0,
+      "row_name": "IDCODE and BYPASS (function)",
+      "function": "32-bit IDCODE shift register loaded with PARA_IDCODE, 1-bit BYPASS",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "DTMCS",
+      "label": [
+        "dtmcs register",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 1,
+      "row_name": "dtmcs register (function)",
+      "function": "32-bit dtmcs shift register; capture of version, abits, idle, dmistat; update of dmireset and dtmhardreset",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "DMIR",
+      "label": [
+        "dmi register",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 2,
+      "row_name": "dmi register (function)",
+      "function": "41-bit dmi shift register (address 7, data 32, op 2)",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "CTL",
+      "label": [
+        "DMI control",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 2,
+      "row_name": "DMI control (function)",
+      "function": "FSM dmi (TOP 10.1), sticky dmistat, sequence bit, request payload register, response register",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "TST",
+      "src": "TAP",
+      "src_side": "R",
+      "dst": "IR",
+      "dst_side": "L"
+    },
+    {
+      "id": "TSD",
+      "src": "TAP",
+      "src_side": "B",
+      "dst": "IDC",
+      "dst_side": "T"
+    },
+    {
+      "id": "IRS",
+      "src": "IR",
+      "src_side": "B",
+      "dst": "DTMCS",
+      "dst_side": "T"
+    },
+    {
+      "id": "SO",
+      "src": "IR",
+      "src_side": "R",
+      "dst": "TDO",
+      "dst_side": "L"
+    },
+    {
+      "id": "DSO",
+      "src": "DMIR",
+      "src_side": "T",
+      "dst": "TDO",
+      "dst_side": "B"
+    },
+    {
+      "id": "DCS",
+      "src": "DTMCS",
+      "src_side": "R",
+      "dst": "DMIR",
+      "dst_side": "L"
+    },
+    {
+      "id": "DMU",
+      "src": "DMIR",
+      "src_side": "B",
+      "dst": "CTL",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "JTAG",
+      "block": "TAP",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "JTAG",
+        "TMS TDI"
+      ]
+    },
+    {
+      "id": "TDOO",
+      "block": "TDO",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TDOO",
+        "TDO, TDO enable"
+      ]
+    },
+    {
+      "id": "DREQ",
+      "block": "CTL",
+      "side": "B",
+      "dir": "out",
+      "pos": -30,
+      "text": [
+        "DREQ"
+      ]
+    },
+    {
+      "id": "DRSP",
+      "block": "CTL",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "DRSP"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "JTAG",
+      "name": "JTAG inputs",
+      "category": "standard protocol (IEEE 1149.1)",
+      "active": "probe -> TAP controller",
+      "signals": "i_jtag_tms, i_jtag_tdi, i_clk_tck, i_rst_n_tck"
+    },
+    {
+      "id": "TST",
+      "name": "TAP strobes to the IR",
+      "category": "internal control",
+      "active": "TAP controller -> Instruction register",
+      "signals": "capture_ir, shift_ir, update_ir, tlr"
+    },
+    {
+      "id": "TSD",
+      "name": "TAP strobes to the data registers",
+      "category": "internal control",
+      "active": "TAP controller -> IDCODE and BYPASS (and the other data registers)",
+      "signals": "capture_dr, shift_dr, update_dr, tlr"
+    },
+    {
+      "id": "IRS",
+      "name": "Selected instruction",
+      "category": "internal control",
+      "active": "Instruction register -> data registers",
+      "signals": "ir_sel_idcode, ir_sel_dtmcs, ir_sel_dmi, ir_sel_bypass"
+    },
+    {
+      "id": "SO",
+      "name": "Serial outputs of the IR and the IDCODE, BYPASS and dtmcs registers",
+      "category": "internal data",
+      "active": "Instruction register -> TDO output",
+      "signals": "ir_shift[0], idcode_shift[0], bypass_reg, dtmcs_shift[0]"
+    },
+    {
+      "id": "DSO",
+      "name": "Serial output of the dmi register",
+      "category": "internal data",
+      "active": "dmi register -> TDO output",
+      "signals": "dmi_shift[0]"
+    },
+    {
+      "id": "DCS",
+      "name": "dtmcs actions to the dmi path",
+      "category": "internal control",
+      "active": "dtmcs register -> dmi register",
+      "signals": "dmireset, dtmhardreset"
+    },
+    {
+      "id": "DMU",
+      "name": "dmi update and capture",
+      "category": "internal data",
+      "active": "dmi register -> DMI control",
+      "signals": "dmi_shift[40:0] at Update-DR; capture data 34 bits and op from DMI control"
+    },
+    {
+      "id": "TDOO",
+      "name": "TDO pins",
+      "category": "standard protocol (IEEE 1149.1)",
+      "active": "TDO output -> probe",
+      "signals": "o_jtag_tdo, o_jtag_tdo_oe"
+    },
+    {
+      "id": "DREQ",
+      "name": "DMI request",
+      "category": "internal handshake",
+      "active": "DMI control -> u_dmi_req_cdc",
+      "signals": "o_dmi_req, o_dmi_req_data"
+    },
+    {
+      "id": "DRSP",
+      "name": "DMI response",
+      "category": "internal handshake",
+      "active": "u_dmi_resp_cdc -> DMI control",
+      "signals": "i_dmi_resp_data"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_dtm. Dashed blocks are function blocks of its own RTL; solid blocks are child instances. Clock and reset trees are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

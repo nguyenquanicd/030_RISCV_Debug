@@ -1,0 +1,58 @@
+$comment WF-020 CFG-BASE window 4966875-4972875 ps from base_syn_TC11_s1 $end
+$timescale 1ps $end
+$scope module tb $end
+$var wire 1 t/ i_clk_dm $end
+$var wire 1 Y) i_axi_dmem_awvalid $end
+$var wire 64 O) i_axi_dmem_awaddr $end
+$var wire 1 [) i_axi_dmem_wvalid $end
+$var wire 1 =+ o_axi_dmem_wready $end
+$var wire 1 >+ o_axi_dmem_bvalid $end
+$var wire 1 \) i_axi_dmem_bready $end
+$var wire 2 ]1 o_axi_dmem_bresp $end
+$var wire 2 \- u_dm_mem.reg_fsm_mem_current_state $end
+$upscope $end
+$enddefinitions $end
+#4966875
+$dumpvars
+b0000000000000000000000000000000000000000000000000000000000000000 O)
+0Y)
+0[)
+0\)
+0=+
+0>+
+b00 \-
+1t/
+b00 ]1
+$end
+#4967500
+0t/
+#4968125
+b0000000000000000000000000000000000000000000000000000100000000000 O)
+1Y)
+1t/
+#4968750
+0t/
+#4969375
+0Y)
+1[)
+1=+
+b10 \-
+1t/
+#4970000
+0t/
+#4970625
+0[)
+1\)
+0=+
+1>+
+b11 \-
+1t/
+#4971250
+0t/
+#4971875
+0\)
+0>+
+b00 \-
+1t/
+#4972500
+0t/

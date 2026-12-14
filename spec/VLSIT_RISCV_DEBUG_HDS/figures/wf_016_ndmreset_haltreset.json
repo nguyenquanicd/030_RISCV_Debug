@@ -1,0 +1,58 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "ppppppppp|pppppp|ppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=.=.....|=.....|...",
+   "data": [
+    "setresethaltreq",
+    "ndmreset=1",
+    "ndmreset=0"
+   ]
+  },
+  {
+   "name": "resethaltreq[0]",
+   "wave": "0.1......|......|..."
+  },
+  {
+   "name": "o_ctrl_ndmreset",
+   "wave": "0...1....|.0....|..."
+  },
+  {
+   "name": "i_sts_ndmreset_pending",
+   "wave": "0....1...|...0..|..."
+  },
+  {
+   "name": "ndmresetpending",
+   "wave": "0......1.|.....0|..."
+  },
+  {
+   "name": "i_sts_hart_in_rst[0]",
+   "wave": "0....1...|....0.|..."
+  },
+  {
+   "name": "havereset[0]",
+   "wave": "0......1.|......|..."
+  },
+  {
+   "name": "o_ctrl_hart_debug_req[0]",
+   "wave": "0.......1|......|..0"
+  },
+  {
+   "name": "halted[0]",
+   "wave": "0........|......|.1."
+  }
+ ],
+ "head": {
+  "text": "WF-016 ndmreset with halt on reset (OP-007, OP-008)"
+ },
+ "foot": {
+  "text": "Inputs are asynchronous and seen 2 cycles later. While hart 0 is in reset with resethaltreq, debug_req is held until HALTED; | = reset time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

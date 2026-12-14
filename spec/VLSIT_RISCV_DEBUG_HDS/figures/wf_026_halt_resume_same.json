@@ -1,0 +1,36 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=......",
+   "data": [
+    "wr haltreq=1 resumereq=1"
+   ]
+  },
+  {
+   "name": "o_ctrl_hart_debug_req[0]",
+   "wave": "0..1...."
+  },
+  {
+   "name": "flag_resume[0]",
+   "wave": "0......."
+  },
+  {
+   "name": "resumeack[0]",
+   "wave": "1......."
+  }
+ ],
+ "head": {
+  "text": "WF-026 haltreq and resumereq in one write (OP-004, OP-005)"
+ },
+ "foot": {
+  "text": "REF-001: resumereq is ignored when haltreq is set in the same write: the RESUME flag is not set and resumeack is unchanged."
+ },
+ "config": {
+  "hscale": 3
+ }
+}

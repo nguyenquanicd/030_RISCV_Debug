@@ -1,0 +1,56 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_tck",
+   "wave": "ppppppp|pppp"
+  },
+  {
+   "name": "i_rst_n_tck",
+   "wave": "01.....|...."
+  },
+  {
+   "name": "i_jtag_tms",
+   "wave": "1010...|1.0."
+  },
+  {
+   "name": "TAP state",
+   "wave": "=.====.|.===",
+   "data": [
+    "TLR",
+    "RTI",
+    "SelDR",
+    "CapDR",
+    "ShiftDR",
+    "Exit1",
+    "Upd",
+    "RTI"
+   ]
+  },
+  {
+   "name": "IR",
+   "wave": "=......|....",
+   "data": [
+    "IDCODE"
+   ]
+  },
+  {
+   "name": "o_jtag_tdo_oe",
+   "wave": "0....1.|.0..",
+   "phase": 0.5
+  },
+  {
+   "name": "o_jtag_tdo",
+   "wave": "z....10|.z..",
+   "phase": 0.5
+  }
+ ],
+ "head": {
+  "text": "WF-001 TAP reset and IDCODE scan (OP-001)"
+ },
+ "foot": {
+  "text": "TRST* low, then TMS 0-1-0-0 reaches Shift-DR; IDCODE shifts LSB first on falling TCK edges; | = 28 shift cycles omitted."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -1,0 +1,360 @@
+{
+    "Project": "VLSIT_OPEN_IP_CORE",
+    "Module": "JSON debug file",
+    "Function": "Used to check the configuration after generation",
+    "Author": "Nguyen Quan and Claude (user)",
+    "Generator": "PC",
+    "Generator version": "3.7",
+    "Page": "VLSI Technology",
+    "Table - Configuration": [
+        {
+            "Module Name": "m_vlsit_csr_rvdbg",
+            "Address Width": "16",
+            "Data Width": "32",
+            "Protocol": "APB4",
+            "Asynchronous": "0",
+            "Strobe Mode": "HONOR",
+            "AXI Outstanding Mode": "SINGLE",
+            "AXI Read Depth": "2",
+            "AXI Write Depth": "2",
+            "AHB Endian": "LITTLE",
+            "Register Event Sideband": "0"
+        }
+    ],
+    "Table - Register Definition": [
+        {
+            "Register Name": "rvdbg_version",
+            "Offset": "0x0000",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00010000",
+            "Description": "RISC-V debug version register. Reports the major and minor version numbers of the debug IP.",
+            "Bits": [
+                {
+                    "Bit Name": "ver_major",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:16]",
+                    "Reset Value": "0x0001",
+                    "Description": "Major version number of the RISC-V debug IP. A change of this number marks a change that is not backward compatible for SoC software.\n\nUsage: Read by boot firmware or a driver before any other register of this block is used; software never writes this field.\n\nValues:\n0x0001 major version 1 (reset value).\n\nUnit: none.\n\nLimits: 16-bit unsigned value driven by library tie cells."
+                },
+                {
+                    "Bit Name": "ver_minor",
+                    "Bit Type": "ro",
+                    "Bit Field": "[15:0]",
+                    "Reset Value": "0x0000",
+                    "Description": "Minor version number of the RISC-V debug IP. A change of this number marks a backward-compatible addition or correction.\n\nUsage: Read together with ver_major to select driver behavior; software never writes this field.\n\nValues:\n0x0000 minor version 0 (reset value).\n\nUnit: none.\n\nLimits: 16-bit unsigned value driven by library tie cells."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_sts",
+            "Offset": "0x0004",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug status register. Reports whether debug is permitted and whether an external debugger is active.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:7]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "gate_alarm",
+                    "Bit Type": "ro",
+                    "Bit Field": "[6]",
+                    "Reset Value": "0x0",
+                    "Description": "Debug gate fault alarm. Shows that the redundant checker of the hardened debug gate has seen its two complementary copies disagree or the software lock code corrupted, which indicates a fault injection or a hardware fault; while it is 1 the debug gate stays closed.\n\nUsage: Read at any time, for example in the security monitor of the boot code; the alarm also drives the output o_sec_alarm. It is set within two DM clock cycles of the fault and returns to 0 only at the next assertion of the DM reset input.\n\nValues:\n0x0 no fault seen, or the hardened gate is not built (PARA_GATE_HARDEN = 0) (reset value);\n0x1 a gate fault was seen; debug stays disabled until the next DM reset.\n\nUnit: none.\n\nLimits: Always 0 when PARA_GATE_HARDEN = 0."
+                },
+                {
+                    "Bit Name": "sba_busy",
+                    "Bit Type": "ro",
+                    "Bit Field": "[5]",
+                    "Reset Value": "0x0",
+                    "Description": "System bus access busy state. Shows whether the System Bus Access manager of the Debug Module has an AXI transaction in flight or is draining a late response after a timeout.\n\nUsage: Read at any time; it mirrors sbbusy of sbcs and adds the drain period after a timeout.\n\nValues:\n0x0 no system bus access in flight (reset value);\n0x1 a system bus access is in flight.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "any_halt",
+                    "Bit Type": "ro",
+                    "Bit Field": "[4]",
+                    "Reset Value": "0x0",
+                    "Description": "Any hart halted state. Shows whether at least one hart connected to the Debug Module is in Debug Mode (halted), independent of the hart selection of the debugger.\n\nUsage: Read at any time; it is the OR of the halted state of all harts and is useful for a watchdog or a system monitor.\n\nValues:\n0x0 no hart is halted (reset value);\n0x1 at least one hart is halted.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "auth_ok",
+                    "Bit Type": "ro",
+                    "Bit Field": "[3]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger authenticated state. Mirrors the authenticated bit of dmstatus, which is 1 when debug is permitted and either authentication is not built or the external authentication engine has accepted the debugger.\n\nUsage: Read at any time; the value is 0 while dbg_en is 0 or sw_lock is 1.\n\nValues:\n0x0 the debugger is not authenticated (reset value);\n0x1 the debugger is authenticated.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "dm_active",
+                    "Bit Type": "ro",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Debug Module active state. Mirrors the dmactive bit of dmcontrol, which an external debugger sets when it connects and clears when it disconnects.\n\nUsage: Read at any time; firmware may poll it to know whether a debugger session is open, for example to pause a watchdog.\n\nValues:\n0x0 no active debug session (reset value);\n0x1 an external debugger has activated the Debug Module.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "sw_lock",
+                    "Bit Type": "ro",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Software debug lock state. Shows whether software has locked the Debug Module through rvdbg_lock.lock_set since the last power-on reset.\n\nUsage: Read at any time; it becomes 1 one DM clock cycle after the locking write and returns to 0 only at the next assertion of the DM reset input.\n\nValues:\n0x0 not locked by software (reset value);\n0x1 locked by software until the next DM reset.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "dbg_en",
+                    "Bit Type": "ro",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Debug permission from the device life cycle. Shows the synchronized level of the debug enable input that the one-time-programmable fuses or the life-cycle controller drive.\n\nUsage: Read at any time; the value follows the input after two DM clock cycles of synchronization and is independent of sw_lock.\n\nValues:\n0x0 debug is not permitted by the life cycle (reset value);\n0x1 debug is permitted by the life cycle.\n\nUnit: none.\n\nLimits: none."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_lock",
+            "Offset": "0x0008",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug lock register. Lets software disable external debug until the next power-on reset.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:1]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "lock_set",
+                    "Bit Type": "wo",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Software debug lock request. Writing 1 locks the Debug Module: the debugger loses authentication, every halted hart is resumed and no further debug access is accepted until the next DM reset.\n\nUsage: Write 1 once, typically by the secure boot code before it starts untrusted software; writing 0 has no effect on a lock that is already set, and the field always reads as 0.\n\nValues:\n0x0 no effect (reset value);\n0x1 lock the Debug Module until the next DM reset.\n\nUnit: none.\n\nLimits: The lock cannot be released by software; only the DM reset input clears it."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_auth_cnt",
+            "Offset": "0x000c",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug authentication counter register. Counts the failed debugger authentication attempts since power-on.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:16]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "fail_cnt",
+                    "Bit Type": "ro",
+                    "Bit Field": "[15:0]",
+                    "Reset Value": "0x0000",
+                    "Description": "Failed authentication count. Counts the failure reports of the external authentication engine and saturates at the maximum value.\n\nUsage: Read at any time by security firmware to detect brute-force attempts; it is cleared only by the DM reset input.\n\nValues:\n0x0000 no failed attempt (reset value);\n0x0001 to 0xFFFE number of failed attempts;\n0xFFFF 65535 or more failed attempts.\n\nUnit: attempts.\n\nLimits: Saturating 16-bit counter; always 0 when authentication is not built."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_irq_raw",
+            "Offset": "0x0010",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug raw interrupt status register. Records the debug events before the enable mask is applied.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:4]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "sberr",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[3]",
+                    "Reset Value": "0x0",
+                    "Description": "System bus access error event. Set when a System Bus Access ends with an AXI error response, a misaligned or unsupported request, or a timeout, that is when sberror of sbcs becomes non-zero.\n\nUsage: Hardware sets it; software clears it by writing 1. It reports debugger activity on the system bus to security or diagnostic firmware.\n\nValues:\n0x0 no event since the last clear (reset value);\n0x1 a system bus access failed.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "auerr",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Authentication failure event. Set when the external authentication engine reports a failed attempt.\n\nUsage: Hardware sets it; software clears it by writing 1 and may read rvdbg_auth_cnt.fail_cnt for the total.\n\nValues:\n0x0 no event since the last clear (reset value);\n0x1 an authentication attempt failed.\n\nUnit: none.\n\nLimits: Never set when authentication is not built."
+                },
+                {
+                    "Bit Name": "disc",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger disconnect event. Set when dmactive of dmcontrol changes from 1 to 0, which means the debugger has ended its session or reset the Debug Module.\n\nUsage: Hardware sets it; software clears it by writing 1. A new event in the same cycle as the clear keeps the bit set.\n\nValues:\n0x0 no event since the last clear (reset value);\n0x1 a debugger disconnected.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "conn",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger connect event. Set when dmactive of dmcontrol changes from 0 to 1, which means an external debugger has started a session.\n\nUsage: Hardware sets it; software clears it by writing 1. A new event in the same cycle as the clear keeps the bit set.\n\nValues:\n0x0 no event since the last clear (reset value);\n0x1 a debugger connected.\n\nUnit: none.\n\nLimits: none."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_irq_en",
+            "Offset": "0x0014",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug interrupt enable register. Selects which raw debug events drive the interrupt output.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:4]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "sberr",
+                    "Bit Type": "rw",
+                    "Bit Field": "[3]",
+                    "Reset Value": "0x0",
+                    "Description": "System bus access error interrupt enable. Lets the system bus access error event of rvdbg_irq_raw drive the interrupt output.\n\nUsage: Write at any time; enabling it while the raw bit is 1 raises the interrupt in the next cycle.\n\nValues:\n0x0 masked (reset value);\n0x1 enabled.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "auerr",
+                    "Bit Type": "rw",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Authentication failure interrupt enable. Lets the authentication failure event of rvdbg_irq_raw drive the interrupt output.\n\nUsage: Write at any time; enabling it while the raw bit is 1 raises the interrupt in the next cycle.\n\nValues:\n0x0 masked (reset value);\n0x1 enabled.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "disc",
+                    "Bit Type": "rw",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger disconnect interrupt enable. Lets the disconnect event of rvdbg_irq_raw drive the interrupt output.\n\nUsage: Write at any time; enabling it while the raw bit is 1 raises the interrupt in the next cycle.\n\nValues:\n0x0 masked (reset value);\n0x1 enabled.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "conn",
+                    "Bit Type": "rw",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger connect interrupt enable. Lets the connect event of rvdbg_irq_raw drive the interrupt output.\n\nUsage: Write at any time; enabling it while the raw bit is 1 raises the interrupt in the next cycle.\n\nValues:\n0x0 masked (reset value);\n0x1 enabled.\n\nUnit: none.\n\nLimits: none."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_irq_inj",
+            "Offset": "0x0018",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug interrupt injection register. Lets software raise each raw debug event for driver testing.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:4]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "sberr",
+                    "Bit Type": "rw",
+                    "Bit Field": "[3]",
+                    "Reset Value": "0x0",
+                    "Description": "System bus access error event injection. A rising edge of this bit sets the system bus access error bit of rvdbg_irq_raw without a real bus error.\n\nUsage: Write 0 and then 1 for each injected event; the IP detects the rising edge in the DM clock domain.\n\nValues:\n0x0 no injection (reset value);\n0x1 injection level; the 0 to 1 change raises the event.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "auerr",
+                    "Bit Type": "rw",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Authentication failure event injection. A rising edge of this bit sets the authentication failure bit of rvdbg_irq_raw without changing rvdbg_auth_cnt.\n\nUsage: Write 0 and then 1 for each injected event; the IP detects the rising edge in the DM clock domain.\n\nValues:\n0x0 no injection (reset value);\n0x1 injection level; the 0 to 1 change raises the event.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "disc",
+                    "Bit Type": "rw",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger disconnect event injection. A rising edge of this bit sets the disconnect bit of rvdbg_irq_raw as if a debugger had disconnected.\n\nUsage: Write 0 and then 1 for each injected event; the IP detects the rising edge in the DM clock domain.\n\nValues:\n0x0 no injection (reset value);\n0x1 injection level; the 0 to 1 change raises the event.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "conn",
+                    "Bit Type": "rw",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Debugger connect event injection. A rising edge of this bit sets the connect bit of rvdbg_irq_raw as if a debugger had connected.\n\nUsage: Write 0 and then 1 for each injected event; the IP detects the rising edge in the DM clock domain.\n\nValues:\n0x0 no injection (reset value);\n0x1 injection level; the 0 to 1 change raises the event.\n\nUnit: none.\n\nLimits: none."
+                }
+            ]
+        },
+        {
+            "Register Name": "rvdbg_irq_sts",
+            "Offset": "0x001c",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "RISC-V debug masked interrupt status register. Reports the raw debug events that are enabled to drive the interrupt output.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:4]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "sberr",
+                    "Bit Type": "ro",
+                    "Bit Field": "[3]",
+                    "Reset Value": "0x0",
+                    "Description": "Masked system bus access error interrupt status. Equals the system bus access error bit of rvdbg_irq_raw AND the matching bit of rvdbg_irq_en.\n\nUsage: Read in the interrupt service routine to find the cause; clear the source in rvdbg_irq_raw.\n\nValues:\n0x0 not pending (reset value);\n0x1 pending.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "auerr",
+                    "Bit Type": "ro",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Masked authentication failure interrupt status. Equals the authentication failure bit of rvdbg_irq_raw AND the matching bit of rvdbg_irq_en.\n\nUsage: Read in the interrupt service routine to find the cause; clear the source in rvdbg_irq_raw.\n\nValues:\n0x0 not pending (reset value);\n0x1 pending.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "disc",
+                    "Bit Type": "ro",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Masked debugger disconnect interrupt status. Equals the disconnect bit of rvdbg_irq_raw AND the disconnect bit of rvdbg_irq_en.\n\nUsage: Read in the interrupt service routine to find the cause; clear the source in rvdbg_irq_raw.\n\nValues:\n0x0 not pending (reset value);\n0x1 pending.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "conn",
+                    "Bit Type": "ro",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Masked debugger connect interrupt status. Equals the connect bit of rvdbg_irq_raw AND the connect bit of rvdbg_irq_en.\n\nUsage: Read in the interrupt service routine to find the cause; clear the source in rvdbg_irq_raw.\n\nValues:\n0x0 not pending (reset value);\n0x1 pending.\n\nUnit: none.\n\nLimits: none."
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,443 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_rvdbg_dm_ctrl_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "m_rvdbg_dm_ctrl",
+      "(module)"
+    ],
+    "block_label": [
+      "m_rvdbg_dm_ctrl",
+      "(module)"
+    ],
+    "block_row": [
+      "m_rvdbg_dm_ctrl (module)",
+      "Debug Module control",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_rvdbg_dm_ctrl frame",
+    "Debug Module control: implements the DMI register profile of TOP 10",
+    "Section 1"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "DEC",
+      "label": [
+        "DMI decode and response",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 0,
+      "col": 0,
+      "row_name": "DMI decode and response (function)",
+      "function": "Decodes the request, writes the selected register, builds the read data (DP-001) and launches the response",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "HSEL",
+      "label": [
+        "Hart selection",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 1,
+      "row_name": "Hart selection (function)",
+      "function": "hartsel, hasel, hawindowsel, hawindow; selected-hart mask",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "HCTL",
+      "label": [
+        "Hart control and status",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 0,
+      "col": 2,
+      "row_name": "Hart control and status (function)",
+      "function": "hartsel, hasel, hawindowsel, hawindow; selected-hart mask",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "GRP",
+      "label": [
+        "Halt groups",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 3,
+      "row_name": "Halt groups (function)",
+      "function": "dmcs2 group tables, group halt and resume broadcast, trigger in and out",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "ABS",
+      "label": [
+        "Abstract command engine",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 1,
+      "col": 1,
+      "row_name": "Abstract command engine (function)",
+      "function": "FSM cmd, cmderr, instruction generation (DP-004), abstractauto, custom0 timeout counter",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SECB",
+      "label": [
+        "Security and status out",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 1,
+      "col": 3,
+      "row_name": "Security and status out (function)",
+      "function": "Combines the gate with authenticated; status and event outputs to u_sec",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "DATA",
+      "label": [
+        "Data and program buffer",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 1,
+      "col": 0,
+      "row_name": "Data and program buffer (function)",
+      "function": "data and progbuf words, written by DMI or by a hart",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SBAF",
+      "label": [
+        "SBA front end",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 0,
+      "row_name": "SBA front end (function)",
+      "function": "sbcs, sbaddress, sbdata, custom1; checks for alignment and size; auto-increment",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "AUTH",
+      "label": [
+        "Authentication port",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 1,
+      "row_name": "Authentication port (function)",
+      "function": "Pulses for authdata accesses; authenticated state",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "RW",
+      "src": "DEC",
+      "src_side": "R",
+      "dst": "HSEL",
+      "dst_side": "L"
+    },
+    {
+      "id": "SEL",
+      "src": "HSEL",
+      "src_side": "R",
+      "dst": "HCTL",
+      "dst_side": "L"
+    },
+    {
+      "id": "CMD",
+      "src": "HSEL",
+      "src_side": "B",
+      "dst": "ABS",
+      "dst_side": "T"
+    },
+    {
+      "id": "DW",
+      "src": "DEC",
+      "src_side": "B",
+      "dst": "DATA",
+      "dst_side": "T"
+    },
+    {
+      "id": "HEV",
+      "src": "HCTL",
+      "src_side": "B",
+      "dst": "GRP",
+      "dst_side": "T"
+    },
+    {
+      "id": "SBW",
+      "src": "DATA",
+      "src_side": "B",
+      "dst": "SBAF",
+      "dst_side": "T"
+    },
+    {
+      "id": "ATW",
+      "src": "ABS",
+      "src_side": "B",
+      "dst": "AUTH",
+      "dst_side": "T"
+    },
+    {
+      "id": "STS",
+      "src": "GRP",
+      "src_side": "B",
+      "dst": "SECB",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "DREQ",
+      "block": "DEC",
+      "side": "L",
+      "dir": "in",
+      "pos": -10,
+      "text": [
+        "DREQ",
+        "DMI request"
+      ]
+    },
+    {
+      "id": "DRSP",
+      "block": "DEC",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "DRSP",
+        "DMI response"
+      ]
+    },
+    {
+      "id": "HART",
+      "block": "HCTL",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "HART",
+        "hart and system control"
+      ]
+    },
+    {
+      "id": "MEMI",
+      "block": "DATA",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "MEMI",
+        "images"
+      ]
+    },
+    {
+      "id": "MEME",
+      "block": "HCTL",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "MEME",
+        "memory events"
+      ]
+    },
+    {
+      "id": "TRIG",
+      "block": "GRP",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TRIG",
+        "trigger out"
+      ]
+    },
+    {
+      "id": "SBAC",
+      "block": "SBAF",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "SBAC",
+        "SBA command"
+      ]
+    },
+    {
+      "id": "AUTHP",
+      "block": "AUTH",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "AUTHP",
+        "auth engine"
+      ]
+    },
+    {
+      "id": "SECP",
+      "block": "SECB",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SECP",
+        "gate, status"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "DREQ",
+      "name": "DMI request",
+      "category": "internal handshake",
+      "active": "u_dmi_req_cdc -> DMI decode",
+      "signals": "i_dmi_req_data; clock and reset of every block (tree not drawn): i_clk_dm, i_rst_n_dm"
+    },
+    {
+      "id": "DRSP",
+      "name": "DMI response",
+      "category": "internal handshake",
+      "active": "DMI decode -> u_dmi_resp_cdc",
+      "signals": "o_dmi_resp_req, o_dmi_resp_data"
+    },
+    {
+      "id": "RW",
+      "name": "Register writes for selection",
+      "category": "internal register",
+      "active": "DMI decode -> Hart selection",
+      "signals": "dmcontrol write: hartsello, hartselhi, hasel; hawindowsel, hawindow writes"
+    },
+    {
+      "id": "SEL",
+      "name": "Selected harts",
+      "category": "internal control",
+      "active": "Hart selection -> Hart control and status",
+      "signals": "hart_sel_mask, hartsel index, dmcontrol request bits"
+    },
+    {
+      "id": "CMD",
+      "name": "Command target",
+      "category": "internal control",
+      "active": "Hart selection -> Abstract command engine",
+      "signals": "hartsel index, command write, abstractauto triggers"
+    },
+    {
+      "id": "DW",
+      "name": "Data and program buffer access",
+      "category": "internal register",
+      "active": "DMI decode -> Data and program buffer",
+      "signals": "data and progbuf write strobes and data, read data"
+    },
+    {
+      "id": "HEV",
+      "name": "Hart events to groups",
+      "category": "internal control",
+      "active": "Hart control and status -> Halt groups",
+      "signals": "halted event vector, resume event vector, group halt and resume requests back"
+    },
+    {
+      "id": "SBW",
+      "name": "SBA register access",
+      "category": "internal register",
+      "active": "Data and program buffer (DMI write path) -> SBA front end",
+      "signals": "sbcs, sbaddress0, sbaddress1, sbdata0, sbdata1, custom1 write strobes and data"
+    },
+    {
+      "id": "ATW",
+      "name": "Authentication access",
+      "category": "internal control",
+      "active": "Abstract command engine (DMI decode path) -> Authentication port",
+      "signals": "authdata write and read strobes"
+    },
+    {
+      "id": "STS",
+      "name": "Status to security block",
+      "category": "internal control",
+      "active": "Halt groups and other blocks -> Security and status out",
+      "signals": "any halt, dmactive, sberror event, sbbusy, authenticated"
+    },
+    {
+      "id": "HART",
+      "name": "Hart and system control",
+      "category": "sideband",
+      "active": "Hart control and status -> harts",
+      "signals": "o_ctrl_hart_debug_req, o_ctrl_hart_rst_req, o_ctrl_ndmreset"
+    },
+    {
+      "id": "MEMI",
+      "name": "Debug memory images",
+      "category": "internal data",
+      "active": "Abstract command engine and Data and program buffer -> u_dm_mem",
+      "signals": "o_mem_flag_go, o_mem_flag_resume, o_mem_whereto, o_mem_abscmd, o_mem_progbuf, o_mem_data"
+    },
+    {
+      "id": "MEME",
+      "name": "Debug memory events",
+      "category": "internal control",
+      "active": "u_dm_mem -> Hart control and status",
+      "signals": "i_mem_halted, i_mem_going, i_mem_resuming, i_mem_exception, i_mem_hart_idx, i_mem_data_we, i_mem_data_wdata, i_mem_data_wstrb"
+    },
+    {
+      "id": "TRIG",
+      "name": "External trigger output",
+      "category": "sideband",
+      "active": "Halt groups -> other debug agents",
+      "signals": "o_ctrl_ext_trigger"
+    },
+    {
+      "id": "SBAC",
+      "name": "SBA command and result",
+      "category": "internal handshake",
+      "active": "SBA front end -> u_sba",
+      "signals": "o_sba_start, o_sba_wr, o_sba_size, o_sba_addr, o_sba_wdata, o_sba_timeout, o_sba_abort; i_sba_done, i_sba_rdata, i_sba_err, i_sba_busy"
+    },
+    {
+      "id": "AUTHP",
+      "name": "Authentication engine port",
+      "category": "sideband",
+      "active": "Authentication port -> engine",
+      "signals": "o_auth_wr_valid, o_auth_wr_data, o_auth_rd_valid; i_auth_rd_data, i_auth_busy, i_auth_fail"
+    },
+    {
+      "id": "SECP",
+      "name": "Gate and status with u_sec",
+      "category": "internal control",
+      "active": "u_sec -> Security and status out",
+      "signals": "i_sec_gate, i_sec_auth_dec, i_sec_hart_in_rst, i_sec_hart_unavail, i_sec_ndmrst_pending, i_sec_ext_trigger; o_sec_dmactive, o_sec_auth_ok, o_sec_any_halt, o_sec_sba_busy, o_sec_sberr_evt"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_dm_ctrl. Dashed blocks are function blocks of its own RTL; solid blocks are child instances. Clock and reset trees are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

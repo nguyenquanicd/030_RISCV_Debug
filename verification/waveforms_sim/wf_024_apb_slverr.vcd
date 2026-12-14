@@ -1,0 +1,73 @@
+$comment WF-024 CFG-BASE window 27850625-27859125 ps from base_syn_TC09_s1 $end
+$timescale 1ps $end
+$scope module tb $end
+$var wire 1 t/ i_clk_dm $end
+$var wire 1 H) i_apb_psel $end
+$var wire 1 I) i_apb_penable $end
+$var wire 1 J) i_apb_pwrite $end
+$var wire 16 G) i_apb_paddr $end
+$var wire 4 L) i_apb_pstrb $end
+$var wire 1 :+ o_apb_pready $end
+$var wire 1 ;+ o_apb_pslverr $end
+$var wire 1 _/ u_sec.reg_sw_lock $end
+$var wire 1 $/ u_sec.reg_gate $end
+$upscope $end
+$enddefinitions $end
+#27850625
+$dumpvars
+b0000000000000100 G)
+0H)
+0I)
+0J)
+b0000 L)
+0:+
+0;+
+0$/
+1_/
+1t/
+$end
+#27851250
+0t/
+#27851875
+b0000000000010100 G)
+1H)
+1J)
+b0011 L)
+1t/
+#27852500
+0t/
+#27853125
+1I)
+1:+
+1;+
+1t/
+#27853750
+0t/
+#27854375
+0H)
+0I)
+0:+
+1t/
+#27855000
+0t/
+#27855625
+b0000000000000110 G)
+1H)
+0J)
+b0000 L)
+1t/
+#27856250
+0t/
+#27856875
+1I)
+1:+
+1t/
+#27857500
+0t/
+#27858125
+0H)
+0I)
+0:+
+1t/
+#27858750
+0t/

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1810" height="885" viewBox="280 305 1810 885" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="280" y="305" width="1810" height="885" fill="#FFFFFF"/>
+<rect x="550" y="410" width="1280" height="650" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="1580" y="960" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1670" y="986" text-anchor="middle">u_tie_version</text>
+<text x="1670" y="1008" text-anchor="middle">(m_vlsit_tie)</text>
+<rect x="1550" y="810" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1670" y="836" text-anchor="middle">u_csr</text>
+<text x="1670" y="858" text-anchor="middle">(m_vlsit_csr_rvdbg)</text>
+<rect x="610" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">u_dtm</text>
+<text x="700" y="558" text-anchor="middle">(m_rvdbg_dtm)</text>
+<rect x="910" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1020" y="536" text-anchor="middle">u_dmi_req_cdc</text>
+<text x="1020" y="558" text-anchor="middle">(m_vlsit_ahs2_top)</text>
+<rect x="1230" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1340" y="536" text-anchor="middle">u_dm_ctrl</text>
+<text x="1340" y="558" text-anchor="middle">(m_rvdbg_dm_ctrl)</text>
+<rect x="1570" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1670" y="536" text-anchor="middle">u_dm_mem</text>
+<text x="1670" y="558" text-anchor="middle">(m_rvdbg_dm_mem)</text>
+<rect x="590" y="660" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="686" text-anchor="middle">u_rst_ctrl</text>
+<text x="700" y="708" text-anchor="middle">(m_rvdbg_rst_ctrl)</text>
+<rect x="910" y="660" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1020" y="686" text-anchor="middle">u_dmi_resp_cdc</text>
+<text x="1020" y="708" text-anchor="middle">(m_vlsit_ahs2_top)</text>
+<rect x="1250" y="660" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1340" y="686" text-anchor="middle">u_sba</text>
+<text x="1340" y="708" text-anchor="middle">(m_rvdbg_sba)</text>
+<rect x="1580" y="660" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1670" y="686" text-anchor="middle">u_sec</text>
+<text x="1670" y="708" text-anchor="middle">(m_rvdbg_sec)</text>
+<rect x="470" y="525" width="30" height="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<line x1="470" y1="525" x2="500" y2="555" stroke="#000000" stroke-width="2"/>
+<line x1="500" y1="525" x2="470" y2="555" stroke="#000000" stroke-width="2"/>
+<text x="1930" y="836" text-anchor="middle">APB</text>
+<text x="1930" y="858" text-anchor="middle">APB4 sub</text>
+<text x="1155" y="356" text-anchor="middle">HART</text>
+<text x="1155" y="378" text-anchor="middle">debug, reset, trigger out</text>
+<text x="1465" y="356" text-anchor="middle">AUTH</text>
+<text x="1465" y="378" text-anchor="middle">auth engine</text>
+<text x="1970" y="536" text-anchor="middle">DMEM</text>
+<text x="1970" y="558" text-anchor="middle">AXI4 sub (harts)</text>
+<text x="485" y="582" text-anchor="middle">JTAG</text>
+<text x="485" y="604" text-anchor="middle">TAP pins</text>
+<text x="405" y="686" text-anchor="middle">RSTIN</text>
+<text x="405" y="708" text-anchor="middle">resets, scan mode</text>
+<text x="1340" y="1131" text-anchor="middle">SBA</text>
+<text x="1340" y="1153" text-anchor="middle">AXI4 mgr</text>
+<text x="1930" y="641" text-anchor="middle">SYNC</text>
+<text x="1930" y="663" text-anchor="middle">control inputs</text>
+<text x="1915" y="731" text-anchor="middle">o_int_rvdbg</text>
+<text x="1915" y="753" text-anchor="middle">o_sec_alarm</text>
+<text x="1808" y="451" text-anchor="end">TOP</text>
+<text x="1808" y="473" text-anchor="end">(m_rvdbg_top)</text>
+<text x="830" y="526" text-anchor="middle">DREQ</text>
+<text x="1175" y="526" text-anchor="middle">DREQS</text>
+<text x="1150" y="626" text-anchor="middle">DRSP</text>
+<text x="855" y="718" text-anchor="middle">DRSPT</text>
+<text x="1475" y="526" text-anchor="middle">DMW</text>
+<text x="1378" y="602" text-anchor="middle">SBAC</text>
+<text x="1450" y="618" text-anchor="middle">GATE</text>
+<text x="1708" y="752" text-anchor="middle">CSRF</text>
+<text x="1708" y="902" text-anchor="middle">TIEV</text>
+<text x="698" y="602" text-anchor="middle">RSTT</text>
+<path d="M 1880 840 L 1790 840" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1790,840 1802,834 1802,846" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1300 510 L 1300 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1300,360 1306,372 1294,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1390 510 L 1390 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1390,360 1396,372 1384,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1880 540 L 1770 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1770,540 1782,534 1782,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 540 L 610 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,540 598,546 598,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 690 L 590 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="590,690 578,696 578,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1340 720 L 1340 1110" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1340,1110 1334,1098 1346,1098" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1880 680 L 1760 680" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1760,680 1772,674 1772,686" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1760 700 L 1880 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1880,700 1868,706 1868,694" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 540 L 910 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="910,540 898,546 898,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 540 L 1230 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1230,540 1218,546 1218,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1450 540 L 1570 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1570,540 1558,546 1558,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1340 570 L 1340 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1340,660 1334,648 1346,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1670 810 L 1670 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1670,720 1676,732 1664,732" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1670 960 L 1670 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1670,870 1676,882 1664,882" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 660 660 L 660 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="660,570 666,582 654,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1250 570 L 1250 640 L 1150 640 L 1150 690 L 1130 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,690 1142,684 1142,696" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 910 690 L 830 690 L 830 590 L 750 590 L 750 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="750,570 756,582 744,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1670 660 L 1670 590 L 1430 590 L 1430 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1430,570 1436,582 1424,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

@@ -1,0 +1,292 @@
+{
+  "page_name": "TESTBENCH_STRUCTURE",
+  "out_name": "dv_tb_structure.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 110,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "Testbench structure",
+      "(tb_rvdbg_top)"
+    ],
+    "block_label": [
+      "Testbench structure",
+      "(tb_rvdbg_top)"
+    ],
+    "block_row": [
+      "tb_rvdbg_top",
+      "Testcases, environment API, DUT and checkers.",
+      "dv_spec 4.1"
+    ]
+  },
+  "frame_row": [
+    "tb_rvdbg_top frame",
+    "Layers of the testbench: testcases call the API; checkers observe the DUT.",
+    "dv_spec 4.2"
+  ],
+  "frame_interfaces": [
+    "PLUS"
+  ],
+  "blocks": [
+    {
+      "key": "T",
+      "label": [
+        "run_tests",
+        "(TC01-TC13)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 0,
+      "row_name": "run_tests (tb_rvdbg_tests.svh)",
+      "function": "Selects a testcase by +TEST and runs it after reset_all.",
+      "source": "tb_rvdbg_tests.svh"
+    },
+    {
+      "key": "K",
+      "label": [
+        "environment API",
+        "(tasks)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 1,
+      "row_name": "environment API (tb_rvdbg_top.sv tasks)",
+      "function": "Reusable tasks for DMI, abstract commands, halt and resume, APB, checks and waveform windows.",
+      "source": "tb_rvdbg_top.sv"
+    },
+    {
+      "key": "E",
+      "label": [
+        "environment",
+        "(dv_env)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 2,
+      "row_name": "environment (see the Environment figure)",
+      "function": "Drivers, models and the DUT of the Environment figure.",
+      "source": "tb_rvdbg_top.sv"
+    },
+    {
+      "key": "C1",
+      "label": [
+        "u_chk_jtag",
+        "(tb_chk_jtag)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 0,
+      "row_name": "u_chk_jtag (tb_chk_jtag)",
+      "function": "Reference TAP and DTM register checks J01-J22.",
+      "source": "tb_rvdbg_checkers.sv"
+    },
+    {
+      "key": "C2",
+      "label": [
+        "u_chk_dmem",
+        "(tb_chk_axi_sub)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_chk_dmem (tb_chk_axi_sub)",
+      "function": "AXI4 subordinate checks D01-D22 on the debug memory port.",
+      "source": "tb_rvdbg_checkers.sv"
+    },
+    {
+      "key": "C3",
+      "label": [
+        "u_chk_sba",
+        "(tb_chk_axi_mgr)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 2,
+      "row_name": "u_chk_sba (tb_chk_axi_mgr)",
+      "function": "AXI4 manager checks S01-S22 on the SBA port.",
+      "source": "tb_rvdbg_checkers.sv"
+    },
+    {
+      "key": "C4",
+      "label": [
+        "u_chk_apb",
+        "(tb_chk_apb)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 0,
+      "row_name": "u_chk_apb (tb_chk_apb)",
+      "function": "APB4 and CSR checks A01-A20.",
+      "source": "tb_rvdbg_checkers.sv"
+    },
+    {
+      "key": "C5",
+      "label": [
+        "u_chk_dmi",
+        "(tb_chk_dmi)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 1,
+      "row_name": "u_chk_dmi (tb_chk_dmi)",
+      "function": "DMI request and response checks M01-M08 in the DM clock domain.",
+      "source": "tb_rvdbg_checkers.sv"
+    },
+    {
+      "key": "F",
+      "label": [
+        "finish_report",
+        "(task)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 2,
+      "row_name": "finish_report",
+      "function": "Prints the hits and fails of every assertion and the pass line.",
+      "source": "tb_rvdbg_tests.svh"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CALL",
+      "src": "T",
+      "src_side": "R",
+      "dst": "K",
+      "dst_side": "L"
+    },
+    {
+      "id": "DRV",
+      "src": "K",
+      "src_side": "R",
+      "dst": "E",
+      "dst_side": "L"
+    },
+    {
+      "id": "OJTAG",
+      "src": "E",
+      "src_side": "B",
+      "dst": "C1",
+      "dst_side": "T"
+    },
+    {
+      "id": "ODMEM",
+      "src": "E",
+      "src_side": "B",
+      "dst": "C2",
+      "dst_side": "T"
+    },
+    {
+      "id": "OSBA",
+      "src": "E",
+      "src_side": "B",
+      "dst": "C3",
+      "dst_side": "T"
+    },
+    {
+      "id": "OAPB",
+      "src": "C1",
+      "src_side": "B",
+      "dst": "C4",
+      "dst_side": "T"
+    },
+    {
+      "id": "ODMI",
+      "src": "C2",
+      "src_side": "B",
+      "dst": "C5",
+      "dst_side": "T"
+    },
+    {
+      "id": "HITS",
+      "src": "C3",
+      "src_side": "B",
+      "dst": "F",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "PLUS",
+      "block": "T",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PLUS",
+        "+TEST, +SEED, +wave"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CALL",
+      "name": "Task calls",
+      "category": "custom",
+      "active": "run_tests -> API",
+      "signals": "task arguments and results"
+    },
+    {
+      "id": "DRV",
+      "name": "Stimulus",
+      "category": "custom",
+      "active": "API -> environment",
+      "signals": "q_go, q_kind, q_a, q_d, q_op; q_done, q_rd; psel, penable; hold; dm_clk_stop"
+    },
+    {
+      "id": "OJTAG",
+      "name": "JTAG observation",
+      "category": "custom",
+      "active": "environment -> u_chk_jtag",
+      "signals": "clk_tck, tms, tdi, tdo, tdo_oe, reg_fsm_tap_current_state, reg_ir"
+    },
+    {
+      "id": "ODMEM",
+      "name": "Debug memory observation",
+      "category": "custom",
+      "active": "environment -> u_chk_dmem",
+      "signals": "d_awid, d_awaddr, d_awlen, d_awvalid, d_awready, d_wvalid, d_wready, d_wlast, d_bid, d_bresp, d_bvalid, d_bready, d_arid, d_araddr, d_arlen, d_arvalid, d_arready, d_rid, d_rdata, d_rresp, d_rlast, d_rvalid, d_rready"
+    },
+    {
+      "id": "OSBA",
+      "name": "SBA observation",
+      "category": "custom",
+      "active": "environment -> u_chk_sba",
+      "signals": "s_awaddr, s_awlen, s_awsize, s_awburst, s_awprot, s_awvalid, s_awready, s_wdata, s_wstrb, s_wlast, s_wvalid, s_wready, s_bvalid, s_bready, s_araddr, s_arlen, s_arsize, s_arburst, s_arprot, s_arvalid, s_arready, s_rvalid, s_rready"
+    },
+    {
+      "id": "OAPB",
+      "name": "APB observation",
+      "category": "custom",
+      "active": "environment -> u_chk_apb",
+      "signals": "psel, penable, pwrite, paddr, pstrb, pready, pslverr, prdata"
+    },
+    {
+      "id": "ODMI",
+      "name": "DMI observation",
+      "category": "custom",
+      "active": "environment -> u_chk_dmi",
+      "signals": "w_dmi_req_data_dm, w_dmi_resp_req, w_dmi_resp_data_dm"
+    },
+    {
+      "id": "HITS",
+      "name": "Assertion counters",
+      "category": "custom",
+      "active": "checkers -> finish_report",
+      "signals": "hit, fail"
+    },
+    {
+      "id": "PLUS",
+      "name": "Run options",
+      "category": "custom",
+      "active": "command line -> run_tests",
+      "signals": "+TEST, +SEED, +wave, +HART_TRACE, +DBG_AXI"
+    }
+  ],
+  "legend_note": "The frame is the testbench top. Testcases only call the API; checkers only observe; every checker counts hits and fails for finish_report.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

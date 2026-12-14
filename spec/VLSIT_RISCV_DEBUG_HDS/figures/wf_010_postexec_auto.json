@@ -1,0 +1,67 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=............=.....",
+   "data": [
+    "wr command postexec=1",
+    "rd data0"
+   ]
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=.=.=.......=...=...",
+   "data": [
+    "IDLE",
+    "GO",
+    "EXEC",
+    "IDLE",
+    "GO"
+   ]
+  },
+  {
+   "name": "busy",
+   "wave": "0.1.........0...1..."
+  },
+  {
+   "name": "dmem AR addr",
+   "wave": "x....======x........",
+   "data": [
+    "0x300",
+    "0x320",
+    "0x324",
+    "0x340",
+    "0x344",
+    "0x348"
+   ]
+  },
+  {
+   "name": "fetched word",
+   "wave": "x.....==.===x.......",
+   "data": [
+    "WHERETO",
+    "ABSCMD",
+    "PROGBUF0",
+    "PROGBUF1",
+    "IMPEBREAK"
+   ]
+  },
+  {
+   "name": "abstractauto.data0",
+   "wave": "1..................."
+  }
+ ],
+ "head": {
+  "text": "WF-010 Post-execution and auto-execute (OP-010, OP-011)"
+ },
+ "foot": {
+  "text": "With postexec the hart runs the program buffer after the transfer and stops at IMPEBREAK; a data0 read with autoexecdata = 1 reruns the command."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

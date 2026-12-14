@@ -1,0 +1,57 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=........",
+   "data": [
+    "wr sbaddress0 0x2003"
+   ]
+  },
+  {
+   "name": "o_axi_sba_araddr",
+   "wave": "x.=.x.....",
+   "data": [
+    "0x2003"
+   ]
+  },
+  {
+   "name": "o_axi_sba_arsize",
+   "wave": "x.=.x.....",
+   "data": [
+    "0 (1 B)"
+   ]
+  },
+  {
+   "name": "i_axi_sba_rvalid",
+   "wave": "0....10..."
+  },
+  {
+   "name": "i_axi_sba_rdata",
+   "wave": "x....=x...",
+   "data": [
+    "0x..44_3322_1100"
+   ]
+  },
+  {
+   "name": "sbdata0",
+   "wave": "=.....=...",
+   "data": [
+    "old",
+    "0x0000_0033"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-028 SBA 8-bit read at an odd address (OP-013, REQ-FUNC-020)"
+ },
+ "foot": {
+  "text": "sbaccess = 0 (8 bits), address ...03: ARSIZE = 0; the byte is taken from lane 3 of RDATA and right-aligned into sbdata0, upper bits 0."
+ },
+ "config": {
+  "hscale": 3
+ }
+}

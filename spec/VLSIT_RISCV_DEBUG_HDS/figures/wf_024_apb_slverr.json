@@ -1,0 +1,58 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppp"
+  },
+  {
+   "name": "i_apb_psel",
+   "wave": "01..0..."
+  },
+  {
+   "name": "i_apb_penable",
+   "wave": "0.1.0..."
+  },
+  {
+   "name": "i_apb_pwrite",
+   "wave": "x1..x..."
+  },
+  {
+   "name": "i_apb_paddr",
+   "wave": "x=..x...",
+   "data": [
+    "0x14"
+   ]
+  },
+  {
+   "name": "i_apb_pstrb",
+   "wave": "x=..x...",
+   "data": [
+    "0x3"
+   ]
+  },
+  {
+   "name": "o_apb_pready",
+   "wave": "0.10...."
+  },
+  {
+   "name": "o_apb_pslverr",
+   "wave": "0.10...."
+  },
+  {
+   "name": "rvdbg_irq_en",
+   "wave": "=.......",
+   "data": [
+    "unchanged"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-024 APB write with a partial strobe (OP-019, ERR-013)"
+ },
+ "foot": {
+  "text": "PSTRB = 0x3: the generator answers with PSLVERR = 1 in the first ACCESS cycle (0 wait states) because i_slverr_en = 1; no register changes."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

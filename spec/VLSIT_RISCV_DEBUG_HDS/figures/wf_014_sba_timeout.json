@@ -1,0 +1,71 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppp|ppppp"
+  },
+  {
+   "name": "FSM sba",
+   "wave": "===....=..|..=..",
+   "data": [
+    "IDLE",
+    "RD_ADDR",
+    "RD_DATA",
+    "DRAIN",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "timeout counter",
+   "wave": "x======x..|.....",
+   "data": [
+    "5",
+    "4",
+    "3",
+    "2",
+    "1",
+    "0"
+   ]
+  },
+  {
+   "name": "o_axi_sba_arvalid",
+   "wave": "010.......|....."
+  },
+  {
+   "name": "o_axi_sba_rready",
+   "wave": "0.1.......|..0.."
+  },
+  {
+   "name": "i_axi_sba_rvalid",
+   "wave": "0.........|.10.."
+  },
+  {
+   "name": "sberror",
+   "wave": "=......=..|.....",
+   "data": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "sbbusy",
+   "wave": "01........|..0.."
+  },
+  {
+   "name": "sbdata0",
+   "wave": "=.........|.....",
+   "data": [
+    "old"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-014 SBA timeout and drain (OP-020, ERR-011)"
+ },
+ "foot": {
+  "text": "custom1 = 5 for the figure: sberror = 1 after 5 cycles; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

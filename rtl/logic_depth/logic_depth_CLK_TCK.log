@@ -1,0 +1,1914 @@
+# yosys -m slang -p "read_slang -D VLSIT_SYNTHESIS ../../000_Common/rtl_cells/VLSIT_CELL_AND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_AND3.sv ../../000_Common/rtl_cells/VLSIT_CELL_AND4.sv ../../000_Common/rtl_cells/VLSIT_CELL_AO21.sv ../../000_Common/rtl_cells/VLSIT_CELL_AO22.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI21.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI211.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI22.sv ../../000_Common/rtl_cells/VLSIT_CELL_BUF.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKAND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKBUF.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKINV.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKMUX2.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFE.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFE_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFN_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_RSN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_FA.sv ../../000_Common/rtl_cells/VLSIT_CELL_HA.sv ../../000_Common/rtl_cells/VLSIT_CELL_ICG.sv ../../000_Common/rtl_cells/VLSIT_CELL_INV.sv ../../000_Common/rtl_cells/VLSIT_CELL_LAT_H.sv ../../000_Common/rtl_cells/VLSIT_CELL_LAT_L.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUX2.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUX4.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUXI2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND3.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND4.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR4.sv ../../000_Common/rtl_cells/VLSIT_CELL_OA21.sv ../../000_Common/rtl_cells/VLSIT_CELL_OA22.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI21.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI211.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI22.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR4.sv ../../000_Common/rtl_cells/VLSIT_CELL_SDFF.sv ../../000_Common/rtl_cells/VLSIT_CELL_SDFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SRAM_1W1R.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_TIEH.sv ../../000_Common/rtl_cells/VLSIT_CELL_TIEL.sv ../../000_Common/rtl_cells/VLSIT_CELL_XNOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_XNOR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_XOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_XOR3.sv -F filelist.f --top m_rvdbg_dtm; synth -flatten -top m_rvdbg_dtm; abc -g AND,NAND,OR,NOR,XOR,XNOR,ANDNOT,ORNOT,MUX; opt_clean; stat; ltp -noff"
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.69+274 (git sha1 7513f8df8, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_slang -D VLSIT_SYNTHESIS ../../000_Common/rtl_cells/VLSIT_CELL_AND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_AND3.sv ../../000_Common/rtl_cells/VLSIT_CELL_AND4.sv ../../000_Common/rtl_cells/VLSIT_CELL_AO21.sv ../../000_Common/rtl_cells/VLSIT_CELL_AO22.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI21.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI211.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI22.sv ../../000_Common/rtl_cells/VLSIT_CELL_BUF.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKAND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKBUF.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKINV.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKMUX2.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFE.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFE_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFN_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_RSN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_FA.sv ../../000_Common/rtl_cells/VLSIT_CELL_HA.sv ../../000_Common/rtl_cells/VLSIT_CELL_ICG.sv ../../000_Common/rtl_cells/VLSIT_CELL_INV.sv ../../000_Common/rtl_cells/VLSIT_CELL_LAT_H.sv ../../000_Common/rtl_cells/VLSIT_CELL_LAT_L.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUX2.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUX4.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUXI2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND3.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND4.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR4.sv ../../000_Common/rtl_cells/VLSIT_CELL_OA21.sv ../../000_Common/rtl_cells/VLSIT_CELL_OA22.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI21.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI211.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI22.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR4.sv ../../000_Common/rtl_cells/VLSIT_CELL_SDFF.sv ../../000_Common/rtl_cells/VLSIT_CELL_SDFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SRAM_1W1R.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_TIEH.sv ../../000_Common/rtl_cells/VLSIT_CELL_TIEL.sv ../../000_Common/rtl_cells/VLSIT_CELL_XNOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_XNOR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_XOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_XOR3.sv -F filelist.f --top m_rvdbg_dtm; synth -flatten -top m_rvdbg_dtm; abc -g AND,NAND,OR,NOR,XOR,XNOR,ANDNOT,ORNOT,MUX; opt_clean; stat; ltp -noff' --
+
+1. Executing SLANG frontend.
+Top level design units:
+    m_rvdbg_dtm
+
+
+Build succeeded: 0 errors, 0 warnings
+
+1.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `m_rvdbg_dtm.$137'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$133'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$119'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$110'.
+Removing empty process `m_rvdbg_dtm.$107'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$99'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$72'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$67'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$56'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$42'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$35'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$28'.
+Removing empty process `m_rvdbg_dtm.$25'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$6'.
+Cleaned up 11 empty switches.
+
+1.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $110 in module m_rvdbg_dtm.
+Marked 1 switch rules as full_case in process $133 in module m_rvdbg_dtm.
+Marked 6 switch rules as full_case in process $99 in module m_rvdbg_dtm.
+Marked 2 switch rules as full_case in process $72 in module m_rvdbg_dtm.
+Marked 2 switch rules as full_case in process $67 in module m_rvdbg_dtm.
+Marked 2 switch rules as full_case in process $56 in module m_rvdbg_dtm.
+Marked 5 switch rules as full_case in process $42 in module m_rvdbg_dtm.
+Marked 2 switch rules as full_case in process $35 in module m_rvdbg_dtm.
+Marked 2 switch rules as full_case in process $28 in module m_rvdbg_dtm.
+Marked 1 switch rules as full_case in process $119 in module m_rvdbg_dtm.
+Removed 1 dead cases from process $6 in module m_rvdbg_dtm.
+Marked 1 switch rules as full_case in process $6 in module m_rvdbg_dtm.
+Removed a total of 1 dead cases.
+
+1.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 12 redundant assignments.
+Promoted 0 assignments to connections.
+
+1.4. Executing PROC_INIT pass (extract init attributes).
+
+1.5. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~39 debug messages>
+
+1.6. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\m_rvdbg_dtm.$110'.
+     1/2: $w_dmistat_nxt$116
+     2/2: $w_dmistat_nxt$117
+Creating decoders for process `\m_rvdbg_dtm.$133'.
+     1/1: $w_tdo_nxt$135
+Creating decoders for process `\m_rvdbg_dtm.$99'.
+     1/5: $w_fsm_dmi_nxt_state$104
+     2/5: $w_fsm_dmi_nxt_state$102
+     3/5: $w_fsm_dmi_nxt_state$103
+     4/5: $w_fsm_dmi_nxt_state$105
+     5/5: $w_fsm_dmi_nxt_state$100
+Creating decoders for process `\m_rvdbg_dtm.$72'.
+     1/2: $reg_dmi_shift$79
+     2/2: $reg_dmi_shift$80
+Creating decoders for process `\m_rvdbg_dtm.$67'.
+     1/2: $w_capture_op$69
+     2/2: $w_capture_op$70
+Creating decoders for process `\m_rvdbg_dtm.$56'.
+     1/2: $reg_dtmcs_shift$63
+     2/2: $reg_dtmcs_shift$64
+Creating decoders for process `\m_rvdbg_dtm.$42'.
+     1/4: $reg_bypass_shift$53
+     2/4: $reg_bypass_shift$54
+     3/4: $reg_idcode_shift$49
+     4/4: $reg_idcode_shift$50
+Creating decoders for process `\m_rvdbg_dtm.$35'.
+     1/2: $reg_ir$40
+     2/2: $reg_ir$41
+Creating decoders for process `\m_rvdbg_dtm.$28'.
+     1/2: $reg_ir_shift$33
+     2/2: $reg_ir_shift$34
+Creating decoders for process `\m_rvdbg_dtm.$119'.
+     1/5: $reg_resp_data$132
+     2/5: $reg_req_op$126
+     3/5: $reg_req_wdata$125
+     4/5: $reg_req_addr$124
+     5/5: $reg_req_seq$123
+Creating decoders for process `\m_rvdbg_dtm.$6'.
+     1/1: $w_fsm_tap_nxt_state$23
+
+1.7. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$110'.
+Removing empty process `m_rvdbg_dtm.$110'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$133'.
+Removing empty process `m_rvdbg_dtm.$133'.
+Found and cleaned up 9 empty switches in `\m_rvdbg_dtm.$99'.
+Removing empty process `m_rvdbg_dtm.$99'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$72'.
+Removing empty process `m_rvdbg_dtm.$72'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$67'.
+Removing empty process `m_rvdbg_dtm.$67'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$56'.
+Removing empty process `m_rvdbg_dtm.$56'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_dtm.$42'.
+Removing empty process `m_rvdbg_dtm.$42'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$35'.
+Removing empty process `m_rvdbg_dtm.$35'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$28'.
+Removing empty process `m_rvdbg_dtm.$28'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_dtm.$119'.
+Removing empty process `m_rvdbg_dtm.$119'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_dtm.$6'.
+Removing empty process `m_rvdbg_dtm.$6'.
+Cleaned up 39 empty switches.
+
+1.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+<suppressed ~16 debug messages>
+
+2. Executing SYNTH pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \m_rvdbg_dtm
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \m_rvdbg_dtm
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.3. Executing CHECK pass (checking for obvious problems).
+Checking module m_rvdbg_dtm...
+Found and reported 0 problems.
+
+2.4. Executing FLATTEN pass (flatten design).
+
+2.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.6. Executing CHECK pass (checking for obvious problems).
+Checking module m_rvdbg_dtm...
+Found and reported 0 problems.
+
+2.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 9 unused cells and 95 unused wires.
+<suppressed ~29 debug messages>
+
+2.8. Executing OPT pass (performing simple optimizations).
+
+2.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 156 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 130 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 129 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+<suppressed ~81 debug messages>
+Removed a total of 27 cells.
+
+2.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$4.
+    dead port 1/2 on $mux $procmux$56.
+    dead port 2/2 on $mux $procmux$51.
+    dead port 1/2 on $mux $procmux$74.
+    dead port 2/2 on $mux $procmux$36.
+    dead port 1/2 on $mux $procmux$65.
+    dead port 2/2 on $mux $procmux$28.
+    dead port 1/2 on $mux $procmux$83.
+    dead port 1/2 on $mux $procmux$110.
+    dead port 1/2 on $mux $procmux$26.
+    dead port 2/2 on $mux $procmux$19.
+    dead port 1/2 on $mux $procmux$92.
+    dead port 1/2 on $mux $procmux$101.
+Removed 13 multiplexer ports.
+<suppressed ~72 debug messages>
+
+2.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 116 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 111 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+2.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Changing const-value async load to async reset on $driver$reg_fsm_tap_current_state ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_ir_shift ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_ir ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_idcode_shift ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_bypass_shift ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_tdo ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_tdo_oe ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_dtmcs_shift ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_dmi_shift ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_fsm_dmi_current_state ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_dmistat ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_req_seq ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_req_addr ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_req_wdata ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_req_op ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_dmi_launch ($aldff) from module m_rvdbg_dtm.
+Changing const-value async load to async reset on $driver$reg_resp_data ($aldff) from module m_rvdbg_dtm.
+
+2.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 0 unused cells and 45 unused wires.
+<suppressed ~1 debug messages>
+
+2.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~67 debug messages>
+
+2.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+    New ctrl vector for $pmux cell $procmux$127: { $auto$opt_reduce.cc:137:opt_pmux$149 $procmux$129_CMP $procmux$130_CMP $procmux$131_CMP $auto$opt_reduce.cc:137:opt_pmux$147 $procmux$134_CMP $procmux$136_CMP $procmux$137_CMP $procmux$138_CMP $auto$opt_reduce.cc:137:opt_pmux$145 $procmux$141_CMP $38y }
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 1 changes.
+
+2.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 114 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.8.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.8.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~57 debug messages>
+
+2.8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.8.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 114 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.8.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.8.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.8.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.8.23. Finished fast OPT passes. (There is nothing left to do.)
+
+2.9. Executing FSM pass (extract and optimize FSM).
+
+2.9.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking m_rvdbg_dtm.reg_dmistat as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Not marking m_rvdbg_dtm.reg_fsm_dmi_current_state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Found FSM state register m_rvdbg_dtm.reg_fsm_tap_current_state.
+
+2.9.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+Extracting FSM `\reg_fsm_tap_current_state' from module `\m_rvdbg_dtm'.
+  found $adff cell for state register: $driver$reg_fsm_tap_current_state
+  root of input selection tree: \w_fsm_tap_nxt_state
+  found reset state: 4'1111 (from async reset)
+  found ctrl input: $38y
+  found ctrl input: $procmux$141_CMP
+  found ctrl input: $auto$opt_reduce.cc:137:opt_pmux$145
+  found ctrl input: $procmux$138_CMP
+  found ctrl input: $procmux$137_CMP
+  found ctrl input: $procmux$136_CMP
+  found ctrl input: $procmux$134_CMP
+  found ctrl input: $auto$opt_reduce.cc:137:opt_pmux$147
+  found ctrl input: $procmux$131_CMP
+  found ctrl input: $procmux$130_CMP
+  found ctrl input: $procmux$129_CMP
+  found ctrl input: $auto$opt_reduce.cc:137:opt_pmux$149
+  found ctrl input: \i_jtag_tms
+  found state code: 4'1100
+  found state code: 4'0110
+  found state code: 4'0100
+  found state code: 4'0010
+  found state code: 4'0001
+  found state code: 4'0011
+  found state code: 4'0101
+  found state code: 4'0000
+  found state code: 4'1110
+  found state code: 4'1010
+  found state code: 4'1001
+  found state code: 4'1011
+  found state code: 4'1101
+  found state code: 4'1000
+  found state code: 4'0111
+  found ctrl output: $38y
+  found ctrl output: $45y
+  found ctrl output: $141y
+  found ctrl output: $39y
+  found ctrl output: $procmux$129_CMP
+  found ctrl output: $procmux$130_CMP
+  found ctrl output: $procmux$131_CMP
+  found ctrl output: $134y
+  found ctrl output: $31y
+  found ctrl output: $procmux$134_CMP
+  found ctrl output: $81y
+  found ctrl output: $procmux$136_CMP
+  found ctrl output: $procmux$137_CMP
+  found ctrl output: $procmux$138_CMP
+  found ctrl output: $procmux$141_CMP
+  found ctrl output: $procmux$142_CMP
+  ctrl inputs: { \i_jtag_tms $auto$opt_reduce.cc:137:opt_pmux$145 $auto$opt_reduce.cc:137:opt_pmux$147 $auto$opt_reduce.cc:137:opt_pmux$149 }
+  ctrl outputs: { $procmux$142_CMP $procmux$141_CMP $procmux$138_CMP $procmux$137_CMP $procmux$136_CMP $procmux$134_CMP $procmux$131_CMP $procmux$130_CMP $procmux$129_CMP $141y $134y $81y $45y $39y $38y $31y \w_fsm_tap_nxt_state }
+  transition:     4'0000 4'0--- ->     4'0010 20'00001000000000000010
+  transition:     4'0000 4'1--- ->     4'0101 20'00001000000000000101
+  transition:     4'1000 4'0--- ->     4'1010 20'00000000100000001010
+  transition:     4'1000 4'1--- ->     4'1101 20'00000000100000001101
+  transition:     4'0100 4'0--- ->     4'1110 20'00000100000000001110
+  transition:     4'0100 4'1--- ->     4'1111 20'00000100000000001111
+  transition:     4'1100 4'0--- ->     4'1100 20'10000000000000001100
+  transition:     4'1100 4'1--- ->     4'0111 20'10000000000000000111
+  transition:     4'0010 4'0-00 ->     4'0010 20'00000000010000000010
+  transition:     4'0010 4'1-00 ->     4'0001 20'00000000010000000001
+  transition:     4'1010 4'0--0 ->     4'1010 20'00000000001000001010
+  transition:     4'1010 4'1--0 ->     4'1001 20'00000000001000001001
+  transition:     4'0110 4'0-00 ->     4'0010 20'00000000000010000010
+  transition:     4'0110 4'1-00 ->     4'0001 20'00000000000010000001
+  transition:     4'1110 4'0--0 ->     4'1010 20'00000000000000011010
+  transition:     4'1110 4'1--0 ->     4'1001 20'00000000000000011001
+  transition:     4'0001 4'0--- ->     4'0011 20'00100000000000000011
+  transition:     4'0001 4'1--- ->     4'0101 20'00100000000000000101
+  transition:     4'1001 4'0--- ->     4'1011 20'00000010000000001011
+  transition:     4'1001 4'1--- ->     4'1101 20'00000010000000001101
+  transition:     4'0101 4'0--- ->     4'1100 20'00000000000100001100
+  transition:     4'0101 4'1--- ->     4'0111 20'00000000000100000111
+  transition:     4'1101 4'0--- ->     4'1100 20'00000000000001001100
+  transition:     4'1101 4'1--- ->     4'0111 20'00000000000001000111
+  transition:     4'0011 4'0--- ->     4'0011 20'00010000000000000011
+  transition:     4'0011 4'1--- ->     4'0000 20'00010000000000000000
+  transition:     4'1011 4'0--- ->     4'1011 20'00000001000000001011
+  transition:     4'1011 4'1--- ->     4'1000 20'00000001000000001000
+  transition:     4'0111 4'0--- ->     4'0110 20'01000000000000000110
+  transition:     4'0111 4'1--- ->     4'0100 20'01000000000000000100
+  transition:     4'1111 4'0--- ->     4'1100 20'00000000000000101100
+  transition:     4'1111 4'1--- ->     4'1111 20'00000000000000101111
+
+2.9.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\reg_fsm_tap_current_state$150' from module `\m_rvdbg_dtm'.
+  Removing unused input signal $auto$opt_reduce.cc:137:opt_pmux$145.
+
+2.9.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 31 unused cells and 31 unused wires.
+<suppressed ~32 debug messages>
+
+2.9.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\reg_fsm_tap_current_state$150' from module `\m_rvdbg_dtm'.
+  Removing unused output signal \w_fsm_tap_nxt_state [0].
+  Removing unused output signal \w_fsm_tap_nxt_state [1].
+  Removing unused output signal \w_fsm_tap_nxt_state [2].
+  Removing unused output signal \w_fsm_tap_nxt_state [3].
+  Removing unused output signal $procmux$129_CMP.
+  Removing unused output signal $procmux$130_CMP.
+  Removing unused output signal $procmux$131_CMP.
+  Removing unused output signal $procmux$134_CMP.
+  Removing unused output signal $procmux$136_CMP.
+  Removing unused output signal $procmux$137_CMP.
+  Removing unused output signal $procmux$138_CMP.
+  Removing unused output signal $procmux$141_CMP.
+
+2.9.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+Recoding FSM `$fsm$\reg_fsm_tap_current_state$150' from module `\m_rvdbg_dtm' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  0000 -> --------------1-
+  1000 -> -------------1--
+  0100 -> ------------1---
+  1100 -> -----------1----
+  0010 -> ----------1-----
+  1010 -> ---------1------
+  0110 -> --------1-------
+  1110 -> -------1--------
+  0001 -> ------1---------
+  1001 -> -----1----------
+  0101 -> ----1-----------
+  1101 -> ---1------------
+  0011 -> --1-------------
+  1011 -> -1--------------
+  0111 -> 1---------------
+  1111 -> ---------------1
+
+2.9.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+FSM `$fsm$\reg_fsm_tap_current_state$150' from module `m_rvdbg_dtm':
+-------------------------------------
+
+  Information on FSM $fsm$\reg_fsm_tap_current_state$150 (\reg_fsm_tap_current_state):
+
+  Number of input signals:    3
+  Number of output signals:   8
+  Number of state bits:      16
+
+  Input signals:
+    0: $auto$opt_reduce.cc:137:opt_pmux$149
+    1: $auto$opt_reduce.cc:137:opt_pmux$147
+    2: \i_jtag_tms
+
+  Output signals:
+    0: $31y
+    1: $38y
+    2: $39y
+    3: $45y
+    4: $81y
+    5: $134y
+    6: $141y
+    7: $procmux$142_CMP
+
+  State encoding:
+    0: 16'--------------1-
+    1: 16'-------------1--
+    2: 16'------------1---
+    3: 16'-----------1----
+    4: 16'----------1-----
+    5: 16'---------1------
+    6: 16'--------1-------
+    7: 16'-------1--------
+    8: 16'------1---------
+    9: 16'-----1----------
+   10: 16'----1-----------
+   11: 16'---1------------
+   12: 16'--1-------------
+   13: 16'-1--------------
+   14: 16'1---------------
+   15: 16'---------------1  <RESET STATE>
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 3'0--   ->     4 8'00000000
+      1:     0 3'1--   ->    10 8'00000000
+      2:     1 3'0--   ->     5 8'00000000
+      3:     1 3'1--   ->    11 8'00000000
+      4:     2 3'0--   ->     7 8'00000000
+      5:     2 3'1--   ->    15 8'00000000
+      6:     3 3'0--   ->     3 8'10000000
+      7:     3 3'1--   ->    14 8'10000000
+      8:     4 3'000   ->     4 8'01000000
+      9:     4 3'100   ->     8 8'01000000
+     10:     5 3'0-0   ->     5 8'00100000
+     11:     5 3'1-0   ->     9 8'00100000
+     12:     6 3'000   ->     4 8'00001000
+     13:     6 3'100   ->     8 8'00001000
+     14:     7 3'0-0   ->     5 8'00000001
+     15:     7 3'1-0   ->     9 8'00000001
+     16:     8 3'1--   ->    10 8'00000000
+     17:     8 3'0--   ->    12 8'00000000
+     18:     9 3'1--   ->    11 8'00000000
+     19:     9 3'0--   ->    13 8'00000000
+     20:    10 3'0--   ->     3 8'00010000
+     21:    10 3'1--   ->    14 8'00010000
+     22:    11 3'0--   ->     3 8'00000100
+     23:    11 3'1--   ->    14 8'00000100
+     24:    12 3'1--   ->     0 8'00000000
+     25:    12 3'0--   ->    12 8'00000000
+     26:    13 3'1--   ->     1 8'00000000
+     27:    13 3'0--   ->    13 8'00000000
+     28:    14 3'1--   ->     2 8'00000000
+     29:    14 3'0--   ->     6 8'00000000
+     30:    15 3'0--   ->     3 8'00000010
+     31:    15 3'1--   ->    15 8'00000010
+
+-------------------------------------
+
+2.9.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+Mapping FSM `$fsm$\reg_fsm_tap_current_state$150' from module `\m_rvdbg_dtm'.
+
+2.10. Executing OPT pass (performing simple optimizations).
+
+2.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+<suppressed ~16 debug messages>
+
+2.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 126 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 116 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+2.10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~43 debug messages>
+
+2.10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 116 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.10.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $driver$reg_resp_data ($adff) from module m_rvdbg_dtm (D = \i_dmi_resp_data [33:2], Q = \reg_resp_data).
+Adding EN signal on $driver$reg_req_op ($adff) from module m_rvdbg_dtm (D = \reg_dmi_shift [1:0], Q = \reg_req_op).
+Adding EN signal on $driver$reg_req_wdata ($adff) from module m_rvdbg_dtm (D = \reg_dmi_shift [33:2], Q = \reg_req_wdata).
+Adding EN signal on $driver$reg_req_addr ($adff) from module m_rvdbg_dtm (D = \reg_dmi_shift [40:34], Q = \reg_req_addr).
+Adding EN signal on $driver$reg_req_seq ($adff) from module m_rvdbg_dtm (D = $122y, Q = \reg_req_seq).
+Adding EN signal on $driver$reg_dmistat ($adff) from module m_rvdbg_dtm (D = \w_dmistat_nxt, Q = \reg_dmistat).
+Adding EN signal on $driver$reg_fsm_dmi_current_state ($adff) from module m_rvdbg_dtm (D = \w_fsm_dmi_nxt_state, Q = \reg_fsm_dmi_current_state).
+Adding EN signal on $driver$reg_ir_shift ($adff) from module m_rvdbg_dtm (D = $procmux$114_Y, Q = \reg_ir_shift).
+Adding EN signal on $driver$reg_ir ($adff) from module m_rvdbg_dtm (D = $procmux$105_Y, Q = \reg_ir).
+Adding EN signal on $driver$reg_idcode_shift ($adff) from module m_rvdbg_dtm (D = $procmux$96_Y, Q = \reg_idcode_shift).
+Adding EN signal on $driver$reg_bypass_shift ($adff) from module m_rvdbg_dtm (D = $procmux$87_Y, Q = \reg_bypass_shift).
+Adding EN signal on $driver$reg_dmi_shift ($adff) from module m_rvdbg_dtm (D = $procmux$60_Y, Q = \reg_dmi_shift).
+Adding EN signal on $driver$reg_dtmcs_shift ($adff) from module m_rvdbg_dtm (D = $procmux$78_Y, Q = \reg_dtmcs_shift).
+
+2.10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 5 unused cells and 41 unused wires.
+<suppressed ~7 debug messages>
+
+2.10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+<suppressed ~7 debug messages>
+
+2.10.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.10.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~33 debug messages>
+
+2.10.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.10.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 119 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.10.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.10.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.10.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.10.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.11. Executing WREDUCE pass (reducing word size of cells).
+Removed top 4 bits (of 5) from port B of cell m_rvdbg_dtm.$0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_dtm.$87 ($eq).
+Removed top 3 bits (of 4) from port B of cell m_rvdbg_dtm.$procmux$12_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_dtm.$procmux$13_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_dtm.$procmux$14_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_dtm.$procmux$43_CMP0 ($eq).
+
+2.12. Executing PEEPOPT pass (run peephole optimizers).
+
+2.13. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module m_rvdbg_dtm:
+  created 0 $alu and 0 $macc cells.
+
+2.15. Executing SHARE pass (SAT-based resource sharing).
+
+2.16. Executing OPT pass (performing simple optimizations).
+
+2.16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 119 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~33 debug messages>
+
+2.16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 119 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.16.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.16.9. Finished fast OPT passes. (There is nothing left to do.)
+
+2.17. Executing MEMORY pass.
+
+2.17.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+2.17.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+2.17.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+2.17.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+2.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+2.17.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.17.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+2.17.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+2.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.17.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.19. Executing OPT pass (performing simple optimizations).
+
+2.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+<suppressed ~8 debug messages>
+
+2.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 111 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.19.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.19.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
+
+2.19.5. Finished fast OPT passes.
+
+2.20. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+2.21. Executing OPT pass (performing simple optimizations).
+
+2.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 111 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.21.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~25 debug messages>
+
+2.21.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+    Consolidated identical input bits for $mux cell $procmux$62:
+      Old ports: A=2'00, B=2'11, Y=$procmux$62_Y
+      New ports: A=1'0, B=1'1, Y=$procmux$62_Y [0]
+      New connections: $procmux$62_Y [1] = $procmux$62_Y [0]
+    Consolidated identical input bits for $mux cell $procmux$8:
+      Old ports: A=2'11, B=2'00, Y=\w_dmistat_nxt
+      New ports: A=1'1, B=1'0, Y=\w_dmistat_nxt [0]
+      New connections: \w_dmistat_nxt [1] = \w_dmistat_nxt [0]
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 2 changes.
+
+2.21.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 111 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.21.6. Executing OPT_SHARE pass.
+
+2.21.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.21.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.21.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+<suppressed ~2 debug messages>
+
+2.21.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.21.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~22 debug messages>
+
+2.21.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.21.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 110 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.21.14. Executing OPT_SHARE pass.
+
+2.21.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.21.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+2.21.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.21.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.21.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_dtm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~22 debug messages>
+
+2.21.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_dtm.
+Performed a total of 0 changes.
+
+2.21.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 110 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Removed a total of 0 cells.
+
+2.21.22. Executing OPT_SHARE pass.
+
+2.21.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.21.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+
+2.21.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.21.26. Finished fast OPT passes. (There is nothing left to do.)
+
+2.22. Executing TECHMAP pass (map to technology primitives).
+
+2.22.1. Executing Verilog-2005 frontend: C:\Tools\oss-cad-suite\bin\../share/yosys/techmap.v
+Parsing Verilog input from `C:\Tools\oss-cad-suite\bin\../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+2.22.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $adff.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $pmux.
+Using extmapper simplemap for cells of type $mux.
+No more expansions possible.
+<suppressed ~187 debug messages>
+
+2.23. Executing OPT pass (performing simple optimizations).
+
+2.23.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+<suppressed ~48 debug messages>
+
+2.23.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 483 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 470 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 467 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 466 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+<suppressed ~51 debug messages>
+Removed a total of 17 cells.
+
+2.23.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.23.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 0 unused cells and 67 unused wires.
+<suppressed ~1 debug messages>
+
+2.23.5. Finished fast OPT passes.
+
+2.24. Executing ABC pass (technology mapping using ABC).
+
+2.24.1. Summary of detected clock domains:
+  9 cells in clk=\i_clk_tck, en=$auto$fsm_map.cc:102:implement_pattern_cache$192, arst=!\i_rst_n_tck, srst={ }
+  13 cells in clk=!\i_clk_tck, en={ }, arst=!\i_rst_n_tck, srst={ }
+  69 cells in clk=\i_clk_tck, en=$auto$simple.cc:193:make_patterns_logic$295, arst=!\i_rst_n_tck, srst={ }
+  89 cells in clk=\i_clk_tck, en=$auto$simple.cc:193:make_patterns_logic$292, arst=!\i_rst_n_tck, srst={ }
+  66 cells in clk=\i_clk_tck, en=$auto$simple.cc:193:make_patterns_logic$286, arst=!\i_rst_n_tck, srst={ }
+  17 cells in clk=!\i_clk_tck, en=$auto$simple.cc:193:make_patterns_logic$283, arst=!\i_rst_n_tck, srst={ }
+  13 cells in clk=\i_clk_tck, en=$auto$fsm_map.cc:102:implement_pattern_cache$203, arst=!\i_rst_n_tck, srst={ }
+  24 cells in clk=!\i_clk_tck, en=$auto$simple.cc:193:make_patterns_logic$277, arst=!\i_rst_n_tck, srst={ }
+  7 cells in clk=!\i_clk_tck, en=$auto$simple.cc:193:make_patterns_logic$274, arst=!\i_rst_n_tck, srst={ }
+  45 cells in clk=!\i_clk_tck, en=\w_launch, arst=!\i_rst_n_tck, srst={ }
+  38 cells in clk=!\i_clk_tck, en=$131y, arst=!\i_rst_n_tck, srst={ }
+  76 cells in clk=\i_clk_tck, en={ }, arst=!\i_rst_n_tck, srst={ }
+
+2.24.2. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $auto$fsm_map.cc:102:implement_pattern_cache$192, asynchronously reset by !\i_rst_n_tck
+
+2.24.3. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, asynchronously reset by !\i_rst_n_tck
+
+2.24.4. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $auto$simple.cc:193:make_patterns_logic$295, asynchronously reset by !\i_rst_n_tck
+
+2.24.5. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $auto$simple.cc:193:make_patterns_logic$292, asynchronously reset by !\i_rst_n_tck
+
+2.24.6. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $auto$simple.cc:193:make_patterns_logic$286, asynchronously reset by !\i_rst_n_tck
+
+2.24.7. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $auto$simple.cc:193:make_patterns_logic$283, asynchronously reset by !\i_rst_n_tck
+
+2.24.8. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $auto$fsm_map.cc:102:implement_pattern_cache$203, asynchronously reset by !\i_rst_n_tck
+
+2.24.9. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $auto$simple.cc:193:make_patterns_logic$277, asynchronously reset by !\i_rst_n_tck
+
+2.24.10. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $auto$simple.cc:193:make_patterns_logic$274, asynchronously reset by !\i_rst_n_tck
+
+2.24.11. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by \w_launch, asynchronously reset by !\i_rst_n_tck
+
+2.24.12. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $131y, asynchronously reset by !\i_rst_n_tck
+
+2.24.13. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, asynchronously reset by !\i_rst_n_tck
+
+2.24.13.1. Executed ABC.
+Extracted 8 gates and 20 wires to a netlist network with 11 inputs and 3 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:               NOR cells:        2
+ABC RESULTS:                OR cells:        3
+ABC RESULTS:        internal signals:        6
+ABC RESULTS:           input signals:       11
+ABC RESULTS:          output signals:        3
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 10 gates and 18 wires to a netlist network with 8 inputs and 5 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:        5
+ABC RESULTS:           input signals:        8
+ABC RESULTS:          output signals:        5
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 37 gates and 77 wires to a netlist network with 38 inputs and 37 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:       26
+ABC RESULTS:               MUX cells:        2
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        7
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:       38
+ABC RESULTS:          output signals:       37
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 48 gates and 131 wires to a netlist network with 83 inputs and 44 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:       39
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:        internal signals:        4
+ABC RESULTS:           input signals:       83
+ABC RESULTS:          output signals:       44
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 34 gates and 72 wires to a netlist network with 36 inputs and 34 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:       31
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:       36
+ABC RESULTS:          output signals:       34
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 12 gates and 25 wires to a netlist network with 11 inputs and 10 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        3
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        6
+ABC RESULTS:             ORNOT cells:        1
+ABC RESULTS:        internal signals:        4
+ABC RESULTS:           input signals:       11
+ABC RESULTS:          output signals:       10
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 8 gates and 19 wires to a netlist network with 9 inputs and 8 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:        5
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:        9
+ABC RESULTS:          output signals:        8
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 22 gates and 31 wires to a netlist network with 7 inputs and 5 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:              NAND cells:        3
+ABC RESULTS:                OR cells:        3
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:        internal signals:       19
+ABC RESULTS:           input signals:        7
+ABC RESULTS:          output signals:        5
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 6 gates and 11 wires to a netlist network with 5 inputs and 4 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               BUF cells:        1
+ABC RESULTS:              NAND cells:        3
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:        5
+ABC RESULTS:          output signals:        4
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 3 gates and 8 wires to a netlist network with 5 inputs and 3 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:               XOR cells:        1
+ABC RESULTS:        internal signals:        0
+ABC RESULTS:           input signals:        5
+ABC RESULTS:          output signals:        3
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 6 gates and 12 wires to a netlist network with 6 inputs and 3 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:        internal signals:        3
+ABC RESULTS:           input signals:        6
+ABC RESULTS:          output signals:        3
+Removing temp directory.
+
+2.24.13.1. Executed ABC.
+Extracted 60 gates and 83 wires to a netlist network with 23 inputs and 30 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.24.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       16
+ABC RESULTS:            ANDNOT cells:       10
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:               NOR cells:       13
+ABC RESULTS:               NOT cells:        3
+ABC RESULTS:                OR cells:        3
+ABC RESULTS:        internal signals:       30
+ABC RESULTS:           input signals:       23
+ABC RESULTS:          output signals:       30
+Removing temp directory.
+Removing global temp directory.
+
+2.25. Executing OPT pass (performing simple optimizations).
+
+2.25.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_dtm.
+
+2.25.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_dtm'.
+Computing hashes of 431 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+Computing hashes of 430 cells of `\m_rvdbg_dtm'.
+Finding duplicate cells in `\m_rvdbg_dtm'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+2.25.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.25.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 0 unused cells and 380 unused wires.
+<suppressed ~5 debug messages>
+
+2.25.5. Finished fast OPT passes.
+
+2.26. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `m_rvdbg_dtm'. Setting top module to m_rvdbg_dtm.
+
+2.26.1. Analyzing design hierarchy..
+Top module:  \m_rvdbg_dtm
+
+2.26.2. Analyzing design hierarchy..
+Top module:  \m_rvdbg_dtm
+Removed 0 unused modules.
+
+2.27. Printing statistics.
+
+=== m_rvdbg_dtm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      244 wires
+      549 wire bits
+       36 public wires
+      341 public wire bits
+        9 ports
+       84 port bits
+      430 cells
+       80   $_ANDNOT_
+       26   $_AND_
+       81   $_DFFE_NN0P_
+        1   $_DFFE_NN1P_
+      109   $_DFFE_PN0P_
+        2   $_DFFE_PN1P_
+        3   $_DFF_NN0_
+       15   $_DFF_PN0_
+        1   $_DFF_PN1_
+       44   $_MUX_
+        9   $_NAND_
+       17   $_NOR_
+        7   $_NOT_
+        5   $_ORNOT_
+       29   $_OR_
+        1   $_XOR_
+
+2.28. Executing CHECK pass (checking for obvious problems).
+Checking module m_rvdbg_dtm...
+Found and reported 0 problems.
+
+3. Executing ABC pass (technology mapping using ABC).
+
+3.1. Summary of detected clock domains:
+  10 cells in clk=\i_clk_tck, en=$abc$1048$auto$fsm_map.cc:102:implement_pattern_cache$192, arst=!\i_rst_n_tck, srst={ }
+  8 cells in clk=!\i_clk_tck, en={ }, arst=!\i_rst_n_tck, srst={ }
+  69 cells in clk=\i_clk_tck, en=$abc$1050$auto$simple.cc:193:make_patterns_logic$295, arst=!\i_rst_n_tck, srst={ }
+  88 cells in clk=\i_clk_tck, en=$abc$1051$auto$simple.cc:193:make_patterns_logic$292, arst=!\i_rst_n_tck, srst={ }
+  66 cells in clk=\i_clk_tck, en=$abc$1052$auto$simple.cc:193:make_patterns_logic$286, arst=!\i_rst_n_tck, srst={ }
+  16 cells in clk=!\i_clk_tck, en=$abc$1053$auto$simple.cc:193:make_patterns_logic$283, arst=!\i_rst_n_tck, srst={ }
+  13 cells in clk=\i_clk_tck, en=$abc$1054$auto$fsm_map.cc:102:implement_pattern_cache$203, arst=!\i_rst_n_tck, srst={ }
+  16 cells in clk=!\i_clk_tck, en=$abc$1055$auto$simple.cc:193:make_patterns_logic$277, arst=!\i_rst_n_tck, srst={ }
+  6 cells in clk=!\i_clk_tck, en=$abc$1056$auto$simple.cc:193:make_patterns_logic$274, arst=!\i_rst_n_tck, srst={ }
+  45 cells in clk=!\i_clk_tck, en=\w_launch, arst=!\i_rst_n_tck, srst={ }
+  35 cells in clk=!\i_clk_tck, en=$131y, arst=!\i_rst_n_tck, srst={ }
+  58 cells in clk=\i_clk_tck, en={ }, arst=!\i_rst_n_tck, srst={ }
+
+3.2. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $abc$1048$auto$fsm_map.cc:102:implement_pattern_cache$192, asynchronously reset by !\i_rst_n_tck
+
+3.3. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, asynchronously reset by !\i_rst_n_tck
+
+3.4. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $abc$1050$auto$simple.cc:193:make_patterns_logic$295, asynchronously reset by !\i_rst_n_tck
+
+3.5. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $abc$1051$auto$simple.cc:193:make_patterns_logic$292, asynchronously reset by !\i_rst_n_tck
+
+3.6. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $abc$1052$auto$simple.cc:193:make_patterns_logic$286, asynchronously reset by !\i_rst_n_tck
+
+3.7. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $abc$1053$auto$simple.cc:193:make_patterns_logic$283, asynchronously reset by !\i_rst_n_tck
+
+3.8. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, enabled by $abc$1054$auto$fsm_map.cc:102:implement_pattern_cache$203, asynchronously reset by !\i_rst_n_tck
+
+3.9. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $abc$1055$auto$simple.cc:193:make_patterns_logic$277, asynchronously reset by !\i_rst_n_tck
+
+3.10. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $abc$1056$auto$simple.cc:193:make_patterns_logic$274, asynchronously reset by !\i_rst_n_tck
+
+3.11. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by \w_launch, asynchronously reset by !\i_rst_n_tck
+
+3.12. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching negedge clock domain: \i_clk_tck, enabled by $131y, asynchronously reset by !\i_rst_n_tck
+
+3.13. Extracting gate netlist of module `\m_rvdbg_dtm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \i_clk_tck, asynchronously reset by !\i_rst_n_tck
+
+3.13.1. Executed ABC.
+Extracted 9 gates and 20 wires to a netlist network with 11 inputs and 3 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:               NOR cells:        2
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:             ORNOT cells:        1
+ABC RESULTS:        internal signals:        6
+ABC RESULTS:           input signals:       11
+ABC RESULTS:          output signals:        3
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 5 gates and 12 wires to a netlist network with 7 inputs and 4 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        3
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:        1
+ABC RESULTS:           input signals:        7
+ABC RESULTS:          output signals:        4
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 37 gates and 76 wires to a netlist network with 39 inputs and 37 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:       26
+ABC RESULTS:               MUX cells:        2
+ABC RESULTS:              NAND cells:        1
+ABC RESULTS:                OR cells:        7
+ABC RESULTS:        internal signals:        0
+ABC RESULTS:           input signals:       39
+ABC RESULTS:          output signals:       37
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 47 gates and 130 wires to a netlist network with 83 inputs and 45 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        2
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:       39
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:        internal signals:        2
+ABC RESULTS:           input signals:       83
+ABC RESULTS:          output signals:       45
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 34 gates and 70 wires to a netlist network with 36 inputs and 34 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:       31
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:        internal signals:        0
+ABC RESULTS:           input signals:       36
+ABC RESULTS:          output signals:       34
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 11 gates and 22 wires to a netlist network with 11 inputs and 10 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        3
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:                OR cells:        6
+ABC RESULTS:             ORNOT cells:        1
+ABC RESULTS:        internal signals:        1
+ABC RESULTS:           input signals:       11
+ABC RESULTS:          output signals:       10
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 8 gates and 17 wires to a netlist network with 9 inputs and 8 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:            ANDNOT cells:        5
+ABC RESULTS:                OR cells:        2
+ABC RESULTS:        internal signals:        0
+ABC RESULTS:           input signals:        9
+ABC RESULTS:          output signals:        8
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 14 gates and 19 wires to a netlist network with 5 inputs and 6 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        1
+ABC RESULTS:              NAND cells:        2
+ABC RESULTS:               NOR cells:        2
+ABC RESULTS:               NOT cells:        2
+ABC RESULTS:                OR cells:        3
+ABC RESULTS:             ORNOT cells:        2
+ABC RESULTS:        internal signals:        8
+ABC RESULTS:           input signals:        5
+ABC RESULTS:          output signals:        6
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 5 gates and 11 wires to a netlist network with 6 inputs and 4 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:              NAND cells:        3
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:        internal signals:        1
+ABC RESULTS:           input signals:        6
+ABC RESULTS:          output signals:        4
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 3 gates and 8 wires to a netlist network with 5 inputs and 3 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:               NOT cells:        1
+ABC RESULTS:               XOR cells:        1
+ABC RESULTS:        internal signals:        0
+ABC RESULTS:           input signals:        5
+ABC RESULTS:          output signals:        3
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 3 gates and 9 wires to a netlist network with 6 inputs and 2 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               MUX cells:        1
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:        internal signals:        1
+ABC RESULTS:           input signals:        6
+ABC RESULTS:          output signals:        2
+Removing temp directory.
+
+3.13.1. Executed ABC.
+Extracted 42 gates and 65 wires to a netlist network with 23 inputs and 28 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.13.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       16
+ABC RESULTS:            ANDNOT cells:       10
+ABC RESULTS:               NOR cells:       13
+ABC RESULTS:                OR cells:        3
+ABC RESULTS:        internal signals:       14
+ABC RESULTS:           input signals:       23
+ABC RESULTS:          output signals:       28
+Removing temp directory.
+Removing global temp directory.
+
+4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_dtm..
+Removed 0 unused cells and 459 unused wires.
+<suppressed ~1 debug messages>
+
+5. Printing statistics.
+
+=== m_rvdbg_dtm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      240 wires
+      545 wire bits
+       36 public wires
+      341 public wire bits
+        9 ports
+       84 port bits
+      426 cells
+       79   $_ANDNOT_
+       25   $_AND_
+       81   $_DFFE_NN0P_
+        1   $_DFFE_NN1P_
+      109   $_DFFE_PN0P_
+        2   $_DFFE_PN1P_
+        3   $_DFF_NN0_
+       15   $_DFF_PN0_
+        1   $_DFF_PN1_
+       44   $_MUX_
+        8   $_NAND_
+       18   $_NOR_
+        5   $_NOT_
+        6   $_ORNOT_
+       28   $_OR_
+        1   $_XOR_
+
+6. Executing LTP pass (find longest path).
+
+Longest topological path in m_rvdbg_dtm (length=11):
+    0: \reg_ir [3]
+    1: $abc$1053$auto$simplemap.cc:148:simplemap_reduce$685[1] (via $abc$1065$blif$1065$2)
+    2: $abc$1053$auto$simplemap.cc:148:simplemap_reduce$688 (via $abc$1065$blif$1065$4)
+    3: $abc$1053$auto$rtlil.cc:3483:NotGate$1033 (via $abc$1065$blif$1065$5)
+    4: $abc$1059$new_n80 (via $abc$1071$blif$1071$26)
+    5: $abc$1063$new_n134 (via $abc$1063$blif$1063$5)
+    6: $abc$1048$procmux$12_CMP (via $abc$1063$blif$1063$6)
+    7: $abc$1048$auto$simplemap.cc:465:simplemap_pmux$813 (via $abc$1063$blif$1063$7)
+    8: $abc$1060$new_n19 (via $abc$1060$blif$1060$4)
+    9: $abc$1060$new_n21 (via $abc$1060$blif$1060$6)
+   10: \w_tdo_nxt (via $abc$1060$blif$1060$7)
+   11: $146y (via $abc$1061$blif$1061$4)
+   ff: \reg_tdo (via $auto$ff.cc:337:slice$789)
+
+End of script. Logfile hash: b60cd0f633
+Yosys 0.69+274 (git sha1 7513f8df8, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 1% 19x opt_expr (0 sec), 1% 19x opt_clean (0 sec), ...

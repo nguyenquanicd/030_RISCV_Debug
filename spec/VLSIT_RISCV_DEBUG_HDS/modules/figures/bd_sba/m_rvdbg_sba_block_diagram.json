@@ -1,0 +1,184 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_rvdbg_sba_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "m_rvdbg_sba",
+      "(module)"
+    ],
+    "block_label": [
+      "m_rvdbg_sba",
+      "(module)"
+    ],
+    "block_row": [
+      "m_rvdbg_sba (module)",
+      "System Bus Access manager",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_rvdbg_sba frame",
+    "System Bus Access manager: performs one AXI4 single-beat read or write at a time for the SBA registers, aligns the byte lanes, applies the `custom1` timeout and drains a late response",
+    "Section 1"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "FSM",
+      "label": [
+        "SBA FSM and AXI control",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 0,
+      "col": 0,
+      "row_name": "SBA FSM and AXI control (function)",
+      "function": "FSM sba, valid and ready handshakes, ID 0, AxPROT PARA_SBA_AXPROT, AxCACHE 0",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "LANE",
+      "label": [
+        "Byte lane alignment",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 1,
+      "row_name": "Byte lane alignment (function)",
+      "function": "Places write data and strobes on the lanes of the address; extracts and zero-extends read data (DP-006)",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "TMO",
+      "label": [
+        "Timeout counter",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 0,
+      "row_name": "Timeout counter (function)",
+      "function": "Loads the timeout value at start, decrements each cycle and flags 0",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "LN",
+      "src": "FSM",
+      "src_side": "R",
+      "dst": "LANE",
+      "dst_side": "L"
+    },
+    {
+      "id": "TO",
+      "src": "TMO",
+      "src_side": "T",
+      "dst": "FSM",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "SBAC",
+      "block": "FSM",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SBAC",
+        "SBA command"
+      ]
+    },
+    {
+      "id": "AXIM",
+      "block": "FSM",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "AXIM",
+        "AXI4 handshakes"
+      ]
+    },
+    {
+      "id": "AXID",
+      "block": "LANE",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "AXID",
+        "AXI4 data"
+      ]
+    },
+    {
+      "id": "i_sba_timeout",
+      "block": "TMO",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "i_sba_timeout"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "SBAC",
+      "name": "SBA command and result",
+      "category": "internal handshake",
+      "active": "u_dm_ctrl -> SBA FSM",
+      "signals": "i_sba_start, i_sba_wr, i_sba_size, i_sba_addr, i_sba_abort; o_sba_done, o_sba_err, o_sba_busy; clock and reset of every block (tree not drawn): i_clk_dm, i_rst_n_dm"
+    },
+    {
+      "id": "AXIM",
+      "name": "AXI4 address, handshake and response signals",
+      "category": "standard protocol (AXI4)",
+      "active": "SBA FSM -> interconnect",
+      "signals": "o_axi_sba_awid, o_axi_sba_awaddr, o_axi_sba_awlen, o_axi_sba_awsize, o_axi_sba_awburst, o_axi_sba_awlock, o_axi_sba_awcache, o_axi_sba_awprot, o_axi_sba_awqos, o_axi_sba_awregion, o_axi_sba_awvalid, i_axi_sba_awready, o_axi_sba_wlast, o_axi_sba_wvalid, i_axi_sba_wready, i_axi_sba_bid, i_axi_sba_bresp, i_axi_sba_bvalid, o_axi_sba_bready, o_axi_sba_arid, o_axi_sba_araddr, o_axi_sba_arlen, o_axi_sba_arsize, o_axi_sba_arburst, o_axi_sba_arlock, o_axi_sba_arcache, o_axi_sba_arprot, o_axi_sba_arqos, o_axi_sba_arregion, o_axi_sba_arvalid, i_axi_sba_arready, i_axi_sba_rid, i_axi_sba_rresp, i_axi_sba_rlast, i_axi_sba_rvalid, o_axi_sba_rready"
+    },
+    {
+      "id": "AXID",
+      "name": "AXI4 data lanes",
+      "category": "standard protocol (AXI4)",
+      "active": "Byte lane alignment -> interconnect",
+      "signals": "o_axi_sba_wdata, o_axi_sba_wstrb; i_axi_sba_rdata"
+    },
+    {
+      "id": "LN",
+      "name": "Lane control and data",
+      "category": "internal data",
+      "active": "SBA FSM -> Byte lane alignment",
+      "signals": "i_sba_addr low bits, i_sba_size, i_sba_wdata, rd_capture; o_sba_rdata"
+    },
+    {
+      "id": "TO",
+      "name": "Timeout",
+      "category": "internal control",
+      "active": "Timeout counter -> SBA FSM",
+      "signals": "tmo_load, tmo_expired"
+    },
+    {
+      "id": "i_sba_timeout",
+      "name": "Timeout value",
+      "category": "internal register",
+      "active": "u_dm_ctrl -> Timeout counter",
+      "signals": "i_sba_timeout"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_sba. Dashed blocks are function blocks of its own RTL; solid blocks are child instances. Clock and reset trees are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

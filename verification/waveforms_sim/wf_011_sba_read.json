@@ -1,0 +1,72 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p......................."
+  },
+  {
+   "name": "o_axi_sba_arvalid",
+   "wave": "0..1.0.................."
+  },
+  {
+   "name": "o_axi_sba_araddr",
+   "wave": "=..=....................",
+   "data": [
+    "80001002",
+    "80001000"
+   ]
+  },
+  {
+   "name": "i_axi_sba_arready",
+   "wave": "0...10.................."
+  },
+  {
+   "name": "o_axi_sba_rready",
+   "wave": "0....10................."
+  },
+  {
+   "name": "i_axi_sba_rvalid",
+   "wave": "0....10................."
+  },
+  {
+   "name": "i_axi_sba_rdata",
+   "wave": "=....=..................",
+   "data": [
+    "0",
+    "CDEFAB44"
+   ]
+  },
+  {
+   "name": "w_dmi_req_data_dm",
+   "wave": "=.=.....................",
+   "data": [
+    "E000500002",
+    "2E600004002"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.w_sbbusy",
+   "wave": "0..1..0................."
+  },
+  {
+   "name": "u_dm_ctrl.gen_sba.reg_sberror",
+   "wave": "=.......................",
+   "data": [
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.gen_sba.reg_sbbusyerror",
+   "wave": "0......................."
+  }
+ ],
+ "head": {
+  "text": "WF-011 simulated (CFG-BASE, base_syn_TC06_s1)"
+ },
+ "foot": {
+  "text": "Window 32206250-32236625 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

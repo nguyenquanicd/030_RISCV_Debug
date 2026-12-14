@@ -1,0 +1,55 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppp|ppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=........|.=.........",
+   "data": [
+    "wr data0 V0",
+    "wr data0 V1"
+   ]
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=.=.=...=.|..=.=...=..",
+   "data": [
+    "IDLE",
+    "GO",
+    "EXEC",
+    "IDLE",
+    "GO",
+    "EXEC",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "busy",
+   "wave": "0.1.....0.|..1.....0.."
+  },
+  {
+   "name": "data0",
+   "wave": "=.=.......|..=........",
+   "data": [
+    "old",
+    "V0",
+    "V1"
+   ]
+  },
+  {
+   "name": "HALTED event",
+   "wave": "0......10.|.......10.."
+  }
+ ],
+ "head": {
+  "text": "WF-029 Auto-execute on consecutive data0 writes (OP-011)"
+ },
+ "foot": {
+  "text": "abstractauto.autoexecdata[0] = 1: each data0 write reruns the command after the previous one ended; | = time of one dmi scan."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

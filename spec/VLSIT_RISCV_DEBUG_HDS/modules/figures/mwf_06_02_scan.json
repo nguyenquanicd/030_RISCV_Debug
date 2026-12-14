@@ -1,0 +1,29 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p......."
+  },
+  {
+   "name": "i_dft_scan_mode",
+   "wave": "01......"
+  },
+  {
+   "name": "i_rst_n_dm",
+   "wave": "1..0.1.."
+  },
+  {
+   "name": "o_rst_n_dm_sync",
+   "wave": "1..0.1.."
+  }
+ ],
+ "head": {
+  "text": "Scan mode: the synchronizer is bypassed"
+ },
+ "foot": {
+  "text": "o_rst_n_dm_sync follows i_rst_n_dm without delay"
+ },
+ "config": {
+  "hscale": 2
+ }
+}

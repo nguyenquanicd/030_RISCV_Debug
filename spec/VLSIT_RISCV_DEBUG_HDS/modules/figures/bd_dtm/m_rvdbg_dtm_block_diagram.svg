@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="390 380 1280 640" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="390" y="380" width="1280" height="640" fill="#FFFFFF"/>
+<rect x="560" y="410" width="860" height="500" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="620" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">TAP controller</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="900" y="510" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1020" y="536" text-anchor="middle">Instruction register</text>
+<text x="1020" y="558" text-anchor="middle">(function)</text>
+<rect x="1250" y="510" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1310" y="536" text-anchor="middle">TDO output</text>
+<text x="1310" y="558" text-anchor="middle">(function)</text>
+<rect x="600" y="660" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="686" text-anchor="middle">IDCODE and BYPASS</text>
+<text x="700" y="708" text-anchor="middle">(function)</text>
+<rect x="940" y="660" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1020" y="686" text-anchor="middle">dtmcs register</text>
+<text x="1020" y="708" text-anchor="middle">(function)</text>
+<rect x="1240" y="660" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1310" y="686" text-anchor="middle">dmi register</text>
+<text x="1310" y="708" text-anchor="middle">(function)</text>
+<rect x="1240" y="810" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1310" y="836" text-anchor="middle">DMI control</text>
+<text x="1310" y="858" text-anchor="middle">(function)</text>
+<text x="1500" y="847" text-anchor="middle">DRSP</text>
+<text x="465" y="536" text-anchor="middle">JTAG</text>
+<text x="465" y="558" text-anchor="middle">TMS TDI</text>
+<text x="1555" y="536" text-anchor="middle">TDOO</text>
+<text x="1555" y="558" text-anchor="middle">TDO, TDO enable</text>
+<text x="1398" y="451" text-anchor="end">m_rvdbg_dtm</text>
+<text x="1398" y="473" text-anchor="end">(module)</text>
+<text x="805" y="526" text-anchor="middle">TST</text>
+<text x="733" y="602" text-anchor="middle">TSD</text>
+<text x="1053" y="602" text-anchor="middle">IRS</text>
+<text x="1160" y="526" text-anchor="middle">SO</text>
+<text x="1343" y="602" text-anchor="middle">DSO</text>
+<text x="1125" y="676" text-anchor="middle">DCS</text>
+<text x="1343" y="752" text-anchor="middle">DMU</text>
+<text x="1310" y="982" text-anchor="middle">DREQ</text>
+<path d="M 1310 870 L 1310 960" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,960 1304,948 1316,948" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1470 840 L 1380 840" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1380,840 1392,834 1392,846" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 540 L 620 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="620,540 608,546 608,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1370 540 L 1470 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1470,540 1458,546 1458,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 780 540 L 900 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="900,540 888,546 888,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,660 694,648 706,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1020 570 L 1020 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1020,660 1014,648 1026,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1140 540 L 1250 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1250,540 1238,546 1238,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1310 660 L 1310 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,570 1316,582 1304,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1100 690 L 1240 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1240,690 1228,696 1228,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1310 720 L 1310 810" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,810 1304,798 1316,798" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

@@ -1,0 +1,16 @@
+FSM: FSM cmd (m_rvdbg_dm_ctrl)
+STATES: 3, TRANSITIONS: 7
+GLOBAL CONTROLS: 0 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: flow-lr-2-g180
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 20.0 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 10
+MINIMUM GAP: 140.0 px (minimum 140 px)
+TEXT FIT: PASS (worst fill ratio 0.71)
+DISTRIBUTION: PASS (2 x-centers, 2 y-centers)
+PAGE: 634 x 479 px
+RESULT: PASS

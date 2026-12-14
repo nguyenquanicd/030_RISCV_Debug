@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1038" height="328" viewBox="0 0 1038 328" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="12" y="20" font-size="14" font-weight="bold">WF-013 SBA read with DECERR (OP-013, ERR-009)</text>
+<line x1="162" y1="30" x2="162" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="234" y1="30" x2="234" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="306" y1="30" x2="306" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="378" y1="30" x2="378" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="450" y1="30" x2="450" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="522" y1="30" x2="522" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="594" y1="30" x2="594" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="666" y1="30" x2="666" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="738" y1="30" x2="738" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="810" y1="30" x2="810" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="882" y1="30" x2="882" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="954" y1="30" x2="954" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="1026" y1="30" x2="1026" y2="300" stroke="#ccc" stroke-dasharray="2,3"/>
+<text x="154" y="49" font-size="12" text-anchor="end">i_clk_dm</text>
+<polyline points="162.0,51.0 162.0,33.0 198.0,33.0 198.0,51.0 234.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="234.0,51.0 234.0,33.0 270.0,33.0 270.0,51.0 306.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,51.0 306.0,33.0 342.0,33.0 342.0,51.0 378.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="378.0,51.0 378.0,33.0 414.0,33.0 414.0,51.0 450.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,51.0 450.0,33.0 486.0,33.0 486.0,51.0 522.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,51.0 522.0,33.0 558.0,33.0 558.0,51.0 594.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,51.0 594.0,33.0 630.0,33.0 630.0,51.0 666.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,51.0 666.0,33.0 702.0,33.0 702.0,51.0 738.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,51.0 738.0,33.0 774.0,33.0 774.0,51.0 810.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,51.0 810.0,33.0 846.0,33.0 846.0,51.0 882.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,51.0 882.0,33.0 918.0,33.0 918.0,51.0 954.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="954.0,51.0 954.0,33.0 990.0,33.0 990.0,51.0 1026.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="154" y="79" font-size="12" text-anchor="end">FSM sba</text>
+<polygon points="166.0,63.0 302.0,63.0 306.0,72.0 302.0,81.0 166.0,81.0 162.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="234.0" y="76.0" text-anchor="middle" font-size="11">RD_ADDR</text>
+<polygon points="310.0,63.0 518.0,63.0 522.0,72.0 518.0,81.0 310.0,81.0 306.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="414.0" y="76.0" text-anchor="middle" font-size="11">RD_DATA</text>
+<polygon points="526.0,63.0 1022.0,63.0 1026.0,72.0 1022.0,81.0 526.0,81.0 522.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="774.0" y="76.0" text-anchor="middle" font-size="11">IDLE</text>
+<text x="154" y="109" font-size="12" text-anchor="end">o_axi_sba_arvalid</text>
+<polyline points="162.0,93.0 234.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="234.0,93.0 306.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,93.0 306.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,111.0 378.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="378.0,111.0 450.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,111.0 522.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,111.0 594.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,111.0 666.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,111.0 738.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,111.0 810.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,111.0 882.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,111.0 954.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="954.0,111.0 1026.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="154" y="139" font-size="12" text-anchor="end">i_axi_sba_rvalid</text>
+<polyline points="162.0,141.0 234.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="234.0,141.0 306.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,141.0 378.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="378.0,141.0 450.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,141.0 450.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,123.0 522.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,123.0 522.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,141.0 594.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,141.0 666.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,141.0 738.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,141.0 810.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,141.0 882.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,141.0 954.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="954.0,141.0 1026.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="154" y="169" font-size="12" text-anchor="end">i_axi_sba_rresp</text>
+<rect x="162.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="#000"/>
+<rect x="234.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="306.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="378.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<polygon points="454.0,153.0 518.0,153.0 522.0,162.0 518.0,171.0 454.0,171.0 450.0,162.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="486.0" y="166.0" text-anchor="middle" font-size="11">DECERR</text>
+<rect x="522.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="#000"/>
+<rect x="594.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="666.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="738.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="810.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="882.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="954.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<text x="154" y="199" font-size="12" text-anchor="end">sberror</text>
+<polygon points="166.0,183.0 518.0,183.0 522.0,192.0 518.0,201.0 166.0,201.0 162.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="342.0" y="196.0" text-anchor="middle" font-size="11">0</text>
+<polygon points="526.0,183.0 1022.0,183.0 1026.0,192.0 1022.0,201.0 526.0,201.0 522.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="774.0" y="196.0" text-anchor="middle" font-size="11">2</text>
+<text x="154" y="229" font-size="12" text-anchor="end">irq_raw.sberr</text>
+<polyline points="162.0,231.0 234.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="234.0,231.0 306.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,231.0 378.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="378.0,231.0 450.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,231.0 522.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,231.0 594.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,231.0 594.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,213.0 666.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,213.0 738.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,213.0 810.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,213.0 882.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,213.0 954.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="954.0,213.0 1026.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="154" y="259" font-size="12" text-anchor="end">o_int_rvdbg</text>
+<polyline points="162.0,261.0 234.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="234.0,261.0 306.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,261.0 378.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="378.0,261.0 450.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,261.0 522.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,261.0 594.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,261.0 666.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,261.0 666.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,243.0 738.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,243.0 810.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,243.0 882.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,243.0 954.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="954.0,243.0 1026.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="154" y="289" font-size="12" text-anchor="end">sbdata0</text>
+<polygon points="166.0,273.0 1022.0,273.0 1026.0,282.0 1022.0,291.0 166.0,291.0 162.0,282.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="594.0" y="286.0" text-anchor="middle" font-size="11">old</text>
+<text x="12" y="320" font-size="11" fill="#444">RRESP = DECERR sets sberror = 2; the sberr event loads rvdbg_irq_raw.sberr; with irq_en.sberr = 1 the interrupt rises.</text>
+</svg>

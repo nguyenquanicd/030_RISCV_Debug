@@ -1,0 +1,52 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "ppppppp|pppppp"
+  },
+  {
+   "name": "i_ctrl_debug_en",
+   "wave": "1......|......"
+  },
+  {
+   "name": "APB wr lock_set=1",
+   "wave": "0.10...|......"
+  },
+  {
+   "name": "sw_lock latch",
+   "wave": "0..1...|......"
+  },
+  {
+   "name": "debug gate",
+   "wave": "1...0..|......"
+  },
+  {
+   "name": "authenticated",
+   "wave": "1...0..|......"
+  },
+  {
+   "name": "flag_resume[0]",
+   "wave": "0....1.|.0...."
+  },
+  {
+   "name": "halted[0]",
+   "wave": "1......|.0...."
+  },
+  {
+   "name": "DMI read data",
+   "wave": "x......|...=x.",
+   "data": [
+    "0x0"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-022 Software lock while hart 0 is halted (OP-017, DEC-009)"
+ },
+ "foot": {
+  "text": "The APB write of lock_set sets the sticky latch; the gate closes 2 cycles after the write; the halted hart gets its RESUME flag; DMI reads return 0."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

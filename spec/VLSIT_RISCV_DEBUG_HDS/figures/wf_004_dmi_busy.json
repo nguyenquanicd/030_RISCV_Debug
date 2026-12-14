@@ -1,0 +1,70 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_tck",
+   "wave": "pppppppp|ppp"
+  },
+  {
+   "name": "TAP state",
+   "wave": "=======.|==.",
+   "data": [
+    "Upd-DR",
+    "SelDR",
+    "CapDR",
+    "ShiftDR",
+    "Exit1",
+    "Upd-DR",
+    "RTI",
+    "Upd-DR",
+    "RTI"
+   ]
+  },
+  {
+   "name": "IR",
+   "wave": "=.......|=..",
+   "data": [
+    "DMI",
+    "DTMCS"
+   ]
+  },
+  {
+   "name": "FSM dmi",
+   "wave": "==.....=|...",
+   "data": [
+    "IDLE",
+    "WAIT",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "captured op",
+   "wave": "x..=....|...",
+   "data": [
+    "3 (busy)"
+   ]
+  },
+  {
+   "name": "dmistat",
+   "wave": "=.....=.|.=.",
+   "data": [
+    "0",
+    "3",
+    "0"
+   ]
+  },
+  {
+   "name": "scan accepted",
+   "wave": "010.....|...",
+   "phase": -0.5
+  }
+ ],
+ "head": {
+  "text": "WF-004 DMI busy and dmireset (OP-002, ERR-001)"
+ },
+ "foot": {
+  "text": "The next dmi scan starts before the response: Capture-DR loads op 3 (busy); its Update-DR with op 1 or 2 sets the sticky dmistat = 3 (DEC-023) and is ignored; later scans are ignored until dtmcs.dmireset = 1."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "signal": [
+  {"name": "i_clk_dm", "wave": "p.........."},
+  {"name": "debug_en_sync[3:0]", "wave": "=.=........", "data": ["0101", "1010"]},
+  {"name": "lock code[3:0]", "wave": "=..........", "data": ["0101 unlocked"]},
+  {"name": "reg_gate", "wave": "0..1......."},
+  {"name": "reg_gate_n", "wave": "1..0..10..."},
+  {"name": "reg_gate_alarm", "wave": "0......1..."},
+  {"name": "o_sec_gate", "wave": "0..1...0..."},
+  {"name": "o_sec_alarm", "wave": "0......1..."}
+ ],
+ "head": {"text": "Hardened gate (PARA_GATE_HARDEN = 1): open code, then a fault on reg_gate_n"},
+ "foot": {"text": "Only 4'b1010 opens the gate; the forced flip of reg_gate_n makes the pair equal, the alarm is set one cycle later and stays until RST-DM"},
+ "config": {"hscale": 2}
+}

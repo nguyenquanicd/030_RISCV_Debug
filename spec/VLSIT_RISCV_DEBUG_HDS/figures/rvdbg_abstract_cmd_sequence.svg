@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="820" viewBox="170 30 1920 820" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="170" y="30" width="1920" height="820" fill="#FFFFFF"/>
+<rect x="200" y="60" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="290" y="97" text-anchor="middle">Host (OpenOCD)</text>
+<rect x="660" y="60" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="730" y="97" text-anchor="middle">u_dtm (TCK)</text>
+<rect x="1010" y="60" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1100" y="97" text-anchor="middle">u_dm_ctrl (DM)</text>
+<rect x="1430" y="60" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1510" y="86" text-anchor="middle">u_dm_mem (AXI</text>
+<text x="1510" y="108" text-anchor="middle">subordinate)</text>
+<rect x="1920" y="60" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1990" y="97" text-anchor="middle">Hart</text>
+<line x1="290" y1="120" x2="291" y2="120" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="290" y1="120" x2="290" y2="820" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="730" y1="120" x2="731" y2="120" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="730" y1="120" x2="730" y2="820" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="1100" y1="120" x2="1101" y2="120" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="1100" y1="120" x2="1100" y2="820" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="1510" y1="120" x2="1511" y2="120" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="1510" y1="120" x2="1510" y2="820" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="1990" y1="120" x2="1991" y2="120" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<line x1="1990" y1="120" x2="1990" y2="820" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="510" y="160" text-anchor="middle">dmi write command (Update-DR)</text>
+<text x="915" y="224" text-anchor="middle">request via u_dmi_req_cdc</text>
+<text x="1305" y="288" text-anchor="middle">abstract words, WHERETO, GO flag</text>
+<text x="915" y="352" text-anchor="middle">response via u_dmi_resp_cdc</text>
+<text x="1750" y="416" text-anchor="middle">read flag (GO set), write GOING</text>
+<text x="1750" y="480" text-anchor="middle">fetch WHERETO, abstract words, progbuf</text>
+<text x="1750" y="544" text-anchor="middle">store or load data0</text>
+<text x="1750" y="608" text-anchor="middle">ebreak, write HALTED</text>
+<text x="1305" y="672" text-anchor="middle">HALTED event: busy = 0</text>
+<text x="510" y="736" text-anchor="middle">dmi read abstractcs (busy, cmderr)</text>
+<path d="M 290 170 L 730 170" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="730,170 718,176 718,164" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 730 234 L 1100 234" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1100,234 1088,240 1088,228" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1100 298 L 1510 298" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1510,298 1498,304 1498,292" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1100 362 L 730 362" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="8 4"/>
+<polygon points="730,362 742,356 742,368" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1990 426 L 1510 426" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1510,426 1522,420 1522,432" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1990 490 L 1510 490" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1510,490 1522,484 1522,496" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1990 554 L 1510 554" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1510,554 1522,548 1522,560" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1990 618 L 1510 618" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1510,618 1522,612 1522,624" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1510 682 L 1100 682" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1100,682 1112,676 1112,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 290 746 L 730 746" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="730,746 718,752 718,740" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

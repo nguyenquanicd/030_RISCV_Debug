@@ -1,0 +1,45 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_tck",
+   "wave": "p......................."
+  },
+  {
+   "name": "i_clk_dm",
+   "wave": "p......................."
+  },
+  {
+   "name": "w_dmi_req_data_dm",
+   "wave": "==......................",
+   "data": [
+    "0",
+    "24400000001"
+   ]
+  },
+  {
+   "name": "w_dmi_resp_req",
+   "wave": "0.10...................."
+  },
+  {
+   "name": "w_dmi_resp_data_dm",
+   "wave": "=.=.....................",
+   "data": [
+    "0",
+    "40100328C"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_dmactive",
+   "wave": "0......................."
+  }
+ ],
+ "head": {
+  "text": "WF-003 simulated (CFG-BASE, base_syn_TC01_s1)"
+ },
+ "foot": {
+  "text": "Window 3827500-3857875 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

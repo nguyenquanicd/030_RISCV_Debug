@@ -1,0 +1,68 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "ppppppppp"
+  },
+  {
+   "name": "i_axi_dmem_awvalid",
+   "wave": "010......"
+  },
+  {
+   "name": "i_axi_dmem_awaddr",
+   "wave": "x=x......",
+   "data": [
+    "0x800"
+   ]
+  },
+  {
+   "name": "FSM mem",
+   "wave": "=.=.=.=..",
+   "data": [
+    "IDLE",
+    "WR",
+    "BRESP",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "i_axi_dmem_wvalid",
+   "wave": "0.1.0...."
+  },
+  {
+   "name": "o_axi_dmem_wready",
+   "wave": "0..10...."
+  },
+  {
+   "name": "o_axi_dmem_bvalid",
+   "wave": "0...1.0.."
+  },
+  {
+   "name": "i_axi_dmem_bready",
+   "wave": "0....10.."
+  },
+  {
+   "name": "o_axi_dmem_bresp",
+   "wave": "x...=.x..",
+   "data": [
+    "OKAY"
+   ]
+  },
+  {
+   "name": "ROM word 0x800",
+   "wave": "=........",
+   "data": [
+    "unchanged"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-020 Write to the ROM is ignored with OKAY (OP-018, DEC-004)"
+ },
+ "foot": {
+  "text": "AW to 0x800 (ROM): the beat is accepted, no storage changes and BRESP = OKAY; the same holds for unmapped and read-only offsets."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

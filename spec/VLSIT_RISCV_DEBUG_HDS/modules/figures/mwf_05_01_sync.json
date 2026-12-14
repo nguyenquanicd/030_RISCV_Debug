@@ -1,0 +1,37 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p........"
+  },
+  {
+   "name": "i_ctrl_ext_trigger[0]",
+   "wave": "0.1.....0"
+  },
+  {
+   "name": "sync stage 1",
+   "wave": "0..1....."
+  },
+  {
+   "name": "sync stage 2",
+   "wave": "0...1...."
+  },
+  {
+   "name": "edge flop",
+   "wave": "0....1..."
+  },
+  {
+   "name": "o_sec_ext_trigger[0]",
+   "wave": "0...10..."
+  }
+ ],
+ "head": {
+  "text": "Trigger input: 2-flop synchronizer and rising-edge pulse"
+ },
+ "foot": {
+  "text": "One CLK-DM pulse per rising edge; the input must stay high for 2 cycles or more (TOP 6.2)"
+ },
+ "config": {
+  "hscale": 2
+ }
+}

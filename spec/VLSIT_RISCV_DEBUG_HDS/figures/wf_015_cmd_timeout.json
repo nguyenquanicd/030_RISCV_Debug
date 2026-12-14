@@ -1,0 +1,59 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=..........",
+   "data": [
+    "wr command"
+   ]
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=.=...=.....",
+   "data": [
+    "IDLE",
+    "GO",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "timeout counter",
+   "wave": "x.====x.....",
+   "data": [
+    "4",
+    "3",
+    "2",
+    "1"
+   ]
+  },
+  {
+   "name": "flag_go[0]",
+   "wave": "0.1...0....."
+  },
+  {
+   "name": "busy",
+   "wave": "0.1...0....."
+  },
+  {
+   "name": "cmderr",
+   "wave": "=.....=.....",
+   "data": [
+    "0",
+    "3"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-015 Abstract-command timeout (OP-020, ERR-006)"
+ },
+ "foot": {
+  "text": "custom0 = 4 for the figure: the hart never writes GOING; after 4 cycles cmderr = 3, the GO flag is cleared and busy falls."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

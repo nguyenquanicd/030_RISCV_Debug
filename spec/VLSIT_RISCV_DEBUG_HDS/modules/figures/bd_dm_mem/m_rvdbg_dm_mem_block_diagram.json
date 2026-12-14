@@ -1,0 +1,203 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_rvdbg_dm_mem_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "m_rvdbg_dm_mem",
+      "(module)"
+    ],
+    "block_label": [
+      "m_rvdbg_dm_mem",
+      "(module)"
+    ],
+    "block_row": [
+      "m_rvdbg_dm_mem (module)",
+      "AXI4 subordinate that serves the 4 KiB debug memory window of TOP section 9 to the harts",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_rvdbg_dm_mem frame",
+    "AXI4 subordinate that serves the 4 KiB debug memory window of TOP section 9 to the harts: the debug ROM, the flags, WHERETO, the abstract-command words, the program buffer with IMPEBREAK and the data words; it turns hart writes into events for `u_dm_ctrl`",
+    "Section 1"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "AXC",
+      "label": [
+        "AXI control",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 0,
+      "row_name": "AXI control (function)",
+      "function": "FSM mem, round-robin pointer, burst address generation (DP-009), ID and response",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "RDD",
+      "label": [
+        "Read decode and ROM",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 1,
+      "row_name": "Read decode and ROM (function)",
+      "function": "Address decode and read multiplexer of ROM, flags, WHERETO, abstract words, program buffer with IMPEBREAK and data (DP-003)",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "WRD",
+      "label": [
+        "Write decode and events",
+        "(function)"
+      ],
+      "width": 280,
+      "row": 1,
+      "col": 0,
+      "row_name": "Write decode and events (function)",
+      "function": "Address decode of write beats; event pulses and data write strobes",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "RADDR",
+      "src": "AXC",
+      "src_side": "R",
+      "dst": "RDD",
+      "dst_side": "L"
+    },
+    {
+      "id": "WBEAT",
+      "src": "AXC",
+      "src_side": "B",
+      "dst": "WRD",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "AXREQ",
+      "block": "AXC",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "AXREQ",
+        "AW, W, AR"
+      ]
+    },
+    {
+      "id": "AXRSP",
+      "block": "AXC",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "AXRSP",
+        "B, R control"
+      ]
+    },
+    {
+      "id": "RDATA",
+      "block": "RDD",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "RDATA",
+        "R data"
+      ]
+    },
+    {
+      "id": "IMG",
+      "block": "RDD",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "IMG",
+        "images"
+      ]
+    },
+    {
+      "id": "EVT",
+      "block": "WRD",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "EVT",
+        "events, data writes"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "AXREQ",
+      "name": "AXI4 request channels",
+      "category": "standard protocol (AXI4)",
+      "active": "harts -> AXI control",
+      "signals": "i_axi_dmem_awid, i_axi_dmem_awaddr, i_axi_dmem_awlen, i_axi_dmem_awsize, i_axi_dmem_awburst, i_axi_dmem_awlock, i_axi_dmem_awcache, i_axi_dmem_awprot, i_axi_dmem_awqos, i_axi_dmem_awregion, i_axi_dmem_awvalid, i_axi_dmem_wdata, i_axi_dmem_wstrb, i_axi_dmem_wlast, i_axi_dmem_wvalid, i_axi_dmem_bready, i_axi_dmem_arid, i_axi_dmem_araddr, i_axi_dmem_arlen, i_axi_dmem_arsize, i_axi_dmem_arburst, i_axi_dmem_arlock, i_axi_dmem_arcache, i_axi_dmem_arprot, i_axi_dmem_arqos, i_axi_dmem_arregion, i_axi_dmem_arvalid, i_axi_dmem_rready; clock and reset of every block (tree not drawn): i_clk_dm, i_rst_n_dm"
+    },
+    {
+      "id": "AXRSP",
+      "name": "AXI4 response control",
+      "category": "standard protocol (AXI4)",
+      "active": "AXI control -> harts",
+      "signals": "o_axi_dmem_awready, o_axi_dmem_wready, o_axi_dmem_bid, o_axi_dmem_bresp, o_axi_dmem_bvalid, o_axi_dmem_arready, o_axi_dmem_rid, o_axi_dmem_rresp, o_axi_dmem_rlast, o_axi_dmem_rvalid"
+    },
+    {
+      "id": "RDATA",
+      "name": "AXI4 read data",
+      "category": "standard protocol (AXI4)",
+      "active": "Read decode and ROM -> harts",
+      "signals": "o_axi_dmem_rdata"
+    },
+    {
+      "id": "RADDR",
+      "name": "Read address and beat",
+      "category": "internal control",
+      "active": "AXI control -> Read decode and ROM",
+      "signals": "rd_addr[11:0], rd_beat_en"
+    },
+    {
+      "id": "WBEAT",
+      "name": "Write beat",
+      "category": "internal control",
+      "active": "AXI control -> Write decode and events",
+      "signals": "wr_addr[11:0], wr_beat_en, i_axi_dmem_wdata, i_axi_dmem_wstrb"
+    },
+    {
+      "id": "IMG",
+      "name": "Debug memory images",
+      "category": "internal data",
+      "active": "u_dm_ctrl -> Read decode and ROM",
+      "signals": "i_mem_flag_go, i_mem_flag_resume, i_mem_whereto, i_mem_abscmd, i_mem_progbuf, i_mem_data"
+    },
+    {
+      "id": "EVT",
+      "name": "Events and data writes",
+      "category": "internal control",
+      "active": "Write decode and events -> u_dm_ctrl",
+      "signals": "o_mem_halted, o_mem_going, o_mem_resuming, o_mem_exception, o_mem_hart_idx, o_mem_data_we, o_mem_data_wdata, o_mem_data_wstrb"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_dm_mem. Dashed blocks are function blocks of its own RTL; solid blocks are child instances. Clock and reset trees are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

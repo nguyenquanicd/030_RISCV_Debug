@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1054" height="268" viewBox="0 0 1054 268" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="12" y="20" font-size="14" font-weight="bold">WF-018 Halt group 1 and external trigger (OP-015)</text>
+<line x1="178" y1="30" x2="178" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="250" y1="30" x2="250" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="322" y1="30" x2="322" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="394" y1="30" x2="394" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="466" y1="30" x2="466" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="538" y1="30" x2="538" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="610" y1="30" x2="610" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="682" y1="30" x2="682" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="754" y1="30" x2="754" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="826" y1="30" x2="826" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="898" y1="30" x2="898" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="970" y1="30" x2="970" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="1042" y1="30" x2="1042" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<text x="170" y="49" font-size="12" text-anchor="end">i_clk_dm</text>
+<polyline points="178.0,51.0 178.0,33.0 214.0,33.0 214.0,51.0 250.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,51.0 250.0,33.0 286.0,33.0 286.0,51.0 322.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,51.0 322.0,33.0 358.0,33.0 358.0,51.0 394.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,51.0 394.0,33.0 430.0,33.0 430.0,51.0 466.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,51.0 466.0,33.0 502.0,33.0 502.0,51.0 538.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,51.0 538.0,33.0 574.0,33.0 574.0,51.0 610.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,51.0 610.0,33.0 646.0,33.0 646.0,51.0 682.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="46.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,51.0 682.0,33.0 718.0,33.0 718.0,51.0 754.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,51.0 754.0,33.0 790.0,33.0 790.0,51.0 826.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,51.0 826.0,33.0 862.0,33.0 862.0,51.0 898.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,51.0 898.0,33.0 934.0,33.0 934.0,51.0 970.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,51.0 970.0,33.0 1006.0,33.0 1006.0,51.0 1042.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="170" y="79" font-size="12" text-anchor="end">HALTED event hart 0</text>
+<polyline points="178.0,81.0 250.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,81.0 322.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,81.0 322.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,63.0 394.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,63.0 394.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,81.0 466.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,81.0 538.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,81.0 610.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,81.0 682.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="76.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,81.0 754.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,81.0 826.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,81.0 898.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,81.0 970.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,81.0 1042.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="170" y="109" font-size="12" text-anchor="end">halted[0]</text>
+<polyline points="178.0,111.0 250.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,111.0 322.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,111.0 394.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,111.0 394.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,93.0 466.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,93.0 538.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,93.0 610.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,93.0 682.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="106.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,93.0 754.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,93.0 826.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,93.0 898.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,93.0 970.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,93.0 1042.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="170" y="139" font-size="12" text-anchor="end">o_ctrl_hart_debug_req[1]</text>
+<polyline points="178.0,141.0 250.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,141.0 322.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,141.0 394.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,141.0 466.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,141.0 466.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,123.0 538.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,123.0 610.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,123.0 682.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="136.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,123.0 754.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,123.0 826.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,123.0 898.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,123.0 898.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,141.0 970.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,141.0 1042.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="170" y="169" font-size="12" text-anchor="end">o_ctrl_ext_trigger[0]</text>
+<polyline points="178.0,171.0 250.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,171.0 322.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,171.0 394.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,171.0 466.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,171.0 466.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,153.0 538.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,153.0 538.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,171.0 610.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,171.0 682.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="166.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,171.0 754.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,171.0 826.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,171.0 898.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,171.0 970.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,171.0 1042.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="170" y="199" font-size="12" text-anchor="end">halted[1]</text>
+<polyline points="178.0,201.0 250.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,201.0 322.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,201.0 394.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,201.0 466.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,201.0 538.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,201.0 610.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,201.0 682.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="196.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,201.0 754.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,201.0 826.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,201.0 826.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,183.0 898.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,183.0 970.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,183.0 1042.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="170" y="229" font-size="12" text-anchor="end">i_ctrl_ext_trigger[1]</text>
+<polyline points="178.0,231.0 250.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="250.0,231.0 322.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="322.0,231.0 394.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="394.0,231.0 466.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="466.0,231.0 538.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,231.0 610.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="610.0,231.0 682.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="682.0" y="226.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="682.0,231.0 754.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="754.0,231.0 826.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,231.0 898.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="898.0,231.0 970.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="970.0,231.0 1042.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="12" y="260" font-size="11" fill="#444">Harts 0 and 1 and trigger 0 are in halt group 1. The HALTED event of hart 0 (t0) raises hart 1 request and trigger out 0 at t0 + 2.</text>
+</svg>

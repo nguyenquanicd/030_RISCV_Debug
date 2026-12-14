@@ -1,0 +1,55 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppp"
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=..=.....=....",
+   "data": [
+    "GO",
+    "EXEC",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "busy",
+   "wave": "1........0...."
+  },
+  {
+   "name": "dmem AW addr",
+   "wave": "x=x....=x..=x.",
+   "data": [
+    "0x104",
+    "0x10C",
+    "0x100"
+   ]
+  },
+  {
+   "name": "W beat",
+   "wave": "0.10....10..10"
+  },
+  {
+   "name": "cmderr",
+   "wave": "=........=....",
+   "data": [
+    "0",
+    "3"
+   ]
+  },
+  {
+   "name": "halted[0]",
+   "wave": "1............."
+  }
+ ],
+ "head": {
+  "text": "WF-008 Exception during an abstract command (OP-009, ERR-004)"
+ },
+ "foot": {
+  "text": "The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): cmderr = 3, busy = 0; the later HALTED write has no command effect."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=.......=........",
+   "data": [
+    "wr authdata K0",
+    "wr authdata K1"
+   ]
+  },
+  {
+   "name": "o_auth_wr_valid",
+   "wave": "0.10......10......"
+  },
+  {
+   "name": "o_auth_wr_data",
+   "wave": "x.=x......=x......",
+   "data": [
+    "K0",
+    "K1"
+   ]
+  },
+  {
+   "name": "i_auth_busy",
+   "wave": "0..1..0....1..0..."
+  },
+  {
+   "name": "i_auth_fail",
+   "wave": "0.....10.........."
+  },
+  {
+   "name": "i_auth_ok",
+   "wave": "0.............1..."
+  },
+  {
+   "name": "authenticated",
+   "wave": "0..............1.."
+  },
+  {
+   "name": "fail_cnt",
+   "wave": "=......=..........",
+   "data": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "irq_raw.auerr",
+   "wave": "0.......1........."
+  }
+ ],
+ "head": {
+  "text": "WF-021 Authentication after one failure (OP-016)"
+ },
+ "foot": {
+  "text": "Each authdata write gives one o_auth_wr_valid pulse; i_auth_fail increments fail_cnt and raises auerr; i_auth_ok sets authenticated."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

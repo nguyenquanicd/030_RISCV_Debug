@@ -1,0 +1,529 @@
+{
+ "page_name": "FSM_TAP",
+ "out_name": "rvdbg_fsm_tap.drawio",
+ "function": "FSM tap (m_rvdbg_dtm)",
+ "initial": "ENUM_ST_TEST_LOGIC_RESET",
+ "reset": {
+  "signal": "i_rst_n_tck",
+  "active_level": "low"
+ },
+ "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
+ "states": [
+  {
+   "name": "ENUM_ST_TEST_LOGIC_RESET",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "TMS = 1"
+   ]
+  },
+  {
+   "name": "ENUM_ST_RUN_TEST_IDLE",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "TMS = 0"
+   ]
+  },
+  {
+   "name": "ENUM_ST_SELECT_DR_SCAN",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_CAPTURE_DR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_SHIFT_DR",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "TMS = 0"
+   ]
+  },
+  {
+   "name": "ENUM_ST_EXIT1_DR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_PAUSE_DR",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "TMS = 0"
+   ]
+  },
+  {
+   "name": "ENUM_ST_EXIT2_DR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_UPDATE_DR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_SELECT_IR_SCAN",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_CAPTURE_IR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_SHIFT_IR",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "TMS = 0"
+   ]
+  },
+  {
+   "name": "ENUM_ST_EXIT1_IR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_PAUSE_IR",
+   "conditional_exit": true,
+   "hold_conditions": [
+    "TMS = 0"
+   ]
+  },
+  {
+   "name": "ENUM_ST_EXIT2_IR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_UPDATE_IR",
+   "conditional_exit": false,
+   "hold_conditions": []
+  }
+ ],
+ "transitions": [
+  {
+   "src": "ENUM_ST_TEST_LOGIC_RESET",
+   "dst": "ENUM_ST_TEST_LOGIC_RESET",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "route_side": "bottom"
+  },
+  {
+   "src": "ENUM_ST_RUN_TEST_IDLE",
+   "dst": "ENUM_ST_RUN_TEST_IDLE",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "route_side": "bottom"
+  },
+  {
+   "src": "ENUM_ST_SHIFT_DR",
+   "dst": "ENUM_ST_SHIFT_DR",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "route_side": "top"
+  },
+  {
+   "src": "ENUM_ST_PAUSE_DR",
+   "dst": "ENUM_ST_PAUSE_DR",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "route_side": "top"
+  },
+  {
+   "src": "ENUM_ST_SHIFT_IR",
+   "dst": "ENUM_ST_SHIFT_IR",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "route_side": "top"
+  },
+  {
+   "src": "ENUM_ST_PAUSE_IR",
+   "dst": "ENUM_ST_PAUSE_IR",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "route_side": "top"
+  },
+  {
+   "src": "ENUM_ST_TEST_LOGIC_RESET",
+   "dst": "ENUM_ST_RUN_TEST_IDLE",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_RUN_TEST_IDLE",
+   "dst": "ENUM_ST_SELECT_DR_SCAN",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_SELECT_DR_SCAN",
+   "dst": "ENUM_ST_CAPTURE_DR",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_SELECT_DR_SCAN",
+   "dst": "ENUM_ST_SELECT_IR_SCAN",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_CAPTURE_DR",
+   "dst": "ENUM_ST_SHIFT_DR",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_CAPTURE_DR",
+   "dst": "ENUM_ST_EXIT1_DR",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     590,
+     600
+    ],
+    [
+     590,
+     1010
+    ],
+    [
+     680,
+     1010
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_SHIFT_DR",
+   "dst": "ENUM_ST_EXIT1_DR",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_EXIT1_DR",
+   "dst": "ENUM_ST_PAUSE_DR",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_EXIT1_DR",
+   "dst": "ENUM_ST_UPDATE_DR",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     680,
+     1190
+    ],
+    [
+     560,
+     1190
+    ],
+    [
+     560,
+     1760
+    ],
+    [
+     690,
+     1760
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_PAUSE_DR",
+   "dst": "ENUM_ST_EXIT2_DR",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_EXIT2_DR",
+   "dst": "ENUM_ST_SHIFT_DR",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1000,
+     1600
+    ],
+    [
+     1000,
+     850
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_EXIT2_DR",
+   "dst": "ENUM_ST_UPDATE_DR",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_UPDATE_DR",
+   "dst": "ENUM_ST_RUN_TEST_IDLE",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     300,
+     1890
+    ],
+    [
+     300,
+     450
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_UPDATE_DR",
+   "dst": "ENUM_ST_SELECT_DR_SCAN",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     480,
+     1820
+    ],
+    [
+     480,
+     480
+    ],
+    [
+     650,
+     480
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_SELECT_IR_SCAN",
+   "dst": "ENUM_ST_CAPTURE_IR",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_SELECT_IR_SCAN",
+   "dst": "ENUM_ST_TEST_LOGIC_RESET",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1800,
+     -60
+    ],
+    [
+     470,
+     -60
+    ],
+    [
+     470,
+     100
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_CAPTURE_IR",
+   "dst": "ENUM_ST_SHIFT_IR",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_CAPTURE_IR",
+   "dst": "ENUM_ST_EXIT1_IR",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1960,
+     600
+    ],
+    [
+     1960,
+     1010
+    ],
+    [
+     1870,
+     1010
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_SHIFT_IR",
+   "dst": "ENUM_ST_EXIT1_IR",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_EXIT1_IR",
+   "dst": "ENUM_ST_PAUSE_IR",
+   "label": "TMS = 0",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_EXIT1_IR",
+   "dst": "ENUM_ST_UPDATE_IR",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1870,
+     1190
+    ],
+    [
+     1990,
+     1190
+    ],
+    [
+     1990,
+     1850
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_PAUSE_IR",
+   "dst": "ENUM_ST_EXIT2_IR",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_EXIT2_IR",
+   "dst": "ENUM_ST_SHIFT_IR",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1550,
+     1600
+    ],
+    [
+     1550,
+     850
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_EXIT2_IR",
+   "dst": "ENUM_ST_UPDATE_IR",
+   "label": "TMS = 1",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_UPDATE_IR",
+   "dst": "ENUM_ST_RUN_TEST_IDLE",
+   "label": "TMS = 0",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1800,
+     2010
+    ],
+    [
+     0,
+     2010
+    ],
+    [
+     0,
+     350
+    ]
+   ]
+  },
+  {
+   "src": "ENUM_ST_UPDATE_IR",
+   "dst": "ENUM_ST_SELECT_DR_SCAN",
+   "label": "TMS = 1",
+   "route_type": "curved",
+   "waypoints": [
+    [
+     1270,
+     1850
+    ],
+    [
+     1270,
+     480
+    ],
+    [
+     850,
+     480
+    ]
+   ]
+  }
+ ],
+ "condition_aliases": [
+  {
+   "label": "TMS = 0",
+   "expression": "i_jtag_tms == 1'b0 (sampled at the rising edge of i_clk_tck)"
+  },
+  {
+   "label": "TMS = 1",
+   "expression": "i_jtag_tms == 1'b1 (sampled at the rising edge of i_clk_tck)"
+  }
+ ],
+ "layout": {
+  "positions": {
+   "ENUM_ST_TEST_LOGIC_RESET": [
+    200,
+    100
+   ],
+   "ENUM_ST_RUN_TEST_IDLE": [
+    200,
+    350
+   ],
+   "ENUM_ST_SELECT_DR_SCAN": [
+    750,
+    350
+   ],
+   "ENUM_ST_CAPTURE_DR": [
+    750,
+    600
+   ],
+   "ENUM_ST_SHIFT_DR": [
+    750,
+    850
+   ],
+   "ENUM_ST_EXIT1_DR": [
+    750,
+    1100
+   ],
+   "ENUM_ST_PAUSE_DR": [
+    750,
+    1350
+   ],
+   "ENUM_ST_EXIT2_DR": [
+    750,
+    1600
+   ],
+   "ENUM_ST_UPDATE_DR": [
+    750,
+    1850
+   ],
+   "ENUM_ST_SELECT_IR_SCAN": [
+    1800,
+    350
+   ],
+   "ENUM_ST_CAPTURE_IR": [
+    1800,
+    600
+   ],
+   "ENUM_ST_SHIFT_IR": [
+    1800,
+    850
+   ],
+   "ENUM_ST_EXIT1_IR": [
+    1800,
+    1100
+   ],
+   "ENUM_ST_PAUSE_IR": [
+    1800,
+    1350
+   ],
+   "ENUM_ST_EXIT2_IR": [
+    1800,
+    1600
+   ],
+   "ENUM_ST_UPDATE_IR": [
+    1800,
+    1850
+   ]
+  }
+ }
+}

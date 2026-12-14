@@ -1,0 +1,67 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppp"
+  },
+  {
+   "name": "dmactive",
+   "wave": "01.............."
+  },
+  {
+   "name": "irq_raw.conn",
+   "wave": "0.1..........0.."
+  },
+  {
+   "name": "o_int_rvdbg",
+   "wave": "0..1..........0."
+  },
+  {
+   "name": "i_apb_psel",
+   "wave": "0....1..0.1..0.."
+  },
+  {
+   "name": "i_apb_penable",
+   "wave": "0.....1.0..1.0.."
+  },
+  {
+   "name": "i_apb_pwrite",
+   "wave": "x....0....1....."
+  },
+  {
+   "name": "i_apb_paddr",
+   "wave": "x....=..x.=..x..",
+   "data": [
+    "0x1C",
+    "0x10"
+   ]
+  },
+  {
+   "name": "i_apb_pwdata",
+   "wave": "x.........=..x..",
+   "data": [
+    "0x1"
+   ]
+  },
+  {
+   "name": "o_apb_pready",
+   "wave": "0......10...10.."
+  },
+  {
+   "name": "o_apb_prdata",
+   "wave": "x......=x.......",
+   "data": [
+    "0x1"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-023 conn event, interrupt and write-1-to-clear (OP-019)"
+ },
+ "foot": {
+  "text": "dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears it (1 wait state per transfer)."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

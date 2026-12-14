@@ -1,0 +1,111 @@
+FAULT-INJECTION: 6
+SIM-BRANCH: synthesis
+CONFIG: CFG-BASE harts=4 xlen=64 progbuf=2 absmem=0 sba=1 auth=0 harden=0 groups=4 trig=2 aw=64 dw=64 split=0 dual=0
+TEST-START TC06 at 315000
+ASSERT-FAIL S16 at 21229000: AWADDR aligned to the size
+ASSERT-FAIL S16 at 21231000: AWADDR aligned to the size
+ASSERT-FAIL S16 at 27807000: AWADDR aligned to the size
+ASSERT-FAIL S16 at 27808000: AWADDR aligned to the size
+CHECK-FAIL [TC06] 72972000: 64-bit SBA write
+TEST-END TC06 FAIL checks=20 failures=1
+ASSERT J1 hits=6785 fails=0
+ASSERT J2 hits=13 fails=0
+ASSERT J3 hits=4843 fails=0
+ASSERT J4 hits=238 fails=0
+ASSERT J5 hits=1465 fails=0
+ASSERT J6 hits=6785 fails=0
+ASSERT J7 hits=4843 fails=0
+ASSERT J8 hits=1 fails=0
+ASSERT J9 hits=1 fails=0
+ASSERT J10 hits=1 fails=0
+ASSERT J11 hits=118 fails=0
+ASSERT J12 hits=12 fails=0
+ASSERT J13 hits=0 fails=0
+ASSERT J14 hits=0 fails=0
+ASSERT J15 hits=0 fails=0
+ASSERT J16 hits=0 fails=0
+ASSERT J17 hits=0 fails=0
+ASSERT J18 hits=0 fails=0
+ASSERT J19 hits=118 fails=0
+ASSERT J20 hits=4843 fails=0
+ASSERT J21 hits=6788 fails=0
+ASSERT J22 hits=6788 fails=0
+ASSERT D1 hits=0 fails=0
+ASSERT D2 hits=0 fails=0
+ASSERT D3 hits=0 fails=0
+ASSERT D4 hits=0 fails=0
+ASSERT D5 hits=0 fails=0
+ASSERT D6 hits=0 fails=0
+ASSERT D7 hits=0 fails=0
+ASSERT D8 hits=0 fails=0
+ASSERT D9 hits=0 fails=0
+ASSERT D10 hits=0 fails=0
+ASSERT D11 hits=0 fails=0
+ASSERT D12 hits=0 fails=0
+ASSERT D13 hits=0 fails=0
+ASSERT D14 hits=110224 fails=0
+ASSERT D15 hits=0 fails=0
+ASSERT D16 hits=0 fails=0
+ASSERT D17 hits=21 fails=0
+ASSERT D18 hits=0 fails=0
+ASSERT D19 hits=0 fails=0
+ASSERT D20 hits=0 fails=0
+ASSERT D21 hits=0 fails=0
+ASSERT D22 hits=0 fails=0
+ASSERT S1 hits=6 fails=0
+ASSERT S2 hits=6 fails=0
+ASSERT S3 hits=12 fails=0
+ASSERT S4 hits=12 fails=0
+ASSERT S5 hits=9 fails=0
+ASSERT S6 hits=9 fails=0
+ASSERT S7 hits=12 fails=0
+ASSERT S8 hits=18 fails=0
+ASSERT S9 hits=18 fails=0
+ASSERT S10 hits=12 fails=0
+ASSERT S11 hits=18 fails=0
+ASSERT S12 hits=12 fails=0
+ASSERT S13 hits=18 fails=0
+ASSERT S14 hits=12 fails=0
+ASSERT S15 hits=18 fails=0
+ASSERT S16 hits=12 fails=4
+ASSERT S17 hits=9 fails=0
+ASSERT S18 hits=6 fails=0
+ASSERT S19 hits=6 fails=0
+ASSERT S20 hits=9 fails=0
+ASSERT S21 hits=18 fails=0
+ASSERT S22 hits=21 fails=0
+ASSERT A1 hits=0 fails=0
+ASSERT A2 hits=0 fails=0
+ASSERT A3 hits=0 fails=0
+ASSERT A4 hits=0 fails=0
+ASSERT A5 hits=0 fails=0
+ASSERT A6 hits=0 fails=0
+ASSERT A7 hits=0 fails=0
+ASSERT A8 hits=0 fails=0
+ASSERT A9 hits=0 fails=0
+ASSERT A10 hits=0 fails=0
+ASSERT A11 hits=0 fails=0
+ASSERT A12 hits=0 fails=0
+ASSERT A13 hits=0 fails=0
+ASSERT A14 hits=0 fails=0
+ASSERT A15 hits=0 fails=0
+ASSERT A16 hits=0 fails=0
+ASSERT A17 hits=110224 fails=0
+ASSERT A18 hits=0 fails=0
+ASSERT A19 hits=0 fails=0
+ASSERT A20 hits=0 fails=0
+ASSERT M1 hits=59 fails=0
+ASSERT M2 hits=59 fails=0
+ASSERT M3 hits=59 fails=0
+ASSERT M4 hits=59 fails=0
+ASSERT M5 hits=110165 fails=0
+ASSERT M6 hits=110165 fails=0
+ASSERT M7 hits=59 fails=0
+ASSERT M8 hits=59 fails=0
+SUMMARY test=TC06 checks=20 check_failures=1 assertions=94
+assertion failures: 4, assertions never exercised: 0
+RESULT: FAIL
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:664: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 138us; walltime 0.444 s; speed 310.495 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

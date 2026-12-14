@@ -1,0 +1,67 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p......................."
+  },
+  {
+   "name": "o_axi_sba_araddr",
+   "wave": "=..=....................",
+   "data": [
+    "80001000",
+    "80001003"
+   ]
+  },
+  {
+   "name": "o_axi_sba_arsize",
+   "wave": "=..=....................",
+   "data": [
+    "2",
+    "0"
+   ]
+  },
+  {
+   "name": "i_axi_sba_rvalid",
+   "wave": "0.....10................"
+  },
+  {
+   "name": "i_axi_sba_rdata",
+   "wave": "=.......................",
+   "data": [
+    "CDEFAB44"
+   ]
+  },
+  {
+   "name": "w_dmi_req_data_dm",
+   "wave": "=.=.....................",
+   "data": [
+    "2E000400002",
+    "E60000400E"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.w_sbbusy",
+   "wave": "0..1...0................"
+  },
+  {
+   "name": "u_dm_ctrl.gen_sba.reg_sberror",
+   "wave": "=.......................",
+   "data": [
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.gen_sba.reg_sbbusyerror",
+   "wave": "0......................."
+  }
+ ],
+ "head": {
+  "text": "WF-028 simulated (CFG-BASE, base_syn_TC06_s1)"
+ },
+ "foot": {
+  "text": "Window 38783750-38814125 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

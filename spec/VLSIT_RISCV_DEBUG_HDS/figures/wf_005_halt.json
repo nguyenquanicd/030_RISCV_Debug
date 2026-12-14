@@ -1,0 +1,66 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppp|ppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=....|.......",
+   "data": [
+    "wr dmcontrol haltreq=1"
+   ]
+  },
+  {
+   "name": "o_ctrl_hart_debug_req[0]",
+   "wave": "0..1..|....0.."
+  },
+  {
+   "name": "i_axi_dmem_awvalid",
+   "wave": "0.....|.10...."
+  },
+  {
+   "name": "i_axi_dmem_awaddr",
+   "wave": "x.....|.=x....",
+   "data": [
+    "0x100"
+   ]
+  },
+  {
+   "name": "i_axi_dmem_wvalid",
+   "wave": "0.....|.1.0..."
+  },
+  {
+   "name": "o_axi_dmem_wready",
+   "wave": "0.....|..10..."
+  },
+  {
+   "name": "i_axi_dmem_wdata",
+   "wave": "x.....|.=.x...",
+   "data": [
+    "0x0"
+   ]
+  },
+  {
+   "name": "o_axi_dmem_bvalid",
+   "wave": "0.....|...10.."
+  },
+  {
+   "name": "halted[0]",
+   "wave": "0.....|...1..."
+  },
+  {
+   "name": "allhalted",
+   "wave": "0.....|....1.."
+  }
+ ],
+ "head": {
+  "text": "WF-005 Halt of hart 0 (OP-004)"
+ },
+ "foot": {
+  "text": "haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); halted is set 1 cycle after the beat; | = hart entry time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

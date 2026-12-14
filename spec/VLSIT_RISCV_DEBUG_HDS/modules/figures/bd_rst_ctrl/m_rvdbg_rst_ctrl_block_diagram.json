@@ -1,0 +1,222 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_rvdbg_rst_ctrl_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "m_rvdbg_rst_ctrl",
+      "(module)"
+    ],
+    "block_label": [
+      "m_rvdbg_rst_ctrl",
+      "(module)"
+    ],
+    "block_row": [
+      "m_rvdbg_rst_ctrl (module)",
+      "Builds the two reset trees of the IP",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_rvdbg_rst_ctrl frame",
+    "Builds the two reset trees of the IP: the TCK reset is the AND of TRST* and the DM reset (RDC-001), each reset is asserted asynchronously and released synchronously by a reset synchronizer, and in scan mode both synchronizers are bypassed so that ATPG controls the resets directly (REF-003 RST-04)",
+    "Section 1"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "TCK_AND",
+      "label": [
+        "TCK reset combine",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 0,
+      "row_name": "TCK reset combine (function)",
+      "function": "AND of the TRST* input and the DM reset input (one cell, no flop)",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "SYNC_TCK",
+      "label": [
+        "u_rst_sync_tck",
+        "(m_vlsit_rst_sync)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 1,
+      "row_name": "u_rst_sync_tck (m_vlsit_rst_sync)",
+      "function": "Reset synchronizer of CLK-TCK, PARA_RST_SYNC_TYPE = 2",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "SYNC_DM",
+      "label": [
+        "u_rst_sync_dm",
+        "(m_vlsit_rst_sync)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_rst_sync_dm (m_vlsit_rst_sync)",
+      "function": "Reset synchronizer of CLK-DM, PARA_RST_SYNC_TYPE = 2",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "BYP",
+      "label": [
+        "Scan bypass",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 2,
+      "row_name": "Scan bypass (function)",
+      "function": "Two 2:1 multiplexers that select the unsynchronized resets in scan mode",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "RTA",
+      "src": "TCK_AND",
+      "src_side": "R",
+      "dst": "SYNC_TCK",
+      "dst_side": "L"
+    },
+    {
+      "id": "RTS",
+      "src": "SYNC_TCK",
+      "src_side": "R",
+      "dst": "BYP",
+      "dst_side": "L"
+    },
+    {
+      "id": "RDS",
+      "src": "SYNC_DM",
+      "src_side": "R",
+      "dst": "BYP",
+      "dst_side": "L"
+    },
+    {
+      "id": "RTB",
+      "src": "TCK_AND",
+      "src_side": "T",
+      "dst": "BYP",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "RSTI",
+      "block": "TCK_AND",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "RSTI",
+        "TRST*, DM reset"
+      ]
+    },
+    {
+      "id": "i_rst_n_dm",
+      "block": "SYNC_DM",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "i_rst_n_dm"
+      ]
+    },
+    {
+      "id": "RSTO",
+      "block": "BYP",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "RSTO"
+      ]
+    },
+    {
+      "id": "i_dft_scan_mode",
+      "block": "BYP",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "i_dft_scan_mode"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "RSTI",
+      "name": "Reset inputs",
+      "category": "reset",
+      "active": "SoC -> TCK reset combine",
+      "signals": "i_rst_n_tck, i_rst_n_dm; clock and reset of every block (tree not drawn): i_clk_tck, i_clk_dm"
+    },
+    {
+      "id": "i_rst_n_dm",
+      "name": "DM reset input",
+      "category": "reset",
+      "active": "SoC -> u_rst_sync_dm",
+      "signals": "i_rst_n_dm"
+    },
+    {
+      "id": "RTA",
+      "name": "Combined TCK reset",
+      "category": "reset",
+      "active": "TCK reset combine -> u_rst_sync_tck",
+      "signals": "rst_n_tck_comb -> i_rst_n_src"
+    },
+    {
+      "id": "RTS",
+      "name": "Synchronized TCK reset",
+      "category": "reset",
+      "active": "u_rst_sync_tck -> Scan bypass",
+      "signals": "o_rst_n_dst (TCK)"
+    },
+    {
+      "id": "RDS",
+      "name": "Synchronized DM reset",
+      "category": "reset",
+      "active": "u_rst_sync_dm -> Scan bypass",
+      "signals": "o_rst_n_dst (DM)"
+    },
+    {
+      "id": "RTB",
+      "name": "Unsynchronized resets for scan",
+      "category": "reset",
+      "active": "TCK reset combine -> Scan bypass",
+      "signals": "rst_n_tck_comb, i_rst_n_dm"
+    },
+    {
+      "id": "RSTO",
+      "name": "Synchronized resets",
+      "category": "reset",
+      "active": "Scan bypass -> all blocks",
+      "signals": "o_rst_n_tck_sync, o_rst_n_dm_sync"
+    },
+    {
+      "id": "i_dft_scan_mode",
+      "name": "Scan mode",
+      "category": "DFT",
+      "active": "tester -> Scan bypass",
+      "signals": "i_dft_scan_mode"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_rst_ctrl. Dashed blocks are function blocks of its own RTL; solid blocks are child instances. Clock and reset trees are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

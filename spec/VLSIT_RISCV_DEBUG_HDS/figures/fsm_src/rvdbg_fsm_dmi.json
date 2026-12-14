@@ -1,0 +1,90 @@
+{
+ "page_name": "FSM_DMI",
+ "out_name": "rvdbg_fsm_dmi.drawio",
+ "function": "FSM dmi (m_rvdbg_dtm)",
+ "initial": "ENUM_ST_DMI_IDLE",
+ "reset": {
+  "signal": "i_rst_n_tck",
+  "active_level": "low"
+ },
+ "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
+ "states": [
+  {
+   "name": "ENUM_ST_DMI_IDLE",
+   "conditional_exit": true,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_DMI_WAIT",
+   "conditional_exit": true,
+   "hold_conditions": []
+  },
+  {
+   "name": "ENUM_ST_DMI_DROP",
+   "conditional_exit": true,
+   "hold_conditions": []
+  }
+ ],
+ "transitions": [
+  {
+   "src": "ENUM_ST_DMI_IDLE",
+   "dst": "ENUM_ST_DMI_IDLE",
+   "label": "",
+   "route_type": "curved"
+  },
+  {
+   "src": "ENUM_ST_DMI_WAIT",
+   "dst": "ENUM_ST_DMI_WAIT",
+   "label": "",
+   "route_type": "curved"
+  },
+  {
+   "src": "ENUM_ST_DMI_DROP",
+   "dst": "ENUM_ST_DMI_DROP",
+   "label": "",
+   "route_type": "curved"
+  },
+  {
+   "src": "ENUM_ST_DMI_IDLE",
+   "dst": "ENUM_ST_DMI_WAIT",
+   "label": "request launch",
+   "route_type": "curved"
+  },
+  {
+   "src": "ENUM_ST_DMI_WAIT",
+   "dst": "ENUM_ST_DMI_IDLE",
+   "label": "response",
+   "route_type": "curved"
+  },
+  {
+   "src": "ENUM_ST_DMI_WAIT",
+   "dst": "ENUM_ST_DMI_DROP",
+   "label": "hard reset",
+   "route_type": "straight"
+  },
+  {
+   "src": "ENUM_ST_DMI_DROP",
+   "dst": "ENUM_ST_DMI_IDLE",
+   "label": "response discarded",
+   "route_type": "curved"
+  }
+ ],
+ "condition_aliases": [
+  {
+   "label": "request launch",
+   "expression": "Update-DR && IR == DMI && (op == 1 || op == 2) && dmistat == 0"
+  },
+  {
+   "label": "response",
+   "expression": "response sequence bit == request sequence bit (changed) && !(Update-DR && IR == DTMCS && dtmhardreset)"
+  },
+  {
+   "label": "hard reset",
+   "expression": "Update-DR && IR == DTMCS && dtmhardreset == 1 (priority over response)"
+  },
+  {
+   "label": "response discarded",
+   "expression": "response sequence bit changed"
+  }
+ ]
+}

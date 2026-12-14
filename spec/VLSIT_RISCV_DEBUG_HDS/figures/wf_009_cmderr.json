@@ -1,0 +1,56 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "ppppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=.=.=..=....",
+   "data": [
+    "wr command aarsize=4",
+    "wr abstractcs cmderr=7",
+    "wr command",
+    "wr data0"
+   ]
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=.....=......",
+   "data": [
+    "IDLE",
+    "GO"
+   ]
+  },
+  {
+   "name": "busy",
+   "wave": "0.....1......"
+  },
+  {
+   "name": "cmderr",
+   "wave": "=.=.=....=...",
+   "data": [
+    "0",
+    "2",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "data0",
+   "wave": "=............",
+   "data": [
+    "A"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-009 Rejected command and access while busy (OP-009, ERR-002, ERR-003)"
+ },
+ "foot": {
+  "text": "aarsize = 4 is not supported: cmderr = 2, no hart activity. After the clear, a data0 write while busy sets cmderr = 1 and is ignored."
+ },
+ "config": {
+  "hscale": 3
+ }
+}

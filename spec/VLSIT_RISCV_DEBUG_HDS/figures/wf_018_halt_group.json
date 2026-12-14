@@ -1,0 +1,41 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "ppppppp|pppp"
+  },
+  {
+   "name": "HALTED event hart 0",
+   "wave": "0.10...|...."
+  },
+  {
+   "name": "halted[0]",
+   "wave": "0..1...|...."
+  },
+  {
+   "name": "o_ctrl_hart_debug_req[1]",
+   "wave": "0...1..|..0."
+  },
+  {
+   "name": "o_ctrl_ext_trigger[0]",
+   "wave": "0...10.|...."
+  },
+  {
+   "name": "halted[1]",
+   "wave": "0......|.1.."
+  },
+  {
+   "name": "i_ctrl_ext_trigger[1]",
+   "wave": "0......|...."
+  }
+ ],
+ "head": {
+  "text": "WF-018 Halt group 1 and external trigger (OP-015)"
+ },
+ "foot": {
+  "text": "Harts 0 and 1 and trigger 0 are in halt group 1. The HALTED event of hart 0 (t0) raises hart 1 request and trigger out 0 at t0 + 2."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

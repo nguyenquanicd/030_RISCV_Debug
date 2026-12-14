@@ -1,0 +1,69 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=..................",
+   "data": [
+    "wr command cmdtype=2"
+   ]
+  },
+  {
+   "name": "FSM cmd",
+   "wave": "=.=....=........=...",
+   "data": [
+    "IDLE",
+    "GO",
+    "EXEC",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "busy",
+   "wave": "0.1.............0..."
+  },
+  {
+   "name": "flag_go[0]",
+   "wave": "0.1....0............"
+  },
+  {
+   "name": "hart access",
+   "wave": "x....=.=..=.=.=.x...",
+   "data": [
+    "wr GOING",
+    "fetch ABSCMD",
+    "ld [A]",
+    "wr DATA0",
+    "wr HALTED"
+   ]
+  },
+  {
+   "name": "data0",
+   "wave": "=............=......",
+   "data": [
+    "old",
+    "M[A]"
+   ]
+  },
+  {
+   "name": "data2 (address)",
+   "wave": "=...............=...",
+   "data": [
+    "A",
+    "A+4"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-031 Access Memory word read with aampostincrement (OP-012)"
+ },
+ "foot": {
+  "text": "PARA_ABS_MEM_EN = 1, RV64: the generated load reads the address in data2/data3 into data0; the address increments by 4 when the command ends."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

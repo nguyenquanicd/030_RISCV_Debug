@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="760" viewBox="310 280 1920 760" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="310" y="280" width="1920" height="760" fill="#FFFFFF"/>
+<rect x="520" y="410" width="1500" height="500" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="970" y="810" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1080" y="836" text-anchor="middle">Authentication port</text>
+<text x="1080" y="858" text-anchor="middle">(function)</text>
+<rect x="560" y="510" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">DMI decode and response</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="1000" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1080" y="536" text-anchor="middle">Hart selection</text>
+<text x="1080" y="558" text-anchor="middle">(function)</text>
+<rect x="1320" y="510" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1460" y="536" text-anchor="middle">Hart control and status</text>
+<text x="1460" y="558" text-anchor="middle">(function)</text>
+<rect x="1770" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1840" y="536" text-anchor="middle">Halt groups</text>
+<text x="1840" y="558" text-anchor="middle">(function)</text>
+<rect x="940" y="660" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1080" y="686" text-anchor="middle">Abstract command engine</text>
+<text x="1080" y="708" text-anchor="middle">(function)</text>
+<rect x="1700" y="660" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1840" y="686" text-anchor="middle">Security and status out</text>
+<text x="1840" y="708" text-anchor="middle">(function)</text>
+<rect x="560" y="660" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="686" text-anchor="middle">Data and program buffer</text>
+<text x="700" y="708" text-anchor="middle">(function)</text>
+<rect x="620" y="810" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="836" text-anchor="middle">SBA front end</text>
+<text x="700" y="858" text-anchor="middle">(function)</text>
+<text x="1080" y="981" text-anchor="middle">AUTHP</text>
+<text x="1080" y="1003" text-anchor="middle">auth engine</text>
+<text x="430" y="686" text-anchor="middle">MEMI</text>
+<text x="430" y="708" text-anchor="middle">images</text>
+<text x="405" y="536" text-anchor="middle">DREQ</text>
+<text x="405" y="558" text-anchor="middle">DMI request</text>
+<text x="700" y="331" text-anchor="middle">DRSP</text>
+<text x="700" y="353" text-anchor="middle">DMI response</text>
+<text x="2135" y="536" text-anchor="middle">TRIG</text>
+<text x="2135" y="558" text-anchor="middle">trigger out</text>
+<text x="1420" y="981" text-anchor="middle">MEME</text>
+<text x="1420" y="1003" text-anchor="middle">memory events</text>
+<text x="1460" y="331" text-anchor="middle">HART</text>
+<text x="1460" y="353" text-anchor="middle">hart and system control</text>
+<text x="700" y="981" text-anchor="middle">SBAC</text>
+<text x="700" y="1003" text-anchor="middle">SBA command</text>
+<text x="1840" y="981" text-anchor="middle">SECP</text>
+<text x="1840" y="1003" text-anchor="middle">gate, status</text>
+<text x="1998" y="451" text-anchor="end">m_rvdbg_dm_ctrl</text>
+<text x="1998" y="473" text-anchor="end">(module)</text>
+<text x="860" y="526" text-anchor="middle">RW</text>
+<text x="1185" y="526" text-anchor="middle">SEL</text>
+<text x="1113" y="602" text-anchor="middle">CMD</text>
+<text x="728" y="602" text-anchor="middle">DW</text>
+<text x="1515" y="618" text-anchor="middle">HEV</text>
+<text x="733" y="752" text-anchor="middle">SBW</text>
+<text x="1113" y="752" text-anchor="middle">ATW</text>
+<text x="1873" y="602" text-anchor="middle">STS</text>
+<path d="M 1080 870 L 1080 960" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1080,960 1074,948 1086,948" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 560 690 L 470 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="470,690 482,684 482,696" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 470 540 L 560 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="560,540 548,546 548,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 510 L 700 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,360 706,372 694,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1910 540 L 2070 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2070,540 2058,546 2058,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1420 960 L 1420 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1420,570 1426,582 1414,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1460 510 L 1460 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1460,360 1466,372 1454,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 870 L 700 960" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,960 694,948 706,948" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1840 960 L 1840 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1840,720 1846,732 1834,732" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 840 540 L 1000 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,540 988,546 988,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1160 540 L 1320 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1320,540 1308,546 1308,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 570 L 1080 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1080,660 1074,648 1086,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,660 694,648 706,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 720 L 700 810" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,810 694,798 706,798" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 720 L 1080 810" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1080,810 1074,798 1086,798" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1840 570 L 1840 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1840,660 1834,648 1846,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1510 570 L 1510 590 L 1750 590 L 1750 490 L 1840 490 L 1840 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1840,510 1834,498 1846,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

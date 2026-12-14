@@ -1,0 +1,90 @@
+{
+  "page_name": "FSM_CMD",
+  "out_name": "rvdbg_fsm_cmd.drawio",
+  "function": "FSM cmd (m_rvdbg_dm_ctrl)",
+  "initial": "ENUM_ST_CMD_IDLE",
+  "reset": {
+    "signal": "i_rst_n_dm",
+    "active_level": "low"
+  },
+  "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
+  "states": [
+    {
+      "name": "ENUM_ST_CMD_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_GO",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_EXEC",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_CMD_IDLE",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_GO",
+      "dst": "ENUM_ST_CMD_GO",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_EXEC",
+      "dst": "ENUM_ST_CMD_EXEC",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_IDLE",
+      "dst": "ENUM_ST_CMD_GO",
+      "label": "command accepted",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_GO",
+      "dst": "ENUM_ST_CMD_EXEC",
+      "label": "hart started",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_GO",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "timeout or abort",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_EXEC",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "command ended",
+      "route_type": "curved"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "command accepted",
+      "expression": "(DMI write of command || autoexec) && cmderr == 0 && gate && supported && selected hart halted"
+    },
+    {
+      "label": "hart started",
+      "expression": "GOING write && written index == selected hart"
+    },
+    {
+      "label": "timeout or abort",
+      "expression": "timeout counter == 0 (cmderr = 3) || !gate (cmderr = 3) || !dmactive"
+    },
+    {
+      "label": "command ended",
+      "expression": "HALTED write by selected hart || EXCEPTION write (cmderr = 3, priority over HALTED) || timeout counter == 0 || !gate || !dmactive || selected hart in reset (cmderr = 3)"
+    }
+  ]
+}

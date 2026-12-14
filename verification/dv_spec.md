@@ -1,0 +1,1153 @@
+# VLSIT RISC-V Debug System - Design Verification Specification
+
+| Item | Value |
+|---|---|
+| Document | `verification/dv_spec.md` |
+| IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, folder `030_RISCV_Debug/` |
+| Version | 0.2 |
+| Issue | as-built (after the regression of 2026-12-14) |
+| Date | 2026-12-14 |
+| Status | Draft for engineering review. No part of this document is a sign-off. |
+| Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
+| Companion documents | `verification/bug_report.md` (defects, R-106). Regression, negative runs, coverage and the waveform comparison are Appendices B to E of this document |
+| Diagram source | `figures/dv_env.drawio`, `figures/dv_tb_structure.drawio` (with their JSON sources `figures/dv_env.json`, `figures/dv_tb_structure.json`) |
+
+**How to read this document.** Every number was read from a named file on 2026-12-14: run logs under `verification/sim/`, the summaries listed above and the source files. File references use `path:line` relative to `030_RISCV_Debug/verification/` unless they start with `rtl/` or `spec/`. Where no file shows a fact, the document says "not measured" or "not implemented". Sections 1 to 8 describe the environment and the method; section 9 gives the inventory; sections 10 and 11 give the results; sections 12 and 13 list the gaps and risks. Two RTL lines were changed while the testbench was brought up (BUG-001 and BUG-002 of `bug_report.md`); no other RTL file was changed to write this document.
+
+Written from the template `vlsit_dv_spec.md.tpl` of the `vlsit-rtl-generator` skill (R-105, R-248). This is the only narrative document of the verification environment (R-297): defects live in `bug_report.md` and are referred to here by their bug IDs. The verification plan of the skill flow (test plan, waveform plan, coverage choice) is folded into this document; there is no separate `verification_plan.md` or `vplan.csv`.
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+This document lets a verification engineer who has not seen the code review the testbench of the 030 debug system: what is driven and modelled, how a testcase is written, how the environment makes sure that a passing test means a correct DUT, which tests exist, what they found, and which parts of the specification are not yet verified.
+
+### 1.2 Scope
+
+In scope:
+
+- The RTL of `rtl/filelist.f` (top `m_rvdbg_top`, 9 IP files, the generated CSR block and the library cells it uses), in four parameter configurations (section 4.4).
+- The verification assets in `verification/`: testbench `tb/`, scripts `scripts/`, run records `sim/`, waveform evidence `waveforms_sim/`.
+- Results of the regression, the negative (fault-injection) runs and the coverage baseline of 2026-12-14.
+
+Out of scope (each with the reason and where the gap is recorded):
+
+- Formal verification: not requested in this step; the `vlsit-formal-verification` skill can take the TOP specification as input - section 12.2, G6.
+- Gate-level and netlist simulation: no synthesized netlist exists; only the `VLSIT_SYNTHESIS` branch with library cell models is simulated - section 12.2, G7.
+- Interoperability with a real debugger (OpenOCD, TEST-034) and a real CPU (CVA6): no host model or CPU in this environment - section 12.2, G1.
+- Low-power and X-propagation simulation: the IP has no power domains; Verilator is two-state - section 12.2, G8.
+
+### 1.3 References
+
+| Key | Document |
+|---|---|
+| REF-001 | RISC-V External Debug Support, version 0.13.2 / 1.0 (as cited by the HDS) |
+| REF-006 | IEEE 1149.1 JTAG (as cited by the HDS) |
+| REF-007 | AMBA AXI4 (IHI0022H, as cited by the HDS) |
+| HDS | `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` (TOP) and `spec/VLSIT_RISCV_DEBUG_HDS/modules/M01..M06`; verification chapter = TOP section 16 (TEST-001 to TEST-037), waveform plan = TOP section 10.3 |
+| RULE | `vlsit-rtl-generator` skill, `rule.md` and `reference/vlsit_testbench_guide.md` |
+
+### 1.4 Abbreviations
+
+| Term | Meaning |
+|---|---|
+| DUT | Design under test: one instance of `m_rvdbg_top` |
+| DM | Debug Module (`u_dm_ctrl`, `u_dm_mem`, `u_sba`, `u_sec`) in the clock domain CLK-DM |
+| DTM | Debug Transport Module (`u_dtm`) in the TCK domain |
+| DMI | Debug Module Interface (41-bit scan register, request/response crossing) |
+| SBA | System Bus Access (AXI4 manager port of the DM) |
+| AAM | Abstract command Access Memory (cmdtype 2) |
+| ROM | Debug ROM of the DM at 0x800 (DEC-024) |
+| BFM | Bus functional model |
+
+### 1.5 DUT boundary (R-298)
+
+| Item | Value | Source |
+|---|---|---|
+| Top module and parameters | `m_rvdbg_top`; the four configurations of section 4.4 set `PARA_HART_NUM`, `PARA_XLEN`, `PARA_PROGBUF_SIZE`, `PARA_ABS_MEM_EN`, `PARA_SBA_EN`, `PARA_AUTH_EN`, `PARA_GATE_HARDEN`, `PARA_HALT_GROUP_NUM`, `PARA_EXT_TRIGGER_NUM`, `PARA_AXI_ADDR_W`, `PARA_AXI_DATA_W`, `PARA_DMEM_WR_SPLIT`, `PARA_DMEM_EVENT_DUAL`; fixed `PARA_IDCODE` = 0x1234_5A1F, `PARA_DMEM_ID_W` = 4, `PARA_SBA_ID_W` = 1, `PARA_SBA_AXPROT` = 1 | `tb/tb_rvdbg_top.sv:105` (instance) |
+| Inside the DUT | `u_rst_ctrl`, `u_dtm`, `u_dmi_req_cdc`, `u_dmi_resp_cdc` (011 two-phase handshake), `u_sec`, `u_dm_ctrl`, `u_dm_mem`, `u_sba`, `u_csr` (generated), library tie and cell instances | `rtl/filelist.f` |
+| Modelled by the environment | JTAG debugger, harts (CPU cores), AXI4 manager of the harts' debug memory accesses, system memory and AXI4 SBA subordinate, hart reset controller, authentication engine, APB host | section 5 |
+| Clocks and resets at the boundary | `i_clk_dm` 800 MHz (1.25 ns), `i_clk_tck` 49.3 MHz (20.3 ns), asynchronous; `i_rst_n_dm`, `i_rst_n_tck` active low, asserted together for 20 DM cycles and released together; `i_dft_scan_mode` = 0 except in TC09 | `tb/tb_rvdbg_top.sv:64`, task `reset_all` |
+
+### 1.6 Superseded documents (R-297)
+
+| Earlier document | What it held | Replaced by section |
+|---|---|---|
+| None | - | - |
+
+---
+
+## 2. Verification strategy
+
+### 2.1 Goals
+
+1. Every operation of TOP section 10.2 (OP-001 to OP-020) that a debugger can start over JTAG works end to end with the real debug ROM, judged by checks whose expected values come from the HDS and REF-001, never from the DUT.
+2. Every standard interface (JTAG, AXI4 debug memory, AXI4 SBA, APB4) obeys its protocol in every run, judged by at least 20 counted assertions per interface; a run fails if an assertion fails or never fires.
+3. The DMI clock-domain crossing works with a randomized synchronizer resolution (metastability model, three seeds) as well as in the synthesis branch.
+4. Every testcase detects at least one deliberate RTL fault (negative run per testcase, R-096).
+5. Every planned waveform of TOP section 10.3 is reproduced by simulation and compared with the specification figure (R-033).
+
+### 2.2 Levels
+
+| Level | Scope | Location | Simulator or tool | Oracle |
+|---|---|---|---|---|
+| 0 Models | Behavioral hart, AXI4 manager, system memory, reset and authentication models | `tb/tb_rvdbg_hart.sv`, `tb/tb_rvdbg_dmem_mgr.sv`, `tb/tb_rvdbg_top.sv` | Verilator 5.050 (MSYS2 UCRT64) | Exercised through the system tests; no separate self-test (section 12.2, G4) |
+| Qualification | Protocol checkers and testcase checks against deliberate faults | `tb/tb_rvdbg_top.sv` (`TB_FAULT`), `scripts/run_sim.py faults` | Verilator 5.050 | 13 negative runs, each must fail |
+| 3 System | `m_rvdbg_top` with all models | `tb/` | Verilator 5.050 | Testcase checks, 94 assertions, hart register comparison |
+
+Unit and block levels are not used: the module behavior is reached through the top in every case.
+
+### 2.3 Principles
+
+- **Independent oracles.** The checkers of `tb/tb_rvdbg_checkers.sv` are written from REF-006, REF-007, the APB4 rules and TOP sections 6.3, 9 and 10.3; they read DUT ports and two DTM state registers only for the TAP comparison (J01, J20). The hart model is written from the RISC-V ISA and executes the ROM words read from the DUT, so a wrong ROM word shows as wrong hart behavior.
+- **The tools judge, not the author.** A run passes only on the conditions of section 8.4, read by `scripts/run_sim.py` from the log.
+- **Fail before, pass after.** BUG-001 and BUG-002 failed TC02 and TC12 before the fix; the failing logs were lost in a clean-up (`bug_report.md`), the passing runs are in Appendix B.
+- **Evidence is kept.** Each run folder keeps `sim.log`; waveform windows are cut into `waveforms_sim/`; build folders are deleted after the runs (resource rule of the user).
+- **Time and resource budget.** One build about 80 s; the full regression in a few minutes; at most 5 parallel jobs (4 used).
+
+### 2.4 Method allocation
+
+| Feature group (specification) | Unit level | Block / system level | Reference model | Monitor or assertion checks | Status of the method |
+|---|---|---|---|---|---|
+| JTAG TAP and DTM registers (REQ-IF-001..006) | - | TC01 | Reference TAP FSM in `tb_chk_jtag` | J01-J22 | Measured |
+| DMI crossing and busy (REQ-IF-005..007, DEC-023) | - | TC01, all | - | M01-M08 | Measured |
+| Halt, resume, hart array (REQ-FUNC-001..004, -010) | - | TC02, TC07, TC10 | Hart model | D01-D22 | Measured |
+| Abstract commands, progbuf, auto-execute (REQ-FUNC-012..018) | - | TC03, TC04, TC05, TC08 | Hart model | D01-D22 | Measured |
+| Access Memory (REQ-FUNC-019) | - | TC12 (CFG-ALT) | Hart model, system memory | D01-D22 | Measured |
+| SBA (REQ-FUNC-020..023, REQ-ERR-004) | - | TC06 | System memory | S01-S22 | Measured |
+| Groups and triggers (REQ-FUNC-024, -025) | - | TC07 | - | - | Measured |
+| Resets (REQ-FUNC-005..009) | - | TC10 | Hart reset model | - | Measured |
+| Debug memory port (REQ-IF-008..010) | - | TC11, all | ROM table of HDS section 9 | D01-D22 | Measured |
+| Security gate, lock, CSR, interrupts (REQ-SEC-001..003, REQ-REG-*, REQ-DFT-001) | - | TC09 | - | A01-A20 | Measured |
+| Authentication (REQ-SEC-004..006) | - | TC13 (CFG-ALT) | Authentication model | - | Measured |
+| Clock ratios, random resets (REQ-CLK-*, REQ-RESET-001) | - | - | - | - | Not implemented (G2) |
+| Hardened gate fault behavior (REQ-SEC-007, -008) | - | CFG-ALT runs only with the open code | - | - | Not implemented (G3) |
+
+### 2.5 Goals that drive the environment
+
+| Goal | Value | Source |
+|---|---|---|
+| DUT interfaces and protocols | JTAG (IEEE 1149.1, DTM per REF-001 6), AXI4 subordinate (debug memory), AXI4 manager (SBA), APB4 subordinate (CSR), hart request/status pins, authentication port | HDS section 6 |
+| Reference model | SystemVerilog behavioral hart that executes RV32I/RV64I subsets, CSR and `dret`; no separate DM model | this document |
+| Vertical reuse | Not planned: the checkers are modules that can be instantiated on the SoC ports later | - |
+| Horizontal reuse | The JTAG/DMI tasks and the AXI checkers can serve other VLSIT IPs | - |
+| Configurations to cover | CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (section 4.4) | HDS section 8 |
+| Expected number of testcases | At least 10 (R-048); 13 written | RULE |
+| Tools and licenses available | Verilator 5.050 with g++ 16.2 (MSYS2 UCRT64); no commercial simulator | user environment |
+| Schedule and team skill | Single session, SystemVerilog module testbench | user |
+
+### 2.6 Traceability (R-305)
+
+| Requirement | Testcases | Checks (assertion IDs, check calls) | Coverage bins | Latest result |
+|---|---|---|---|---|
+| REQ-IF-001..004 (TEST-001) | TC01 | J01-J22; TC01 checks 1-3 | - | see section 10 |
+| REQ-IF-005..007 (TEST-002, -004, -025) | TC01 | M01-M08; TC01 checks 4-19 | - | see section 10 |
+| REQ-FUNC-001..004, -010 (TEST-005, -006, -026, -027) | TC02 | TC02 checks; D01-D22 | - | see section 10 |
+| REQ-FUNC-012, -017, -018 (TEST-007, -010, -029) | TC03, TC05 | TC03, TC05 checks | - | see section 10 |
+| REQ-FUNC-013..016 (TEST-008, -009, -015) | TC04, TC05, TC08 | TC04, TC05, TC08 checks | - | see section 10 |
+| REQ-FUNC-019 (TEST-031) | TC12 | TC12 checks | - | see section 10 |
+| REQ-FUNC-020..023, REQ-ERR-004 (TEST-011..014, -028) | TC06 | TC06 checks; S01-S22 | - | see section 10 |
+| REQ-FUNC-024, -025 (TEST-018) | TC07 | TC07 checks | - | see section 10 |
+| REQ-FUNC-005..009, REQ-RESET-002 (TEST-016, -017, -030) | TC10 | TC10 checks | - | see section 10 |
+| REQ-IF-008..010 (TEST-019, -020) | TC11, all | TC11 checks; D01-D22 | - | see section 10 |
+| REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001 (TEST-022..024, -035) | TC09 | TC09 checks; A01-A20 | - | see section 10 |
+| REQ-SEC-004..006 (TEST-021) | TC13 | TC13 checks | - | see section 10 |
+| REQ-PARAM-001 (TEST-033) | none (elaboration run of the RTL step) | elaboration of an illegal set stops with `$fatal` (`rtl` step 6 record) | - | pass (RTL step, not this testbench) |
+
+The rows above are condensed from the table that this command prints from the `Spec` header lines of the testcases and the regression summary (one row per requirement):
+
+```powershell
+python scripts/trace_table.py --results dv_spec.md
+```
+
+Requirements without a test or a check: REQ-CLK-001..003, REQ-RESET-001 (TEST-032), REQ-SEC-007, REQ-SEC-008 (TEST-036, -037), REQ-PERF-001 (clock ratios of TEST-002), the host interoperability of TEST-034. See section 12.2.
+
+---
+
+## 3. Environment options and the user's choice (R-249)
+
+### 3.1 Option summaries
+
+#### Option A: SystemVerilog module testbench with behavioral harts (chosen)
+
+```text
+ testcases (tasks) -> JTAG server, APB task -> m_rvdbg_top -> AXI manager <- hart models
+                                               |-> SBA subordinate / system memory
+ checkers (modules, hit and fail counters) observe every port
+```
+
+- Methodology: one top module, reusable tasks, module checkers with counted assertions written as `TB_CHK` macros (Verilator has no concurrent SVA coverage), behavioral harts that run the real ROM.
+- Reused: the two-phase handshake and synchronizer library models of 000/011, including their metastability window model.
+- New testcase: one task in `tb_rvdbg_tests.svh` of 20 to 60 lines calling `dmi_wr`, `reg_rd`, `halt_hart` and `chk`.
+
+#### Option B: UVM environment with agents
+
+```text
+ uvm_test -> env { jtag_agent, apb_agent, axi_mgr_agent, axi_sub_agent, hart_agents, scoreboard }
+```
+
+- Methodology: UVM agents per interface, register model generated from the CSR workbook, sequences per operation.
+- Reused: none available locally for JTAG/DMI.
+- New testcase: a sequence class and a test class.
+
+### 3.2 Comparison
+
+| Criterion | Option A | Option B |
+|---|---|---|
+| Reuse across tests (environment unchanged per test) | Yes, tests are tasks | Yes |
+| Vertical reuse (block to SoC, passive monitors) | Checkers are passive modules | Agents in passive mode |
+| Horizontal reuse (other IPs, projects) | JTAG/DMI tasks and AXI checkers | Agents |
+| Effort to write one new testcase (lines, hours) | 20-60 lines, under 1 hour | 50-150 lines, 1-3 hours |
+| Effort to build the environment (person-weeks) | About 1 | 3-5 |
+| Simulation speed | About 600 us of simulated time per second | Lower (class overhead) |
+| Constrained-random and coverage support | Seeds and random delays only; no covergroups (Verilator) | Full, but needs a commercial simulator |
+| Reference model integration | Hart model in SystemVerilog | Same, or DPI |
+| Debug and waveform visibility | VCD windows per waveform ID | Same |
+| Tools and licenses needed | Verilator, g++ (available) | UVM-capable simulator (not available) |
+| Team learning curve | Low | Medium |
+| Main risk | Weaker random coverage | No simulator available |
+| Fit for this DUT | Good: the DUT is driven through few interfaces | Good, but not runnable here |
+
+### 3.3 Recommendation
+
+Option A: it runs with the tools that exist, gives counted assertions and real-ROM execution, and can be moved into a UVM environment later by wrapping the tasks in sequences.
+
+### 3.4 User's choice
+
+| Decision | Value |
+|---|---|
+| Chosen option | A |
+| User's reason or own idea (verbatim) | "Duyệt, viết hết" (approval of the RTL and testbench plan in the skill flow) |
+| Date and person | 2026-12-13, Nguyen Quan |
+
+---
+
+## 4. Environment architecture
+
+### 4.1 Block diagrams (R-292, R-296)
+
+Every figure is a draw.io file with an SVG export; the legend of each figure is drawn in it: the frame is the testbench top, solid blocks are processes or instances, arrows go from manager to subordinate or from source to sink, and the BLOCK_INFORMATION page of each `.drawio` file lists every block and interface with its signals.
+
+![Environment](figures/dv_env.svg)
+
+*Figure 4-1. Environment. Source: `figures/dv_env.drawio`.*
+
+![Testbench structure](figures/dv_tb_structure.svg)
+
+*Figure 4-2. Testbench structure. Source: `figures/dv_tb_structure.drawio`.*
+
+### 4.2 Layers
+
+| Layer | Contents | Changes when a new test is added? |
+|---|---|---|
+| Test | One task `tcNN()` in `tb/tb_rvdbg_tests.svh`, and its entry in `run_one` | Yes - only this layer |
+| Scenario library | Helper tasks `activate`, `halt_hart`, `resume_hart`, `reg_rd`, `reg_wr`, `wait_cmd`, `wait_sts`, `aam_cmd` | Only when a new reusable scenario is needed |
+| Environment | JTAG server, APB driver, hart models, AXI manager, system memory with SBA subordinate, reset and authentication models, checkers, waveform windows | No |
+| Interface and DUT wrapper | `tb_rvdbg_top` clocks, resets and the DUT instance | No |
+
+### 4.3 File map
+
+| File | Lines | Role |
+|---|---|---|
+| `tb/tb_rvdbg_top.sv` | 675 | Testbench top: clocks, DUT, models, JTAG server, APB driver, API tasks, checkers, waveform windows, fault injection, main |
+| `tb/tb_rvdbg_tests.svh` | 811 | Testcases TC01-TC13, runner, end-of-test report |
+| `tb/tb_rvdbg_hart.sv` | 282 | Behavioral hart |
+| `tb/tb_rvdbg_dmem_mgr.sv` | 198 | AXI4 manager for the harts' debug memory accesses |
+| `tb/tb_rvdbg_checkers.sv` | 377 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
+| `scripts/run_sim.py` | 195 | Build, run, regression and negative-run driver |
+| `scripts/wf_extract.py` | 225 | Cuts waveform windows into VCD, WaveJSON and SVG |
+| `scripts/rom_asm.py` | 40 | Assembler that produced the ROM words of DEC-024 |
+
+### 4.4 Configuration
+
+| Field, macro or define | Type and range | Default | Where it is set | Effect |
+|---|---|---|---|---|
+| `CFG_HART_NUM`, `CFG_XLEN`, `CFG_PROGBUF`, `CFG_ABS_MEM`, `CFG_SBA_EN`, `CFG_AUTH_EN`, `CFG_GATE_HARDEN`, `CFG_HALT_GROUP`, `CFG_EXT_TRIG`, `CFG_AXI_ADDR_W`, `CFG_AXI_DATA_W`, `CFG_WR_SPLIT`, `CFG_EVENT_DUAL` | macros mapped to the DUT parameters | 4, 64, 2, 0, 1, 0, 0, 4, 2, 64, 64, 0, 0 | `scripts/run_sim.py` `CONFIGS` | DUT parameters and the testbench widths |
+| `VLSIT_SYNTHESIS` | define | set in branch `syn` | `run_sim.py --branch` | Library cell models instead of the simulation models |
+| `TB_FAULT` | define 1-13 | unset | `run_sim.py faults` | Compiles one deliberate fault (section 8.2) |
+| `+TEST=` | plusarg | ALL | command line | Testcase |
+| `+SEED=` | plusarg | 1 | command line | Seed of `$urandom` and of the metastability model |
+| `+wave` | plusarg | off | command line | Dumps the waveform windows |
+| `+AFIFO_MSYNC_EN/SEED/WIN_PCT` | plusargs | off | `run_sim.py --branch meta` | Metastability model of the synchronizers |
+| `+HART_TRACE`, `+DBG_AXI` | plusargs | off | command line | Debug traces |
+
+Configurations: CFG-BASE = defaults; CFG-ALT = `ABS_MEM` 1, `AUTH_EN` 1, `GATE_HARDEN` 1, `WR_SPLIT` 1, `EVENT_DUAL` 1, `PROGBUF` 4; CFG-RV32 = 1 hart, XLEN 32, AXI 32/32; CFG-MIN = CFG-RV32 with `PROGBUF` 1, SBA, groups and triggers off.
+
+### 4.5 Directory layout
+
+```text
+verification/
+  dv_spec.md, bug_report.md
+  figures/        dv_env.*, dv_tb_structure.*
+  tb/             testbench sources
+  scripts/        run_sim.py, wf_extract.py, rom_asm.py
+  sim/            run folders (sim.log), cdc_logs/, coverage_merged.info
+  waveforms_sim/  {stem}.vcd/.json/.svg per WF, waveform_compare.md
+  build/          temporary build trees (deleted after the runs)
+```
+
+### 4.6 Interfaces and signals (R-298)
+
+| Interface | Signals (name[width]) | Direction (from the DUT) | Clock | Reset | Protocol and revision | Driven by | Observed by |
+|---|---|---|---|---|---|---|---|
+| JTAG | `i_jtag_tms`, `i_jtag_tdi`, `o_jtag_tdo`, `o_jtag_tdo_oe` | in, in, out, out | `i_clk_tck` | `i_rst_n_tck` low | IEEE 1149.1, DTM of REF-001 6 | `p_jtag_server` | `u_chk_jtag` |
+| APB | `i_apb_paddr[15:0]`, `i_apb_psel`, `i_apb_penable`, `i_apb_pwrite`, `i_apb_pwdata[31:0]`, `i_apb_pstrb[3:0]`, `i_apb_pprot[2:0]`, `o_apb_prdata[31:0]`, `o_apb_pready`, `o_apb_pslverr` | in x7, out x3 | `i_clk_dm` | `i_rst_n_dm` low | APB4 | task `apb` | `u_chk_apb` |
+| Debug memory | `i_axi_dmem_*` AW, W, AR, `o_axi_dmem_*` B, R (ID 4, address and data per configuration) | AXI4 subordinate | `i_clk_dm` | `i_rst_n_dm` low | AXI4 (REF-007) | `u_mgr` | `u_chk_dmem` |
+| SBA | `o_axi_sba_*` AW, W, AR, `i_axi_sba_*` B, R | AXI4 manager | `i_clk_dm` | `i_rst_n_dm` low | AXI4 | DUT; answered by `p_sba_rd`, `p_sba_wr` | `u_chk_sba` |
+| Hart control | `o_ctrl_hart_debug_req[N]`, `o_ctrl_hart_rst_req[N]`, `i_sts_hart_in_rst[N]`, `i_sts_hart_unavailable[N]`, `o_ctrl_ndmreset`, `i_sts_ndmreset_pending` | out, out, in, in, out, in | `i_clk_dm` | `i_rst_n_dm` low | HDS 6.3 | reset model, harts | testcases |
+| Triggers | `i_ctrl_ext_trigger[ET]`, `o_ctrl_ext_trigger[ET]` | in, out | `i_clk_dm` | `i_rst_n_dm` low (output 0) | HDS 6.3 | testcases | TC07 pulse counter |
+| Authentication | `o_auth_wr_valid`, `o_auth_wr_data[31:0]`, `o_auth_rd_valid`, `i_auth_rd_data[31:0]`, `i_auth_busy`, `i_auth_ok[GW]`, `i_auth_fail` | out x3, in x4 | `i_clk_dm` | `i_rst_n_dm` low (outputs 0) | HDS 6.3 | authentication model | TC13 |
+| Security and DFT | `i_ctrl_debug_en[GW]`, `o_sec_alarm`, `i_dft_scan_mode`, `o_int_rvdbg` | in, out, in, out | `i_clk_dm` | `i_rst_n_dm` low (`o_sec_alarm`, `o_int_rvdbg` 0) | HDS 6.3 | testcases | TC09 |
+| DMI (internal) | `w_dmi_req_data_dm[41:0]`, `w_dmi_resp_req`, `w_dmi_resp_data_dm[34:0]` | internal | `i_clk_dm` | `i_rst_n_dm` low | HDS 7.2 | DUT | `u_chk_dmi` |
+
+### 4.7 Build flow (R-299)
+
+| Configuration | Filelist(s) | Simulator | Command (from a clean checkout) | Output folder |
+|---|---|---|---|---|
+| CFG-BASE | `rtl/filelist.f` + `tb/*.sv` (+ `000_Common/rtl_cells/VLSIT_CELL_*.sv` in branch syn) | Verilator 5.050, g++ 16.2 | `python scripts/run_sim.py build base` | `build/base_syn/`, runs in `sim/base_syn_{TEST}_s{seed}/` |
+| CFG-ALT | same | same | `python scripts/run_sim.py build alt` | `build/alt_syn/` |
+| CFG-RV32 | same | same | `python scripts/run_sim.py build rv32` | `build/rv32_syn/` |
+| CFG-MIN | same | same | `python scripts/run_sim.py build min` | `build/min_syn/` |
+| Metastability branch | `rtl/filelist.f` + `tb/*.sv` without `VLSIT_SYNTHESIS` | same | `python scripts/run_sim.py build base --branch meta` (and `alt`) | `build/base_meta/` |
+
+The build is independent of the RTL step: `run_sim.py` reads `rtl/filelist.f` and the testbench files only. `VLSIT_VERILATOR_TOOL` selects another Verilator installation.
+
+---
+
+## 5. Component description
+
+### 5.1 p_jtag_server: JTAG and DMI driver
+
+**Purpose.** Owns the JTAG pins and performs every DMI access (`srv_dmi`) and `dtmcs` access (`srv_dtmcs`) that a testcase posts through `jreq`; recovers from a busy DMI with `dmireset` and more idle cycles.
+
+**Interface.** JTAG pins of the DUT; request variables `q_go`, `q_kind`, `q_a`, `q_d`, `q_op`, `q_rd`, `q_done`.
+
+| Call or knob | What it does |
+|---|---|
+| `dmi_rd(addr, v)`, `dmi_wr(addr, v)` | One DMI read or write: the request scan and a nop scan that returns the result; retries on op 3 after `dmireset` (at most 6 times, then a failed check) |
+| `dtmcs_wr(v, cap)` | One 32-bit `dtmcs` scan |
+| `dmi_idle` | Run-Test/Idle cycles after each scan (8) |
+| `ir_scan`, `dr_scan`, `jtag_tlr`, `dmi_scan` | Raw scans used by TC01 |
+
+**Limitations.** One access at a time; TCK runs continuously; TRST is not driven (the TAP is reset with TMS).
+
+**Internal diagram.** Not needed: one process.
+
+### 5.2 gen_hart (tb_rvdbg_hart): behavioral hart
+
+**Purpose.** Stands in for a CPU core: runs (increments x31) until `debug_req`, then enters debug mode at 0x800 and executes the ROM, abstract words and program buffer read from the DUT; supports the RV64I/RV32I loads, stores, OP-IMM, LUI, AUIPC, branches, JAL/JALR, FENCE, the CSRs 0x7B0-0x7B3, 0x340, 0xF14, 0x301, FLD/FSD, EBREAK and DRET. An illegal instruction or an access to 0xFFF0_0000-0xFFFF_FFFF jumps to 0x808.
+
+**Interface.** `clk`, `in_rst`, `debug_req`; DM bus `dm_*`; system memory `sm_*`.
+
+| Call or knob | What it does |
+|---|---|
+| `+HART_TRACE` | Prints every executed debug-mode instruction |
+| `hold[h]` (top) | Keeps the hart off the bus (busy and timeout tests) |
+| `hx`, `hdbg`, `hdpc`, `hds0`, `hds1`, `hms` (top) | Mirrors of the hart state read by the checks |
+
+**Limitations.** No compressed, M, A or F arithmetic; no interrupts; one instruction per bus access; not a cycle model of a real core.
+
+**Internal diagram.** Not needed.
+
+### 5.3 u_mgr (tb_rvdbg_dmem_mgr): AXI4 manager of the harts
+
+**Purpose.** Arbitrates the harts round robin and turns each access into a single-beat AXI4 transaction (64-bit access on a 32-bit bus = 2-beat INCR) with random delays up to `delay_max`; `burst_rd`/`burst_wr` issue direct bursts for TC11.
+
+**Interface.** Hart side `c_*`; AXI4 manager side to the DUT `d_*`; `lock` stops the harts while a direct burst runs.
+
+| Call or knob | What it does |
+|---|---|
+| `burst_rd(addr, len, size, burst, data, resp, n)` | One read burst, returns the beats |
+| `burst_wr(addr, len, size, burst, data, strb, resp)` | One write burst |
+| `delay_max` | Random VALID delay (2) |
+
+**Limitations.** One outstanding transaction; no simultaneous AR and AW.
+
+**Internal diagram.** Not needed.
+
+### 5.4 smem and p_sba_rd / p_sba_wr: system memory and SBA subordinate
+
+**Purpose.** Byte-addressed associative memory shared by the harts and the SBA port; the subordinate answers with random latency, SLVERR at 0xE000_0000, DECERR at 0xF000_0000 and after `sba_hang_cycles` at 0xD000_0000.
+
+**Interface.** SBA AXI4 `s_*`; hart port `sm_*`.
+
+| Call or knob | What it does |
+|---|---|
+| `smem_rd(a, n)`, `smem_wr(a, v, n)` | Backdoor access for the checks |
+| `sba_hang_cycles`, `sba_lat` | Hang time and random latency |
+
+**Limitations.** One read and one write process; no bursts beyond one beat (the DUT issues single beats).
+
+**Internal diagram.** Not needed.
+
+### 5.5 Hart reset model and authentication model
+
+**Purpose.** The reset model holds `i_sts_hart_in_rst` for 24 cycles after `o_ctrl_hart_rst_req` or `o_ctrl_ndmreset` falls and drives `i_sts_ndmreset_pending`. The authentication model accepts key 0xA5A5_0001 after 3 busy cycles, pulses `i_auth_fail` for any other key and returns the challenge 0xC0DE_0042.
+
+**Interface.** Hart control and authentication ports of section 4.6.
+
+| Call or knob | What it does |
+|---|---|
+| `auth_state` | Authenticated state (cleared by `reset_all`) |
+
+**Limitations.** Fixed reset length; one key.
+
+**Internal diagram.** Not needed.
+
+### 5.6 tb_rvdbg_checkers: protocol checkers
+
+**Purpose.** Count and judge the protocol rules: `tb_chk_jtag` (J01-J22, reference TAP FSM, IDCODE, BYPASS, `dtmcs` fields, TDO timing), `tb_chk_axi_sub` (D01-D22), `tb_chk_axi_mgr` (S01-S22), `tb_chk_apb` (A01-A20), `tb_chk_dmi` (M01-M08).
+
+**Interface.** Observation only, see Figure 4-2.
+
+| Call or knob | What it does |
+|---|---|
+| `TB_CHK(ID, ANTE, CONS, MSG)` | Counts a hit when ANTE holds; counts a fail and prints `ASSERT-FAIL {prefix}{ID}` when CONS does not |
+| `hit[]`, `fail[]` | Read by `finish_report` |
+
+**Limitations.** Immediate checks sampled on clock edges, not concurrent SVA; no cover of sequences longer than the bookkeeping.
+
+**Internal diagram.** Not needed.
+
+### 5.7 finish_report: waveform windows and end-of-test report
+
+**Purpose.** `wf_arm(id, n)` opens a VCD window at the next DMI launch for n DM cycles; `wf_begin`/`wf_end` bound time windows; `finish_report` prints every assertion count, the summary and the pass line.
+
+**Interface.** `$dumpon`/`$dumpoff`, log lines `WF-MARK`, `ASSERT`, `SUMMARY`, `RESULT`.
+
+| Call or knob | What it does |
+|---|---|
+| `+wave` | Enables the windows |
+
+**Limitations.** Window lengths are fixed per waveform.
+
+**Internal diagram.** Not needed.
+
+---
+
+## 6. Methodology and reuse design
+
+### 6.1 Methodology
+
+Directed, self-checking system tests with random bus delays. Each testcase is an integrated sequence (several functions in one run, R-048) whose expected values come from the HDS; the hart model executes what the DUT serves, so the abstract-command programs of DP-004 are checked by their effect on the hart registers and memory.
+
+### 6.2 Reuse design (R-287)
+
+| Mechanism | How it is used here |
+|---|---|
+| Parameterized interfaces and agents | Checkers and the AXI manager take width parameters from the configuration |
+| Configuration object or macros (no hard-coded values in tests) | `CFG_*` macros; tests read `NH`, `XLEN`, `AMEM`, `SBA`, `AUTH` and skip when a feature is absent |
+| Scenario API or sequence library | API tasks of section 4.2 |
+| Overrides, callbacks or injectors for variants and error injection | `TB_FAULT` defines; `hold`, `dm_clk_stop`, `sba_hang_cycles`, error regions of the SBA subordinate |
+| Passive mode for vertical reuse | Checkers are passive |
+| Generators for repetitive files (R-276) | Not used |
+
+| Test | Environment change needed | Reason | Moved into |
+|---|---|---|---|
+| TC01 | `dm_clk_stop` | Keep a DMI request outstanding (BUG-005) | environment clock |
+| TC13 | `skip_auth` | Authenticate inside the test | `activate` |
+
+### 6.3 Coverage strategy (R-303)
+
+| Metric | Kind | Target | Measured by | Merged over |
+|---|---|---|---|---|
+| Line | code | Not set: baseline measured, target to be chosen by the designer (R-047) | Verilator `--coverage-line`, `verilator_coverage` | CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1 |
+| Functional covergroups | functional | Not implemented | - | - |
+| Assertion cover | every antecedent reached | 100 percent of the 94 assertions per configuration that builds the interface | `finish_report` "assertions never exercised: 0" | each ALL run |
+| Requirement coverage | requirements with a passing check | 100 percent of section 2.6 rows with tests | `scripts/trace_table.py` | - |
+
+- Merge: `verilator_coverage --write sim/coverage_merged.dat sim/*_cov/coverage.dat`, then `--write-info sim/coverage_merged.info`; the merged files stay in `sim/`.
+- Exclusions and waivers: none yet; an exclusion is approved by the designer and recorded in Appendix D with the line, the reason and the date (unreachable `default` branches are listed there, not excluded).
+- Fast closure: not used; the four ALL runs take a few minutes, so no grading or ranking is needed. Formal proof of the unreachable `default` branches is left to the formal flow (G6).
+
+### 6.4 Regression and branches (R-304)
+
+| Tier | Tests | Seeds per test | Time budget | When it runs |
+|---|---|---|---|---|
+| Full | TC01-TC13 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
+| Negative | 13 fault builds | 1 | about 15 minutes | after a testbench change |
+
+| Branch | Applies? | Command | Seeds | Defects it can expose |
+|---|---|---|---|---|
+| RTL with `VLSIT_SYNTHESIS` cells (`SIM-BRANCH: synthesis`) | yes | `python scripts/run_sim.py regress` | 1 | functional defects, cell-model integration |
+| Netlist (synthesized or gate level) | no - no netlist yet | - | - | - |
+| Metastability (`SIM-BRANCH: metastable seed={n}`) | yes - DMI request and response crossings, enable and status synchronizers | `python scripts/run_sim.py regress --meta base,alt --seeds 1,2,3` | 1, 2, 3 | crossings that fail when a synchronizer resolves one cycle late or early |
+| X-propagation / low power | no - two-state simulator, no power domains | - | - | - |
+
+---
+
+## 7. How to write a test
+
+### 7.1 File template
+
+```systemverilog
+  // =============================================================================================
+  // TC14 {title}
+  // Purpose: {function and interaction under test}
+  // Flow   : {software or transaction sequence, step by step}
+  // Method : <directed / random delays; models and checkers involved>
+  // Spec   : {REQ-..., OP-..., WF-..., DEC-...}
+  // Checks : C1 <...>, C2 <...>, C3 <...>, C4 <...>, C5 <...>
+  // Oracle : HDS section {n} and REF-001 {clause}; never DUT outputs
+  // Defect : <the RTL fault this test must detect; fault ID of the negative run>
+  // Replay : python scripts/run_sim.py run {cfg} TC14 --seed {n}
+  // =============================================================================================
+  task automatic tc14();
+    logic [31:0] v;
+    if ({feature absent}) begin $display("SKIP TC14: {reason}"); chk(1, "skip"); return; end
+    activate();
+    ...
+    chk(v == {expected}, "{check text}");
+  endtask
+```
+
+### 7.2 Build-time configuration
+
+| Macro, define or plusarg | Where | Effect |
+|---|---|---|
+| `CFG_*` | `run_sim.py` `CONFIGS` | DUT parameters |
+| `VLSIT_SYNTHESIS` | `--branch syn` | Synthesis branch |
+| `TB_FAULT` | `faults` command | Negative run |
+
+### 7.3 Environment API
+
+| Task | Effect |
+|---|---|
+| `activate()` | `dmactive` = 1, authenticates when `PARA_AUTH_EN` = 1 |
+| `halt_hart(h)`, `resume_hart(h)` | Halt or resume with the ack checks |
+| `reg_rd(regno, size, v, err)`, `reg_wr(...)` | Access Register command and data words |
+| `wait_cmd(err)`, `clr_cmderr()` | Wait for `busy` = 0; clear `cmderr` |
+| `wait_sts(bit, val, text)` | Poll `dmstatus` |
+| `apb_rd`, `apb_wr`, `apb` | APB transfers |
+| `chk(cond, text)` | Counted check |
+| `wf_arm`, `wf_begin`, `wf_end` | Waveform windows |
+
+### 7.4 Rules for a test
+
+1. Every expected value comes from the HDS or REF-001 and is written in the check, not read back from the DUT.
+2. A test has at least five distinct checks and exercises at least two functions in one sequence.
+3. A test that needs an absent feature prints `SKIP` with the reason and passes one trivial check.
+4. A test leaves no hart halted or held and starts from `reset_all` (the runner does it).
+5. A test has a negative run (`TB_FAULT`) that it detects.
+
+### 7.5 Worked example
+
+TC04 (`tb/tb_rvdbg_tests.svh`): samples the user s0, halts hart 0, checks that dscratch1 holds s0 (DEC-028), reads `dpc`, writes `mscratch`, writes and reads an FPR, sends `aarsize` 4 (cmderr 2, sticky), an unknown CSR (cmderr 3, hart stays halted), a Quick Access (cmderr 2), clears `cmderr`, resumes and checks that s0 survived.
+
+### 7.6 Running a test
+
+```powershell
+python scripts/run_sim.py build base
+python scripts/run_sim.py run base TC04 --seed 1
+python scripts/run_sim.py run base TC04 --branch meta --seed 2 --wave
+```
+
+### 7.7 Review checklist for a new or changed test
+
+| # | Question |
+|---|---|
+| 1 | Does the header state purpose, configuration, flow, checks, oracle, defect and replay command? |
+| 2 | Does every header checkpoint have a check call with the expected value? |
+| 3 | Are the expected values traceable to the standard or the specification, not to observed DUT behaviour? |
+| 4 | Would the test fail if the targeted defect were present (negative run)? |
+| 5 | Are hierarchical DUT accesses limited to fault forcing and waveform triggers? |
+| 6 | Does the run log show every assertion with zero failures and a non-zero number of checks? |
+| 7 | Is the run inside the time budget and registered in `TESTS` of `run_sim.py` and in section 9? |
+
+### 7.8 Testcase structure, randomization and self-checking (R-300)
+
+- Structure: `run_one` calls `reset_all` (resets, gate open, TAP reset), prints `TEST-START`, runs the task, prints `TEST-END {PASS|FAIL} checks={n} failures={m}`; `finish_report` prints the assertion table and `RESULT`.
+- Reusable sequences and tasks: section 7.3.
+- Randomization and seeds: `+SEED={n}` seeds `$urandom` (AXI delays of `u_mgr`, SBA latency) and the metastability model; the log prints `SIM-BRANCH: metastable seed={n}` in the metastability branch.
+- Replay a seed: `python scripts/run_sim.py run {cfg} {TEST} --branch meta --seed {n}`.
+- Self-checking: every expected value is compared during the run by `chk` or `TB_CHK`; no result is judged from a waveform.
+
+---
+
+## 8. How correctness is ensured
+
+### 8.1 Oracles
+
+| Oracle | Source of the expected behaviour | What it reads | What it detects | What it cannot detect |
+|---|---|---|---|---|
+| Testcase checks (`chk`) | HDS sections 9, 10, 11 and REF-001 3 | DM registers over DMI, CSR over APB, hart registers, system memory | Wrong register values, wrong command results, missing halts or resets | Behavior no test triggers; timing inside a cycle |
+| Hart model | RISC-V ISA and DEC-024/028 | ROM, abstract words and program buffer served by the DUT | Wrong ROM or command words (as wrong hart state) | Wrong words that the model executes the same way as the right ones |
+| `tb_chk_jtag` | REF-006, REF-001 6 | JTAG pins, DTM state and IR | TAP sequencing, IDCODE, BYPASS, `dtmcs` fields, TDO timing | DMI content |
+| `tb_chk_axi_sub`, `tb_chk_axi_mgr` | REF-007, HDS 6.3 and WF-019/020 | AXI channels | Handshake, stability, ID, last, response, latency rules | Data correctness beyond RDATA known |
+| `tb_chk_apb` | APB4, HDS 11 | APB signals | Protocol, error responses, reserved bits | Field side effects |
+| `tb_chk_dmi` | HDS 7.2, DEC-023 | DMI crossing signals | Single delivery, stable words, op filter | Response content |
+
+### 8.2 Qualification of the oracles
+
+| Oracle part | Qualification (without the DUT where possible) | Result and date |
+|---|---|---|
+| Testcase checks and checkers | 13 negative runs, one deliberate RTL fault per testcase (`TB_FAULT` 1-13, Appendix C); the first fault chosen for TC12 (a forced command word) was missed and replaced by a forced `w_aam_inc` = 0 | PASS: 13 of 13 detected, 2026-12-14 |
+| D20 constant | Compared with the WF-019 drawing (BUG-004) | corrected 2026-12-14 |
+| Hart model | Exercised by every test; the BUG-001/002 traces showed the executed words | no separate self-test (G4) |
+
+### 8.3 Allowance rule
+
+No allowance mechanism: no test violates a protocol on purpose; error responses (SLVERR, DECERR, PSLVERR) are legal protocol events and the checkers expect them.
+
+### 8.4 Pass rule
+
+A run passes when `sim.log` contains `RESULT: PASS`, which `finish_report` prints only when the testcase check failures are 0, the assertion failures are 0 and, in an ALL run, no required assertion has 0 hits (`tb/tb_rvdbg_tests.svh`, task `finish_report`); `scripts/run_sim.py` (`run`) also requires exit code 0. The SBA assertions are required only when `PARA_SBA_EN` = 1. A suite passes when every row of Appendix B is PASS and every negative run of Appendix C is DETECTED.
+
+### 8.5 Evidence and reproducibility
+
+Each run folder `sim/{cfg}_{branch}_{TEST}_s{seed}/` keeps `sim.log` with the configuration line, the branch line, the checks, the assertion table and the pass line. Tool version: Verilator 5.050 (2026-07-01 build), g++ 16.2 (MSYS2 UCRT64). Build trees are removed after the runs; the sources and the commands of Appendix A rebuild them. The RTL is not under version control, so no commit hash is recorded (section 13).
+
+### 8.6 Fail-before / pass-after for bug fixes
+
+BUG-001 and BUG-002: each failed its testcase on the RTL before the fix (TC02, CFG-ALT TC12) and passes after it (Appendix B). Only the final RTL is kept, so the failing logs no longer exist; `bug_report.md` gives the one-line change to undo for a replay. Evidence level: first-run failure recorded, fix-undone replay described but not kept.
+
+### 8.7 Residual risk of the method
+
+- The hart model is written by the same author as the ROM and the command words; a shared misunderstanding of an instruction encoding would pass. The ROM words were also produced by an independent assembler (`scripts/rom_asm.py`) and match the HDS table.
+- No functional coverage: rare orderings (for example a resume request racing a GOING write) are only hit by chance.
+- Clock ratios other than 800/49 MHz and resets during traffic are not tested (G2).
+- Immediate assertions sampled at clock edges miss glitches between edges.
+
+### 8.8 Assertions and checkers (R-301)
+
+| Checker (file) | Protocol or interface | Bind target | Parameters | Assertion IDs | Requirements | Reset and disable | Hit count method |
+|---|---|---|---|---|---|---|---|
+| `tb_chk_jtag` (`tb/tb_rvdbg_checkers.sv`) | JTAG TAP and DTM | instance `u_chk_jtag` on the JTAG pins, `dut.u_dtm.reg_fsm_tap_current_state`, `dut.u_dtm.reg_ir` | `IDCODE` | J01-J22 | REQ-IF-001..006 | `w_rst_n_tck` low resets the reference | `hit[]`, `fail[]`, printed by `finish_report` |
+| `tb_chk_axi_sub` | AXI4 subordinate (debug memory) | `u_chk_dmem` on `d_*` | `DW`, `AW`, `IDW` | D01-D22 | REQ-IF-008..010 | `w_rst_n_dm` low | same |
+| `tb_chk_axi_mgr` | AXI4 manager (SBA) | `u_chk_sba` on `s_*` | `DW`, `AW`, `PROT` | S01-S22 | REQ-FUNC-020..023 | `w_rst_n_dm` low | same; required only with `PARA_SBA_EN` = 1 |
+| `tb_chk_apb` | APB4 CSR | `u_chk_apb` | - | A01-A20 | REQ-REG-001..004 | `w_rst_n_dm` low | same |
+| `tb_chk_dmi` | DMI crossing | `u_chk_dmi` | - | M01-M08 | REQ-IF-007, DEC-023 | `w_rst_n_dm` low | same |
+
+Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`finish_report`).
+
+### 8.9 Scoreboard and reference model (R-302)
+
+| Scoreboard or model | Transactions compared | Expected side (source) | Actual side (sample point) | Matching rule | End-of-test check | Error count read by the pass rule |
+|---|---|---|---|---|---|---|
+| Hart state comparison | Abstract-command results | Values written by the test (HDS 10.2 semantics) | Hart register mirrors `hx`, `hds0`, `hds1`, `hdpc`, `hms` | Direct comparison per check | `TEST-END ... failures=0` | `n_err` |
+| System memory comparison | SBA and AAM data | Values written by the test | `smem` backdoor | Direct comparison | same | `n_err` |
+
+---
+
+## 9. Test inventory
+
+| Test (build options) | Scenario IDs | Purpose | Checks listed in the header | Requirements | Environment parts | Disturbance or injection | Waveform | Result and date |
+|---|---|---|---|---|---|---|---|---|
+| TC01 (all configurations) | TEST-001, -002, -004, -025 | TAP, IDCODE, BYPASS, `dtmcs`, DMI read/write, busy Example 1, `dmireset`, `dtmhardreset` | C1-C20 | REQ-IF-001..007, DEC-023 | JTAG server, `u_chk_jtag`, `u_chk_dmi` | `dm_clk_stop` holds a request outstanding | WF-001, -002, -003, -004, -025 | pass, 20 checks, 2026-12-14 |
+| TC02 (all) | TEST-005, -006, -026, -027 | Halt, resume, hart array mask, `haltreq` + `resumereq` in one write, unavailable hart | C1-C16 (13 with one hart) | REQ-FUNC-001..004, -010 | harts, `u_mgr`, `u_chk_dmem` | none | WF-005, -006, -026, -027 | pass, 16 / 13 checks |
+| TC03 (all) | TEST-007, -029 | GPR read/write 32/64-bit, s0/s1 preservation, `aarpostincrement`, `autoexecdata` | C1-C13 | REQ-FUNC-012, -018 | harts | none | WF-007, -029 | pass, 13 checks |
+| TC04 (all) | TEST-008, -009 | `dpc`, `mscratch`, FPR, `cmderr` 2 and 3, exception, Quick Access, dscratch1 | C1-C15 | REQ-FUNC-013..015 | harts | none | WF-008, -009 | pass, 15 checks |
+| TC05 (all) | TEST-010 | `postexec`, `autoexecprogbuf`, illegal instruction, busy error | C1-C11 | REQ-FUNC-016..018 | harts | `hold` keeps a hart off the bus | WF-010 | pass, 11 checks |
+| TC06 (`PARA_SBA_EN` = 1) | TEST-011..014, -028 | SBA sizes, odd byte, auto-increment, 64-bit, `sberror` 2/3/4/7, timeout | C1-C20 (19 in CFG-RV32) | REQ-FUNC-020..023, REQ-ERR-004 | SBA subordinate, `u_chk_sba` | SLVERR, DECERR and hang regions | WF-011..014, -028 | pass, 20 / 19 checks; SKIP in CFG-MIN |
+| TC07 (groups, 3+ harts, triggers) | TEST-018 | Halt groups, resume groups, external trigger in/out | C1-C13 | REQ-FUNC-024, -025 | harts, trigger pins | none | WF-018 | pass, 13 checks; SKIP in CFG-RV32, CFG-MIN |
+| TC08 (all) | TEST-009, -015 | `cmderr` 4, nonexistent hart, busy `cmderr` 1, command timeout | C1-C11 | REQ-FUNC-013, -016, REQ-ERR-003 | harts | `hold`, `custom0` timeout values | WF-015 | pass, 11 checks |
+| TC09 (all) | TEST-022..024, -035 | Interrupts, injection, scan mode, gate close, lock, PSLVERR, CSR reads | C1-C22 | REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001 | APB driver, `u_chk_apb` | `i_ctrl_debug_en`, `i_dft_scan_mode` | WF-022, -023, -024 | pass, 22 checks |
+| TC10 (all) | TEST-016, -017, -030 | `ndmreset`, `havereset`, `resethaltreq`, `hartreset`, `dmactive` = 0 during a command | C1-C15 (14 with one hart) | REQ-FUNC-005..009, REQ-RESET-002 | reset model | `hold` | WF-016, -017, -030 | pass, 15 / 14 checks |
+| TC11 (all) | TEST-019, -020 | Debug memory bursts INCR/WRAP/FIXED, ignored ROM write, unmapped, data window | C1-C9 | REQ-IF-008..010 | `u_mgr` bursts, `u_chk_dmem` | `lock` stops the harts | WF-019, -020 | pass, 9 checks |
+| TC12 (`PARA_ABS_MEM_EN` = 1) | TEST-031 | Access Memory sizes, `aampostincrement`, `aamvirtual`, s0/s1 preservation | C1-C10 | REQ-FUNC-019 | harts, system memory | none | WF-031 | pass, 10 checks (CFG-ALT); SKIP elsewhere |
+| TC13 (`PARA_AUTH_EN` = 1) | TEST-021 | Challenge, failure, success, access before and after | C1-C8 | REQ-SEC-004..006 | authentication model | wrong key | WF-021 | pass, 8 checks (CFG-ALT); SKIP elsewhere |
+
+---
+
+## 10. Results
+
+### 10.1 Summary
+
+Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log` and Appendices B to E on 2026-12-14.
+
+| Campaign | Date | Tests or rows | Pass | Fail | Not evidenced |
+|---|---|---|---|---|---|
+| Regression, synthesis branch (CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1) | 2026-12-14 | 52 | 52 | 0 | 0 (SKIP rows listed in section 9) |
+| Regression, metastability branch (CFG-BASE, CFG-ALT, seeds 1, 2, 3) | 2026-12-14 | 78 | 78 | 0 | 0 |
+| ALL runs with the assertion table (4 configurations) | 2026-12-14 | 4 | 4 | 0 | 0; checks 166 / 182 / 149 / 131; 94 assertions, 0 failures, 0 required assertions never exercised |
+| Negative runs (one RTL fault per testcase) | 2026-12-14 | 13 | 13 detected | 0 missed | 0 |
+| Waveform evidence (R-033) | 2026-12-14 | 31 | 12 match | 19 different (explained in Appendix E) | 0 |
+
+### 10.2 Failing tests
+
+| Test | First failure line (`run.log:line`) | Checker | Triage status |
+|---|---|---|---|
+| None in the final runs | - | - | Failures seen during bring-up are BUG-001..BUG-010 of `bug_report.md` |
+
+---
+
+## 11. Coverage and assertion status
+
+| Kind | Status | Evidence |
+|---|---|---|
+| Code coverage | Measured: line coverage 97.8 % (1152 of 1178 points) merged over four configurations; no target set (R-047) | Appendix D, `sim/coverage_merged.info` |
+| Functional coverage | Not implemented | no output exists |
+| Assertions | 94 bound and active (J22, D22, S22, A20, M8); every required assertion fired in every ALL run, lowest count 1 in CFG-BASE; the 22 SBA assertions are not required in CFG-MIN (21 have 0 hits there) | `sim/{cfg}_syn_ALL_s1/sim.log`, lines `ASSERT` |
+| Requirement coverage | Counted by hand from section 2.6: requirements with a passing check except those listed under section 2.6 | this document |
+
+---
+
+## 12. Known gaps and inconsistencies
+
+### 12.1 Inconsistencies between files
+
+1. TOP section 10.3 WF-019 caption ("the first beat follows AR by 1 cycle") and the WF-019 drawing (one idle cycle) - `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md:3995` versus `spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_019_dmem_burst.json`; BUG-003.
+2. The specification TEST rows (TOP section 16) name TEST-001 to TEST-037; this testbench merges them into TC01-TC13 (section 2.6) and does not implement TEST-002 clock ratios, TEST-003 all addresses, TEST-032, TEST-034, TEST-036 and TEST-037.
+3. Hart event latency: DEC-027 (2 cycles from the beat) against the OP-018 row and the WF-005 caption ("1 cycle after the beat") - `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md:2593`, `:2981`; the drawings WF-005, -006, -007, -008 also show 1 cycle (TBD-006 names only WF-005, -006, -020).
+4. WF-020 (WREADY and BVALID one cycle later in the drawing), WF-023 (`o_int_rvdbg` falls 1 cycle after PREADY, drawn 2) and WF-029 (GO 2 cycles after the request word, drawn in the same cycle) differ from the simulation; the simulation follows the operation text - Appendix E.
+5. WF-016 caption says `havereset` 2 cycles after the input; the 2-flop synchronizer plus a register gives 2 to 3 - Appendix E.
+6. OP-020 says the timeouts fire after "exactly" N cycles; the SBA timeout fires at N + 1 and the command timeout at N (drawings and RTL agree with each other) - Appendix E.
+7. Eleven simulated windows (WF-001, -009, -010, -012, -013, -014, -017, -021, -027, -030, -031) stop early or show another scenario than the drawing (testbench window, not RTL): listed as G10.
+
+### 12.2 Gaps of the method
+
+| # | Gap | Effect |
+|---|---|---|
+| G1 | No OpenOCD or real CPU in the loop (TEST-034) | Interoperability with a real debugger and core is unproven |
+| G2 | One clock ratio; no resets at random times during traffic (TEST-002 ratios, TEST-032) | Crossing defects that need other ratios or reset races can go undetected |
+| G3 | Hardened gate tested only with the open code (TEST-036, -037) | A fault in the duplicated gate or the alarm path can go undetected |
+| G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
+| G5 | No functional coverage | Rare orderings are not measured |
+| G6 | No formal verification | Corner cases of the FSMs are not proven |
+| G7 | No netlist simulation | Synthesis/simulation mismatches are not seen |
+| G8 | Two-state simulation | X-propagation from uninitialized registers is not seen |
+| G10 | Waveform windows of fixed length, armed on a different scenario than the drawing for eleven WF IDs | Those drawings are compared only in part (R-033) |
+| G9 | TEST-003 (every DMI address), TEST-019 (all burst lengths and sizes, simultaneous AR/AW), TEST-028 (every byte offset) only sampled | Address-decode and lane defects at untested values can go undetected |
+
+---
+
+## 13. Risks, open questions and recommendations
+
+| Item | Risk, question or recommendation | Options | Owner |
+|---|---|---|---|
+| R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15, not yet committed | Commit the RTL to close them | Designer |
+| R2 | Line coverage baseline only; no target | Choose a target (for example 95 percent line) after reading section 11 | Designer |
+| R3 | Gaps G2, G3 cover security and crossing requirements | Add TEST-032 and TEST-036/037 as TC14-TC16 | Verification |
+| R4 | RTL not under version control: results cannot name a commit | Commit the 030 RTL and testbench | Designer |
+| R5 | Interoperability (G1) | Run OpenOCD with a JTAG VPI against a Verilator model | Verification |
+
+Recommendations are ordered by the risk they remove.
+
+---
+
+## 14. Approval
+
+| Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
+|---|---|---|---|---|---|
+| as-built | 0.2 | Pending (Nguyen Quan, designer) | - | Pending | - |
+
+---
+
+## Appendix A - Reproduction
+
+```powershell
+cd 030_RISCV_Debug/verification
+python scripts/run_sim.py build base
+python scripts/run_sim.py build alt
+python scripts/run_sim.py build rv32
+python scripts/run_sim.py build min
+python scripts/run_sim.py build base --branch meta
+python scripts/run_sim.py build alt --branch meta
+python scripts/run_sim.py regress --configs base,alt,rv32,min --meta base,alt --seeds 1,2,3 --jobs 4
+python scripts/run_sim.py faults --jobs 3
+python scripts/run_sim.py run base TC02 --wave
+python scripts/wf_extract.py sim/base_syn_TC02_s1 --out waveforms_sim
+python {vlsit-rtl-generator}/scripts/vlsit_sim_evidence.py check ../spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md waveforms_sim --logs sim
+```
+
+## Appendix B - Regression runs
+
+Every run of the final regression of 2026-12-14 (`python scripts/run_sim.py regress --configs base,alt,rv32,min --meta base,alt --seeds 1,2,3 --jobs 4`). Each log path is relative to `verification/`.
+
+| Config | Branch | Test | Seed | Result | Log |
+|---|---|---|---|---|---|
+| base | syn | TC01 | 1 | PASS | sim/base_syn_TC01_s1/sim.log |
+| base | syn | TC02 | 1 | PASS | sim/base_syn_TC02_s1/sim.log |
+| base | syn | TC03 | 1 | PASS | sim/base_syn_TC03_s1/sim.log |
+| base | syn | TC04 | 1 | PASS | sim/base_syn_TC04_s1/sim.log |
+| base | syn | TC05 | 1 | PASS | sim/base_syn_TC05_s1/sim.log |
+| base | syn | TC06 | 1 | PASS | sim/base_syn_TC06_s1/sim.log |
+| base | syn | TC07 | 1 | PASS | sim/base_syn_TC07_s1/sim.log |
+| base | syn | TC08 | 1 | PASS | sim/base_syn_TC08_s1/sim.log |
+| base | syn | TC09 | 1 | PASS | sim/base_syn_TC09_s1/sim.log |
+| base | syn | TC10 | 1 | PASS | sim/base_syn_TC10_s1/sim.log |
+| base | syn | TC11 | 1 | PASS | sim/base_syn_TC11_s1/sim.log |
+| base | syn | TC12 | 1 | PASS | sim/base_syn_TC12_s1/sim.log |
+| base | syn | TC13 | 1 | PASS | sim/base_syn_TC13_s1/sim.log |
+| alt | syn | TC01 | 1 | PASS | sim/alt_syn_TC01_s1/sim.log |
+| alt | syn | TC02 | 1 | PASS | sim/alt_syn_TC02_s1/sim.log |
+| alt | syn | TC03 | 1 | PASS | sim/alt_syn_TC03_s1/sim.log |
+| alt | syn | TC04 | 1 | PASS | sim/alt_syn_TC04_s1/sim.log |
+| alt | syn | TC05 | 1 | PASS | sim/alt_syn_TC05_s1/sim.log |
+| alt | syn | TC06 | 1 | PASS | sim/alt_syn_TC06_s1/sim.log |
+| alt | syn | TC07 | 1 | PASS | sim/alt_syn_TC07_s1/sim.log |
+| alt | syn | TC08 | 1 | PASS | sim/alt_syn_TC08_s1/sim.log |
+| alt | syn | TC09 | 1 | PASS | sim/alt_syn_TC09_s1/sim.log |
+| alt | syn | TC10 | 1 | PASS | sim/alt_syn_TC10_s1/sim.log |
+| alt | syn | TC11 | 1 | PASS | sim/alt_syn_TC11_s1/sim.log |
+| alt | syn | TC12 | 1 | PASS | sim/alt_syn_TC12_s1/sim.log |
+| alt | syn | TC13 | 1 | PASS | sim/alt_syn_TC13_s1/sim.log |
+| rv32 | syn | TC01 | 1 | PASS | sim/rv32_syn_TC01_s1/sim.log |
+| rv32 | syn | TC02 | 1 | PASS | sim/rv32_syn_TC02_s1/sim.log |
+| rv32 | syn | TC03 | 1 | PASS | sim/rv32_syn_TC03_s1/sim.log |
+| rv32 | syn | TC04 | 1 | PASS | sim/rv32_syn_TC04_s1/sim.log |
+| rv32 | syn | TC05 | 1 | PASS | sim/rv32_syn_TC05_s1/sim.log |
+| rv32 | syn | TC06 | 1 | PASS | sim/rv32_syn_TC06_s1/sim.log |
+| rv32 | syn | TC07 | 1 | PASS | sim/rv32_syn_TC07_s1/sim.log |
+| rv32 | syn | TC08 | 1 | PASS | sim/rv32_syn_TC08_s1/sim.log |
+| rv32 | syn | TC09 | 1 | PASS | sim/rv32_syn_TC09_s1/sim.log |
+| rv32 | syn | TC10 | 1 | PASS | sim/rv32_syn_TC10_s1/sim.log |
+| rv32 | syn | TC11 | 1 | PASS | sim/rv32_syn_TC11_s1/sim.log |
+| rv32 | syn | TC12 | 1 | PASS | sim/rv32_syn_TC12_s1/sim.log |
+| rv32 | syn | TC13 | 1 | PASS | sim/rv32_syn_TC13_s1/sim.log |
+| min | syn | TC01 | 1 | PASS | sim/min_syn_TC01_s1/sim.log |
+| min | syn | TC02 | 1 | PASS | sim/min_syn_TC02_s1/sim.log |
+| min | syn | TC03 | 1 | PASS | sim/min_syn_TC03_s1/sim.log |
+| min | syn | TC04 | 1 | PASS | sim/min_syn_TC04_s1/sim.log |
+| min | syn | TC05 | 1 | PASS | sim/min_syn_TC05_s1/sim.log |
+| min | syn | TC06 | 1 | PASS | sim/min_syn_TC06_s1/sim.log |
+| min | syn | TC07 | 1 | PASS | sim/min_syn_TC07_s1/sim.log |
+| min | syn | TC08 | 1 | PASS | sim/min_syn_TC08_s1/sim.log |
+| min | syn | TC09 | 1 | PASS | sim/min_syn_TC09_s1/sim.log |
+| min | syn | TC10 | 1 | PASS | sim/min_syn_TC10_s1/sim.log |
+| min | syn | TC11 | 1 | PASS | sim/min_syn_TC11_s1/sim.log |
+| min | syn | TC12 | 1 | PASS | sim/min_syn_TC12_s1/sim.log |
+| min | syn | TC13 | 1 | PASS | sim/min_syn_TC13_s1/sim.log |
+| base | meta | TC01 | 1 | PASS | sim/base_meta_TC01_s1/sim.log |
+| base | meta | TC02 | 1 | PASS | sim/base_meta_TC02_s1/sim.log |
+| base | meta | TC03 | 1 | PASS | sim/base_meta_TC03_s1/sim.log |
+| base | meta | TC04 | 1 | PASS | sim/base_meta_TC04_s1/sim.log |
+| base | meta | TC05 | 1 | PASS | sim/base_meta_TC05_s1/sim.log |
+| base | meta | TC06 | 1 | PASS | sim/base_meta_TC06_s1/sim.log |
+| base | meta | TC07 | 1 | PASS | sim/base_meta_TC07_s1/sim.log |
+| base | meta | TC08 | 1 | PASS | sim/base_meta_TC08_s1/sim.log |
+| base | meta | TC09 | 1 | PASS | sim/base_meta_TC09_s1/sim.log |
+| base | meta | TC10 | 1 | PASS | sim/base_meta_TC10_s1/sim.log |
+| base | meta | TC11 | 1 | PASS | sim/base_meta_TC11_s1/sim.log |
+| base | meta | TC12 | 1 | PASS | sim/base_meta_TC12_s1/sim.log |
+| base | meta | TC13 | 1 | PASS | sim/base_meta_TC13_s1/sim.log |
+| base | meta | TC01 | 2 | PASS | sim/base_meta_TC01_s2/sim.log |
+| base | meta | TC02 | 2 | PASS | sim/base_meta_TC02_s2/sim.log |
+| base | meta | TC03 | 2 | PASS | sim/base_meta_TC03_s2/sim.log |
+| base | meta | TC04 | 2 | PASS | sim/base_meta_TC04_s2/sim.log |
+| base | meta | TC05 | 2 | PASS | sim/base_meta_TC05_s2/sim.log |
+| base | meta | TC06 | 2 | PASS | sim/base_meta_TC06_s2/sim.log |
+| base | meta | TC07 | 2 | PASS | sim/base_meta_TC07_s2/sim.log |
+| base | meta | TC08 | 2 | PASS | sim/base_meta_TC08_s2/sim.log |
+| base | meta | TC09 | 2 | PASS | sim/base_meta_TC09_s2/sim.log |
+| base | meta | TC10 | 2 | PASS | sim/base_meta_TC10_s2/sim.log |
+| base | meta | TC11 | 2 | PASS | sim/base_meta_TC11_s2/sim.log |
+| base | meta | TC12 | 2 | PASS | sim/base_meta_TC12_s2/sim.log |
+| base | meta | TC13 | 2 | PASS | sim/base_meta_TC13_s2/sim.log |
+| base | meta | TC01 | 3 | PASS | sim/base_meta_TC01_s3/sim.log |
+| base | meta | TC02 | 3 | PASS | sim/base_meta_TC02_s3/sim.log |
+| base | meta | TC03 | 3 | PASS | sim/base_meta_TC03_s3/sim.log |
+| base | meta | TC04 | 3 | PASS | sim/base_meta_TC04_s3/sim.log |
+| base | meta | TC05 | 3 | PASS | sim/base_meta_TC05_s3/sim.log |
+| base | meta | TC06 | 3 | PASS | sim/base_meta_TC06_s3/sim.log |
+| base | meta | TC07 | 3 | PASS | sim/base_meta_TC07_s3/sim.log |
+| base | meta | TC08 | 3 | PASS | sim/base_meta_TC08_s3/sim.log |
+| base | meta | TC09 | 3 | PASS | sim/base_meta_TC09_s3/sim.log |
+| base | meta | TC10 | 3 | PASS | sim/base_meta_TC10_s3/sim.log |
+| base | meta | TC11 | 3 | PASS | sim/base_meta_TC11_s3/sim.log |
+| base | meta | TC12 | 3 | PASS | sim/base_meta_TC12_s3/sim.log |
+| base | meta | TC13 | 3 | PASS | sim/base_meta_TC13_s3/sim.log |
+| alt | meta | TC01 | 1 | PASS | sim/alt_meta_TC01_s1/sim.log |
+| alt | meta | TC02 | 1 | PASS | sim/alt_meta_TC02_s1/sim.log |
+| alt | meta | TC03 | 1 | PASS | sim/alt_meta_TC03_s1/sim.log |
+| alt | meta | TC04 | 1 | PASS | sim/alt_meta_TC04_s1/sim.log |
+| alt | meta | TC05 | 1 | PASS | sim/alt_meta_TC05_s1/sim.log |
+| alt | meta | TC06 | 1 | PASS | sim/alt_meta_TC06_s1/sim.log |
+| alt | meta | TC07 | 1 | PASS | sim/alt_meta_TC07_s1/sim.log |
+| alt | meta | TC08 | 1 | PASS | sim/alt_meta_TC08_s1/sim.log |
+| alt | meta | TC09 | 1 | PASS | sim/alt_meta_TC09_s1/sim.log |
+| alt | meta | TC10 | 1 | PASS | sim/alt_meta_TC10_s1/sim.log |
+| alt | meta | TC11 | 1 | PASS | sim/alt_meta_TC11_s1/sim.log |
+| alt | meta | TC12 | 1 | PASS | sim/alt_meta_TC12_s1/sim.log |
+| alt | meta | TC13 | 1 | PASS | sim/alt_meta_TC13_s1/sim.log |
+| alt | meta | TC01 | 2 | PASS | sim/alt_meta_TC01_s2/sim.log |
+| alt | meta | TC02 | 2 | PASS | sim/alt_meta_TC02_s2/sim.log |
+| alt | meta | TC03 | 2 | PASS | sim/alt_meta_TC03_s2/sim.log |
+| alt | meta | TC04 | 2 | PASS | sim/alt_meta_TC04_s2/sim.log |
+| alt | meta | TC05 | 2 | PASS | sim/alt_meta_TC05_s2/sim.log |
+| alt | meta | TC06 | 2 | PASS | sim/alt_meta_TC06_s2/sim.log |
+| alt | meta | TC07 | 2 | PASS | sim/alt_meta_TC07_s2/sim.log |
+| alt | meta | TC08 | 2 | PASS | sim/alt_meta_TC08_s2/sim.log |
+| alt | meta | TC09 | 2 | PASS | sim/alt_meta_TC09_s2/sim.log |
+| alt | meta | TC10 | 2 | PASS | sim/alt_meta_TC10_s2/sim.log |
+| alt | meta | TC11 | 2 | PASS | sim/alt_meta_TC11_s2/sim.log |
+| alt | meta | TC12 | 2 | PASS | sim/alt_meta_TC12_s2/sim.log |
+| alt | meta | TC13 | 2 | PASS | sim/alt_meta_TC13_s2/sim.log |
+| alt | meta | TC01 | 3 | PASS | sim/alt_meta_TC01_s3/sim.log |
+| alt | meta | TC02 | 3 | PASS | sim/alt_meta_TC02_s3/sim.log |
+| alt | meta | TC03 | 3 | PASS | sim/alt_meta_TC03_s3/sim.log |
+| alt | meta | TC04 | 3 | PASS | sim/alt_meta_TC04_s3/sim.log |
+| alt | meta | TC05 | 3 | PASS | sim/alt_meta_TC05_s3/sim.log |
+| alt | meta | TC06 | 3 | PASS | sim/alt_meta_TC06_s3/sim.log |
+| alt | meta | TC07 | 3 | PASS | sim/alt_meta_TC07_s3/sim.log |
+| alt | meta | TC08 | 3 | PASS | sim/alt_meta_TC08_s3/sim.log |
+| alt | meta | TC09 | 3 | PASS | sim/alt_meta_TC09_s3/sim.log |
+| alt | meta | TC10 | 3 | PASS | sim/alt_meta_TC10_s3/sim.log |
+| alt | meta | TC11 | 3 | PASS | sim/alt_meta_TC11_s3/sim.log |
+| alt | meta | TC12 | 3 | PASS | sim/alt_meta_TC12_s3/sim.log |
+| alt | meta | TC13 | 3 | PASS | sim/alt_meta_TC13_s3/sim.log |
+
+## Appendix C - Negative runs (R-096)
+
+One deliberate RTL fault per testcase, built with `-DTB_FAULT=n` and run with `python scripts/run_sim.py faults --jobs 3` on 2026-12-14. A fault is DETECTED when the run fails; logs in `sim/{cfg}_syn_{TEST}_s1_f{n}/sim.log`.
+
+| Fault | Testcase | Result |
+|---|---|---|
+| 1 | TC01 | DETECTED |
+| 2 | TC02 | DETECTED |
+| 3 | TC03 | DETECTED |
+| 4 | TC04 | DETECTED |
+| 5 | TC05 | DETECTED |
+| 6 | TC06 | DETECTED |
+| 7 | TC07 | DETECTED |
+| 8 | TC08 | DETECTED |
+| 9 | TC09 | DETECTED |
+| 10 | TC10 | DETECTED |
+| 11 | TC11 | DETECTED |
+| 12 | TC12 | DETECTED |
+| 13 | TC13 | DETECTED |
+
+| Fault | Forced signal (`tb/tb_rvdbg_top.sv`, `TB_FAULT`) |
+|---|---|
+| 1 | DTM `tdo_oe` |
+| 2 | `reg_flag_resume` |
+| 3 | `reg_data[0][0]` |
+| 4 | `w_cmd_unsup` |
+| 5 | `reg_auto_pb` |
+| 6 | `o_sba_size` |
+| 7 | `w_grp_set` |
+| 8 | `reg_to_en` |
+| 9 | `u_sec.o_sec_gate` |
+| 10 | `reg_havereset` |
+| 11 | debug memory `w_addr_nxt` |
+| 12 | `w_aam_inc` = 0 (replaces a forced command word that TC12 missed) |
+| 13 | `o_auth_wr_valid` |
+
+## Appendix D - Line coverage baseline
+
+
+Verilator 5.050 `--coverage-line`, merged over the ALL runs of CFG-BASE, CFG-ALT, CFG-RV32 and CFG-MIN (seed 1, synthesis branch).
+Data: `sim/coverage_merged.dat`, `sim/coverage_merged.info`; runs `sim/{cfg}_syn_ALL_s1_cov/`. No target set yet (R-047).
+
+| File | Line points | Hit | Coverage | Lines not hit |
+|---|---|---|---|---|
+| `VLSIT_CELL_MUX2.sv` | 1 | 1 | 100.0 % | - |
+| `VLSIT_CELL_SYNC_2FF_RN.sv` | 4 | 4 | 100.0 % | - |
+| `m_vlsit_ahs2_dst.sv` | 7 | 7 | 100.0 % | - |
+| `m_vlsit_ahs2_src.sv` | 8 | 8 | 100.0 % | - |
+| `m_vlsit_csr_rvdbg.sv` | 150 | 150 | 100.0 % | - |
+| `m_rvdbg_dm_ctrl.sv` | 542 | 537 | 99.1 % | 846, 905, 906, 1054, 1261 |
+| `m_rvdbg_dm_mem.sv` | 171 | 168 | 98.2 % | 264, 265, 445 |
+| `m_rvdbg_dtm.sv` | 148 | 138 | 93.2 % | 144, 145, 158, 159, 160, 161, 164, 165, 292, 293 |
+| `m_rvdbg_sba.sv` | 96 | 89 | 92.7 % | 183, 184, 195, 196, 204, 210, 211 |
+| `m_rvdbg_sec.sv` | 51 | 50 | 98.0 % | 214 |
+| **Total** | 1178 | 1152 | **97.8 %** | |
+
+#### What the lines not hit are
+
+| Lines | Code | Why not hit | Gap |
+|---|---|---|---|
+| `m_rvdbg_dtm.sv` 144-145, 158-161 | TAP states Pause-DR, Pause-IR and their exits | TC01 walks the TAP through every scan path except the pause states | TEST-001 asks for all TAP transitions: add pause walks to TC01 |
+| `m_rvdbg_dtm.sv` 164, 292; `m_rvdbg_sba.sv` 210; `m_rvdbg_dm_mem.sv` 264; `m_rvdbg_dm_ctrl.sv` 905 | `default` branches of complete `case` statements | Unreachable by design (safe-state recovery) | None (expected) |
+| `m_rvdbg_sba.sv` 183-184, 195-196, 204 | Timeout or abort while waiting for AWREADY/ARREADY, drain | The SBA subordinate model always accepts the address; timeout and abort are tested in the response phase only | Add an address-phase hang to the subordinate model |
+| `m_rvdbg_dm_ctrl.sv` 846 | Default of the AAM load-size selection | Unreachable for legal sizes (aamsize > 3 is rejected first) | None (expected) |
+| `m_rvdbg_dm_ctrl.sv` 1054 | `data1` address write-back of `aampostincrement` when XLEN = 32 | TC12 runs only in CFG-ALT (XLEN 64) | Run TC12 in a configuration with XLEN 32 and ABS_MEM |
+| `m_rvdbg_dm_ctrl.sv` 1261 | Upper `sbdata1` word of a 64-bit SBA read | TC06 makes a 64-bit SBA write but no 64-bit read | Add a 64-bit SBA read to TC06 |
+| `m_rvdbg_dm_mem.sv` 445 | Read of the last program-buffer pad word | No test reads the debug memory at that offset | Add the offset to TC11 |
+| `m_rvdbg_sec.sv` 214 | Gate alarm when the duplicated enable registers disagree | Needs a fault on one gate register (TEST-037) | G3 of `dv_spec.md` |
+
+## Appendix E - Waveform comparison (R-033)
+
+Simulated windows are in `waveforms_sim/` (`.vcd`, WaveJSON `.json`, `.svg`); the comparison was made by an AI agent on 2026-12-14 and is not yet reviewed by an engineer. Appendix E keeps only the index table that `vlsit_sim_evidence.py check` reads.
+
+| WF-ID | Specification figure | Simulated file | Result | Note |
+|---|---|---|---|---|
+| WF-001 | [wf_001_tap_idcode.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_001_tap_idcode.svg) | [wf_001_tap_idcode.svg](waveforms_sim/wf_001_tap_idcode.svg) ([.vcd](waveforms_sim/wf_001_tap_idcode.vcd)) | DIFFERENT | `i_rst_n_tck` is low at spec col 0 but stays 1 in the whole sim window: the TAP reaches Test-Logic-Reset through TMS = 1 (sim cols 0-5, state F at col 3). After that, TMS 0-1-0-0, `o_jtag_tdo_oe` = 1 in Shift-DR (sim col 10, spec col 5) and 32 bits of IDCODE 0x1234_5A1F LSB first (bit 0 = 1) match the drawing. |
+| WF-002 | [wf_002_dmi_write.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_002_dmi_write.svg) | [wf_002_dmi_write.svg](waveforms_sim/wf_002_dmi_write.svg) ([.vcd](waveforms_sim/wf_002_dmi_write.vcd)) | MATCH | DM side only: the request word (write `dmcontrol` = 1) appears at sim col 1, and the 1-cycle access/response pulse `w_dmi_resp_req` with `reg_dmactive` = 1 comes at col 2. In the drawing, the access comes 1 cycle after the request data (spec cols 19, 20). The TCK side (TAP, toggles, `dmi` capture) is not dumped and was not judged. |
+| WF-003 | [wf_003_dmi_read.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_003_dmi_read.svg) | [wf_003_dmi_read.svg](waveforms_sim/wf_003_dmi_read.svg) ([.vcd](waveforms_sim/wf_003_dmi_read.vcd)) | MATCH | The read of `dmstatus` at sim col 1 returns its data with the response at col 2 (data 0x0040_0CA3: version 3, impebreak, op 0). The drawing registers the read data with the response 1 cycle after the request (spec cols 19-21). The TCK-side capture was not dumped. |
+| WF-004 | [wf_004_dmi_busy.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_004_dmi_busy.svg) | [wf_004_dmi_busy.svg](waveforms_sim/wf_004_dmi_busy.svg) ([.vcd](waveforms_sim/wf_004_dmi_busy.vcd)) | MATCH | A nop scan while busy leaves `dmistat` = 0 (sim cols 55-99), and the op 2 scan sets `dmistat` = 3 at its Update-DR (sim col 212; spec Update-DR col 5, set col 6). `dtmcs.dmireset` clears it at sim col 325 (spec col 10). The sim shows the falling-edge update in the Update-DR column, and the drawing shows it 1 column later. This is the sampling convention, and the order is the same. |
+| WF-005 | [wf_005_halt.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_005_halt.svg) | [wf_005_halt.svg](waveforms_sim/wf_005_halt.svg) ([.vcd](waveforms_sim/wf_005_halt.vcd)) | DIFFERENT | `haltreq` (sim col 2) to `o_ctrl_hart_debug_req` (col 3) is 1 cycle, as drawn. The HALTED W handshake is at sim col 66 and `reg_halted` rises at col 68 (2 cycles); the drawing shows the W beat at col 9 and `halted[0]` at col 10 (1 cycle). |
+| WF-006 | [wf_006_resume.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_006_resume.svg) | [wf_006_resume.svg](waveforms_sim/wf_006_resume.svg) ([.vcd](waveforms_sim/wf_006_resume.vcd)) | DIFFERENT | FLAGS read (0x400, rdata 0x2 at sim col 16), RESUMING AW 0x108 (col 44), then `halted` 0, `resumeack` 1 and `flag_resume` 0 together (col 48). This is the drawn order, but the event comes 2 cycles after the beat (`o_mem_resuming` at col 47); the drawing shows 1 (W beat col 11, state col 12). `resumeack` is already 0 at sim col 0, so the 1-to-0 change drawn at spec col 2 is not visible. |
+| WF-007 | [wf_007_abs_read.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_007_abs_read.svg) | [wf_007_abs_read.svg](waveforms_sim/wf_007_abs_read.svg) ([.vcd](waveforms_sim/wf_007_abs_read.vcd)) | DIFFERENT | `command` (sim col 1) to GO and `busy` (col 2) is the same as the drawing (cols 1-2). The GOING event `o_mem_going` (col 60) moves the FSM to EXEC at col 61, 2 cycles after the beat; the drawing shows W col 7 and EXEC col 8. The 120-cycle window ends with FSM = EXEC and `busy` = 1, so the drawn DATA store, HALTED write and end of `busy` (spec cols 12-17) are missing. |
+| WF-008 | [wf_008_abs_exception.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_008_abs_exception.svg) | [wf_008_abs_exception.svg](waveforms_sim/wf_008_abs_exception.svg) ([.vcd](waveforms_sim/wf_008_abs_exception.vcd)) | DIFFERENT | `cmderr` = 3, `busy` = 0 and FSM IDLE (sim col 119) come 1 cycle after `o_mem_exception` (col 118), so 2 cycles after the EXCEPTION beat. The drawing shows the W beat at col 8 and `cmderr` at col 9. The window ends at col 119, before the later HALTED write that the drawing shows (spec col 12). |
+| WF-009 | [wf_009_cmderr.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_009_cmderr.svg) | [wf_009_cmderr.svg](waveforms_sim/wf_009_cmderr.svg) ([.vcd](waveforms_sim/wf_009_cmderr.vcd)) | DIFFERENT | The `aarsize` = 4 command (sim col 2) gives `cmderr` = 2 one cycle later (col 3), with no GO and no hart activity, as drawn (spec cols 1-2). The 40-cycle window ends there, so the clear, the busy command and `cmderr` = 1 for the `data0` write while busy (spec cols 3-9) are not in the window. |
+| WF-010 | [wf_010_postexec_auto.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_010_postexec_auto.svg) | [wf_010_postexec_auto.svg](waveforms_sim/wf_010_postexec_auto.svg) ([.vcd](waveforms_sim/wf_010_postexec_auto.vcd)) | DIFFERENT | The `postexec` command (sim col 1) gives GO at col 2 and EXEC at col 46. The 160-cycle window ends with `busy` = 1, so the end of the command and the `data0` auto-execute restart (spec cols 12-16) are missing. |
+| WF-011 | [wf_011_sba_read.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_011_sba_read.svg) | [wf_011_sba_read.svg](waveforms_sim/wf_011_sba_read.svg) ([.vcd](waveforms_sim/wf_011_sba_read.vcd)) | MATCH | `sbaddress0` write (sim col 2) gives `sbbusy` and ARVALID at col 3, ARREADY at col 4, RREADY from the cycle after AR, R at col 5, and `sbbusy` 0 at col 6. The drawing has the same sequence: write col 1, AR cols 2-3, R col 6, `sbbusy` 0 col 7. The testbench used `sbautoincrement` = 0, and `sbaddress0` is not dumped. |
+| WF-012 | [wf_012_sba_write_inc.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_012_sba_write_inc.svg) | [wf_012_sba_write_inc.svg](waveforms_sim/wf_012_sba_write_inc.svg) ([.vcd](waveforms_sim/wf_012_sba_write_inc.vcd)) | DIFFERENT | The first `sbdata0` write (sim col 1) drives AW and W together at col 2 to 0x8000_5000. B comes at col 5 and `sbbusy` falls at col 6, as drawn (spec cols 1-6). The 24-cycle window ends before the second write, so the back-to-back AW at the incremented address (spec col 11, 0x1004) is missing. |
+| WF-013 | [wf_013_sba_axi_err.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_013_sba_axi_err.svg) | [wf_013_sba_axi_err.svg](waveforms_sim/wf_013_sba_axi_err.svg) ([.vcd](waveforms_sim/wf_013_sba_axi_err.vcd)) | DIFFERENT | In the sim, RRESP = 2 (SLVERR) at col 7 gives `sberror` = 7 at col 8; the drawing has DECERR at col 4 and `sberror` = 2 at col 5. `o_int_rvdbg` stays 0 in the sim; the drawing shows it rising at spec col 7. |
+| WF-014 | [wf_014_sba_timeout.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_014_sba_timeout.svg) | [wf_014_sba_timeout.svg](waveforms_sim/wf_014_sba_timeout.svg) ([.vcd](waveforms_sim/wf_014_sba_timeout.vcd)) | DIFFERENT | With `custom1` = 60 and AR at sim col 2, `sberror` = 1 comes at col 63, which is N + 1 after the start. The drawing has the same relation: N = 5, start col 1, error col 7. The late R beat and the end of `sbbusy` in DRAIN (spec cols 12-13) are not in the 100-cycle window, because the memory hangs for 6000 cycles. |
+| WF-015 | [wf_015_cmd_timeout.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_015_cmd_timeout.svg) | [wf_015_cmd_timeout.svg](waveforms_sim/wf_015_cmd_timeout.svg) ([.vcd](waveforms_sim/wf_015_cmd_timeout.vcd)) | MATCH | With `custom0` = 300, GO and `busy` start at sim col 2 and the counter goes from 0x12C to 0. At col 302, exactly 300 cycles later, `cmderr` = 3, the GO flag clears, `busy` falls and the FSM goes to IDLE. The drawing shows the same for N = 4 (start col 2, end col 6), and no GOING write. |
+| WF-016 | [wf_016_ndmreset_haltreset.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_016_ndmreset_haltreset.svg) | [wf_016_ndmreset_haltreset.svg](waveforms_sim/wf_016_ndmreset_haltreset.svg) ([.vcd](waveforms_sim/wf_016_ndmreset_haltreset.vcd)) | DIFFERENT | `o_ctrl_ndmreset` (sim col 2), the reset-controller inputs (col 3) and `havereset` (col 6) follow the drawn order. But `o_ctrl_hart_debug_req` and `halted` never change in the 120-cycle window, while the drawing shows the halt-on-reset request at spec col 8 and HALTED at col 18. In the sim, `havereset` comes 3 edges after the input, and the drawing shows 2 (spec cols 5 to 7). |
+| WF-017 | [wf_017_hartreset.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_017_hartreset.svg) | [wf_017_hartreset.svg](waveforms_sim/wf_017_hartreset.svg) ([.vcd](waveforms_sim/wf_017_hartreset.vcd)) | DIFFERENT | `o_ctrl_hart_rst_req` (sim col 3, hart 1) leads to `i_sts_hart_in_rst` (col 4), as drawn. But `havereset` is already 0xE at col 0 and never changes, while the drawing shows it set at spec col 5 and cleared by `ackhavereset` at col 13. The window also ends before `hartreset` = 0. |
+| WF-018 | [wf_018_halt_group.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_018_halt_group.svg) | [wf_018_halt_group.svg](waveforms_sim/wf_018_halt_group.svg) ([.vcd](waveforms_sim/wf_018_halt_group.vcd)) | MATCH | HALTED event of hart 0: `o_mem_halted` at sim col 68 (t0), `halted` at col 69 (t0 + 1). The group request to the other hart and a 1-cycle `o_ctrl_ext_trigger[0]` pulse come at col 70 (t0 + 2), as drawn at spec cols 2, 3 and 4. The group partner is hart 2, not hart 1, and the window ends before that hart halts. |
+| WF-019 | [wf_019_dmem_burst.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_019_dmem_burst.svg) | [wf_019_dmem_burst.svg](waveforms_sim/wf_019_dmem_burst.svg) ([.vcd](waveforms_sim/wf_019_dmem_burst.vcd)) | MATCH | AR handshake at edge 1 (0x800), FSM RD at col 1, first RVALID at col 2. That leaves one idle cycle, as drawn (AR col 1, RD col 2, RVALID col 3) and as in BUG-003. RLAST is on the last beat, RRESP is OKAY, and the FSM goes to IDLE after the last handshake (col 14). The testbench used ARLEN = 7 with RREADY backpressure, where the drawing uses ARLEN = 3. |
+| WF-020 | [wf_020_dmem_ignored.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_020_dmem_ignored.svg) | [wf_020_dmem_ignored.svg](waveforms_sim/wf_020_dmem_ignored.svg) ([.vcd](waveforms_sim/wf_020_dmem_ignored.vcd)) | DIFFERENT | AW to 0x800 at sim col 1, then WREADY at col 2 (the cycle after AW), BVALID at col 3 with BRESP OKAY, and the FSM back to IDLE at col 4. The drawing has WREADY at col 3, BVALID at col 4 and IDLE at col 6. |
+| WF-021 | [wf_021_auth.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_021_auth.svg) | [wf_021_auth.svg](waveforms_sim/wf_021_auth.svg) ([.vcd](waveforms_sim/wf_021_auth.vcd)) | DIFFERENT | The `authdata` write (sim col 2) gives one `o_auth_wr_valid` pulse with the key at col 3, followed by `i_auth_busy` and `i_auth_fail` (col 7), as drawn (spec cols 1, 2, 6). The 40-cycle window ends before the second write, so `i_auth_ok` never rises; the drawing shows it at spec col 14 and `authenticated` at col 15. |
+| WF-022 | [wf_022_lock.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_022_lock.svg) | [wf_022_lock.svg](waveforms_sim/wf_022_lock.svg) ([.vcd](waveforms_sim/wf_022_lock.vcd)) | MATCH | The sticky lock latch `u_sec.reg_sw_lock` (sim col 4) closes the gate `reg_gate` 1 cycle later (col 5), with `i_ctrl_debug_en` = 1. The drawing has latch col 3 and gate col 4. The APB transfer, `flag_resume`, `halted` and DMI read data are not dumped. No hart was halted at that point of TC09, so the forced resume was not judged. |
+| WF-023 | [wf_023_apb_irq.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_023_apb_irq.svg) | [wf_023_apb_irq.svg](waveforms_sim/wf_023_apb_irq.svg) ([.vcd](waveforms_sim/wf_023_apb_irq.vcd)) | DIFFERENT | APB reads and the write have 1 wait state, and the read of `rvdbg_irq_raw` returns 0x1, as drawn. `o_int_rvdbg` is already 1 at sim col 0, so the drawn rise after `dmactive` (spec col 3) is not in the window. After the write-1-to-clear, `o_int_rvdbg` falls 1 cycle after the PREADY cycle (sim cols 11 to 12); the drawing shows 2 cycles (spec cols 12 to 14). |
+| WF-024 | [wf_024_apb_slverr.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_024_apb_slverr.svg) | [wf_024_apb_slverr.svg](waveforms_sim/wf_024_apb_slverr.svg) ([.vcd](waveforms_sim/wf_024_apb_slverr.vcd)) | MATCH | The write to 0x14 with PSTRB = 0x3 gets PREADY and PSLVERR in the first ACCESS cycle (sim col 2), with 0 wait states, as drawn (spec col 2). The window also contains a second transfer (unaligned PADDR 0x6), and PSLVERR stays 1 outside PREADY, where APB ignores it. |
+| WF-025 | [wf_025_dtmhardreset.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_025_dtmhardreset.svg) | [wf_025_dtmhardreset.svg](waveforms_sim/wf_025_dtmhardreset.svg) ([.vcd](waveforms_sim/wf_025_dtmhardreset.vcd)) | MATCH | The `dmi` Update-DR (sim col 45) makes a request outstanding. The `dtmcs` scan with `dtmhardreset` comes next (Update-DR col 101). The request stays outstanding (DROP) until the late response is discarded at col 105, and `dmistat` stays 0. The drawing has WAIT, then DROP at the `dtmcs` Update-DR, then IDLE at the late response. Sequence bits, the DROP state and the next request (spec col 44) are not dumped or are outside the window. |
+| WF-026 | [wf_026_halt_resume_same.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_026_halt_resume_same.svg) | [wf_026_halt_resume_same.svg](waveforms_sim/wf_026_halt_resume_same.svg) ([.vcd](waveforms_sim/wf_026_halt_resume_same.vcd)) | MATCH | `reg_haltreq` (sim col 2) raises `o_ctrl_hart_debug_req` 1 cycle later (col 3), as drawn at spec col 3. `reg_flag_resume` stays 0 and `resumeack` stays unchanged for the whole window. The sim also shows the later halt completing (col 64), which is beyond the drawing. |
+| WF-027 | [wf_027_hart_array.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_027_hart_array.svg) | [wf_027_hart_array.svg](waveforms_sim/wf_027_hart_array.svg) ([.vcd](waveforms_sim/wf_027_hart_array.vcd)) | DIFFERENT | `reg_haltreq` = 0xF at sim col 3 drives `o_ctrl_hart_debug_req` = 0xF at col 4, which matches the drawn mask decode (spec col 5). No hart writes HALTED within the 120-cycle window, so `halted`, `anyhalted`, `allhalted` and the per-hart drop of the request (spec cols 7-11) are missing. The testbench used `hawindow` = 0xF and `hartsel` = 0, where the drawing uses 0b1011 and 2. |
+| WF-028 | [wf_028_sba_byte.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_028_sba_byte.svg) | [wf_028_sba_byte.svg](waveforms_sim/wf_028_sba_byte.svg) ([.vcd](waveforms_sim/wf_028_sba_byte.vcd)) | MATCH | `sbaddress0` = 0x8000_1003 (sim col 2) gives ARADDR 0x8000_1003 with ARSIZE = 0 at col 3. R comes at col 6 and `sbbusy` falls at col 7. The drawing has ARSIZE 0 at col 2, R at col 5 and `sbdata0` at col 6. `sbdata0` is not dumped; the testbench check of TC06 (0xCD from lane 3) covers the right alignment. |
+| WF-029 | [wf_029_autoexec_data.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_029_autoexec_data.svg) | [wf_029_autoexec_data.svg](waveforms_sim/wf_029_autoexec_data.svg) ([.vcd](waveforms_sim/wf_029_autoexec_data.vcd)) | DIFFERENT | The trigger is a `data0` read (op 1, sim col 2), not a write. GO comes at col 4, 2 cycles after the request; the drawing shows GO in the cycle after the request (spec col 2). The window ends at col 159 with FSM = EXEC, so the end of the command and the second restart (spec cols 8-19) are missing. |
+| WF-030 | [wf_030_dmactive_abort.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_030_dmactive_abort.svg) | [wf_030_dmactive_abort.svg](waveforms_sim/wf_030_dmactive_abort.svg) ([.vcd](waveforms_sim/wf_030_dmactive_abort.vcd)) | DIFFERENT | The write `dmactive` = 0 (sim col 2) clears the FSM, `busy`, the GO flag and the counter at col 4, as drawn (request col 2, clear col 4). `o_axi_dmem_rvalid` and `rlast` never change in the sim, while the drawing shows an accepted read beat completing after the soft reset (spec cols 4-6). |
+| WF-031 | [wf_031_abs_mem.svg](../spec/VLSIT_RISCV_DEBUG_HDS/figures/wf_031_abs_mem.svg) | [wf_031_abs_mem.svg](waveforms_sim/wf_031_abs_mem.svg) ([.vcd](waveforms_sim/wf_031_abs_mem.vcd)) | DIFFERENT | The command at sim col 1 is an Access Memory write (`cmdtype` 2, `aamsize` 2, `aampostincrement` 1, `write` 1), but the drawing shows a read. GO comes at col 2, and GOING at col 44 gives EXEC at col 45 (2 cycles after the beat, as drawn at spec cols 5 to 7). The 160-cycle window ends with `busy` = 1, before the end of the command and the address increment (spec col 16). |
+
+#### Differences explained
+
+Line numbers refer to `../spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md`.
+
+**A finding that applies to several rows: the hart event latency (DEC-027).** DEC-027 (line 5822) records that HALTED, GOING, RESUMING and EXCEPTION reach `dmstatus` and the command FSM 2 CLK-DM cycles after the W handshake. TBD-006 (line 5826) lists only WF-005, WF-006 and WF-020 for redrawing. The simulation shows the same 2-cycle latency in WF-007 and WF-008, and those drawings still show 1 cycle. WF-031 is already drawn with 2 cycles. The OP-018 row (line 2593, "events 1 cycle after the beat") and the WF-005 caption (line 2981, "halted is set 1 cycle after the beat") also still state 1 cycle and contradict DEC-027.
+
+##### WF-001
+
+- **What differs.** The drawing starts with TRST* (`i_rst_n_tck` = 0, line 2652). In the simulation window `i_rst_n_tck` stays 1. TC01 calls `jtag_tlr()`, which reaches Test-Logic-Reset with five TMS = 1 cycles (sim TMS cols 0-5).
+- **What matches.** From Test-Logic-Reset on, the sim agrees with the drawing:
+  - IR = IDCODE;
+  - TMS 0-1-0-0 to Shift-DR;
+  - `o_jtag_tdo_oe` = 1 only in Shift-DR;
+  - 32 bits LSB first.
+- **Which is right.** Both are correct per OP-001 (line 2576) and IEEE 1149.1, which allows both reset paths.
+- **Points at:** testbench window. The window starts after the TRST release. Add a TRST pulse inside the window if the drawing is to be reproduced.
+
+##### WF-005
+
+- **What differs.** In the sim, the W handshake of HALTED is at col 66, `o_mem_halted` at col 67 and `reg_halted` at col 68. The drawing sets `halted[0]` 1 cycle after the beat (spec col 9 to 10, caption line 2981).
+- **What matches.** `o_ctrl_hart_debug_req` falls at col 68 in the sim, which is beat + 2 as in the drawing (spec col 11). The `haltreq` to request latency of 1 cycle matches OP-004 (line 2579).
+- **Which is right.** DEC-027 (line 5822) states 2 cycles, which is the simulated behaviour. The caption (line 2981) and OP-018 (line 2593) still say 1.
+- **Points at:** the drawing (TBD-006, line 5826), and the caption and OP-018 text.
+
+##### WF-006
+
+- **What differs.**
+  - RESUMING is registered at col 47 (`o_mem_resuming`), and `halted` = 0, `resumeack` = 1 and `flag_resume` = 0 come at col 48, 2 cycles after the beat. The drawing shows 1 cycle (W beat col 11, state col 12).
+  - `resumeack` is 0 already at sim col 0, so the 1-to-0 change at the `resumereq` write (spec col 2) does not appear. TC02 had not resumed the hart before, so `resumeack` was still at its reset value.
+- **What matches.** The order: RESUME flag set, FLAGS read returning 0x2, RESUMING write, then the state change.
+- **Which is right.** DEC-027 (line 5822) for the latency. REQ-FUNC-003 (line 187) for `resumeack`: it is cleared by `resumereq`, and the sim value is consistent with it.
+- **Points at:** the drawing (TBD-006, 2-cycle latency). The initial `resumeack` value is testbench history.
+
+##### WF-007
+
+- **What differs.**
+  - GOING: `o_mem_going` at sim col 60, FSM EXEC and `flag_go` = 0 at col 61. That is 2 cycles after the W beat, the beat being one column before `o_mem_going`, as seen directly in WF-005. The drawing has the W data at col 7 and EXEC at col 8.
+  - The 120-cycle window (`wf_arm("WF-007", 120)`) ends with EXEC and `busy` = 1. The drawn DATA store, the HALTED write, FSM IDLE and `busy` = 0 (spec cols 12-17) are not in the window.
+  - The command addresses hart 1 (`flag_go` = 0x2), not hart 0. That is a scenario choice only.
+- **Which is right.** DEC-027 (line 5822) and the GOING row of the event table (line 2602).
+- **Points at:**
+  - The drawing for the latency. WF-007 is not listed in TBD-006 and should be added.
+  - The testbench window for the missing completion. Lengthen the window to about 250 cycles.
+
+##### WF-008
+
+- **What differs.**
+  - `o_mem_exception` at sim col 118, and `cmderr` = 3, `busy` = 0 and FSM IDLE at col 119. That is 2 cycles after the EXCEPTION beat; the drawing has W beat col 8 and `cmderr` col 9.
+  - GOING to EXEC also takes 2 cycles (cols 44 to 45).
+  - The window ends at col 119, so the later HALTED write without command effect (spec col 12, caption line 3216) is not shown.
+- **Which is right.** DEC-027 (line 5822) and the EXCEPTION row (line 2604). The error code 3 matches line 3216.
+- **Points at:** the drawing for the latency (add WF-008 to TBD-006), and the testbench window for the missing HALTED write.
+
+##### WF-009
+
+- **What differs.** Only the first error case is in the 40-cycle window: `aarsize` = 4 gives `cmderr` = 2 one cycle after the request, with no GO. The drawing also shows the write-1-to-clear and a new command, then a `data0` write while busy giving `cmderr` = 1 (spec cols 3-9, caption line 3280). That case is run in TC08 (`data0 access while busy`), outside any WF-009 window. In the window, the sim instead shows a second command blocked by the sticky `cmderr`.
+- **Which is right.** Both agree on what is shown, per REQ-FUNC-013/014 and ERR-002/003.
+- **Points at:** the testbench window.
+
+##### WF-010
+
+- **What differs.** The `postexec` command reaches EXEC at sim col 46 and is still busy at col 159. The program buffer fetch, IMPEBREAK, `busy` = 0 and the `data0` auto-execute restart (spec cols 5-16, caption line 3345) are outside the 160-cycle window. TC05 also re-runs auto-execute through `autoexecprogbuf`, not `autoexecdata`.
+- **Points at:** the testbench window.
+
+##### WF-012
+
+- **What differs.** The window holds one `sbdata0` write. The second write, issued at JTAG speed after the 24-cycle window, is not shown. The drawing shows two writes with the address incremented from 0x1000 to 0x1004 after B (spec col 11, caption line 3514).
+- **What matches.** In the first write, AW and W are driven together, B comes before `sbbusy` = 0, and `sbbusy` falls 1 cycle after B.
+- **Which is right.** OP-014 (line 2589). The testbench checks the increment by reading memory: TC06 "auto-increment writes back to back".
+- **Points at:** the testbench window. Lengthen it to cover two DMI scans.
+
+##### WF-013
+
+- **What differs.**
+  - The testbench window is armed on the SLVERR case (address 0xE000_0000): RRESP = 2 gives `sberror` = 7. The drawing shows DECERR giving `sberror` = 2.
+  - `o_int_rvdbg` stays 0 because TC06 does not set `rvdbg_irq_en.sberr`. The drawing (caption line 3606) assumes `irq_en.sberr` = 1.
+- **What matches.** The latency from R to `sberror` (1 cycle).
+- **Which is right.** The simulated value is right for SLVERR: REQ-FUNC-022 (line 206), the `i_axi_sba_rresp` port row (line 1034), lines 1107-1108 and ERR-010 (line 5422). The DECERR case runs right after the window.
+- **Points at:** the testbench window and setup. Arm WF-013 on the DECERR access at 0xF000_0000 and enable `irq_en.sberr`. Nothing points at the RTL.
+
+##### WF-014
+
+- **What differs.** The memory model hangs the R channel for 6000 cycles (`sba_hang_cycles`). Within the 100-cycle window, `sbbusy` and RREADY stay 1 and no R beat comes. The drawing shows the late R beat and `sbbusy` = 0 in DRAIN (spec cols 12-13, caption line 3679).
+- **What matches.** The timeout itself: the error at start + N + 1, the same relation as the drawing (counter loaded at col 1 with 5, error at col 7).
+- **Points at:** the testbench window. A shorter hang or a second window at the drain end would show it.
+- **Note.** OP-020 (line 2595) says "exactly the programmed number of cycles". The SBA counter reaches 0 after N cycles and `sberror` is set 1 cycle later, both in the drawing and in the RTL. The command timeout of WF-015 sets `cmderr` exactly N cycles after the start. An engineer may want one convention for both.
+
+##### WF-016
+
+- **What differs.**
+  - TC10 arms WF-016 on a plain `ndmreset` (`dmcontrol` = 0x3). `setresethaltreq` is written only later, for the `hartreset` case. In the window, `o_ctrl_hart_debug_req` and `halted` therefore never change, while the drawing shows the halt-on-reset request during reset and the HALTED write (spec cols 8 and 18, caption line 3827).
+  - The reset-controller inputs change at the clock edge (VCD 5861875 ps). `reg_havereset` follows 3 edges later (5865625 ps), and the drawing shows 2 (spec cols 5 to 7).
+- **Which is right.** For the first point, REQ-FUNC-009 (line 193) requires the behaviour that is drawn. The `hartreset` path of TC10 checks it ("hart halts when it leaves reset"), but no window covers it. For the second point, line 933 and REQ-CLK-003 (line 228) give a 2-flop synchronizer, and `havereset` is a register behind it. With an input changing at an edge, 3 edges is the expected result. For an asynchronous input the caption's "seen 2 cycles later" can only be nominal.
+- **Points at:** the testbench window for the missing halt-on-reset. The drawing or caption for the synchronizer latency: draw `havereset` 3 cycles after an edge-aligned input, or say "2 to 3 cycles".
+
+##### WF-017
+
+- **What differs.** `havereset` of hart 1 is already set from the earlier `ndmreset`: TC10 acknowledged only hart 0. `reg_havereset` = 0xE never changes in the window. The window also ends before `hartreset` = 0 and before `ackhavereset`. The drawing shows `havereset` set while the hart is in reset and cleared by `ackhavereset` (spec cols 5 and 13, caption line 3894).
+- **Which is right.** REQ-FUNC-005 (line 189). The simulated value is consistent with it, because `havereset` is cleared only by `ackhavereset`.
+- **Points at:** the testbench. Acknowledge `havereset` of the target hart before arming WF-017, and lengthen the window.
+
+##### WF-020
+
+- **What differs.** WREADY comes in the cycle after AW (sim col 2), BVALID 1 cycle after the W handshake (col 3), and IDLE follows at col 4. The drawing shows WREADY 2 cycles after AW (col 3), BVALID at col 4 and IDLE at col 6.
+- **What matches.** BRESP = OKAY and the ignored write (DEC-004, line 5799).
+- **Which is right.** TBD-006 (line 5826) already describes the simulated timing ("WREADY in the cycle after AW, BVALID one cycle later"). No text fixes the cycle count otherwise.
+- **Points at:** the drawing (TBD-006).
+
+##### WF-021
+
+- **What differs.** Only the failed attempt is in the 40-cycle window: one `o_auth_wr_valid` pulse, `i_auth_busy`, `i_auth_fail`. The second `authdata` write with the right key, `i_auth_ok` and `authenticated` (spec cols 9-15, caption line 4151) come later in TC13, after a 20-cycle wait, an APB read and a DMI scan. `fail_cnt` and `irq_raw.auerr` are not dumped.
+- **Points at:** the testbench window.
+
+##### WF-023
+
+- **What differs.**
+  - `o_int_rvdbg` is already 1 when the window opens. The window starts at the end of the `irq_en` write, after `activate()`, so the rise caused by `dmactive` 0 to 1 (spec col 3, caption line 4286) is not in the window.
+  - After the write-1-to-clear to `rvdbg_irq_raw`, `o_int_rvdbg` falls 1 cycle after the PREADY cycle (sim cols 11 to 12). The drawing shows `irq_raw` clearing 1 cycle after PREADY and `o_int_rvdbg` 1 cycle later still (spec cols 12, 13, 14).
+- **Why.** The generated CSR block (`../../rtl/csr/m_vlsit_csr_rvdbg.sv` lines 364-375) writes the register on the captured request (`w_wr_en`) and registers PREADY from it. The raw bit therefore clears at the edge where PREADY rises, and the registered OR (`m_rvdbg_sec.sv` lines 361-366) falls 1 cycle later.
+- **Which is right.** The text fixes only "registered OR" (lines 959 and 5383) and "1 wait state" (OP-019, line 2594). Both hold in the simulation. No text fixes when the write takes effect within the transfer.
+- **Points at:** the drawing for the clear timing (1 cycle earlier), and the testbench window for the missing rise.
+
+##### WF-027
+
+- **What differs.**
+  - The mask decode is right: all four requests rise 1 cycle after `haltreq`. No hart writes HALTED within the 120 cycles, so `halted`, `anyhalted`, `allhalted` and the per-hart drop of `o_ctrl_hart_debug_req` (spec cols 7-11) are missing.
+  - The testbench sets `hawindow` = 0xF with `hartsel` = 0. The corner case of the caption (line 4548) is therefore not exercised: `hawindow` = 0b1011 with `hartsel` = 2, where `hartsel` is always included.
+- **Which is right.** REQ-FUNC-010 (line 194). The simulation shows nothing that contradicts it.
+- **Points at:** the testbench window and scenario. A longer window is needed, and the TC02 mask should be 0b1011 with `hartsel` = 2.
+
+##### WF-029
+
+- **What differs.**
+  - TC03 triggers auto-execute with a `data0` read (post-increment loop), not a `data0` write as drawn (caption line 4678).
+  - GO comes 2 cycles after the request word appears (sim cols 2 to 4). The drawing puts GO and the `data0` update in the same cycle (spec col 2). In WF-007, a `command` write starts GO 1 cycle after the request word (sim cols 1 to 2), so auto-execute starts 1 cycle later than a direct command.
+  - The window ends in EXEC, so the end of the command and the second restart are missing.
+- **Which is right.** OP-011 (line 2586) says "starts 1 cycle after the DMI access". This matches the sim when the access is the DM execution cycle (request + 1). The drawing has no cycle between the access and GO.
+- **Points at:** the drawing for the start latency, and the testbench window and scenario (read instead of write) for the rest.
+
+##### WF-030
+
+- **What differs.** TC10 holds the hart off the bus (`hold[h] = 1`) to keep the command busy, so no AXI read is in flight. `o_axi_dmem_rvalid` and `rlast` stay 0 in the window. The drawing shows a read beat accepted before the soft reset still completing (spec cols 3-6, caption line 4742).
+- **What matches.** The soft reset itself: FSM, `busy`, GO flag and counter cleared 2 cycles after the request word, as drawn.
+- **Which is right.** OP-003 (line 2578). The simulated part is consistent with it.
+- **Points at:** the testbench scenario. A window with a hart fetch in flight at the `dmactive` = 0 write is needed.
+
+##### WF-031
+
+- **What differs.**
+  - The window is armed on the first TC12 command, an Access Memory write with post-increment. The drawing shows a word read with post-increment (caption line 4820).
+  - The window ends at col 159 in EXEC, so the load, the `data0` update, the HALTED write and the `data2` increment (spec cols 10-16) are missing.
+- **What matches.** GO 1 cycle after the request, and GOING to EXEC in 2 cycles, which is how this figure is drawn.
+- **Which is right.** OP-012 (line 2587). The testbench checks the increment by reading `data2` ("post-increment by 4").
+- **Points at:** the testbench window and scenario. Arm the window on a read command and lengthen it.
+

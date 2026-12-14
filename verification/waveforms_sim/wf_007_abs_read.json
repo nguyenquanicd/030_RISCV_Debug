@@ -1,0 +1,191 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p......................................................................................................................."
+  },
+  {
+   "name": "w_dmi_req_data_dm",
+   "wave": "==......................................................................................................................",
+   "data": [
+    "24000040006",
+    "5C00C84006"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_fsm_cmd_current_state",
+   "wave": "=.=..........................................................=..........................................................",
+   "data": [
+    "0",
+    "1",
+    "2"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.w_busy",
+   "wave": "0.1....................................................................................................................."
+  },
+  {
+   "name": "u_dm_ctrl.reg_cmderr",
+   "wave": "=.......................................................................................................................",
+   "data": [
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_flag_go",
+   "wave": "=.=..........................................................=..........................................................",
+   "data": [
+    "0",
+    "2",
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_to_cnt",
+   "wave": "=.======================================================================================================================",
+   "data": [
+    "0",
+    "FFFFFFFF",
+    "FFFFFFFE",
+    "FFFFFFFD",
+    "FFFFFFFC",
+    "FFFFFFFB",
+    "FFFFFFFA",
+    "FFFFFFF9",
+    "FFFFFFF8",
+    "FFFFFFF7",
+    "FFFFFFF6",
+    "FFFFFFF5",
+    "FFFFFFF4",
+    "FFFFFFF3",
+    "FFFFFFF2",
+    "FFFFFFF1",
+    "FFFFFFF0",
+    "FFFFFFEF",
+    "FFFFFFEE",
+    "FFFFFFED",
+    "FFFFFFEC",
+    "FFFFFFEB",
+    "FFFFFFEA",
+    "FFFFFFE9",
+    "FFFFFFE8",
+    "FFFFFFE7",
+    "FFFFFFE6",
+    "FFFFFFE5",
+    "FFFFFFE4",
+    "FFFFFFE3",
+    "FFFFFFE2",
+    "FFFFFFE1",
+    "FFFFFFE0",
+    "FFFFFFDF",
+    "FFFFFFDE",
+    "FFFFFFDD",
+    "FFFFFFDC",
+    "FFFFFFDB",
+    "FFFFFFDA",
+    "FFFFFFD9",
+    "FFFFFFD8",
+    "FFFFFFD7",
+    "FFFFFFD6",
+    "FFFFFFD5",
+    "FFFFFFD4",
+    "FFFFFFD3",
+    "FFFFFFD2",
+    "FFFFFFD1",
+    "FFFFFFD0",
+    "FFFFFFCF",
+    "FFFFFFCE",
+    "FFFFFFCD",
+    "FFFFFFCC",
+    "FFFFFFCB",
+    "FFFFFFCA",
+    "FFFFFFC9",
+    "FFFFFFC8",
+    "FFFFFFC7",
+    "FFFFFFC6",
+    "FFFFFFC5",
+    "FFFFFFC4",
+    "FFFFFFC3",
+    "FFFFFFC2",
+    "FFFFFFC1",
+    "FFFFFFC0",
+    "FFFFFFBF",
+    "FFFFFFBE",
+    "FFFFFFBD",
+    "FFFFFFBC",
+    "FFFFFFBB",
+    "FFFFFFBA",
+    "FFFFFFB9",
+    "FFFFFFB8",
+    "FFFFFFB7",
+    "FFFFFFB6",
+    "FFFFFFB5",
+    "FFFFFFB4",
+    "FFFFFFB3",
+    "FFFFFFB2",
+    "FFFFFFB1",
+    "FFFFFFB0",
+    "FFFFFFAF",
+    "FFFFFFAE",
+    "FFFFFFAD",
+    "FFFFFFAC",
+    "FFFFFFAB",
+    "FFFFFFAA",
+    "FFFFFFA9",
+    "FFFFFFA8",
+    "FFFFFFA7",
+    "FFFFFFA6",
+    "FFFFFFA5",
+    "FFFFFFA4",
+    "FFFFFFA3",
+    "FFFFFFA2",
+    "FFFFFFA1",
+    "FFFFFFA0",
+    "FFFFFF9F",
+    "FFFFFF9E",
+    "FFFFFF9D",
+    "FFFFFF9C",
+    "FFFFFF9B",
+    "FFFFFF9A",
+    "FFFFFF99",
+    "FFFFFF98",
+    "FFFFFF97",
+    "FFFFFF96",
+    "FFFFFF95",
+    "FFFFFF94",
+    "FFFFFF93",
+    "FFFFFF92",
+    "FFFFFF91",
+    "FFFFFF90",
+    "FFFFFF8F",
+    "FFFFFF8E",
+    "FFFFFF8D",
+    "FFFFFF8C",
+    "FFFFFF8B",
+    "FFFFFF8A"
+   ]
+  },
+  {
+   "name": "u_dm_mem.o_mem_going",
+   "wave": "0...........................................................10.........................................................."
+  },
+  {
+   "name": "u_dm_mem.o_mem_halted",
+   "wave": "0......................................................................................................................."
+  },
+  {
+   "name": "u_dm_mem.o_mem_exception",
+   "wave": "0......................................................................................................................."
+  }
+ ],
+ "head": {
+  "text": "WF-007 simulated (CFG-BASE, base_syn_TC03_s1)"
+ },
+ "foot": {
+  "text": "Window 12435000-12585375 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

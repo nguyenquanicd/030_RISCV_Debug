@@ -1,0 +1,2582 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.69+274 (git sha1 7513f8df8, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_slang -D VLSIT_SYNTHESIS ../../000_Common/rtl_cells/VLSIT_CELL_AND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_AND3.sv ../../000_Common/rtl_cells/VLSIT_CELL_AND4.sv ../../000_Common/rtl_cells/VLSIT_CELL_AO21.sv ../../000_Common/rtl_cells/VLSIT_CELL_AO22.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI21.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI211.sv ../../000_Common/rtl_cells/VLSIT_CELL_AOI22.sv ../../000_Common/rtl_cells/VLSIT_CELL_BUF.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKAND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKBUF.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKINV.sv ../../000_Common/rtl_cells/VLSIT_CELL_CKMUX2.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFE.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFE_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFFN_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_RSN.sv ../../000_Common/rtl_cells/VLSIT_CELL_DFF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_FA.sv ../../000_Common/rtl_cells/VLSIT_CELL_HA.sv ../../000_Common/rtl_cells/VLSIT_CELL_ICG.sv ../../000_Common/rtl_cells/VLSIT_CELL_INV.sv ../../000_Common/rtl_cells/VLSIT_CELL_LAT_H.sv ../../000_Common/rtl_cells/VLSIT_CELL_LAT_L.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUX2.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUX4.sv ../../000_Common/rtl_cells/VLSIT_CELL_MUXI2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND3.sv ../../000_Common/rtl_cells/VLSIT_CELL_NAND4.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_NOR4.sv ../../000_Common/rtl_cells/VLSIT_CELL_OA21.sv ../../000_Common/rtl_cells/VLSIT_CELL_OA22.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI21.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI211.sv ../../000_Common/rtl_cells/VLSIT_CELL_OAI22.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_OR4.sv ../../000_Common/rtl_cells/VLSIT_CELL_SDFF.sv ../../000_Common/rtl_cells/VLSIT_CELL_SDFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SRAM_1W1R.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_RN.sv ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_SN.sv ../../000_Common/rtl_cells/VLSIT_CELL_TIEH.sv ../../000_Common/rtl_cells/VLSIT_CELL_TIEL.sv ../../000_Common/rtl_cells/VLSIT_CELL_XNOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_XNOR3.sv ../../000_Common/rtl_cells/VLSIT_CELL_XOR2.sv ../../000_Common/rtl_cells/VLSIT_CELL_XOR3.sv  -F filelist.f --top m_rvdbg_top ; synth -flatten -top m_rvdbg_top -run :fine; techmap; opt -fast; opt_clean; ltp -noff' --
+
+1. Executing SLANG frontend.
+Top level design units:
+    m_rvdbg_top
+
+
+Build succeeded: 0 errors, 0 warnings
+
+1.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2607'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2604'.
+Removing empty process `m_rvdbg_top.$2602'.
+Removing empty process `m_rvdbg_top.$2600'.
+Removing empty process `m_rvdbg_top.$2593'.
+Removing empty process `m_rvdbg_top.$2559'.
+Removing empty process `m_rvdbg_top.$2552'.
+Removing empty process `m_rvdbg_top.$2518'.
+Removing empty process `m_rvdbg_top.$2511'.
+Removing empty process `m_rvdbg_top.$2477'.
+Removing empty process `m_rvdbg_top.$2475'.
+Removing empty process `m_rvdbg_top.$2471'.
+Removing empty process `m_rvdbg_top.$2460'.
+Removing empty process `m_rvdbg_top.$2458'.
+Removing empty process `m_rvdbg_top.$2454'.
+Removing empty process `m_rvdbg_top.$2444'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2426'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2418'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2414'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2410'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2186'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2181'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2168'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2158'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2144'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2141'.
+Removing empty process `m_rvdbg_top.$2137'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2113'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2003'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1997'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1977'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1924'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1912'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1899'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1830'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1819'.
+Removing empty process `m_rvdbg_top.$1807'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1796'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1689'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1680'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1610'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1532'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1517'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1485'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1459'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1421'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1371'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1359'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1355'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1346'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1297'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1272'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1255'.
+Removing empty process `m_rvdbg_top.$1210'.
+Removing empty process `m_rvdbg_top.$1185'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1171'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1160'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1146'.
+Removing empty process `m_rvdbg_top.$1139'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1114'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1047'.
+Removing empty process `m_rvdbg_top.$1036'.
+Removing empty process `m_rvdbg_top.$984'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$773'.
+Removing empty process `m_rvdbg_top.$737'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$721'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$715'.
+Removing empty process `m_rvdbg_top.$687'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$670'.
+Removing empty process `m_rvdbg_top.$574'.
+Removing empty process `m_rvdbg_top.$543'.
+Removing empty process `m_rvdbg_top.$535'.
+Removing empty process `m_rvdbg_top.$523'.
+Removing empty process `m_rvdbg_top.$511'.
+Removing empty process `m_rvdbg_top.$499'.
+Removing empty process `m_rvdbg_top.$487'.
+Removing empty process `m_rvdbg_top.$475'.
+Removing empty process `m_rvdbg_top.$463'.
+Removing empty process `m_rvdbg_top.$451'.
+Removing empty process `m_rvdbg_top.$439'.
+Removing empty process `m_rvdbg_top.$427'.
+Removing empty process `m_rvdbg_top.$415'.
+Removing empty process `m_rvdbg_top.$403'.
+Removing empty process `m_rvdbg_top.$391'.
+Removing empty process `m_rvdbg_top.$387'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$383'.
+Removing empty process `m_rvdbg_top.$375'.
+Removing empty process `m_rvdbg_top.$338'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$330'.
+Removing empty process `m_rvdbg_top.$303'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$298'.
+Removing empty process `m_rvdbg_top.$261'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$253'.
+Removing empty process `m_rvdbg_top.$226'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$221'.
+Removing empty process `m_rvdbg_top.$187'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$183'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$169'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$160'.
+Removing empty process `m_rvdbg_top.$157'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$149'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$122'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$117'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$106'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$92'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$85'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$78'.
+Removing empty process `m_rvdbg_top.$75'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$56'.
+Removing empty process `m_rvdbg_top.$20'.
+Removing empty process `m_rvdbg_top.$7'.
+Cleaned up 62 empty switches.
+
+1.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 6 switch rules as full_case in process $1346 in module m_rvdbg_top.
+Marked 8 switch rules as full_case in process $1297 in module m_rvdbg_top.
+Marked 3 switch rules as full_case in process $1272 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1255 in module m_rvdbg_top.
+Marked 3 switch rules as full_case in process $1171 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1160 in module m_rvdbg_top.
+Marked 3 switch rules as full_case in process $1146 in module m_rvdbg_top.
+Marked 7 switch rules as full_case in process $1114 in module m_rvdbg_top.
+Marked 14 switch rules as full_case in process $1047 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $2186 in module m_rvdbg_top.
+Marked 87 switch rules as full_case in process $773 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $2181 in module m_rvdbg_top.
+Marked 5 switch rules as full_case in process $721 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $2168 in module m_rvdbg_top.
+Marked 4 switch rules as full_case in process $2158 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $2141 in module m_rvdbg_top.
+Marked 15 switch rules as full_case in process $2113 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $2003 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1997 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1977 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $1924 in module m_rvdbg_top.
+Marked 3 switch rules as full_case in process $1912 in module m_rvdbg_top.
+Marked 3 switch rules as full_case in process $1899 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1830 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1819 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $2604 in module m_rvdbg_top.
+Removed 1 dead cases from process $1796 in module m_rvdbg_top.
+Marked 7 switch rules as full_case in process $1796 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1689 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1680 in module m_rvdbg_top.
+Marked 15 switch rules as full_case in process $1610 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1517 in module m_rvdbg_top.
+Marked 3 switch rules as full_case in process $1485 in module m_rvdbg_top.
+Marked 13 switch rules as full_case in process $1459 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $183 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $169 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $160 in module m_rvdbg_top.
+Marked 13 switch rules as full_case in process $1421 in module m_rvdbg_top.
+Marked 6 switch rules as full_case in process $149 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $122 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $117 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $106 in module m_rvdbg_top.
+Marked 5 switch rules as full_case in process $92 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $85 in module m_rvdbg_top.
+Marked 2 switch rules as full_case in process $78 in module m_rvdbg_top.
+Marked 8 switch rules as full_case in process $1371 in module m_rvdbg_top.
+Removed 1 dead cases from process $56 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $56 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1359 in module m_rvdbg_top.
+Marked 1 switch rules as full_case in process $1355 in module m_rvdbg_top.
+Removed a total of 2 dead cases.
+
+1.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 140 redundant assignments.
+Promoted 0 assignments to connections.
+
+1.4. Executing PROC_INIT pass (extract init attributes).
+
+1.5. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 2 switches.
+<suppressed ~418 debug messages>
+
+1.6. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\m_rvdbg_top.$1346'.
+     1/5: $u_dm_ctrl.w_fsm_cmd_nxt_state$1352
+     2/5: $u_dm_ctrl.w_fsm_cmd_nxt_state$1348
+     3/5: $u_dm_ctrl.w_fsm_cmd_nxt_state$1349
+     4/5: $u_dm_ctrl.w_fsm_cmd_nxt_state$1353
+     5/5: $u_dm_ctrl.w_fsm_cmd_nxt_state$1347
+Creating decoders for process `\m_rvdbg_top.$1297'.
+     1/9: $u_dm_ctrl.w_gen_whereto$1307
+     2/9: $u_dm_ctrl.w_gen_words[159:0]$1308 [159:128]
+     3/9: $u_dm_ctrl.w_gen_words[127:0]$1305 [127:64]
+     4/9: $u_dm_ctrl.w_gen_words[127:0]$1305 [63:0]
+     5/9: $u_dm_ctrl.w_gen_words[159:0]$1308 [127:0]
+     6/9: $u_dm_ctrl.w_gen_words[63:32]$1306
+     7/9: $u_dm_ctrl.w_gen_words[127:0]$1301 [63:0]
+     8/9: $u_dm_ctrl.w_gen_whereto$1309
+     9/9: $u_dm_ctrl.w_gen_words[127:0]$1301 [127:64]
+Creating decoders for process `\m_rvdbg_top.$1272'.
+     1/4: $u_dm_ctrl.w_cmd_nohalt$1288
+     2/4: $u_dm_ctrl.w_cmd_nohalt$1284
+     3/4: $u_dm_ctrl.w_cmd_nohalt$1280
+     4/4: $u_dm_ctrl.w_cmd_nohalt$1276
+Creating decoders for process `\m_rvdbg_top.$1255'.
+     1/1: $u_dm_ctrl.w_cmd_unsup$1270
+Creating decoders for process `\m_rvdbg_top.$2426'.
+     1/1: $u_csr.reg_slverr$2430
+Creating decoders for process `\m_rvdbg_top.$2418'.
+     1/1: $u_csr.reg_wstrb$2421
+Creating decoders for process `\m_rvdbg_top.$1171'.
+     1/4: $u_dm_ctrl.gen_group.w_rfire$1183
+     2/4: $u_dm_ctrl.gen_group.w_rfire$1180
+     3/4: $u_dm_ctrl.gen_group.w_rfire$1177
+     4/4: $u_dm_ctrl.gen_group.w_rfire$1174
+Creating decoders for process `\m_rvdbg_top.$1160'.
+     1/2: $u_dm_ctrl.gen_group.w_fire_trig$1166
+     2/2: $u_dm_ctrl.gen_group.w_fire_trig$1163
+Creating decoders for process `\m_rvdbg_top.$1146'.
+     1/4: $u_dm_ctrl.gen_group.w_fire_hart$1158
+     2/4: $u_dm_ctrl.gen_group.w_fire_hart$1155
+     3/4: $u_dm_ctrl.gen_group.w_fire_hart$1152
+     4/4: $u_dm_ctrl.gen_group.w_fire_hart$1149
+Creating decoders for process `\m_rvdbg_top.$2414'.
+     1/1: $u_csr.reg_wdata$2417
+Creating decoders for process `\m_rvdbg_top.$1114'.
+     1/7: $u_dm_ctrl.gen_group.w_grp_rd$1135
+     2/7: $u_dm_ctrl.gen_group.w_grp_rd$1131
+     3/7: $u_dm_ctrl.gen_group.w_grp_rd$1136
+     4/7: $u_dm_ctrl.gen_group.w_grp_rd$1127
+     5/7: $u_dm_ctrl.gen_group.w_grp_rd$1124
+     6/7: $u_dm_ctrl.gen_group.w_grp_rd$1121
+     7/7: $u_dm_ctrl.gen_group.w_grp_rd$1118
+Creating decoders for process `\m_rvdbg_top.$1047'.
+     1/26: $u_dm_ctrl.gen_group.reg_tgrp[9:5]$1098
+     2/26: $u_dm_ctrl.gen_group.reg_tgrp[4:0]$1093
+     3/26: $u_dm_ctrl.gen_group.reg_rgrp[19:15]$1088
+     4/26: $u_dm_ctrl.gen_group.reg_hgrp[19:15]$1084
+     5/26: $u_dm_ctrl.gen_group.reg_rgrp[14:10]$1079
+     6/26: $u_dm_ctrl.gen_group.reg_hgrp[14:10]$1075
+     7/26: $u_dm_ctrl.gen_group.reg_rgrp[9:5]$1070
+     8/26: $u_dm_ctrl.gen_group.reg_hgrp[9:5]$1066
+     9/26: $u_dm_ctrl.gen_group.reg_rgrp[4:0]$1061
+    10/26: $u_dm_ctrl.gen_group.reg_hgrp[4:0]$1057
+    11/26: $u_dm_ctrl.gen_group.reg_tgrp$1101
+    12/26: $u_dm_ctrl.gen_group.reg_rgrp$1100
+    13/26: $u_dm_ctrl.gen_group.reg_hgrp$1099
+    14/26: $u_dm_ctrl.gen_group.reg_exttrig$1051
+    15/26: $u_dm_ctrl.gen_group.reg_exttrig$1107
+    16/26: $u_dm_ctrl.gen_group.reg_grouptype$1106
+    17/26: $u_dm_ctrl.gen_group.reg_hgselect$1105
+    18/26: $u_dm_ctrl.gen_group.reg_tgrp$1104
+    19/26: $u_dm_ctrl.gen_group.reg_rgrp$1103
+    20/26: $u_dm_ctrl.gen_group.reg_hgrp$1102
+    21/26: $u_dm_ctrl.gen_group.reg_exttrig$1113
+    22/26: $u_dm_ctrl.gen_group.reg_grouptype$1112
+    23/26: $u_dm_ctrl.gen_group.reg_hgselect$1111
+    24/26: $u_dm_ctrl.gen_group.reg_tgrp$1110
+    25/26: $u_dm_ctrl.gen_group.reg_rgrp$1109
+    26/26: $u_dm_ctrl.gen_group.reg_hgrp$1108
+Creating decoders for process `\m_rvdbg_top.$2410'.
+     1/1: $u_csr.reg_addr$2413
+Creating decoders for process `\m_rvdbg_top.$2186'.
+     1/1: $gen_sba.u_sba.w_resp_err$2187
+Creating decoders for process `\m_rvdbg_top.$773'.
+     1/88: $u_dm_ctrl.reg_grp_req[3]$976
+     2/88: $u_dm_ctrl.reg_grp_req[3]$977
+     3/88: $u_dm_ctrl.reg_hartrst[3]$974
+     4/88: $u_dm_ctrl.reg_haltreq[3]$972
+     5/88: $u_dm_ctrl.reg_flag_resume[3]$968
+     6/88: $u_dm_ctrl.reg_resumeack[3]$967
+     7/88: $u_dm_ctrl.reg_flag_resume[3]$970
+     8/88: $u_dm_ctrl.reg_resumeack[3]$969
+     9/88: $u_dm_ctrl.reg_res_ev[3]$983
+    10/88: $u_dm_ctrl.reg_hartrst[3]$982
+    11/88: $u_dm_ctrl.reg_grp_req[3]$981
+    12/88: $u_dm_ctrl.reg_haltreq[3]$980
+    13/88: $u_dm_ctrl.reg_flag_resume[3]$979
+    14/88: $u_dm_ctrl.reg_resumeack[3]$978
+    15/88: $u_dm_ctrl.reg_rsthalt_pend[3]$948
+    16/88: $u_dm_ctrl.reg_rsthalt_pend[3]$949
+    17/88: $u_dm_ctrl.reg_resethaltreq[3]$943
+    18/88: $u_dm_ctrl.reg_resethaltreq[3]$944
+    19/88: $u_dm_ctrl.reg_havereset[3]$937
+    20/88: $u_dm_ctrl.reg_havereset[3]$938
+    21/88: $u_dm_ctrl.reg_halted[3]$933
+    22/88: $u_dm_ctrl.reg_halted[3]$934
+    23/88: $u_dm_ctrl.reg_grp_req[2]$924
+    24/88: $u_dm_ctrl.reg_grp_req[2]$925
+    25/88: $u_dm_ctrl.reg_hartrst[2]$922
+    26/88: $u_dm_ctrl.reg_haltreq[2]$920
+    27/88: $u_dm_ctrl.reg_flag_resume[2]$916
+    28/88: $u_dm_ctrl.reg_resumeack[2]$915
+    29/88: $u_dm_ctrl.reg_flag_resume[2]$918
+    30/88: $u_dm_ctrl.reg_resumeack[2]$917
+    31/88: $u_dm_ctrl.reg_res_ev[2]$931
+    32/88: $u_dm_ctrl.reg_hartrst[2]$930
+    33/88: $u_dm_ctrl.reg_grp_req[2]$929
+    34/88: $u_dm_ctrl.reg_haltreq[2]$928
+    35/88: $u_dm_ctrl.reg_flag_resume[2]$927
+    36/88: $u_dm_ctrl.reg_resumeack[2]$926
+    37/88: $u_dm_ctrl.reg_rsthalt_pend[2]$896
+    38/88: $u_dm_ctrl.reg_rsthalt_pend[2]$897
+    39/88: $u_dm_ctrl.reg_resethaltreq[2]$891
+    40/88: $u_dm_ctrl.reg_resethaltreq[2]$892
+    41/88: $u_dm_ctrl.reg_havereset[2]$885
+    42/88: $u_dm_ctrl.reg_havereset[2]$886
+    43/88: $u_dm_ctrl.reg_halted[2]$881
+    44/88: $u_dm_ctrl.reg_halted[2]$882
+    45/88: $u_dm_ctrl.reg_grp_req[1]$872
+    46/88: $u_dm_ctrl.reg_grp_req[1]$873
+    47/88: $u_dm_ctrl.reg_hartrst[1]$870
+    48/88: $u_dm_ctrl.reg_haltreq[1]$868
+    49/88: $u_dm_ctrl.reg_flag_resume[1]$864
+    50/88: $u_dm_ctrl.reg_resumeack[1]$863
+    51/88: $u_dm_ctrl.reg_flag_resume[1]$866
+    52/88: $u_dm_ctrl.reg_resumeack[1]$865
+    53/88: $u_dm_ctrl.reg_res_ev[1]$879
+    54/88: $u_dm_ctrl.reg_hartrst[1]$878
+    55/88: $u_dm_ctrl.reg_grp_req[1]$877
+    56/88: $u_dm_ctrl.reg_haltreq[1]$876
+    57/88: $u_dm_ctrl.reg_flag_resume[1]$875
+    58/88: $u_dm_ctrl.reg_resumeack[1]$874
+    59/88: $u_dm_ctrl.reg_rsthalt_pend[1]$844
+    60/88: $u_dm_ctrl.reg_rsthalt_pend[1]$845
+    61/88: $u_dm_ctrl.reg_resethaltreq[1]$839
+    62/88: $u_dm_ctrl.reg_resethaltreq[1]$840
+    63/88: $u_dm_ctrl.reg_havereset[1]$833
+    64/88: $u_dm_ctrl.reg_havereset[1]$834
+    65/88: $u_dm_ctrl.reg_halted[1]$829
+    66/88: $u_dm_ctrl.reg_halted[1]$830
+    67/88: $u_dm_ctrl.reg_grp_req[0]$820
+    68/88: $u_dm_ctrl.reg_grp_req[0]$821
+    69/88: $u_dm_ctrl.reg_hartrst[0]$818
+    70/88: $u_dm_ctrl.reg_haltreq[0]$816
+    71/88: $u_dm_ctrl.reg_flag_resume[0]$812
+    72/88: $u_dm_ctrl.reg_resumeack[0]$811
+    73/88: $u_dm_ctrl.reg_flag_resume[0]$814
+    74/88: $u_dm_ctrl.reg_resumeack[0]$813
+    75/88: $u_dm_ctrl.reg_res_ev[0]$827
+    76/88: $u_dm_ctrl.reg_hartrst[0]$826
+    77/88: $u_dm_ctrl.reg_grp_req[0]$825
+    78/88: $u_dm_ctrl.reg_haltreq[0]$824
+    79/88: $u_dm_ctrl.reg_flag_resume[0]$823
+    80/88: $u_dm_ctrl.reg_resumeack[0]$822
+    81/88: $u_dm_ctrl.reg_rsthalt_pend[0]$792
+    82/88: $u_dm_ctrl.reg_rsthalt_pend[0]$793
+    83/88: $u_dm_ctrl.reg_resethaltreq[0]$787
+    84/88: $u_dm_ctrl.reg_resethaltreq[0]$788
+    85/88: $u_dm_ctrl.reg_havereset[0]$781
+    86/88: $u_dm_ctrl.reg_havereset[0]$782
+    87/88: $u_dm_ctrl.reg_halted[0]$777
+    88/88: $u_dm_ctrl.reg_halted[0]$778
+Creating decoders for process `\m_rvdbg_top.$2181'.
+     1/1: $gen_sba.u_sba.w_rdata_mask$2182
+Creating decoders for process `\m_rvdbg_top.$721'.
+     1/7: $u_dm_ctrl.reg_ndmreset$729
+     2/7: $u_dm_ctrl.reg_ndmreset$730
+     3/7: $u_dm_ctrl.reg_hawindow$727
+     4/7: $u_dm_ctrl.reg_ndmreset$734
+     5/7: $u_dm_ctrl.reg_hawindow$733
+     6/7: $u_dm_ctrl.reg_hasel$732
+     7/7: $u_dm_ctrl.reg_hartsel$731
+Creating decoders for process `\m_rvdbg_top.$715'.
+     1/1: $u_dm_ctrl.reg_dmactive$720
+Creating decoders for process `\m_rvdbg_top.$2168'.
+     1/3: $gen_sba.u_sba.reg_to_cnt$2176
+     2/3: $gen_sba.u_sba.reg_to_cnt$2177
+     3/3: $gen_sba.u_sba.reg_to_en$2178
+Creating decoders for process `\m_rvdbg_top.$670'.
+     1/2: $u_dm_ctrl.reg_resp_data$675
+     2/2: $u_dm_ctrl.reg_req_seq$674
+Creating decoders for process `\m_rvdbg_top.$2158'.
+     1/6: $gen_sba.u_sba.reg_w_done$2164
+     2/6: $gen_sba.u_sba.reg_aw_done$2163
+     3/6: $gen_sba.u_sba.reg_ar_done$2162
+     4/6: $gen_sba.u_sba.reg_w_done$2167
+     5/6: $gen_sba.u_sba.reg_aw_done$2166
+     6/6: $gen_sba.u_sba.reg_ar_done$2165
+Creating decoders for process `\m_rvdbg_top.$2144'.
+     1/5: $gen_sba.u_sba.reg_wstrb$2157
+     2/5: $gen_sba.u_sba.reg_wdata$2156
+     3/5: $gen_sba.u_sba.reg_size$2155
+     4/5: $gen_sba.u_sba.reg_addr$2154
+     5/5: $gen_sba.u_sba.reg_wr$2153
+Creating decoders for process `\m_rvdbg_top.$2141'.
+     1/1: $gen_sba.u_sba.w_size_mask$2142
+Creating decoders for process `\m_rvdbg_top.$2607'.
+     1/1: $u_csr.reg_rdata$2610
+Creating decoders for process `\m_rvdbg_top.$2113'.
+     1/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2134
+     2/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2131
+     3/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2132
+     4/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2128
+     5/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2129
+     6/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2122
+     7/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2123
+     8/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2119
+     9/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2120
+    10/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2135
+    11/11: $gen_sba.u_sba.w_fsm_sba_nxt_state$2117
+Creating decoders for process `\m_rvdbg_top.$2003'.
+     1/4: $u_dm_mem.reg_data_wstrb[7:4]$2009
+     2/4: $u_dm_mem.reg_data_wdata[63:32]$2008
+     3/4: $u_dm_mem.reg_data_wstrb[3:0]$2007
+     4/4: $u_dm_mem.reg_data_wdata[31:0]$2006
+Creating decoders for process `\m_rvdbg_top.$1997'.
+     1/2: $u_dm_mem.reg_hart_idx_hi$2002
+     2/2: $u_dm_mem.reg_hart_idx$2000
+Creating decoders for process `\m_rvdbg_top.$1977'.
+     1/2: $u_dm_mem.w_ev_type_hit$1983
+     2/2: $u_dm_mem.w_ev_type_hit$1980
+Creating decoders for process `\m_rvdbg_top.$1924'.
+     1/5: $u_dm_mem.reg_rlast$1929
+     2/5: $u_dm_mem.reg_rvalid$1928
+     3/5: $u_dm_mem.reg_rlast$1931
+     4/5: $u_dm_mem.reg_rvalid$1930
+     5/5: $u_dm_mem.reg_rdata$1932
+Creating decoders for process `\m_rvdbg_top.$1912'.
+     1/2: $u_dm_mem.w_lane_rdata[63:32]$1922
+     2/2: $u_dm_mem.w_lane_rdata[63:32]$1913
+Creating decoders for process `\m_rvdbg_top.$1899'.
+     1/2: $u_dm_mem.w_lane_rdata[31:0]$1909
+     2/2: $u_dm_mem.w_lane_rdata[31:0]$1900
+Creating decoders for process `\m_rvdbg_top.$1830'.
+     1/9: $u_dm_mem.reg_rd_more$1836
+     2/9: $u_dm_mem.reg_rd_more$1844
+     3/9: $u_dm_mem.reg_id$1843
+     4/9: $u_dm_mem.reg_burst$1842
+     5/9: $u_dm_mem.reg_size$1841
+     6/9: $u_dm_mem.reg_len$1840
+     7/9: $u_dm_mem.reg_cnt$1839
+     8/9: $u_dm_mem.reg_addr$1838
+     9/9: $u_dm_mem.reg_rr_wr$1837
+Creating decoders for process `\m_rvdbg_top.$1819'.
+     1/1: $u_dm_mem.w_addr_nxt$1824
+Creating decoders for process `\m_rvdbg_top.$2604'.
+     1/1: $u_csr.w_rdata_nxt$2605
+Creating decoders for process `\m_rvdbg_top.$1796'.
+     1/6: $u_dm_mem.w_fsm_mem_nxt_state$1804
+     2/6: $u_dm_mem.w_fsm_mem_nxt_state$1803
+     3/6: $u_dm_mem.w_fsm_mem_nxt_state$1800
+     4/6: $u_dm_mem.w_fsm_mem_nxt_state$1805
+     5/6: $u_dm_mem.w_fsm_mem_nxt_state$1797
+     6/6: $u_dm_mem.w_fsm_mem_nxt_state$1798
+Creating decoders for process `\m_rvdbg_top.$1689'.
+     1/1: $u_dm_ctrl.w_rd_data$1696
+Creating decoders for process `\m_rvdbg_top.$383'.
+     1/1: $u_sec.reg_sw_lock$386
+Creating decoders for process `\m_rvdbg_top.$1680'.
+     1/1: $u_dm_ctrl.w_rd_mux$1687
+Creating decoders for process `\m_rvdbg_top.$1610'.
+     1/25: $u_dm_ctrl.gen_sba.reg_sb_wr$1654
+     2/25: $u_dm_ctrl.gen_sba.reg_sbdata[63:32]$1652
+     3/25: $u_dm_ctrl.gen_sba.reg_sbdata$1653
+     4/25: $u_dm_ctrl.gen_sba.reg_sbdata[63:32]$1646
+     5/25: $u_dm_ctrl.gen_sba.reg_sbdata[31:0]$1645
+     6/25: $u_dm_ctrl.gen_sba.reg_sbaddr$1644
+     7/25: $u_dm_ctrl.gen_sba.reg_sbaddr[63:32]$1639
+     8/25: $u_dm_ctrl.gen_sba.reg_sbaddr[31:0]$1638
+     9/25: $u_dm_ctrl.gen_sba.reg_sberror$1637
+    10/25: $u_dm_ctrl.gen_sba.reg_sbbusyerror$1626
+    11/25: $u_dm_ctrl.gen_sba.reg_sbbusyerror$1627
+    12/25: $u_dm_ctrl.gen_sba.reg_sbreadondata$1620
+    13/25: $u_dm_ctrl.gen_sba.reg_sbautoinc$1619
+    14/25: $u_dm_ctrl.gen_sba.reg_sbaccess$1618
+    15/25: $u_dm_ctrl.gen_sba.reg_sbreadonaddr$1617
+    16/25: $u_dm_ctrl.gen_sba.reg_sberr_nz_d$1664
+    17/25: $u_dm_ctrl.gen_sba.reg_sb_wr$1663
+    18/25: $u_dm_ctrl.gen_sba.reg_sbdata$1662
+    19/25: $u_dm_ctrl.gen_sba.reg_sbaddr$1661
+    20/25: $u_dm_ctrl.gen_sba.reg_sberror$1660
+    21/25: $u_dm_ctrl.gen_sba.reg_sbreadondata$1659
+    22/25: $u_dm_ctrl.gen_sba.reg_sbautoinc$1658
+    23/25: $u_dm_ctrl.gen_sba.reg_sbaccess$1657
+    24/25: $u_dm_ctrl.gen_sba.reg_sbreadonaddr$1656
+    25/25: $u_dm_ctrl.gen_sba.reg_sbbusyerror$1655
+Creating decoders for process `\m_rvdbg_top.$330'.
+     1/2: $u_dmi_resp_cdc.u_dst.reg_data$335
+     2/2: $u_dmi_resp_cdc.u_dst.reg_ack$334
+Creating decoders for process `\m_rvdbg_top.$1532'.
+     1/1: $u_dm_ctrl.reg_auth_wr_data$1538
+Creating decoders for process `\m_rvdbg_top.$298'.
+     1/1: $u_dmi_resp_cdc.u_src.reg_data$302
+Creating decoders for process `\m_rvdbg_top.$1517'.
+     1/2: $u_dm_ctrl.reg_custom1$1527
+     2/2: $u_dm_ctrl.reg_custom0$1523
+Creating decoders for process `\m_rvdbg_top.$253'.
+     1/2: $u_dmi_req_cdc.u_dst.reg_data$258
+     2/2: $u_dmi_req_cdc.u_dst.reg_ack$257
+Creating decoders for process `\m_rvdbg_top.$1485'.
+     1/3: $u_dm_ctrl.reg_progbuf[63:32]$1495
+     2/3: $u_dm_ctrl.reg_progbuf[31:0]$1491
+     3/3: $u_dm_ctrl.reg_progbuf$1496
+Creating decoders for process `\m_rvdbg_top.$221'.
+     1/1: $u_dmi_req_cdc.u_src.reg_data$225
+Creating decoders for process `\m_rvdbg_top.$1459'.
+     1/13: $u_dm_ctrl.reg_data[63:56]$1480
+     2/13: $u_dm_ctrl.reg_data[55:48]$1479
+     3/13: $u_dm_ctrl.reg_data[47:40]$1478
+     4/13: $u_dm_ctrl.reg_data[39:32]$1477
+     5/13: $u_dm_ctrl.reg_data[63:32]$1481
+     6/13: $u_dm_ctrl.reg_data[63:32]$1476
+     7/13: $u_dm_ctrl.reg_data[31:24]$1469
+     8/13: $u_dm_ctrl.reg_data[23:16]$1468
+     9/13: $u_dm_ctrl.reg_data[15:8]$1467
+    10/13: $u_dm_ctrl.reg_data[7:0]$1466
+    11/13: $u_dm_ctrl.reg_data[31:0]$1470
+    12/13: $u_dm_ctrl.reg_data[31:0]$1465
+    13/13: $u_dm_ctrl.reg_data$1484
+Creating decoders for process `\m_rvdbg_top.$183'.
+     1/1: $u_dtm.w_tdo_nxt$185
+Creating decoders for process `\m_rvdbg_top.$169'.
+     1/5: $u_dtm.reg_resp_data$182
+     2/5: $u_dtm.reg_req_op$176
+     3/5: $u_dtm.reg_req_wdata$175
+     4/5: $u_dtm.reg_req_addr$174
+     5/5: $u_dtm.reg_req_seq$173
+Creating decoders for process `\m_rvdbg_top.$160'.
+     1/2: $u_dtm.w_dmistat_nxt$166
+     2/2: $u_dtm.w_dmistat_nxt$167
+Creating decoders for process `\m_rvdbg_top.$1421'.
+     1/9: $u_dm_ctrl.reg_flag_go[3]$1450
+     2/9: $u_dm_ctrl.reg_flag_go[3]$1451
+     3/9: $u_dm_ctrl.reg_flag_go[2]$1443
+     4/9: $u_dm_ctrl.reg_flag_go[2]$1444
+     5/9: $u_dm_ctrl.reg_flag_go[1]$1436
+     6/9: $u_dm_ctrl.reg_flag_go[1]$1437
+     7/9: $u_dm_ctrl.reg_flag_go[0]$1429
+     8/9: $u_dm_ctrl.reg_flag_go[0]$1430
+     9/9: $u_dm_ctrl.reg_flag_go$1452
+Creating decoders for process `\m_rvdbg_top.$149'.
+     1/5: $u_dtm.w_fsm_dmi_nxt_state$154
+     2/5: $u_dtm.w_fsm_dmi_nxt_state$152
+     3/5: $u_dtm.w_fsm_dmi_nxt_state$153
+     4/5: $u_dtm.w_fsm_dmi_nxt_state$155
+     5/5: $u_dtm.w_fsm_dmi_nxt_state$150
+Creating decoders for process `\m_rvdbg_top.$122'.
+     1/2: $u_dtm.reg_dmi_shift$129
+     2/2: $u_dtm.reg_dmi_shift$130
+Creating decoders for process `\m_rvdbg_top.$117'.
+     1/2: $u_dtm.w_capture_op$119
+     2/2: $u_dtm.w_capture_op$120
+Creating decoders for process `\m_rvdbg_top.$106'.
+     1/2: $u_dtm.reg_dtmcs_shift$113
+     2/2: $u_dtm.reg_dtmcs_shift$114
+Creating decoders for process `\m_rvdbg_top.$92'.
+     1/4: $u_dtm.reg_bypass_shift$103
+     2/4: $u_dtm.reg_bypass_shift$104
+     3/4: $u_dtm.reg_idcode_shift$99
+     4/4: $u_dtm.reg_idcode_shift$100
+Creating decoders for process `\m_rvdbg_top.$85'.
+     1/2: $u_dtm.reg_ir$90
+     2/2: $u_dtm.reg_ir$91
+Creating decoders for process `\m_rvdbg_top.$78'.
+     1/2: $u_dtm.reg_ir_shift$83
+     2/2: $u_dtm.reg_ir_shift$84
+Creating decoders for process `\m_rvdbg_top.$1371'.
+     1/29: $u_dm_ctrl.reg_to_cnt$1397
+     2/29: $u_dm_ctrl.reg_to_cnt$1403
+     3/29: $u_dm_ctrl.reg_whereto$1406
+     4/29: $u_dm_ctrl.reg_abscmd$1405
+     5/29: $u_dm_ctrl.reg_to_en$1404
+     6/29: $u_dm_ctrl.reg_cmd_hart$1402
+     7/29: $u_dm_ctrl.reg_run_regno$1401
+     8/29: $u_dm_ctrl.reg_run_size$1400
+     9/29: $u_dm_ctrl.reg_run_inc$1399
+    10/29: $u_dm_ctrl.reg_run_aam$1398
+    11/29: $u_dm_ctrl.reg_auto_data$1390
+    12/29: $u_dm_ctrl.reg_auto_pb$1389
+    13/29: $u_dm_ctrl.reg_cmd[15:0]$1380
+    14/29: $u_dm_ctrl.reg_cmd$1381 [31:16]
+    15/29: $u_dm_ctrl.reg_cmd$1381 [15:0]
+    16/29: $u_dm_ctrl.reg_whereto$1420
+    17/29: $u_dm_ctrl.reg_abscmd$1419
+    18/29: $u_dm_ctrl.reg_auto_data$1418
+    19/29: $u_dm_ctrl.reg_auto_pb$1417
+    20/29: $u_dm_ctrl.reg_autoexec_pend$1416
+    21/29: $u_dm_ctrl.reg_to_en$1415
+    22/29: $u_dm_ctrl.reg_to_cnt$1414
+    23/29: $u_dm_ctrl.reg_cmd_hart$1413
+    24/29: $u_dm_ctrl.reg_run_regno$1412
+    25/29: $u_dm_ctrl.reg_run_size$1411
+    26/29: $u_dm_ctrl.reg_run_inc$1410
+    27/29: $u_dm_ctrl.reg_run_aam$1409
+    28/29: $u_dm_ctrl.reg_cmd$1408
+    29/29: $u_dm_ctrl.reg_cmderr$1407
+Creating decoders for process `\m_rvdbg_top.$56'.
+     1/1: $u_dtm.w_fsm_tap_nxt_state$73
+Creating decoders for process `\m_rvdbg_top.$1359'.
+     1/1: $u_dm_ctrl.w_cmderr_nxt$1369
+Creating decoders for process `\m_rvdbg_top.$1355'.
+     1/1: $u_dm_ctrl.reg_fsm_cmd_current_state$1358
+
+1.7. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 9 empty switches in `\m_rvdbg_top.$1346'.
+Removing empty process `m_rvdbg_top.$1346'.
+Found and cleaned up 9 empty switches in `\m_rvdbg_top.$1297'.
+Removing empty process `m_rvdbg_top.$1297'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_top.$1272'.
+Removing empty process `m_rvdbg_top.$1272'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1255'.
+Removing empty process `m_rvdbg_top.$1255'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2426'.
+Removing empty process `m_rvdbg_top.$2426'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2418'.
+Removing empty process `m_rvdbg_top.$2418'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_top.$1171'.
+Removing empty process `m_rvdbg_top.$1171'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1160'.
+Removing empty process `m_rvdbg_top.$1160'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_top.$1146'.
+Removing empty process `m_rvdbg_top.$1146'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2414'.
+Removing empty process `m_rvdbg_top.$2414'.
+Found and cleaned up 13 empty switches in `\m_rvdbg_top.$1114'.
+Removing empty process `m_rvdbg_top.$1114'.
+Found and cleaned up 27 empty switches in `\m_rvdbg_top.$1047'.
+Removing empty process `m_rvdbg_top.$1047'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2410'.
+Removing empty process `m_rvdbg_top.$2410'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2186'.
+Removing empty process `m_rvdbg_top.$2186'.
+Found and cleaned up 119 empty switches in `\m_rvdbg_top.$773'.
+Removing empty process `m_rvdbg_top.$773'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2181'.
+Removing empty process `m_rvdbg_top.$2181'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_top.$721'.
+Removing empty process `m_rvdbg_top.$721'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$715'.
+Removing empty process `m_rvdbg_top.$715'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$2168'.
+Removing empty process `m_rvdbg_top.$2168'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$670'.
+Removing empty process `m_rvdbg_top.$670'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_top.$2158'.
+Removing empty process `m_rvdbg_top.$2158'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2144'.
+Removing empty process `m_rvdbg_top.$2144'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2141'.
+Removing empty process `m_rvdbg_top.$2141'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2607'.
+Removing empty process `m_rvdbg_top.$2607'.
+Found and cleaned up 21 empty switches in `\m_rvdbg_top.$2113'.
+Removing empty process `m_rvdbg_top.$2113'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$2003'.
+Removing empty process `m_rvdbg_top.$2003'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1997'.
+Removing empty process `m_rvdbg_top.$1997'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1977'.
+Removing empty process `m_rvdbg_top.$1977'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1924'.
+Removing empty process `m_rvdbg_top.$1924'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1912'.
+Removing empty process `m_rvdbg_top.$1912'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1899'.
+Removing empty process `m_rvdbg_top.$1899'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1830'.
+Removing empty process `m_rvdbg_top.$1830'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1819'.
+Removing empty process `m_rvdbg_top.$1819'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$2604'.
+Removing empty process `m_rvdbg_top.$2604'.
+Found and cleaned up 11 empty switches in `\m_rvdbg_top.$1796'.
+Removing empty process `m_rvdbg_top.$1796'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1689'.
+Removing empty process `m_rvdbg_top.$1689'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$383'.
+Removing empty process `m_rvdbg_top.$383'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1680'.
+Removing empty process `m_rvdbg_top.$1680'.
+Found and cleaned up 25 empty switches in `\m_rvdbg_top.$1610'.
+Removing empty process `m_rvdbg_top.$1610'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$330'.
+Removing empty process `m_rvdbg_top.$330'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1532'.
+Removing empty process `m_rvdbg_top.$1532'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$298'.
+Removing empty process `m_rvdbg_top.$298'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$1517'.
+Removing empty process `m_rvdbg_top.$1517'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$253'.
+Removing empty process `m_rvdbg_top.$253'.
+Found and cleaned up 5 empty switches in `\m_rvdbg_top.$1485'.
+Removing empty process `m_rvdbg_top.$1485'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$221'.
+Removing empty process `m_rvdbg_top.$221'.
+Found and cleaned up 25 empty switches in `\m_rvdbg_top.$1459'.
+Removing empty process `m_rvdbg_top.$1459'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$183'.
+Removing empty process `m_rvdbg_top.$183'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$169'.
+Removing empty process `m_rvdbg_top.$169'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$160'.
+Removing empty process `m_rvdbg_top.$160'.
+Found and cleaned up 17 empty switches in `\m_rvdbg_top.$1421'.
+Removing empty process `m_rvdbg_top.$1421'.
+Found and cleaned up 9 empty switches in `\m_rvdbg_top.$149'.
+Removing empty process `m_rvdbg_top.$149'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$122'.
+Removing empty process `m_rvdbg_top.$122'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$117'.
+Removing empty process `m_rvdbg_top.$117'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$106'.
+Removing empty process `m_rvdbg_top.$106'.
+Found and cleaned up 7 empty switches in `\m_rvdbg_top.$92'.
+Removing empty process `m_rvdbg_top.$92'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$85'.
+Removing empty process `m_rvdbg_top.$85'.
+Found and cleaned up 3 empty switches in `\m_rvdbg_top.$78'.
+Removing empty process `m_rvdbg_top.$78'.
+Found and cleaned up 11 empty switches in `\m_rvdbg_top.$1371'.
+Removing empty process `m_rvdbg_top.$1371'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$56'.
+Removing empty process `m_rvdbg_top.$56'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1359'.
+Removing empty process `m_rvdbg_top.$1359'.
+Found and cleaned up 1 empty switch in `\m_rvdbg_top.$1355'.
+Removing empty process `m_rvdbg_top.$1355'.
+Cleaned up 420 empty switches.
+
+1.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~179 debug messages>
+
+2. Executing SYNTH pass.
+
+2.1. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1.1. Analyzing design hierarchy..
+Top module:  \m_rvdbg_top
+
+2.1.2. Analyzing design hierarchy..
+Top module:  \m_rvdbg_top
+Removed 0 unused modules.
+
+2.2. Executing PROC pass (convert processes to netlists).
+
+2.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+2.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+2.2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+2.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+2.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+2.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.3. Executing CHECK pass (checking for obvious problems).
+Checking module m_rvdbg_top...
+Found and reported 0 problems.
+
+2.4. Executing FLATTEN pass (flatten design).
+
+2.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~4 debug messages>
+
+2.6. Executing CHECK pass (checking for obvious problems).
+Checking module m_rvdbg_top...
+Found and reported 0 problems.
+
+2.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 84 unused cells and 1306 unused wires.
+<suppressed ~1103 debug messages>
+
+2.8. Executing OPT pass (performing simple optimizations).
+
+2.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~132 debug messages>
+
+2.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1931 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1654 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1627 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+<suppressed ~912 debug messages>
+Removed a total of 304 cells.
+
+2.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$499.
+    dead port 1/2 on $mux $procmux$490.
+    dead port 1/2 on $mux $procmux$461.
+    dead port 1/2 on $mux $procmux$454.
+    dead port 1/2 on $mux $procmux$1732.
+    dead port 2/2 on $mux $procmux$1029.
+    dead port 1/2 on $mux $procmux$447.
+    dead port 1/2 on $mux $procmux$444.
+    dead port 1/2 on $mux $procmux$439.
+    dead port 1/2 on $mux $procmux$436.
+    dead port 1/2 on $mux $procmux$431.
+    dead port 1/2 on $mux $procmux$425.
+    dead port 1/2 on $mux $procmux$419.
+    dead port 1/2 on $mux $procmux$412.
+    dead port 1/2 on $mux $procmux$409.
+    dead port 2/2 on $mux $procmux$374.
+    dead port 2/2 on $mux $procmux$368.
+    dead port 2/2 on $mux $procmux$362.
+    dead port 2/2 on $mux $procmux$356.
+    dead port 2/2 on $mux $procmux$350.
+    dead port 2/2 on $mux $procmux$344.
+    dead port 2/2 on $mux $procmux$338.
+    dead port 2/2 on $mux $procmux$335.
+    dead port 2/2 on $mux $procmux$331.
+    dead port 2/2 on $mux $procmux$328.
+    dead port 2/2 on $mux $procmux$322.
+    dead port 2/2 on $mux $procmux$319.
+    dead port 2/2 on $mux $procmux$313.
+    dead port 2/2 on $mux $procmux$310.
+    dead port 2/2 on $mux $procmux$304.
+    dead port 2/2 on $mux $procmux$301.
+    dead port 2/2 on $mux $procmux$299.
+    dead port 2/2 on $mux $procmux$295.
+    dead port 2/2 on $mux $procmux$292.
+    dead port 2/2 on $mux $procmux$290.
+    dead port 2/2 on $mux $procmux$285.
+    dead port 2/2 on $mux $procmux$282.
+    dead port 2/2 on $mux $procmux$280.
+    dead port 2/2 on $mux $procmux$275.
+    dead port 2/2 on $mux $procmux$272.
+    dead port 2/2 on $mux $procmux$270.
+    dead port 2/2 on $mux $procmux$265.
+    dead port 2/2 on $mux $procmux$262.
+    dead port 2/2 on $mux $procmux$260.
+    dead port 2/2 on $mux $procmux$255.
+    dead port 2/2 on $mux $procmux$252.
+    dead port 2/2 on $mux $procmux$250.
+    dead port 2/2 on $mux $procmux$245.
+    dead port 2/2 on $mux $procmux$242.
+    dead port 2/2 on $mux $procmux$240.
+    dead port 2/2 on $mux $procmux$235.
+    dead port 2/2 on $mux $procmux$232.
+    dead port 2/2 on $mux $procmux$230.
+    dead port 2/2 on $mux $procmux$1827.
+    dead port 2/2 on $mux $procmux$225.
+    dead port 2/2 on $mux $procmux$222.
+    dead port 2/2 on $mux $procmux$220.
+    dead port 2/2 on $mux $procmux$215.
+    dead port 2/2 on $mux $procmux$212.
+    dead port 2/2 on $mux $procmux$210.
+    dead port 1/2 on $mux $procmux$205.
+    dead port 1/2 on $mux $procmux$200.
+    dead port 1/2 on $mux $procmux$194.
+    dead port 1/2 on $mux $procmux$188.
+    dead port 2/2 on $mux $procmux$177.
+    dead port 2/2 on $mux $procmux$172.
+    dead port 1/2 on $mux $procmux$1705.
+    dead port 2/2 on $mux $procmux$1009.
+    dead port 1/2 on $mux $procmux$1741.
+    dead port 1/2 on $mux $procmux$578.
+    dead port 2/2 on $mux $procmux$991.
+    dead port 2/2 on $mux $procmux$1744.
+    dead port 2/2 on $mux $procmux$1039.
+    dead port 1/2 on $mux $procmux$1824.
+    dead port 2/2 on $mux $procmux$118.
+    dead port 2/2 on $mux $procmux$1751.
+    dead port 1/2 on $mux $procmux$1049.
+    dead port 2/2 on $mux $procmux$1758.
+    dead port 2/2 on $mux $procmux$1765.
+    dead port 2/2 on $mux $procmux$1051.
+    dead port 2/2 on $mux $procmux$1062.
+    dead port 2/2 on $mux $procmux$982.
+    dead port 2/2 on $mux $procmux$1772.
+    dead port 2/2 on $mux $procmux$1779.
+    dead port 2/2 on $mux $procmux$1786.
+    dead port 2/2 on $mux $procmux$101.
+    dead port 2/2 on $mux $procmux$91.
+    dead port 1/2 on $mux $procmux$571.
+    dead port 1/2 on $mux $procmux$948.
+    dead port 2/2 on $mux $procmux$1632.
+    dead port 2/2 on $mux $procmux$1800.
+    dead port 1/2 on $mux $procmux$943.
+    dead port 1/2 on $mux $procmux$937.
+    dead port 1/2 on $mux $procmux$564.
+    dead port 1/2 on $mux $procmux$561.
+    dead port 1/2 on $mux $procmux$920.
+    dead port 1/2 on $mux $procmux$556.
+    dead port 2/2 on $mux $procmux$897.
+    dead port 1/2 on $mux $procmux$553.
+    dead port 2/2 on $mux $procmux$73.
+    dead port 2/2 on $mux $procmux$892.
+    dead port 2/2 on $mux $procmux$1807.
+    dead port 2/2 on $mux $procmux$885.
+    dead port 2/2 on $mux $procmux$882.
+    dead port 1/2 on $mux $procmux$548.
+    dead port 1/2 on $mux $procmux$868.
+    dead port 1/2 on $mux $procmux$542.
+    dead port 1/2 on $mux $procmux$859.
+    dead port 1/2 on $mux $procmux$850.
+    dead port 1/2 on $mux $procmux$536.
+    dead port 1/2 on $mux $procmux$841.
+    dead port 1/2 on $mux $procmux$812.
+    dead port 1/2 on $mux $procmux$805.
+    dead port 1/2 on $mux $procmux$798.
+    dead port 1/2 on $mux $procmux$529.
+    dead port 1/2 on $mux $procmux$795.
+    dead port 1/2 on $mux $procmux$790.
+    dead port 1/2 on $mux $procmux$787.
+    dead port 1/2 on $mux $procmux$782.
+    dead port 2/2 on $mux $procmux$1813.
+    dead port 2/2 on $mux $procmux$1086.
+    dead port 2/2 on $mux $procmux$64.
+    dead port 1/2 on $mux $procmux$776.
+    dead port 1/2 on $mux $procmux$770.
+    dead port 1/2 on $mux $procmux$763.
+    dead port 1/2 on $mux $procmux$760.
+    dead port 2/2 on $mux $procmux$1819.
+    dead port 1/2 on $mux $procmux$751.
+    dead port 1/2 on $mux $procmux$742.
+    dead port 1/2 on $mux $procmux$733.
+    dead port 1/2 on $mux $procmux$526.
+    dead port 1/2 on $mux $procmux$724.
+    dead port 1/5 on $pmux $procmux$49.
+    dead port 2/5 on $pmux $procmux$49.
+    dead port 3/5 on $pmux $procmux$49.
+    dead port 4/5 on $pmux $procmux$49.
+    dead port 1/2 on $mux $procmux$1714.
+    dead port 2/2 on $mux $procmux$44.
+    dead port 2/2 on $mux $procmux$1018.
+    dead port 2/2 on $mux $procmux$29.
+    dead port 2/2 on $mux $procmux$21.
+    dead port 1/2 on $mux $procmux$19.
+    dead port 2/2 on $mux $procmux$12.
+    dead port 1/2 on $mux $procmux$1622.
+    dead port 2/2 on $mux $procmux$1617.
+    dead port 2/2 on $mux $procmux$1610.
+    dead port 1/2 on $mux $procmux$1607.
+    dead port 2/2 on $mux $procmux$1602.
+    dead port 2/2 on $mux $procmux$1595.
+    dead port 1/2 on $mux $procmux$1592.
+    dead port 2/2 on $mux $procmux$1587.
+    dead port 2/2 on $mux $procmux$1580.
+    dead port 1/2 on $mux $procmux$1577.
+    dead port 1/2 on $mux $procmux$1568.
+    dead port 2/2 on $mux $procmux$1542.
+    dead port 2/2 on $mux $procmux$1537.
+    dead port 2/2 on $mux $procmux$1530.
+    dead port 2/2 on $mux $procmux$1527.
+    dead port 2/2 on $mux $procmux$1523.
+    dead port 2/2 on $mux $procmux$1520.
+    dead port 2/2 on $mux $procmux$1515.
+    dead port 2/2 on $mux $procmux$1512.
+    dead port 2/2 on $mux $procmux$1507.
+    dead port 2/2 on $mux $procmux$1504.
+    dead port 2/2 on $mux $procmux$1499.
+    dead port 2/2 on $mux $procmux$1493.
+    dead port 2/2 on $mux $procmux$1833.
+    dead port 2/2 on $mux $procmux$1486.
+    dead port 2/2 on $mux $procmux$1483.
+    dead port 2/2 on $mux $procmux$1641.
+    dead port 2/2 on $mux $procmux$1479.
+    dead port 2/2 on $mux $procmux$1476.
+    dead port 2/2 on $mux $procmux$1471.
+    dead port 2/2 on $mux $procmux$1840.
+    dead port 2/2 on $mux $procmux$1468.
+    dead port 2/2 on $mux $procmux$1463.
+    dead port 2/2 on $mux $procmux$1460.
+    dead port 1/2 on $mux $procmux$1648.
+    dead port 1/2 on $mux $procmux$1111.
+    dead port 2/2 on $mux $procmux$1650.
+    dead port 1/2 on $mux $procmux$1116.
+    dead port 2/2 on $mux $procmux$1449.
+    dead port 2/2 on $mux $procmux$1444.
+    dead port 2/2 on $mux $procmux$1658.
+    dead port 2/8 on $pmux $procmux$1130.
+    dead port 5/8 on $pmux $procmux$1130.
+    dead port 1/2 on $mux $procmux$695.
+    dead port 1/2 on $mux $procmux$1723.
+    dead port 1/2 on $mux $procmux$989.
+    dead port 1/2 on $mux $procmux$688.
+    dead port 1/2 on $mux $procmux$681.
+    dead port 2/2 on $mux $procmux$1673.
+    dead port 1/2 on $mux $procmux$1678.
+    dead port 2/2 on $mux $procmux$1381.
+    dead port 2/2 on $mux $procmux$1376.
+    dead port 2/2 on $mux $procmux$1371.
+    dead port 2/2 on $mux $procmux$1366.
+    dead port 1/2 on $mux $procmux$1687.
+    dead port 2/2 on $mux $procmux$1361.
+    dead port 2/2 on $mux $procmux$1147.
+    dead port 1/2 on $mux $procmux$678.
+    dead port 2/2 on $mux $procmux$1354.
+    dead port 1/2 on $mux $procmux$1351.
+    dead port 1/2 on $mux $procmux$517.
+    dead port 2/2 on $mux $procmux$1346.
+    dead port 2/2 on $mux $procmux$999.
+    dead port 1/2 on $mux $procmux$1696.
+    dead port 1/2 on $mux $procmux$1007.
+    dead port 2/2 on $mux $procmux$1337.
+    dead port 2/2 on $mux $procmux$1331.
+    dead port 2/2 on $mux $procmux$1325.
+    dead port 2/2 on $mux $procmux$1319.
+    dead port 2/2 on $mux $procmux$1313.
+    dead port 2/2 on $mux $procmux$1307.
+    dead port 1/2 on $mux $procmux$673.
+    dead port 2/2 on $mux $procmux$1300.
+    dead port 2/2 on $mux $procmux$1297.
+    dead port 2/2 on $mux $procmux$1293.
+    dead port 1/2 on $mux $procmux$670.
+    dead port 1/2 on $mux $procmux$665.
+    dead port 1/2 on $mux $procmux$508.
+    dead port 1/2 on $mux $procmux$659.
+    dead port 1/2 on $mux $procmux$653.
+    dead port 1/2 on $mux $procmux$1027.
+    dead port 1/2 on $mux $procmux$646.
+    dead port 2/2 on $mux $procmux$1262.
+    dead port 2/2 on $mux $procmux$1625.
+    dead port 2/2 on $mux $procmux$1167.
+    dead port 1/2 on $mux $procmux$643.
+    dead port 2/2 on $mux $procmux$1171.
+    dead port 2/2 on $mux $procmux$1253.
+    dead port 1/2 on $mux $procmux$1251.
+    dead port 2/2 on $mux $procmux$1234.
+    dead port 2/2 on $mux $procmux$1228.
+    dead port 1/2 on $mux $procmux$634.
+    dead port 2/2 on $mux $procmux$1223.
+    dead port 1/2 on $mux $procmux$625.
+    dead port 1/2 on $mux $procmux$616.
+    dead port 1/2 on $mux $procmux$607.
+Removed 239 multiplexer ports.
+<suppressed ~842 debug messages>
+
+2.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+    New ctrl vector for $pmux cell $procmux$132: $procmux$134_CMP
+    New ctrl vector for $pmux cell $procmux$115: $auto$opt_reduce.cc:137:opt_pmux$1950
+    New ctrl vector for $pmux cell $procmux$105: $auto$opt_reduce.cc:137:opt_pmux$1952
+    New ctrl vector for $pmux cell $procmux$61: $auto$opt_reduce.cc:137:opt_pmux$1954
+    New ctrl vector for $demux cell $1981: \u_dm_mem.reg_addr [3]
+    New ctrl vector for $demux cell $1978: \u_dm_mem.reg_addr [3]
+    New ctrl vector for $pmux cell $procmux$1150: { $procmux$1131_CMP $procmux$1133_CMP $procmux$1134_CMP $procmux$1155_CMP $procmux$1136_CMP $procmux$1138_CMP }
+    New ctrl vector for $bmux cell $1920: \u_dm_mem.reg_addr [5:3]
+    New ctrl vector for $bmux cell $1917: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1916: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1915: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1914: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1907: \u_dm_mem.reg_addr [5:3]
+    New ctrl vector for $bmux cell $1904: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1903: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1902: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $bmux cell $1901: \u_dm_mem.reg_addr [4:3]
+    New ctrl vector for $pmux cell $procmux$1212: { $procmux$1213_CMP $2441y $2438y $2435y $procmux$1219_CMP $procmux$1220_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$1951: { $procmux$119_CMP $procmux$108_CMP $procmux$107_CMP $procmux$106_CMP }
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 21 changes.
+
+2.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1396 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1381 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1380 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+<suppressed ~48 debug messages>
+Removed a total of 16 cells.
+
+2.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Changing const-value async load to async reset on $driver$u_rst_ctrl.u_rst_sync_tck.gen_sync2.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_rst_ctrl.u_rst_sync_dm.gen_sync2.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_fsm_tap_current_state ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_ir_shift ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_ir ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_idcode_shift ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_bypass_shift ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_dtmcs_shift ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_dmi_shift ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_rvalid ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_rlast ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_rdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_fsm_dmi_current_state ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_dmistat ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_req_seq ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_req_addr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_req_wdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_req_op ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_dmi_launch ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_resp_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_tdo ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dtm.reg_tdo_oe ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_w_done ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_req_cdc.u_src.reg_req ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_req_cdc.u_src.reg_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_req_cdc.u_src.u_sync_ack.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_req_cdc.u_dst.reg_ack ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_req_cdc.u_dst.reg_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_req_cdc.u_dst.u_sync_req.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_addr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_wdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_wstrb ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_slverr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_resp_cdc.u_src.reg_req ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_resp_cdc.u_src.reg_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_resp_cdc.u_src.u_sync_ack.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.g_sync_csr.reg_rd_capture ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.g_sync_csr.reg_wr_capture ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.g_sync_csr.reg_pready ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_resp_cdc.u_dst.reg_ack ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_resp_cdc.u_dst.reg_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dmi_resp_cdc.u_dst.u_sync_req.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_lock_lock_set ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbbusyerror ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbreadonaddr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbaccess ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_sw_lock ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbautoinc ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_gate ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_en[0].u_sync.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbreadondata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[0].u_sync_rst.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_raw_sberr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_raw_auerr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_raw_disc ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sberror ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[0].u_sync_unavail.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_raw_conn ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[1].u_sync_rst.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[1].u_sync_unavail.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[2].u_sync_rst.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbaddr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[2].u_sync_unavail.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_en_sberr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_en_auerr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_en_disc ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_en_conn ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[3].u_sync_rst.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sbdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sb_wr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_sba.reg_sberr_nz_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_sync_hart[3].u_sync_unavail.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.u_sync_ndmrst.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sync2.gen_rn.u_dont_touch_sync2ff.reg_chain ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_inj_sberr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_inj_auerr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_inj_disc ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rvdbg_irq_inj_conn ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.gen_trigger.reg_trigger_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_dmactive_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_inj_conn_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_inj_disc_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_inj_auerr_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_inj_sberr_d ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_ev_halted ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_csr.reg_rdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_sec.reg_int_rvdbg ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_ev_going ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_ev_resuming ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_ev_exception ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_hart_idx ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_hart_idx_hi ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_fsm_mem_current_state ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_data_we ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_data_wdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_data_wstrb ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_req_seq ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_resp_req ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_resp_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_dmactive ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_hartsel ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_hasel ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_hawindow ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_ndmreset ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_to_cnt ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_to_en ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_halted ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_resumeack ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_flag_resume ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_haltreq ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_grp_req ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_rsthalt_pend ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_havereset ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_resethaltreq ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_hartrst ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_dbg_req ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_res_ev ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_sum ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_haltsum0 ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_rr_wr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_addr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_cnt ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_len ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_hgrp[0] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_hgrp[1] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_hgrp[2] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_hgrp[3] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_rgrp[0] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_rgrp[1] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_rgrp[2] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_rgrp[3] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_tgrp[0] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_tgrp[1] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_hgselect ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_grouptype ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_exttrig ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_size ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_halt_new ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_trig_in ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.gen_group.reg_trig_out ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_fsm_cmd_current_state ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_cmderr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_cmd ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_run_aam ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_run_inc ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_run_regno ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_cmd_hart ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_to_cnt ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_to_en ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_autoexec_pend ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_auto_pb ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_auto_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[0] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[1] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[2] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[3] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[4] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[5] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[6] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_abscmd[7] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_whereto ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_fsm_sba_current_state ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_flag_go ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_burst ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_id ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_mem.reg_rd_more ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_data[0] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_data[1] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_progbuf[0] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_progbuf[1] ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_custom0 ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_custom1 ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_auth_wr_data ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$u_dm_ctrl.reg_auth_rd_valid ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_wr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_addr ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_size ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_wdata ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_wstrb ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_ar_done ($aldff) from module m_rvdbg_top.
+Changing const-value async load to async reset on $driver$gen_sba.u_sba.reg_aw_done ($aldff) from module m_rvdbg_top.
+Setting constant 0-bit at position 0 on $driver$u_dm_ctrl.reg_auth_rd_valid ($adff) from module m_rvdbg_top.
+
+2.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 4 unused cells and 568 unused wires.
+<suppressed ~5 debug messages>
+
+2.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~613 debug messages>
+
+2.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+    New ctrl vector for $pmux cell $procmux$1898: { $auto$opt_reduce.cc:137:opt_pmux$1961 $procmux$1900_CMP $procmux$1901_CMP $procmux$1902_CMP $auto$opt_reduce.cc:137:opt_pmux$1959 $procmux$1905_CMP $procmux$1907_CMP $procmux$1908_CMP $procmux$1909_CMP $auto$opt_reduce.cc:137:opt_pmux$1957 $procmux$1912_CMP $88y }
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 1 changes.
+
+2.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1378 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+Handling D = Q on $driver$u_dm_ctrl.reg_auth_wr_data ($adff) from module m_rvdbg_top (removing D path).
+Setting constant 0-bit at position 0 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 1 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 2 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 3 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 4 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 5 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 6 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 7 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 8 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 9 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 10 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 11 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 12 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 13 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 14 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 15 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 16 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 17 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 18 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 19 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 20 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 21 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 22 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 23 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 24 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 25 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 26 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 27 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 28 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 29 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 30 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+Setting constant 0-bit at position 31 on $driver$u_dm_ctrl.reg_auth_wr_data ($dlatch) from module m_rvdbg_top.
+
+2.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.8.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.8.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~603 debug messages>
+
+2.8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 0 changes.
+
+2.8.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1377 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.8.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.8.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.8.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.8.23. Finished fast OPT passes. (There is nothing left to do.)
+
+2.9. Executing FSM pass (extract and optimize FSM).
+
+2.9.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking m_rvdbg_top.gen_sba.u_sba.reg_fsm_sba_current_state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Found FSM state register m_rvdbg_top.u_dm_mem.reg_fsm_mem_current_state.
+Not marking m_rvdbg_top.u_dm_ctrl.reg_whereto as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Not marking m_rvdbg_top.u_dm_ctrl.reg_fsm_cmd_current_state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Not marking m_rvdbg_top.u_dtm.reg_dmistat as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Not marking m_rvdbg_top.u_dtm.reg_fsm_dmi_current_state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Found FSM state register m_rvdbg_top.u_dtm.reg_fsm_tap_current_state.
+
+2.9.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+Extracting FSM `\u_dm_mem.reg_fsm_mem_current_state' from module `\m_rvdbg_top'.
+  found $adff cell for state register: $driver$u_dm_mem.reg_fsm_mem_current_state
+  root of input selection tree: \u_dm_mem.w_fsm_mem_nxt_state
+  found reset state: 2'00 (from async reset)
+  found ctrl input: \o_axi_dmem_bvalid
+  found ctrl input: \u_dm_mem.w_wready
+  found ctrl input: $1790y
+  found ctrl input: $1771y
+  found ctrl input: \i_axi_dmem_bready
+  found ctrl input: $1802y
+  found state code: 2'11
+  found ctrl input: $1799y
+  found ctrl input: \u_dm_mem.w_ar_hs
+  found ctrl input: \u_dm_mem.w_aw_hs
+  found state code: 2'10
+  found state code: 2'01
+  found ctrl output: $1771y
+  found ctrl output: $1790y
+  found ctrl output: \u_dm_mem.w_wready
+  found ctrl output: \o_axi_dmem_bvalid
+  ctrl inputs: { $1802y $1799y \u_dm_mem.w_aw_hs \u_dm_mem.w_ar_hs \i_axi_dmem_bready }
+  ctrl outputs: { $1790y $1771y \u_dm_mem.w_wready \u_dm_mem.w_fsm_mem_nxt_state \o_axi_dmem_bvalid }
+  transition:       2'00 5'--00- ->       2'00 6'010000
+  transition:       2'00 5'--10- ->       2'10 6'010100
+  transition:       2'00 5'---1- ->       2'01 6'010010
+  transition:       2'10 5'0---- ->       2'10 6'001100
+  transition:       2'10 5'1---- ->       2'11 6'001110
+  transition:       2'01 5'-0--- ->       2'01 6'100010
+  transition:       2'01 5'-1--- ->       2'00 6'100000
+  transition:       2'11 5'----0 ->       2'11 6'000111
+  transition:       2'11 5'----1 ->       2'00 6'000001
+Extracting FSM `\u_dtm.reg_fsm_tap_current_state' from module `\m_rvdbg_top'.
+  found $adff cell for state register: $driver$u_dtm.reg_fsm_tap_current_state
+  root of input selection tree: \u_dtm.w_fsm_tap_nxt_state
+  found reset state: 4'1111 (from async reset)
+  found ctrl input: $88y
+  found ctrl input: $procmux$1912_CMP
+  found ctrl input: $auto$opt_reduce.cc:137:opt_pmux$1957
+  found ctrl input: $procmux$1909_CMP
+  found ctrl input: $procmux$1908_CMP
+  found ctrl input: $procmux$1907_CMP
+  found ctrl input: $procmux$1905_CMP
+  found ctrl input: $auto$opt_reduce.cc:137:opt_pmux$1959
+  found ctrl input: $procmux$1902_CMP
+  found ctrl input: $procmux$1901_CMP
+  found ctrl input: $procmux$1900_CMP
+  found ctrl input: $auto$opt_reduce.cc:137:opt_pmux$1961
+  found ctrl input: \i_jtag_tms
+  found state code: 4'1100
+  found state code: 4'0110
+  found state code: 4'0100
+  found state code: 4'0010
+  found state code: 4'0001
+  found state code: 4'0011
+  found state code: 4'0101
+  found state code: 4'0000
+  found state code: 4'1110
+  found state code: 4'1010
+  found state code: 4'1001
+  found state code: 4'1011
+  found state code: 4'1101
+  found state code: 4'1000
+  found state code: 4'0111
+  found ctrl output: $89y
+  found ctrl output: $procmux$1900_CMP
+  found ctrl output: $procmux$1901_CMP
+  found ctrl output: $procmux$1902_CMP
+  found ctrl output: $184y
+  found ctrl output: $81y
+  found ctrl output: $procmux$1905_CMP
+  found ctrl output: $131y
+  found ctrl output: $procmux$1907_CMP
+  found ctrl output: $procmux$1908_CMP
+  found ctrl output: $procmux$1909_CMP
+  found ctrl output: $102y
+  found ctrl output: $101y
+  found ctrl output: $procmux$1912_CMP
+  found ctrl output: $procmux$1913_CMP
+  found ctrl output: $88y
+  ctrl inputs: { \i_jtag_tms $auto$opt_reduce.cc:137:opt_pmux$1957 $auto$opt_reduce.cc:137:opt_pmux$1959 $auto$opt_reduce.cc:137:opt_pmux$1961 }
+  ctrl outputs: { $procmux$1913_CMP $procmux$1912_CMP $procmux$1909_CMP $procmux$1908_CMP $procmux$1907_CMP $procmux$1905_CMP $procmux$1902_CMP $procmux$1901_CMP $procmux$1900_CMP $184y $131y $102y $101y $89y $88y $81y \u_dtm.w_fsm_tap_nxt_state }
+  transition:     4'0000 4'0--- ->     4'0010 20'00001000000000000010
+  transition:     4'0000 4'1--- ->     4'0101 20'00001000000000000101
+  transition:     4'1000 4'0--- ->     4'1010 20'00000000100000001010
+  transition:     4'1000 4'1--- ->     4'1101 20'00000000100000001101
+  transition:     4'0100 4'0--- ->     4'1110 20'00000100000000001110
+  transition:     4'0100 4'1--- ->     4'1111 20'00000100000000001111
+  transition:     4'1100 4'0--- ->     4'1100 20'10000000000000001100
+  transition:     4'1100 4'1--- ->     4'0111 20'10000000000000000111
+  transition:     4'0010 4'0-00 ->     4'0010 20'00000000000100000010
+  transition:     4'0010 4'1-00 ->     4'0001 20'00000000000100000001
+  transition:     4'1010 4'0--0 ->     4'1010 20'00000000010000001010
+  transition:     4'1010 4'1--0 ->     4'1001 20'00000000010000001001
+  transition:     4'0110 4'0-00 ->     4'0010 20'00000000000010000010
+  transition:     4'0110 4'1-00 ->     4'0001 20'00000000000010000001
+  transition:     4'1110 4'0--0 ->     4'1010 20'00000000000000011010
+  transition:     4'1110 4'1--0 ->     4'1001 20'00000000000000011001
+  transition:     4'0001 4'0--- ->     4'0011 20'00100000000000000011
+  transition:     4'0001 4'1--- ->     4'0101 20'00100000000000000101
+  transition:     4'1001 4'0--- ->     4'1011 20'00000010000000001011
+  transition:     4'1001 4'1--- ->     4'1101 20'00000010000000001101
+  transition:     4'0101 4'0--- ->     4'1100 20'00000000001000001100
+  transition:     4'0101 4'1--- ->     4'0111 20'00000000001000000111
+  transition:     4'1101 4'0--- ->     4'1100 20'00000000000001001100
+  transition:     4'1101 4'1--- ->     4'0111 20'00000000000001000111
+  transition:     4'0011 4'0--- ->     4'0011 20'00010000000000000011
+  transition:     4'0011 4'1--- ->     4'0000 20'00010000000000000000
+  transition:     4'1011 4'0--- ->     4'1011 20'00000001000000001011
+  transition:     4'1011 4'1--- ->     4'1000 20'00000001000000001000
+  transition:     4'0111 4'0--- ->     4'0110 20'01000000000000000110
+  transition:     4'0111 4'1--- ->     4'0100 20'01000000000000000100
+  transition:     4'1111 4'0--- ->     4'1100 20'00000000000000101100
+  transition:     4'1111 4'1--- ->     4'1111 20'00000000000000101111
+
+2.9.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\u_dtm.reg_fsm_tap_current_state$1969' from module `\m_rvdbg_top'.
+  Removing unused input signal $auto$opt_reduce.cc:137:opt_pmux$1957.
+Optimizing FSM `$fsm$\u_dm_mem.reg_fsm_mem_current_state$1963' from module `\m_rvdbg_top'.
+
+2.9.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 42 unused cells and 42 unused wires.
+<suppressed ~43 debug messages>
+
+2.9.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\u_dtm.reg_fsm_tap_current_state$1969' from module `\m_rvdbg_top'.
+  Removing unused output signal \u_dtm.w_fsm_tap_nxt_state [0].
+  Removing unused output signal \u_dtm.w_fsm_tap_nxt_state [1].
+  Removing unused output signal \u_dtm.w_fsm_tap_nxt_state [2].
+  Removing unused output signal \u_dtm.w_fsm_tap_nxt_state [3].
+  Removing unused output signal $procmux$1900_CMP.
+  Removing unused output signal $procmux$1901_CMP.
+  Removing unused output signal $procmux$1902_CMP.
+  Removing unused output signal $procmux$1905_CMP.
+  Removing unused output signal $procmux$1907_CMP.
+  Removing unused output signal $procmux$1908_CMP.
+  Removing unused output signal $procmux$1909_CMP.
+  Removing unused output signal $procmux$1912_CMP.
+Optimizing FSM `$fsm$\u_dm_mem.reg_fsm_mem_current_state$1963' from module `\m_rvdbg_top'.
+  Removing unused output signal \u_dm_mem.w_fsm_mem_nxt_state [0].
+  Removing unused output signal \u_dm_mem.w_fsm_mem_nxt_state [1].
+
+2.9.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+Recoding FSM `$fsm$\u_dtm.reg_fsm_tap_current_state$1969' from module `\m_rvdbg_top' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  0000 -> --------------1-
+  1000 -> -------------1--
+  0100 -> ------------1---
+  1100 -> -----------1----
+  0010 -> ----------1-----
+  1010 -> ---------1------
+  0110 -> --------1-------
+  1110 -> -------1--------
+  0001 -> ------1---------
+  1001 -> -----1----------
+  0101 -> ----1-----------
+  1101 -> ---1------------
+  0011 -> --1-------------
+  1011 -> -1--------------
+  0111 -> 1---------------
+  1111 -> ---------------1
+Recoding FSM `$fsm$\u_dm_mem.reg_fsm_mem_current_state$1963' from module `\m_rvdbg_top' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  00 -> ---1
+  10 -> --1-
+  01 -> -1--
+  11 -> 1---
+
+2.9.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+FSM `$fsm$\u_dtm.reg_fsm_tap_current_state$1969' from module `m_rvdbg_top':
+-------------------------------------
+
+  Information on FSM $fsm$\u_dtm.reg_fsm_tap_current_state$1969 (\u_dtm.reg_fsm_tap_current_state):
+
+  Number of input signals:    3
+  Number of output signals:   8
+  Number of state bits:      16
+
+  Input signals:
+    0: $auto$opt_reduce.cc:137:opt_pmux$1961
+    1: $auto$opt_reduce.cc:137:opt_pmux$1959
+    2: \i_jtag_tms
+
+  Output signals:
+    0: $81y
+    1: $88y
+    2: $89y
+    3: $101y
+    4: $102y
+    5: $131y
+    6: $184y
+    7: $procmux$1913_CMP
+
+  State encoding:
+    0: 16'--------------1-
+    1: 16'-------------1--
+    2: 16'------------1---
+    3: 16'-----------1----
+    4: 16'----------1-----
+    5: 16'---------1------
+    6: 16'--------1-------
+    7: 16'-------1--------
+    8: 16'------1---------
+    9: 16'-----1----------
+   10: 16'----1-----------
+   11: 16'---1------------
+   12: 16'--1-------------
+   13: 16'-1--------------
+   14: 16'1---------------
+   15: 16'---------------1  <RESET STATE>
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 3'0--   ->     4 8'00000000
+      1:     0 3'1--   ->    10 8'00000000
+      2:     1 3'0--   ->     5 8'00000000
+      3:     1 3'1--   ->    11 8'00000000
+      4:     2 3'0--   ->     7 8'00000000
+      5:     2 3'1--   ->    15 8'00000000
+      6:     3 3'0--   ->     3 8'10000000
+      7:     3 3'1--   ->    14 8'10000000
+      8:     4 3'000   ->     4 8'00010000
+      9:     4 3'100   ->     8 8'00010000
+     10:     5 3'0-0   ->     5 8'01000000
+     11:     5 3'1-0   ->     9 8'01000000
+     12:     6 3'000   ->     4 8'00001000
+     13:     6 3'100   ->     8 8'00001000
+     14:     7 3'0-0   ->     5 8'00000001
+     15:     7 3'1-0   ->     9 8'00000001
+     16:     8 3'1--   ->    10 8'00000000
+     17:     8 3'0--   ->    12 8'00000000
+     18:     9 3'1--   ->    11 8'00000000
+     19:     9 3'0--   ->    13 8'00000000
+     20:    10 3'0--   ->     3 8'00100000
+     21:    10 3'1--   ->    14 8'00100000
+     22:    11 3'0--   ->     3 8'00000100
+     23:    11 3'1--   ->    14 8'00000100
+     24:    12 3'1--   ->     0 8'00000000
+     25:    12 3'0--   ->    12 8'00000000
+     26:    13 3'1--   ->     1 8'00000000
+     27:    13 3'0--   ->    13 8'00000000
+     28:    14 3'1--   ->     2 8'00000000
+     29:    14 3'0--   ->     6 8'00000000
+     30:    15 3'0--   ->     3 8'00000010
+     31:    15 3'1--   ->    15 8'00000010
+
+-------------------------------------
+
+FSM `$fsm$\u_dm_mem.reg_fsm_mem_current_state$1963' from module `m_rvdbg_top':
+-------------------------------------
+
+  Information on FSM $fsm$\u_dm_mem.reg_fsm_mem_current_state$1963 (\u_dm_mem.reg_fsm_mem_current_state):
+
+  Number of input signals:    5
+  Number of output signals:   4
+  Number of state bits:       4
+
+  Input signals:
+    0: \i_axi_dmem_bready
+    1: \u_dm_mem.w_ar_hs
+    2: \u_dm_mem.w_aw_hs
+    3: $1799y
+    4: $1802y
+
+  Output signals:
+    0: \o_axi_dmem_bvalid
+    1: \u_dm_mem.w_wready
+    2: $1771y
+    3: $1790y
+
+  State encoding:
+    0:     4'---1  <RESET STATE>
+    1:     4'--1-
+    2:     4'-1--
+    3:     4'1---
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 5'--00-   ->     0 4'0100
+      1:     0 5'--10-   ->     1 4'0100
+      2:     0 5'---1-   ->     2 4'0100
+      3:     1 5'0----   ->     1 4'0010
+      4:     1 5'1----   ->     3 4'0010
+      5:     2 5'-1---   ->     0 4'1000
+      6:     2 5'-0---   ->     2 4'1000
+      7:     3 5'----1   ->     0 4'0001
+      8:     3 5'----0   ->     3 4'0001
+
+-------------------------------------
+
+2.9.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+Mapping FSM `$fsm$\u_dtm.reg_fsm_tap_current_state$1969' from module `\m_rvdbg_top'.
+Mapping FSM `$fsm$\u_dm_mem.reg_fsm_mem_current_state$1963' from module `\m_rvdbg_top'.
+
+2.10. Executing OPT pass (performing simple optimizations).
+
+2.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~24 debug messages>
+
+2.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1397 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1387 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+2.10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~582 debug messages>
+
+2.10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 0 changes.
+
+2.10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1387 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.10.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $driver$gen_sba.u_sba.reg_addr ($adff) from module m_rvdbg_top (D = \gen_sba.u_sba.i_sba_addr, Q = \gen_sba.u_sba.reg_addr).
+Adding EN signal on $driver$gen_sba.u_sba.reg_ar_done ($adff) from module m_rvdbg_top (D = $gen_sba.u_sba.reg_ar_done$2165, Q = \gen_sba.u_sba.reg_ar_done).
+Adding EN signal on $driver$gen_sba.u_sba.reg_wstrb ($adff) from module m_rvdbg_top (D = $2152y, Q = \gen_sba.u_sba.reg_wstrb).
+Adding EN signal on $driver$u_dtm.reg_ir_shift ($adff) from module m_rvdbg_top (D = $procmux$1736_Y, Q = \u_dtm.reg_ir_shift).
+Adding EN signal on $driver$u_dtm.reg_ir ($adff) from module m_rvdbg_top (D = $procmux$1727_Y, Q = \u_dtm.reg_ir).
+Adding EN signal on $driver$u_dtm.reg_idcode_shift ($adff) from module m_rvdbg_top (D = $procmux$1718_Y, Q = \u_dtm.reg_idcode_shift).
+Adding EN signal on $driver$gen_sba.u_sba.reg_wr ($adff) from module m_rvdbg_top (D = \gen_sba.u_sba.i_sba_wr, Q = \gen_sba.u_sba.reg_wr).
+Adding EN signal on $driver$u_dtm.reg_bypass_shift ($adff) from module m_rvdbg_top (D = $procmux$1709_Y, Q = \u_dtm.reg_bypass_shift).
+Adding EN signal on $driver$u_dtm.reg_dtmcs_shift ($adff) from module m_rvdbg_top (D = $procmux$1700_Y, Q = \u_dtm.reg_dtmcs_shift).
+Adding EN signal on $driver$u_dtm.reg_dmi_shift ($adff) from module m_rvdbg_top (D = $procmux$1682_Y, Q = \u_dtm.reg_dmi_shift).
+Adding EN signal on $driver$u_dm_mem.reg_rvalid ($adff) from module m_rvdbg_top (D = $procmux$1124_Y, Q = \u_dm_mem.reg_rvalid).
+Adding EN signal on $driver$u_dm_mem.reg_rlast ($adff) from module m_rvdbg_top (D = $procmux$1120_Y, Q = \u_dm_mem.reg_rlast).
+Adding EN signal on $driver$u_dm_ctrl.reg_custom1 ($adff) from module m_rvdbg_top (D = \u_dmi_req_cdc.u_dst.reg_data [33:2], Q = \u_dm_ctrl.reg_custom1).
+Adding EN signal on $driver$u_dm_mem.reg_rdata ($adff) from module m_rvdbg_top (D = \u_dm_mem.w_lane_rdata, Q = \u_dm_mem.reg_rdata).
+Adding EN signal on $driver$u_dtm.reg_fsm_dmi_current_state ($adff) from module m_rvdbg_top (D = \u_dtm.w_fsm_dmi_nxt_state, Q = \u_dtm.reg_fsm_dmi_current_state).
+Adding EN signal on $driver$u_dtm.reg_dmistat ($adff) from module m_rvdbg_top (D = \u_dtm.w_dmistat_nxt, Q = \u_dtm.reg_dmistat).
+Adding EN signal on $driver$u_dtm.reg_req_seq ($adff) from module m_rvdbg_top (D = $172y, Q = \u_dtm.reg_req_seq).
+Adding EN signal on $driver$u_dtm.reg_req_addr ($adff) from module m_rvdbg_top (D = \u_dtm.reg_dmi_shift [40:34], Q = \u_dtm.reg_req_addr).
+Adding EN signal on $driver$u_dtm.reg_req_wdata ($adff) from module m_rvdbg_top (D = \u_dtm.reg_dmi_shift [33:2], Q = \u_dtm.reg_req_wdata).
+Adding EN signal on $driver$u_dtm.reg_req_op ($adff) from module m_rvdbg_top (D = \u_dtm.reg_dmi_shift [1:0], Q = \u_dtm.reg_req_op).
+Adding EN signal on $driver$gen_sba.u_sba.reg_wdata ($adff) from module m_rvdbg_top (D = $2151y, Q = \gen_sba.u_sba.reg_wdata).
+Adding EN signal on $driver$u_dtm.reg_resp_data ($adff) from module m_rvdbg_top (D = \u_dmi_resp_cdc.u_dst.reg_data [33:2], Q = \u_dtm.reg_resp_data).
+Adding EN signal on $driver$gen_sba.u_sba.reg_w_done ($adff) from module m_rvdbg_top (D = $gen_sba.u_sba.reg_w_done$2167, Q = \gen_sba.u_sba.reg_w_done).
+Adding EN signal on $driver$u_dmi_req_cdc.u_src.reg_data ($adff) from module m_rvdbg_top (D = { \u_dtm.reg_req_seq \u_dtm.reg_req_addr \u_dtm.reg_req_wdata \u_dtm.reg_req_op }, Q = \u_dmi_req_cdc.u_src.reg_data).
+Adding EN signal on $driver$u_dmi_req_cdc.u_dst.reg_ack ($adff) from module m_rvdbg_top (D = $256y, Q = \u_dmi_req_cdc.u_dst.reg_ack).
+Adding EN signal on $driver$u_dmi_req_cdc.u_dst.reg_data ($adff) from module m_rvdbg_top (D = \u_dmi_req_cdc.u_src.reg_data, Q = \u_dmi_req_cdc.u_dst.reg_data).
+Adding EN signal on $driver$u_csr.reg_addr ($adff) from module m_rvdbg_top (D = \i_apb_paddr, Q = \u_csr.reg_addr).
+Adding EN signal on $driver$u_csr.reg_wdata ($adff) from module m_rvdbg_top (D = \i_apb_pwdata, Q = \u_csr.reg_wdata).
+Adding EN signal on $driver$u_csr.reg_wstrb ($adff) from module m_rvdbg_top (D = \i_apb_pstrb, Q = \u_csr.reg_wstrb).
+Adding EN signal on $driver$u_csr.reg_slverr ($adff) from module m_rvdbg_top (D = \u_csr.w_apb_slverr, Q = \u_csr.reg_slverr).
+Adding EN signal on $driver$u_dmi_resp_cdc.u_src.reg_data ($adff) from module m_rvdbg_top (D = \u_dm_ctrl.reg_resp_data, Q = \u_dmi_resp_cdc.u_src.reg_data).
+Adding EN signal on $driver$u_dmi_resp_cdc.u_dst.reg_ack ($adff) from module m_rvdbg_top (D = $333y, Q = \u_dmi_resp_cdc.u_dst.reg_ack).
+Adding EN signal on $driver$gen_sba.u_sba.reg_aw_done ($adff) from module m_rvdbg_top (D = $gen_sba.u_sba.reg_aw_done$2166, Q = \gen_sba.u_sba.reg_aw_done).
+Adding EN signal on $driver$u_dmi_resp_cdc.u_dst.reg_data ($adff) from module m_rvdbg_top (D = \u_dmi_resp_cdc.u_src.reg_data, Q = \u_dmi_resp_cdc.u_dst.reg_data).
+Adding EN signal on $driver$u_csr.reg_rvdbg_lock_lock_set ($adff) from module m_rvdbg_top (D = $2467y, Q = \u_csr.reg_rvdbg_lock_lock_set).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbbusyerror ($adff) from module m_rvdbg_top (D = $procmux$1421_Y, Q = \u_dm_ctrl.gen_sba.reg_sbbusyerror).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbreadonaddr ($adff) from module m_rvdbg_top (D = $procmux$1417_Y, Q = \u_dm_ctrl.gen_sba.reg_sbreadonaddr).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbaccess ($adff) from module m_rvdbg_top (D = $procmux$1413_Y, Q = \u_dm_ctrl.gen_sba.reg_sbaccess).
+Adding EN signal on $driver$u_sec.reg_sw_lock ($adff) from module m_rvdbg_top (D = 1'1, Q = \u_sec.reg_sw_lock).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbautoinc ($adff) from module m_rvdbg_top (D = $procmux$1409_Y, Q = \u_dm_ctrl.gen_sba.reg_sbautoinc).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbreadondata ($adff) from module m_rvdbg_top (D = $procmux$1405_Y, Q = \u_dm_ctrl.gen_sba.reg_sbreadondata).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_raw_sberr ($adff) from module m_rvdbg_top (D = \u_csr.w_rvdbg_irq_raw_sberr_nxt, Q = \u_csr.reg_rvdbg_irq_raw_sberr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_raw_auerr ($adff) from module m_rvdbg_top (D = \u_csr.w_rvdbg_irq_raw_auerr_nxt, Q = \u_csr.reg_rvdbg_irq_raw_auerr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_raw_disc ($adff) from module m_rvdbg_top (D = \u_csr.w_rvdbg_irq_raw_disc_nxt, Q = \u_csr.reg_rvdbg_irq_raw_disc).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sberror ($adff) from module m_rvdbg_top (D = $procmux$1401_Y, Q = \u_dm_ctrl.gen_sba.reg_sberror).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_raw_conn ($adff) from module m_rvdbg_top (D = \u_csr.w_rvdbg_irq_raw_conn_nxt, Q = \u_csr.reg_rvdbg_irq_raw_conn).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbaddr ($adff) from module m_rvdbg_top (D = $procmux$1397_Y [31:0], Q = \u_dm_ctrl.gen_sba.reg_sbaddr [31:0]).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbaddr ($adff) from module m_rvdbg_top (D = $procmux$1397_Y [63:32], Q = \u_dm_ctrl.gen_sba.reg_sbaddr [63:32]).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_en_sberr ($adff) from module m_rvdbg_top (D = $2525y, Q = \u_csr.reg_rvdbg_irq_en_sberr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_en_auerr ($adff) from module m_rvdbg_top (D = $2533y, Q = \u_csr.reg_rvdbg_irq_en_auerr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_en_disc ($adff) from module m_rvdbg_top (D = $2541y, Q = \u_csr.reg_rvdbg_irq_en_disc).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_en_conn ($adff) from module m_rvdbg_top (D = $2549y, Q = \u_csr.reg_rvdbg_irq_en_conn).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sbdata ($adff) from module m_rvdbg_top (D = $procmux$1393_Y [31:0], Q = \u_dm_ctrl.gen_sba.reg_sbdata [31:0]).
+Adding EN signal on $driver$u_dm_ctrl.gen_sba.reg_sb_wr ($adff) from module m_rvdbg_top (D = $procmux$1389_Y, Q = \u_dm_ctrl.gen_sba.reg_sb_wr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_inj_sberr ($adff) from module m_rvdbg_top (D = $2566y, Q = \u_csr.reg_rvdbg_irq_inj_sberr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_inj_auerr ($adff) from module m_rvdbg_top (D = $2574y, Q = \u_csr.reg_rvdbg_irq_inj_auerr).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_inj_disc ($adff) from module m_rvdbg_top (D = $2582y, Q = \u_csr.reg_rvdbg_irq_inj_disc).
+Adding EN signal on $driver$u_csr.reg_rvdbg_irq_inj_conn ($adff) from module m_rvdbg_top (D = $2590y, Q = \u_csr.reg_rvdbg_irq_inj_conn).
+Adding EN signal on $driver$u_csr.reg_rdata ($adff) from module m_rvdbg_top (D = \u_csr.w_rdata_nxt, Q = \u_csr.reg_rdata).
+Adding EN signal on $driver$u_dm_mem.reg_hart_idx ($adff) from module m_rvdbg_top (D = \u_dm_mem.w_ev_idx, Q = \u_dm_mem.reg_hart_idx).
+Adding EN signal on $driver$u_dm_mem.reg_hart_idx_hi ($adff) from module m_rvdbg_top (D = \u_dm_mem.w_ev_idx, Q = \u_dm_mem.reg_hart_idx_hi).
+Adding EN signal on $driver$u_dm_mem.reg_data_wdata ($adff) from module m_rvdbg_top (D = \i_axi_dmem_wdata [31:0], Q = \u_dm_mem.reg_data_wdata [31:0]).
+Adding EN signal on $driver$u_dm_mem.reg_data_wdata ($adff) from module m_rvdbg_top (D = \i_axi_dmem_wdata [63:32], Q = \u_dm_mem.reg_data_wdata [63:32]).
+Adding EN signal on $driver$u_dm_mem.reg_data_wstrb ($adff) from module m_rvdbg_top (D = \i_axi_dmem_wstrb [3:0], Q = \u_dm_mem.reg_data_wstrb [3:0]).
+Adding EN signal on $driver$u_dm_mem.reg_data_wstrb ($adff) from module m_rvdbg_top (D = \i_axi_dmem_wstrb [7:4], Q = \u_dm_mem.reg_data_wstrb [7:4]).
+Adding EN signal on $driver$u_dm_ctrl.reg_req_seq ($adff) from module m_rvdbg_top (D = \u_dmi_req_cdc.u_dst.reg_data [41], Q = \u_dm_ctrl.reg_req_seq).
+Adding EN signal on $driver$gen_sba.u_sba.reg_size ($adff) from module m_rvdbg_top (D = \u_dm_ctrl.gen_sba.reg_sbaccess, Q = \gen_sba.u_sba.reg_size).
+Adding EN signal on $driver$u_dm_ctrl.reg_resp_data ($adff) from module m_rvdbg_top (D = { \u_dmi_req_cdc.u_dst.reg_data [41] $673y 2'00 }, Q = \u_dm_ctrl.reg_resp_data).
+Adding EN signal on $driver$u_dm_ctrl.reg_dmactive ($adff) from module m_rvdbg_top (D = \u_dmi_req_cdc.u_dst.reg_data [2], Q = \u_dm_ctrl.reg_dmactive).
+Adding EN signal on $driver$u_dm_ctrl.reg_hawindow ($adff) from module m_rvdbg_top (D = $procmux$905_Y, Q = \u_dm_ctrl.reg_hawindow).
+Adding EN signal on $driver$u_dm_ctrl.reg_ndmreset ($adff) from module m_rvdbg_top (D = $procmux$901_Y, Q = \u_dm_ctrl.reg_ndmreset).
+Adding EN signal on $driver$gen_sba.u_sba.reg_to_cnt ($adff) from module m_rvdbg_top (D = $gen_sba.u_sba.reg_to_cnt$2177, Q = \gen_sba.u_sba.reg_to_cnt).
+Adding EN signal on $driver$gen_sba.u_sba.reg_to_en ($adff) from module m_rvdbg_top (D = $2172y, Q = \gen_sba.u_sba.reg_to_en).
+Adding EN signal on $driver$u_dm_ctrl.reg_halted ($adff) from module m_rvdbg_top (D = $procmux$872_Y, Q = \u_dm_ctrl.reg_halted [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_halted ($adff) from module m_rvdbg_top (D = $procmux$755_Y, Q = \u_dm_ctrl.reg_halted [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_halted ($adff) from module m_rvdbg_top (D = $procmux$638_Y, Q = \u_dm_ctrl.reg_halted [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_halted ($adff) from module m_rvdbg_top (D = $procmux$521_Y, Q = \u_dm_ctrl.reg_halted [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resumeack ($adff) from module m_rvdbg_top (D = $procmux$836_Y, Q = \u_dm_ctrl.reg_resumeack [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resumeack ($adff) from module m_rvdbg_top (D = $procmux$719_Y, Q = \u_dm_ctrl.reg_resumeack [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resumeack ($adff) from module m_rvdbg_top (D = $procmux$602_Y, Q = \u_dm_ctrl.reg_resumeack [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resumeack ($adff) from module m_rvdbg_top (D = $procmux$485_Y, Q = \u_dm_ctrl.reg_resumeack [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_resume ($adff) from module m_rvdbg_top (D = $procmux$832_Y, Q = \u_dm_ctrl.reg_flag_resume [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_resume ($adff) from module m_rvdbg_top (D = $procmux$715_Y, Q = \u_dm_ctrl.reg_flag_resume [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_resume ($adff) from module m_rvdbg_top (D = $procmux$598_Y, Q = \u_dm_ctrl.reg_flag_resume [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_resume ($adff) from module m_rvdbg_top (D = $procmux$481_Y, Q = \u_dm_ctrl.reg_flag_resume [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_haltreq ($adff) from module m_rvdbg_top (D = $procmux$828_Y, Q = \u_dm_ctrl.reg_haltreq [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_haltreq ($adff) from module m_rvdbg_top (D = $procmux$711_Y, Q = \u_dm_ctrl.reg_haltreq [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_haltreq ($adff) from module m_rvdbg_top (D = $procmux$594_Y, Q = \u_dm_ctrl.reg_haltreq [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_haltreq ($adff) from module m_rvdbg_top (D = $procmux$477_Y, Q = \u_dm_ctrl.reg_haltreq [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_grp_req ($adff) from module m_rvdbg_top (D = $procmux$824_Y, Q = \u_dm_ctrl.reg_grp_req [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_grp_req ($adff) from module m_rvdbg_top (D = $procmux$707_Y, Q = \u_dm_ctrl.reg_grp_req [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_grp_req ($adff) from module m_rvdbg_top (D = $procmux$590_Y, Q = \u_dm_ctrl.reg_grp_req [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_grp_req ($adff) from module m_rvdbg_top (D = $procmux$473_Y, Q = \u_dm_ctrl.reg_grp_req [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_rsthalt_pend ($adff) from module m_rvdbg_top (D = $procmux$845_Y, Q = \u_dm_ctrl.reg_rsthalt_pend [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_rsthalt_pend ($adff) from module m_rvdbg_top (D = $procmux$728_Y, Q = \u_dm_ctrl.reg_rsthalt_pend [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_rsthalt_pend ($adff) from module m_rvdbg_top (D = $procmux$611_Y, Q = \u_dm_ctrl.reg_rsthalt_pend [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_rsthalt_pend ($adff) from module m_rvdbg_top (D = $procmux$494_Y, Q = \u_dm_ctrl.reg_rsthalt_pend [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_havereset ($adff) from module m_rvdbg_top (D = $procmux$863_Y, Q = \u_dm_ctrl.reg_havereset [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_havereset ($adff) from module m_rvdbg_top (D = $procmux$746_Y, Q = \u_dm_ctrl.reg_havereset [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_havereset ($adff) from module m_rvdbg_top (D = $procmux$629_Y, Q = \u_dm_ctrl.reg_havereset [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_havereset ($adff) from module m_rvdbg_top (D = $procmux$512_Y, Q = \u_dm_ctrl.reg_havereset [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resethaltreq ($adff) from module m_rvdbg_top (D = $procmux$854_Y, Q = \u_dm_ctrl.reg_resethaltreq [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resethaltreq ($adff) from module m_rvdbg_top (D = $procmux$737_Y, Q = \u_dm_ctrl.reg_resethaltreq [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resethaltreq ($adff) from module m_rvdbg_top (D = $procmux$620_Y, Q = \u_dm_ctrl.reg_resethaltreq [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_resethaltreq ($adff) from module m_rvdbg_top (D = $procmux$503_Y, Q = \u_dm_ctrl.reg_resethaltreq [3]).
+Adding EN signal on $driver$u_dm_ctrl.reg_hartrst ($adff) from module m_rvdbg_top (D = $procmux$820_Y, Q = \u_dm_ctrl.reg_hartrst [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_hartrst ($adff) from module m_rvdbg_top (D = $procmux$703_Y, Q = \u_dm_ctrl.reg_hartrst [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_hartrst ($adff) from module m_rvdbg_top (D = $procmux$586_Y, Q = \u_dm_ctrl.reg_hartrst [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_hartrst ($adff) from module m_rvdbg_top (D = $procmux$469_Y, Q = \u_dm_ctrl.reg_hartrst [3]).
+Adding EN signal on $driver$u_dm_mem.reg_rr_wr ($adff) from module m_rvdbg_top (D = $procmux$1204_Y, Q = \u_dm_mem.reg_rr_wr).
+Adding EN signal on $driver$u_dm_mem.reg_addr ($adff) from module m_rvdbg_top (D = $procmux$1199_Y, Q = \u_dm_mem.reg_addr).
+Adding EN signal on $driver$u_dm_mem.reg_cnt ($adff) from module m_rvdbg_top (D = $procmux$1194_Y, Q = \u_dm_mem.reg_cnt).
+Adding EN signal on $driver$u_dm_mem.reg_len ($adff) from module m_rvdbg_top (D = $procmux$1190_Y, Q = \u_dm_mem.reg_len).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_hgrp[0] ($adff) from module m_rvdbg_top (D = $procmux$398_Y [4:0], Q = \u_dm_ctrl.gen_group.reg_hgrp [4:0]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_hgrp[1] ($adff) from module m_rvdbg_top (D = $procmux$398_Y [9:5], Q = \u_dm_ctrl.gen_group.reg_hgrp [9:5]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_hgrp[2] ($adff) from module m_rvdbg_top (D = $procmux$398_Y [14:10], Q = \u_dm_ctrl.gen_group.reg_hgrp [14:10]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_hgrp[3] ($adff) from module m_rvdbg_top (D = $procmux$398_Y [19:15], Q = \u_dm_ctrl.gen_group.reg_hgrp [19:15]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_rgrp[0] ($adff) from module m_rvdbg_top (D = $procmux$394_Y [4:0], Q = \u_dm_ctrl.gen_group.reg_rgrp [4:0]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_rgrp[1] ($adff) from module m_rvdbg_top (D = $procmux$394_Y [9:5], Q = \u_dm_ctrl.gen_group.reg_rgrp [9:5]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_rgrp[2] ($adff) from module m_rvdbg_top (D = $procmux$394_Y [14:10], Q = \u_dm_ctrl.gen_group.reg_rgrp [14:10]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_rgrp[3] ($adff) from module m_rvdbg_top (D = $procmux$394_Y [19:15], Q = \u_dm_ctrl.gen_group.reg_rgrp [19:15]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_tgrp[0] ($adff) from module m_rvdbg_top (D = $procmux$390_Y [4:0], Q = \u_dm_ctrl.gen_group.reg_tgrp [4:0]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_tgrp[1] ($adff) from module m_rvdbg_top (D = $procmux$390_Y [9:5], Q = \u_dm_ctrl.gen_group.reg_tgrp [9:5]).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_hgselect ($adff) from module m_rvdbg_top (D = $procmux$386_Y, Q = \u_dm_ctrl.gen_group.reg_hgselect).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_grouptype ($adff) from module m_rvdbg_top (D = $procmux$382_Y, Q = \u_dm_ctrl.gen_group.reg_grouptype).
+Adding EN signal on $driver$u_dm_ctrl.gen_group.reg_exttrig ($adff) from module m_rvdbg_top (D = $procmux$378_Y, Q = \u_dm_ctrl.gen_group.reg_exttrig).
+Adding EN signal on $driver$u_dm_mem.reg_size ($adff) from module m_rvdbg_top (D = $procmux$1186_Y, Q = \u_dm_mem.reg_size).
+Adding EN signal on $driver$u_dm_ctrl.reg_fsm_cmd_current_state ($adff) from module m_rvdbg_top (D = $procmux$1923_Y, Q = \u_dm_ctrl.reg_fsm_cmd_current_state).
+Adding EN signal on $driver$u_dm_ctrl.reg_cmderr ($adff) from module m_rvdbg_top (D = $procmux$1896_Y, Q = \u_dm_ctrl.reg_cmderr).
+Adding EN signal on $driver$u_dm_ctrl.reg_cmd ($adff) from module m_rvdbg_top (D = $procmux$1892_Y [31:16], Q = \u_dm_ctrl.reg_cmd [31:16]).
+Adding EN signal on $driver$u_dm_ctrl.reg_cmd ($adff) from module m_rvdbg_top (D = $procmux$1892_Y [15:0], Q = \u_dm_ctrl.reg_cmd [15:0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_run_aam ($adff) from module m_rvdbg_top (D = $procmux$1888_Y, Q = \u_dm_ctrl.reg_run_aam).
+Adding EN signal on $driver$u_dm_ctrl.reg_run_inc ($adff) from module m_rvdbg_top (D = $procmux$1884_Y, Q = \u_dm_ctrl.reg_run_inc).
+Adding EN signal on $driver$u_dm_ctrl.reg_run_regno ($adff) from module m_rvdbg_top (D = $procmux$1876_Y, Q = \u_dm_ctrl.reg_run_regno).
+Adding EN signal on $driver$u_dm_ctrl.reg_cmd_hart ($adff) from module m_rvdbg_top (D = $procmux$1872_Y, Q = \u_dm_ctrl.reg_cmd_hart).
+Adding EN signal on $driver$u_dm_ctrl.reg_to_cnt ($adff) from module m_rvdbg_top (D = $procmux$1868_Y, Q = \u_dm_ctrl.reg_to_cnt).
+Adding EN signal on $driver$u_dm_ctrl.reg_to_en ($adff) from module m_rvdbg_top (D = $procmux$1864_Y, Q = \u_dm_ctrl.reg_to_en).
+Adding EN signal on $driver$u_dm_ctrl.reg_auto_pb ($adff) from module m_rvdbg_top (D = $procmux$1856_Y, Q = \u_dm_ctrl.reg_auto_pb).
+Adding EN signal on $driver$u_dm_ctrl.reg_auto_data ($adff) from module m_rvdbg_top (D = $procmux$1852_Y, Q = \u_dm_ctrl.reg_auto_data).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[0] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [31:0], Q = \u_dm_ctrl.reg_abscmd [31:0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[1] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [63:32], Q = \u_dm_ctrl.reg_abscmd [63:32]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[2] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [95:64], Q = \u_dm_ctrl.reg_abscmd [95:64]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[3] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [127:96], Q = \u_dm_ctrl.reg_abscmd [127:96]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[4] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [159:128], Q = \u_dm_ctrl.reg_abscmd [159:128]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[5] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [191:160], Q = \u_dm_ctrl.reg_abscmd [191:160]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[6] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [223:192], Q = \u_dm_ctrl.reg_abscmd [223:192]).
+Adding EN signal on $driver$u_dm_ctrl.reg_abscmd[7] ($adff) from module m_rvdbg_top (D = $procmux$1848_Y [255:224], Q = \u_dm_ctrl.reg_abscmd [255:224]).
+Adding EN signal on $driver$u_dm_ctrl.reg_whereto ($adff) from module m_rvdbg_top (D = $procmux$1844_Y, Q = \u_dm_ctrl.reg_whereto).
+Adding EN signal on $driver$gen_sba.u_sba.reg_fsm_sba_current_state ($adff) from module m_rvdbg_top (D = \gen_sba.u_sba.w_fsm_sba_nxt_state, Q = \gen_sba.u_sba.reg_fsm_sba_current_state).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_go ($adff) from module m_rvdbg_top (D = $procmux$1636_Y [0], Q = \u_dm_ctrl.reg_flag_go [0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_go ($adff) from module m_rvdbg_top (D = $procmux$1636_Y [1], Q = \u_dm_ctrl.reg_flag_go [1]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_go ($adff) from module m_rvdbg_top (D = $procmux$1636_Y [2], Q = \u_dm_ctrl.reg_flag_go [2]).
+Adding EN signal on $driver$u_dm_ctrl.reg_flag_go ($adff) from module m_rvdbg_top (D = $procmux$1636_Y [3], Q = \u_dm_ctrl.reg_flag_go [3]).
+Adding EN signal on $driver$u_dm_mem.reg_burst ($adff) from module m_rvdbg_top (D = $procmux$1182_Y, Q = \u_dm_mem.reg_burst).
+Adding EN signal on $driver$u_dm_mem.reg_id ($adff) from module m_rvdbg_top (D = $procmux$1178_Y, Q = \u_dm_mem.reg_id).
+Adding EN signal on $driver$u_dm_mem.reg_rd_more ($adff) from module m_rvdbg_top (D = $procmux$1174_Y, Q = \u_dm_mem.reg_rd_more).
+Adding EN signal on $driver$u_dm_ctrl.reg_progbuf[0] ($adff) from module m_rvdbg_top (D = $procmux$1453_Y [31:0], Q = \u_dm_ctrl.reg_progbuf [31:0]).
+Adding EN signal on $driver$u_dm_ctrl.reg_progbuf[1] ($adff) from module m_rvdbg_top (D = $procmux$1453_Y [63:32], Q = \u_dm_ctrl.reg_progbuf [63:32]).
+Adding EN signal on $driver$u_dm_ctrl.reg_custom0 ($adff) from module m_rvdbg_top (D = \u_dmi_req_cdc.u_dst.reg_data [33:2], Q = \u_dm_ctrl.reg_custom0).
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$2253 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 1 on $auto$ff.cc:337:slice$2253 ($adffe) from module m_rvdbg_top.
+
+2.10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 44 unused cells and 89 unused wires.
+<suppressed ~56 debug messages>
+
+2.10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~61 debug messages>
+
+2.10.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.10.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~496 debug messages>
+
+2.10.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 0 changes.
+
+2.10.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1536 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1486 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 1481 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+<suppressed ~165 debug messages>
+Removed a total of 55 cells.
+
+2.10.13. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$2185 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 1 on $auto$ff.cc:337:slice$2185 ($adffe) from module m_rvdbg_top.
+
+2.10.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 0 unused cells and 54 unused wires.
+<suppressed ~1 debug messages>
+
+2.10.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.10.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.10.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~498 debug messages>
+
+2.10.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 0 changes.
+
+2.10.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1481 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.10.20. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$2190 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 1 on $auto$ff.cc:337:slice$2190 ($adffe) from module m_rvdbg_top.
+
+2.10.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.10.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.10.23. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.10.24. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~498 debug messages>
+
+2.10.25. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 0 changes.
+
+2.10.26. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1481 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.10.27. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.10.28. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.10.29. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.10.30. Finished fast OPT passes. (There is nothing left to do.)
+
+2.11. Executing WREDUCE pass (reducing word size of cells).
+Removed top 27 address bits (of 32) from memory init port m_rvdbg_top.$auto$mem.cc:351:emit$8 ($auto$proc_rom.cc:155:do_switch$6).
+Removed top 27 address bits (of 32) from memory init port m_rvdbg_top.$auto$mem.cc:351:emit$4 ($auto$proc_rom.cc:155:do_switch$2).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2605 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2602 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2586 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2583 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2580 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2577 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2566 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2557 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2536 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2527 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2512 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2509 ($ne).
+Removed top 5 bits (of 6) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2506 ($ne).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2501 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2489 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2487 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2476 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2474 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2467 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2458 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2449 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2440 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2431 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2422 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2413 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2404 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2395 ($ne).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2260 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2257 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2239 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2235 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2228 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2225 ($ne).
+Removed top 4 bits (of 5) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2219 ($ne).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2207 ($ne).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$auto$simple.cc:194:make_patterns_logic$2194 ($ne).
+Removed top 3 bits (of 4) from FF cell m_rvdbg_top.$auto$ff.cc:337:slice$2183 ($adffe).
+Removed top 28 bits (of 32) from FF cell m_rvdbg_top.$auto$ff.cc:337:slice$2182 ($adffe).
+Removed top 4 bits (of 5) from port B of cell m_rvdbg_top.$50 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$137 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$654 ($eq).
+Removed top 9 bits (of 10) from port B of cell m_rvdbg_top.$694 ($eq).
+Removed top 8 bits (of 10) from port B of cell m_rvdbg_top.$700 ($eq).
+Removed top 8 bits (of 10) from port B of cell m_rvdbg_top.$706 ($eq).
+Removed top 22 bits (of 32) from port A of cell m_rvdbg_top.$713 ($ge).
+Removed top 29 bits (of 32) from port B of cell m_rvdbg_top.$713 ($ge).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$724 ($eq).
+Removed top 4 bits (of 5) from port B of cell m_rvdbg_top.$749 ($eq).
+Removed top 4 bits (of 5) from port B of cell m_rvdbg_top.$751 ($eq).
+Removed top 3 bits (of 5) from port B of cell m_rvdbg_top.$756 ($eq).
+Removed top 3 bits (of 5) from port B of cell m_rvdbg_top.$758 ($eq).
+Removed top 3 bits (of 5) from port B of cell m_rvdbg_top.$763 ($eq).
+Removed top 3 bits (of 5) from port B of cell m_rvdbg_top.$765 ($eq).
+Removed top 28 bits (of 32) from mux cell m_rvdbg_top.$1040 ($mux).
+Removed top 28 bits (of 32) from FF cell m_rvdbg_top.$driver$u_dm_ctrl.reg_haltsum0 ($adff).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1041 ($eq).
+Removed top 27 bits (of 32) from port A of cell m_rvdbg_top.$1045 ($le).
+Removed top 29 bits (of 32) from port B of cell m_rvdbg_top.$1045 ($le).
+Removed top 28 bits (of 32) from port A of cell m_rvdbg_top.$1050 ($lt).
+Removed top 30 bits (of 32) from port B of cell m_rvdbg_top.$1050 ($lt).
+Removed top 3 bits (of 4) from port B of cell m_rvdbg_top.$1096 ($eq).
+Removed top 3 bits (of 4) from port B of cell m_rvdbg_top.$1133 ($eq).
+Removed top 4 bits (of 7) from port B of cell m_rvdbg_top.$1212 ($eq).
+Removed top 4 bits (of 7) from port B of cell m_rvdbg_top.$1215 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1218 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1221 ($eq).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$1224 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$1256 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$1257 ($eq).
+Removed top 3 bits (of 10) from port B of cell m_rvdbg_top.$1262 ($eq).
+Removed top 7 bits (of 32) from mux cell m_rvdbg_top.$1303 ($mux).
+Removed top 7 bits (of 32) from mux cell m_rvdbg_top.$1304 ($mux).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$1325 ($eq).
+Removed top 31 bits (of 32) from port B of cell m_rvdbg_top.$1329 ($eq).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$1364 ($eq).
+Removed top 15 bits (of 16) from port B of cell m_rvdbg_top.$1379 ($add).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$1382 ($eq).
+Removed top 31 bits (of 32) from port B of cell m_rvdbg_top.$1396 ($sub).
+Removed top 9 bits (of 10) from port B of cell m_rvdbg_top.$1431 ($eq).
+Removed top 8 bits (of 10) from port B of cell m_rvdbg_top.$1438 ($eq).
+Removed top 8 bits (of 10) from port B of cell m_rvdbg_top.$1445 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$1447 ($ne).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1556 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1562 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1575 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1582 ($eq).
+Removed top 32 bits (of 64) from mux cell m_rvdbg_top.$1592 ($mux).
+Removed top 32 bits (of 64) from mux cell m_rvdbg_top.$1594 ($mux).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$1596 ($gt).
+Removed top 3 bits (of 4) from port A of cell m_rvdbg_top.$1598 ($shl).
+Removed top 3 bits (of 4) from port B of cell m_rvdbg_top.$1599 ($sub).
+Removed top 1 bits (of 4) from port Y of cell m_rvdbg_top.$1599 ($sub).
+Removed top 1 bits (of 4) from port A of cell m_rvdbg_top.$1599 ($sub).
+Removed top 63 bits (of 64) from port A of cell m_rvdbg_top.$1608 ($shl).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1633 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$1651 ($eq).
+Removed top 4 bits (of 5) from port B of cell m_rvdbg_top.$1681 ($eq).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$1690 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$1691 ($eq).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$1694 ($eq).
+Removed top 31 bits (of 32) from mux cell m_rvdbg_top.$1695 ($mux).
+Removed top 8 bits (of 12) from port A of cell m_rvdbg_top.$1813 ($shl).
+Removed top 11 bits (of 12) from port B of cell m_rvdbg_top.$1817 ($add).
+Removed top 7 bits (of 8) from port B of cell m_rvdbg_top.$1833 ($sub).
+Removed top 24 bits (of 33) from port B of cell m_rvdbg_top.$1906 ($shiftx).
+Removed top 24 bits (of 33) from port B of cell m_rvdbg_top.$1919 ($shiftx).
+Removed top 27 bits (of 32) from port A of cell m_rvdbg_top.$1950 ($lt).
+Removed top 29 bits (of 32) from port B of cell m_rvdbg_top.$1950 ($lt).
+Removed top 1 bits (of 8) from port B of cell m_rvdbg_top.$1959 ($eq).
+Removed top 27 bits (of 32) from port A of cell m_rvdbg_top.$1963 ($lt).
+Removed top 29 bits (of 32) from port B of cell m_rvdbg_top.$1963 ($lt).
+Removed top 2 bits (of 9) from port B of cell m_rvdbg_top.$1994 ($eq).
+Removed top 1 bits (of 3) from mux cell m_rvdbg_top.$2116 ($mux).
+Removed top 31 bits (of 32) from port B of cell m_rvdbg_top.$2175 ($sub).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$2206 ($eq).
+Removed top 12 bits (of 16) from port B of cell m_rvdbg_top.$2432 ($eq).
+Removed top 11 bits (of 16) from port B of cell m_rvdbg_top.$2435 ($eq).
+Removed top 11 bits (of 16) from port B of cell m_rvdbg_top.$2438 ($eq).
+Removed top 11 bits (of 16) from port B of cell m_rvdbg_top.$2441 ($eq).
+Removed top 5 bits (of 32) from mux cell m_rvdbg_top.$procmux$46 ($mux).
+Removed top 1 bits (of 32) from mux cell m_rvdbg_top.$procmux$55 ($mux).
+Removed top 17 bits (of 32) from mux cell m_rvdbg_top.$procmux$87 ($pmux).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$89_CMP0 ($eq).
+Removed top 2 bits (of 64) from mux cell m_rvdbg_top.$procmux$98 ($pmux).
+Removed top 5 bits (of 32) from mux cell m_rvdbg_top.$procmux$105 ($mux).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$procmux$108_CMP0 ($eq).
+Removed top 3 bits (of 11) from port B of cell m_rvdbg_top.$procmux$116_CMP0 ($eq).
+Removed top 7 bits (of 64) from mux cell m_rvdbg_top.$procmux$115 ($mux).
+Removed top 3 bits (of 11) from port B of cell m_rvdbg_top.$procmux$117_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$procmux$119_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$procmux$876_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$877_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$procmux$974_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$975_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1010_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1052_CMP0 ($eq).
+Removed top 1 bits (of 4) from mux cell m_rvdbg_top.$procmux$1106 ($mux).
+Removed top 2 bits (of 8) from port B of cell m_rvdbg_top.$procmux$1131_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell m_rvdbg_top.$procmux$1133_CMP0 ($eq).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$procmux$1134_CMP0 ($eq).
+Removed top 1 bits (of 7) from port B of cell m_rvdbg_top.$procmux$1136_CMP0 ($eq).
+Removed top 2 bits (of 9) from port B of cell m_rvdbg_top.$procmux$1155_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1172_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$1205_CMP0 ($eq).
+Removed top 11 bits (of 16) from port B of cell m_rvdbg_top.$procmux$1213_CMP0 ($eq).
+Removed top 15 bits (of 32) from mux cell m_rvdbg_top.$procmux$1212 ($pmux).
+Removed top 13 bits (of 16) from port B of cell m_rvdbg_top.$procmux$1219_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1266_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$1267_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1282_CMP0 ($eq).
+Removed top 2 bits (of 7) from port B of cell m_rvdbg_top.$procmux$1286_CMP0 ($eq).
+Removed top 3 bits (of 5) from port B of cell m_rvdbg_top.$procmux$1288_CMP1 ($eq).
+Removed top 3 bits (of 5) from port B of cell m_rvdbg_top.$procmux$1288_CMP2 ($eq).
+Removed top 3 bits (of 4) from port B of cell m_rvdbg_top.$procmux$1341_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1342_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$1343_CMP0 ($eq).
+Removed top 3 bits (of 4) from port B of cell m_rvdbg_top.$procmux$1550_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell m_rvdbg_top.$procmux$1551_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$1552_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$1651_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell m_rvdbg_top.$procmux$1917_CMP0 ($eq).
+Removed top 1 bits (of 4) from port Y of cell m_rvdbg_top.$1598 ($shl).
+Removed top 7 bits (of 32) from wire m_rvdbg_top.$1300y.
+Removed top 7 bits (of 32) from wire m_rvdbg_top.$1298y.
+Removed top 1 bits (of 4) from wire m_rvdbg_top.$1599y.
+Removed top 1 bits (of 4) from wire m_rvdbg_top.$1598y.
+Removed top 1 bits (of 4) from wire m_rvdbg_top.$1978y.
+Removed top 31 bits (of 32) from wire m_rvdbg_top.$1695y.
+Removed top 1 bits (of 3) from wire m_rvdbg_top.$2116y.
+Removed top 28 bits (of 32) from wire m_rvdbg_top.$1040y.
+Removed top 7 bits (of 64) from wire m_rvdbg_top.$procmux$115_Y.
+Removed top 2 bits (of 64) from wire m_rvdbg_top.$procmux$101_Y.
+Removed top 17 bits (of 32) from wire m_rvdbg_top.$procmux$87_Y.
+Removed top 5 bits (of 32) from wire m_rvdbg_top.$procmux$46_Y.
+Removed top 1 bits (of 4) from wire m_rvdbg_top.$procmux$1106_Y.
+
+2.12. Executing PEEPOPT pass (run peephole optimizers).
+shiftpow2 pattern in m_rvdbg_top: shift=$1919, index={ \u_dm_mem.reg_addr [4:3] 1'1 }, stride=32, width=32, ways=8
+shiftpow2 pattern in m_rvdbg_top: shift=$1906, index=\u_dm_mem.reg_addr [4:3], stride=64, width=32, ways=4
+
+2.13. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 0 unused cells and 13 unused wires.
+<suppressed ~1 debug messages>
+
+2.14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module m_rvdbg_top:
+  creating $macc model for $1396 ($sub).
+  creating $macc model for $1379 ($add).
+  creating $macc model for $1833 ($sub).
+  creating $macc model for $1817 ($add).
+  creating $macc model for $2175 ($sub).
+  creating $macc model for $1643 ($add).
+  creating $macc model for $1599 ($sub).
+  creating $alu model for $macc $1599.
+  creating $alu model for $macc $1643.
+  creating $alu model for $macc $2175.
+  creating $alu model for $macc $1817.
+  creating $alu model for $macc $1833.
+  creating $alu model for $macc $1379.
+  creating $alu model for $macc $1396.
+  creating $alu model for $1050 ($lt): new $alu
+  creating $alu model for $1045 ($le): new $alu
+  creating $alu model for $713 ($ge): new $alu
+  creating $alu model for $1963 ($lt): new $alu
+  creating $alu model for $1950 ($lt): new $alu
+  creating $alu model for $1596 ($gt): new $alu
+  creating $alu model for $1329 ($eq): merged with $1396.
+  creating $alu model for $1651 ($eq): merged with $1596.
+  creating $alu cell for $1596, $1651: $auto$alumacc.cc:578:replace_alu$2631
+  creating $alu cell for $1950: $auto$alumacc.cc:578:replace_alu$2642
+  creating $alu cell for $1963: $auto$alumacc.cc:578:replace_alu$2647
+  creating $alu cell for $713: $auto$alumacc.cc:578:replace_alu$2652
+  creating $alu cell for $1045: $auto$alumacc.cc:578:replace_alu$2665
+  creating $alu cell for $1050: $auto$alumacc.cc:578:replace_alu$2674
+  creating $alu cell for $1396, $1329: $auto$alumacc.cc:578:replace_alu$2679
+  creating $alu cell for $1379: $auto$alumacc.cc:578:replace_alu$2684
+  creating $alu cell for $1833: $auto$alumacc.cc:578:replace_alu$2687
+  creating $alu cell for $1817: $auto$alumacc.cc:578:replace_alu$2690
+  creating $alu cell for $2175: $auto$alumacc.cc:578:replace_alu$2693
+  creating $alu cell for $1643: $auto$alumacc.cc:578:replace_alu$2696
+  creating $alu cell for $1599: $auto$alumacc.cc:578:replace_alu$2699
+  created 13 $alu and 0 $macc cells.
+
+2.15. Executing SHARE pass (SAT-based resource sharing).
+Found 6 cells in module m_rvdbg_top that may be considered for resource sharing.
+  Analyzing resource sharing options for $1608 ($shl):
+    Found 1 activation_patterns using ctrl signal { $1642y \u_dm_ctrl.reg_dmactive }.
+    No candidates found.
+  Analyzing resource sharing options for $auto$mem.cc:305:emit$3 ($memrd_v2):
+    Found 1 activation_patterns using ctrl signal $procmux$1138_CMP.
+    No candidates found.
+  Analyzing resource sharing options for $auto$mem.cc:305:emit$7 ($memrd_v2):
+    Found 1 activation_patterns using ctrl signal $procmux$1138_CMP.
+    No candidates found.
+  Analyzing resource sharing options for $1810 ($shl):
+    Found 2 activation_patterns using ctrl signal { $procmux$1210_CMP $procmux$1209_CMP $procmux$1172_CMP }.
+    No candidates found.
+  Analyzing resource sharing options for $1813 ($shl):
+    Found 1 activation_patterns using ctrl signal { $procmux$1209_CMP $procmux$1172_CMP }.
+    No candidates found.
+  Analyzing resource sharing options for $2179 ($shr):
+    Found 2 activation_patterns using ctrl signal { $1650y \u_dm_ctrl.reg_dmactive $auto$rtlil.cc:3248:ReduceAnd$2637 }.
+    No candidates found.
+
+2.16. Executing OPT pass (performing simple optimizations).
+
+2.16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~2 debug messages>
+
+2.16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1494 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~498 debug messages>
+
+2.16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+    New ctrl vector for $bmux cell $auto$peepopt_pm.h:1380:block_17$2623: \u_dm_mem.reg_addr [4:3]
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 1 changes.
+
+2.16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1494 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.16.6. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 17 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 18 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 19 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 20 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 21 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 22 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 23 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 24 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 25 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 26 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 27 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 28 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 29 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 30 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+Setting constant 0-bit at position 31 on $auto$ff.cc:337:slice$2244 ($adffe) from module m_rvdbg_top.
+
+2.16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 0 unused cells and 9 unused wires.
+<suppressed ~1 debug messages>
+
+2.16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+2.16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \m_rvdbg_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~498 debug messages>
+
+2.16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \m_rvdbg_top.
+Performed a total of 0 changes.
+
+2.16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 1494 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+2.16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+2.16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+
+2.16.16. Finished fast OPT passes. (There is nothing left to do.)
+
+2.17. Executing MEMORY pass.
+
+2.17.1. Executing OPT_MEM pass (optimize memories).
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$6: removing const-1 lane 0
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$6: removing const-1 lane 1
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$6: removing const-0 lane 8
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$6: removing const-0 lane 16
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$6: removing const-0 lane 17
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$6: removing const-0 lane 19
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$2: removing const-1 lane 0
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$2: removing const-1 lane 1
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$2: removing const-0 lane 8
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$2: removing const-0 lane 16
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$2: removing const-0 lane 17
+m_rvdbg_top.$auto$proc_rom.cc:155:do_switch$2: removing const-0 lane 19
+Performed a total of 2 transformations.
+
+2.17.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+2.17.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+2.17.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+2.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+Checking read port `$auto$proc_rom.cc:155:do_switch$6'[0] in module `\m_rvdbg_top':
+    no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$2'[0] in module `\m_rvdbg_top':
+    no output FF found.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$6'[0] in module `\m_rvdbg_top':
+    address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$2'[0] in module `\m_rvdbg_top':
+    address FF has async set and/or reset, not supported.
+
+2.17.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.17.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+2.17.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+2.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+2.17.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+2.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+3. Executing TECHMAP pass (map to technology primitives).
+
+3.1. Executing Verilog-2005 frontend: C:\Tools\oss-cad-suite\bin\../share/yosys/techmap.v
+Parsing Verilog input from `C:\Tools\oss-cad-suite\bin\../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+3.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $adffe.
+Using template $paramod$constmap:c1c86bbd18ef30332af39bfa3127ca8eae6bcd85$paramod$57908a762d68b0678bc3cf50520ee5975671a4bf\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$b8c0a997bce700f23568a5ada79cc6781d1f5ca0\_90_alu for cells of type $alu.
+Using template $paramod$constmap:38d3244cacbbdd93d41ae7ad138237e468981771$paramod$a603e42f19ae60f5241645db74a08b89601b484c\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$039520c137afc9cd69dd56c3fb11a4e1fbe5f664\_90_alu for cells of type $alu.
+Using template $paramod$c04af8dbf0e5d1d69bbccb2c7bd8a93fc9ef54dc\_90_alu for cells of type $alu.
+Using template $paramod$8f780356cb6cdb52f6a744190131b65634639c4e\_90_alu for cells of type $alu.
+Using template $paramod$403a3c2fa431a154c52a6a5429d7a6260b5d144f\_90_alu for cells of type $alu.
+Using template $paramod$2af30114e9bd4ccb04dad757b3f0a8f6bf0615b0\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $not.
+Using template $paramod$5ccf584370207a3ccc3032757a8e590623d4de56\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$8b1a36ab2238111d2a0f4cb4ef2e14f2a55fc1f9\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $or.
+Using template $paramod$ddab720faa40d035d913770ad185ecf4a3c6ab08\_90_alu for cells of type $alu.
+Using template $paramod$2116a631f856d4d4902c2618dca73dafa3b8c9c0\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $bmux.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $adff.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod$2407ada40cc3dda6c6015be2b49b748cddb5a800\_90_demux for cells of type $demux.
+Using template $paramod$constmap:8b1f46286037aa06677b53adbedf59c3dcb3d199$paramod$8e5c3995bd945d37df145d42cdf37c791a39a766\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$constmap:133b7474331fdec4a2263d4ba130298a6e59b775$paramod$7d43f905ba5152bf2bbcde358596a6994f9d9c33\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$824a2ca00d29d886599434cf8ea60471635f2955\_90_demux for cells of type $demux.
+Using template $paramod$constmap:4336d9ba0408dafaa7f702f557049e33ffdf93d0$paramod$da1b9d25017ab9fffdd54bedbb1540b15f92e8df\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$constmap:98b85c9b164d09ab5f2e502cfb2941b7503064bb$paramod$07b7add2a98e6a8075092e1e89aa3751e6a000b0\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$constmap:4336d9ba0408dafaa7f702f557049e33ffdf93d0$paramod$a38ca63589d5073c040497f4afd2c2746e4720be\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shr.
+Using extmapper simplemap for cells of type $pmux.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod$63301a5e78ceb1f2c17a4ac1894f292ed5701c1f\_90_demux for cells of type $demux.
+Using template $paramod$46c272b461898a6a76adeeeedb0917ce1a81b478\_90_demux for cells of type $demux.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000101 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001010 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000010000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000010000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001100 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000001000000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000001000000 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~8325 debug messages>
+
+4. Executing OPT pass (performing simple optimizations).
+
+4.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~24270 debug messages>
+
+4.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 12487 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 11706 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 11261 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10936 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10771 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10719 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10688 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10671 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10664 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10659 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10656 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10653 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10650 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Computing hashes of 10648 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+<suppressed ~5517 debug messages>
+Removed a total of 1839 cells.
+
+4.3. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$2793 ($_DFFE_PN0P_) from module m_rvdbg_top.
+
+4.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 143 unused cells and 5869 unused wires.
+<suppressed ~144 debug messages>
+
+4.5. Rerunning OPT passes. (Removed registers in this run.)
+
+4.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module m_rvdbg_top.
+<suppressed ~7 debug messages>
+
+4.7. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\m_rvdbg_top'.
+Computing hashes of 10497 cells of `\m_rvdbg_top'.
+Finding duplicate cells in `\m_rvdbg_top'.
+Removed a total of 0 cells.
+
+4.8. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.10. Finished fast OPT passes.
+
+5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \m_rvdbg_top..
+
+6. Executing LTP pass (find longest path).
+
+Longest topological path in m_rvdbg_top (length=29):
+    0: \u_dmi_req_cdc.u_dst.reg_data [38]
+    1: $auto$rtlil.cc:3483:NotGate$47354 (via $auto$opt_expr.cc:607:replace_const_cells$47561)
+    2: $auto$simplemap.cc:148:simplemap_reduce$22401 [2] (via $auto$simplemap.cc:157:simplemap_reduce$9179)
+    3: $auto$simplemap.cc:148:simplemap_reduce$22405 [1] (via $auto$simplemap.cc:157:simplemap_reduce$9182)
+    4: $auto$simplemap.cc:277:simplemap_eqne$7582 (via $auto$simplemap.cc:157:simplemap_reduce$7592)
+    5: $1224y (via $auto$simplemap.cc:227:simplemap_lognot$7594)
+    6: $1225y (via $auto$simplemap.cc:106:simplemap_bitop$7595)
+    7: \u_dm_ctrl.w_cmd_wr (via $auto$simplemap.cc:106:simplemap_bitop$7596)
+    8: \u_dm_ctrl.w_cmd_val [12] (via $auto$simplemap.cc:298:simplemap_mux$7634)
+    9: $auto$rtlil.cc:3483:NotGate$47364 (via $auto$opt_expr.cc:607:replace_const_cells$47435)
+   10: $auto$simplemap.cc:148:simplemap_reduce$7702 [3] (via $auto$simplemap.cc:157:simplemap_reduce$7706)
+   11: $auto$simplemap.cc:148:simplemap_reduce$7708 [1] (via $auto$simplemap.cc:157:simplemap_reduce$7710)
+   12: $auto$simplemap.cc:148:simplemap_reduce$7711 (via $auto$simplemap.cc:157:simplemap_reduce$7712)
+   13: $auto$simplemap.cc:277:simplemap_eqne$7700 (via $auto$simplemap.cc:157:simplemap_reduce$7714)
+   14: $1262y (via $auto$simplemap.cc:227:simplemap_lognot$7716)
+   15: $1263y (via $auto$simplemap.cc:106:simplemap_bitop$7717)
+   16: $1264y (via $auto$simplemap.cc:46:simplemap_not$7718)
+   17: $1265y (via $auto$simplemap.cc:106:simplemap_bitop$7719)
+   18: $1266y (via $auto$simplemap.cc:106:simplemap_bitop$7720)
+   19: \u_dm_ctrl.w_cmd_unsup (via $auto$simplemap.cc:298:simplemap_mux$16147)
+   20: $1361y (via $auto$simplemap.cc:106:simplemap_bitop$7856)
+   21: $auto$simplemap.cc:148:simplemap_reduce$24662 [1] (via $auto$simplemap.cc:157:simplemap_reduce$24664)
+   22: $auto$simplemap.cc:148:simplemap_reduce$24665 (via $auto$simplemap.cc:157:simplemap_reduce$24666)
+   23: $auto$simplemap.cc:277:simplemap_eqne$24660 (via $auto$simplemap.cc:157:simplemap_reduce$24668)
+   24: $auto$simplemap.cc:271:simplemap_eqne$4297 [2] (via $auto$simplemap.cc:227:simplemap_lognot$24670)
+   25: $auto$simplemap.cc:189:logic_reduce$24592 [0] (via $auto$simplemap.cc:198:logic_reduce$24593)
+   26: $auto$simplemap.cc:189:logic_reduce$24595 (via $auto$simplemap.cc:198:logic_reduce$24596)
+   27: $auto$simplemap.cc:189:logic_reduce$24597 (via $auto$simplemap.cc:198:logic_reduce$24598)
+   28: \u_dm_ctrl.w_cmderr_nxt [2] (via $auto$simplemap.cc:474:simplemap_pmux$24652)
+   29: $procmux$1896_Y [2] (via $auto$simplemap.cc:298:simplemap_mux$24581)
+   ff: \u_dm_ctrl.reg_cmderr [2] (via $auto$ff.cc:337:slice$4316)
+
+End of script. Logfile hash: e58f89cb90
+Yosys 0.69+274 (git sha1 7513f8df8, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 2% 49x opt_expr (0 sec), 2% 36x proc_clean (0 sec), ...

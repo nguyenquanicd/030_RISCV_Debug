@@ -1,0 +1,64 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppp"
+  },
+  {
+   "name": "FSM sba",
+   "wave": "=.=..=......",
+   "data": [
+    "RD_ADDR",
+    "RD_DATA",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "o_axi_sba_arvalid",
+   "wave": "1.0........."
+  },
+  {
+   "name": "i_axi_sba_rvalid",
+   "wave": "0...10......"
+  },
+  {
+   "name": "i_axi_sba_rresp",
+   "wave": "x...=x......",
+   "data": [
+    "DECERR"
+   ]
+  },
+  {
+   "name": "sberror",
+   "wave": "=....=......",
+   "data": [
+    "0",
+    "2"
+   ]
+  },
+  {
+   "name": "irq_raw.sberr",
+   "wave": "0.....1....."
+  },
+  {
+   "name": "o_int_rvdbg",
+   "wave": "0......1...."
+  },
+  {
+   "name": "sbdata0",
+   "wave": "=...........",
+   "data": [
+    "old"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-013 SBA read with DECERR (OP-013, ERR-009)"
+ },
+ "foot": {
+  "text": "RRESP = DECERR sets sberror = 2; the sberr event loads rvdbg_irq_raw.sberr; with irq_en.sberr = 1 the interrupt rises."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

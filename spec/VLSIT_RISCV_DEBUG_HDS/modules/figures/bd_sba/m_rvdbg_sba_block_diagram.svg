@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="510" viewBox="290 280 1100 510" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="290" y="280" width="1100" height="510" fill="#FFFFFF"/>
+<rect x="520" y="410" width="680" height="350" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="560" y="510" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">SBA FSM and AXI control</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="940" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1050" y="536" text-anchor="middle">Byte lane alignment</text>
+<text x="1050" y="558" text-anchor="middle">(function)</text>
+<rect x="610" y="660" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="686" text-anchor="middle">Timeout counter</text>
+<text x="700" y="708" text-anchor="middle">(function)</text>
+<text x="395" y="697" text-anchor="middle">i_sba_timeout</text>
+<text x="1178" y="451" text-anchor="end">m_rvdbg_sba</text>
+<text x="1178" y="473" text-anchor="end">(module)</text>
+<text x="860" y="526" text-anchor="middle">LN</text>
+<text x="728" y="602" text-anchor="middle">TO</text>
+<text x="405" y="536" text-anchor="middle">SBAC</text>
+<text x="405" y="558" text-anchor="middle">SBA command</text>
+<text x="700" y="331" text-anchor="middle">AXIM</text>
+<text x="700" y="353" text-anchor="middle">AXI4 handshakes</text>
+<text x="1305" y="536" text-anchor="middle">AXID</text>
+<text x="1305" y="558" text-anchor="middle">AXI4 data</text>
+<path d="M 470 540 L 560 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="560,540 548,546 548,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 510 L 700 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,360 706,372 694,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1160 540 L 1250 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1250,540 1238,546 1238,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 470 690 L 610 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,690 598,696 598,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 840 540 L 940 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="940,540 928,546 928,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 660 L 700 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,570 706,582 694,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

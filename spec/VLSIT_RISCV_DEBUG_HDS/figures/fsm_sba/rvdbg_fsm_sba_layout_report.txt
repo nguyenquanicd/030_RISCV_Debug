@@ -1,0 +1,16 @@
+FSM: FSM sba (m_rvdbg_sba)
+STATES: 6, TRANSITIONS: 17
+GLOBAL CONTROLS: 0 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: manual
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 60.0 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 19
+MINIMUM GAP: 240.0 px (minimum 180 px)
+TEXT FIT: PASS (worst fill ratio 0.72)
+DISTRIBUTION: PASS (4 x-centers, 3 y-centers)
+PAGE: 1758 x 946 px
+RESULT: PASS

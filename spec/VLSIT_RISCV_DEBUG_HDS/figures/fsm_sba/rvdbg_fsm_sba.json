@@ -1,0 +1,213 @@
+{
+  "page_name": "FSM_SBA",
+  "out_name": "rvdbg_fsm_sba.drawio",
+  "function": "FSM sba (m_rvdbg_sba)",
+  "initial": "ENUM_ST_SBA_IDLE",
+  "reset": {
+    "signal": "i_rst_n_dm",
+    "active_level": "low"
+  },
+  "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
+  "states": [
+    {
+      "name": "ENUM_ST_SBA_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SBA_RD_ADDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SBA_RD_DATA",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SBA_WR_REQ",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SBA_WR_RESP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SBA_DRAIN",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_SBA_IDLE",
+      "dst": "ENUM_ST_SBA_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SBA_RD_ADDR",
+      "dst": "ENUM_ST_SBA_RD_ADDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SBA_RD_DATA",
+      "dst": "ENUM_ST_SBA_RD_DATA",
+      "label": "",
+      "route_type": "curved",
+      "route_side": "right"
+    },
+    {
+      "src": "ENUM_ST_SBA_WR_REQ",
+      "dst": "ENUM_ST_SBA_WR_REQ",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SBA_WR_RESP",
+      "dst": "ENUM_ST_SBA_WR_RESP",
+      "label": "",
+      "route_type": "curved",
+      "route_side": "right"
+    },
+    {
+      "src": "ENUM_ST_SBA_DRAIN",
+      "dst": "ENUM_ST_SBA_DRAIN",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SBA_IDLE",
+      "dst": "ENUM_ST_SBA_RD_ADDR",
+      "label": "read start",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SBA_IDLE",
+      "dst": "ENUM_ST_SBA_WR_REQ",
+      "label": "write start",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SBA_RD_ADDR",
+      "dst": "ENUM_ST_SBA_RD_DATA",
+      "label": "address accepted",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SBA_RD_DATA",
+      "dst": "ENUM_ST_SBA_IDLE",
+      "label": "read done",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SBA_WR_REQ",
+      "dst": "ENUM_ST_SBA_WR_RESP",
+      "label": "write accepted",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SBA_WR_RESP",
+      "dst": "ENUM_ST_SBA_IDLE",
+      "label": "write done",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SBA_RD_ADDR",
+      "dst": "ENUM_ST_SBA_DRAIN",
+      "label": "timeout or abort",
+      "route_type": "curved",
+      "route_side": "top"
+    },
+    {
+      "src": "ENUM_ST_SBA_RD_DATA",
+      "dst": "ENUM_ST_SBA_DRAIN",
+      "label": "timeout or abort",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SBA_WR_REQ",
+      "dst": "ENUM_ST_SBA_DRAIN",
+      "label": "timeout or abort",
+      "route_type": "curved",
+      "route_side": "bottom"
+    },
+    {
+      "src": "ENUM_ST_SBA_WR_RESP",
+      "dst": "ENUM_ST_SBA_DRAIN",
+      "label": "timeout or abort",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SBA_DRAIN",
+      "dst": "ENUM_ST_SBA_IDLE",
+      "label": "drained",
+      "route_type": "curved"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "read start",
+      "expression": "(sbreadonaddr write of sbaddress0 || sbreadondata read of sbdata0) && sberror == 0 && !sbbusyerror && gate && aligned && size supported"
+    },
+    {
+      "label": "write start",
+      "expression": "DMI write of sbdata0 && sberror == 0 && !sbbusyerror && gate && aligned && size supported"
+    },
+    {
+      "label": "address accepted",
+      "expression": "o_axi_sba_arvalid && i_axi_sba_arready"
+    },
+    {
+      "label": "read done",
+      "expression": "i_axi_sba_rvalid && o_axi_sba_rready"
+    },
+    {
+      "label": "write accepted",
+      "expression": "AW handshake done && W handshake done"
+    },
+    {
+      "label": "write done",
+      "expression": "i_axi_sba_bvalid && o_axi_sba_bready"
+    },
+    {
+      "label": "timeout or abort",
+      "expression": "timeout counter == 0 (sberror = 1) || !dmactive"
+    },
+    {
+      "label": "drained",
+      "expression": "last outstanding R or B handshake completes"
+    }
+  ],
+  "layout": {
+    "positions": {
+      "ENUM_ST_SBA_IDLE": [
+        200,
+        500
+      ],
+      "ENUM_ST_SBA_RD_ADDR": [
+        600,
+        200
+      ],
+      "ENUM_ST_SBA_RD_DATA": [
+        1100,
+        200
+      ],
+      "ENUM_ST_SBA_DRAIN": [
+        1500,
+        500
+      ],
+      "ENUM_ST_SBA_WR_RESP": [
+        1100,
+        800
+      ],
+      "ENUM_ST_SBA_WR_REQ": [
+        600,
+        800
+      ]
+    }
+  }
+}

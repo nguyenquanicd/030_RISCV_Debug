@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1221" height="268" viewBox="0 0 1221 268" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="12" y="20" font-size="14" font-weight="bold">WF-004 DMI busy and dmireset (OP-002, ERR-001)</text>
+<line x1="162" y1="30" x2="162" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="234" y1="30" x2="234" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="306" y1="30" x2="306" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="378" y1="30" x2="378" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="450" y1="30" x2="450" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="522" y1="30" x2="522" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="594" y1="30" x2="594" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="666" y1="30" x2="666" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="738" y1="30" x2="738" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="810" y1="30" x2="810" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="882" y1="30" x2="882" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="954" y1="30" x2="954" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="1026" y1="30" x2="1026" y2="240" stroke="#ccc" stroke-dasharray="2,3"/>
+<text x="154" y="49" font-size="12" text-anchor="end">i_clk_tck</text>
+<polyline points="162.0,51.0 162.0,33.0 198.0,33.0 198.0,51.0 234.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="234.0,51.0 234.0,33.0 270.0,33.0 270.0,51.0 306.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="306.0,51.0 306.0,33.0 342.0,33.0 342.0,51.0 378.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="378.0,51.0 378.0,33.0 414.0,33.0 414.0,51.0 450.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="450.0,51.0 450.0,33.0 486.0,33.0 486.0,51.0 522.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="522.0,51.0 522.0,33.0 558.0,33.0 558.0,51.0 594.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="594.0,51.0 594.0,33.0 630.0,33.0 630.0,51.0 666.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,51.0 666.0,33.0 702.0,33.0 702.0,51.0 738.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="738.0" y="46.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="738.0,51.0 738.0,33.0 774.0,33.0 774.0,51.0 810.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,51.0 810.0,33.0 846.0,33.0 846.0,51.0 882.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,51.0 882.0,33.0 918.0,33.0 918.0,51.0 954.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="954.0,51.0 954.0,33.0 990.0,33.0 990.0,51.0 1026.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="154" y="79" font-size="12" text-anchor="end">TAP state</text>
+<polygon points="166.0,63.0 230.0,63.0 234.0,72.0 230.0,81.0 166.0,81.0 162.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="198.0" y="76.0" text-anchor="middle" font-size="11">Upd-DR</text>
+<polygon points="238.0,63.0 302.0,63.0 306.0,72.0 302.0,81.0 238.0,81.0 234.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="270.0" y="76.0" text-anchor="middle" font-size="11">SelDR</text>
+<polygon points="310.0,63.0 374.0,63.0 378.0,72.0 374.0,81.0 310.0,81.0 306.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="342.0" y="76.0" text-anchor="middle" font-size="11">CapDR</text>
+<polygon points="382.0,63.0 446.0,63.0 450.0,72.0 446.0,81.0 382.0,81.0 378.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="414.0" y="76.0" text-anchor="middle" font-size="11">ShiftDR</text>
+<polygon points="454.0,63.0 518.0,63.0 522.0,72.0 518.0,81.0 454.0,81.0 450.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="486.0" y="76.0" text-anchor="middle" font-size="11">Exit1</text>
+<polygon points="526.0,63.0 590.0,63.0 594.0,72.0 590.0,81.0 526.0,81.0 522.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="558.0" y="76.0" text-anchor="middle" font-size="11">Upd-DR</text>
+<text x="738.0" y="76.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="598.0,63.0 806.0,63.0 810.0,72.0 806.0,81.0 598.0,81.0 594.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="702.0" y="76.0" text-anchor="middle" font-size="11">RTI</text>
+<polygon points="814.0,63.0 878.0,63.0 882.0,72.0 878.0,81.0 814.0,81.0 810.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="846.0" y="76.0" text-anchor="middle" font-size="11">Upd-DR</text>
+<polygon points="886.0,63.0 1022.0,63.0 1026.0,72.0 1022.0,81.0 886.0,81.0 882.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="954.0" y="76.0" text-anchor="middle" font-size="11">RTI</text>
+<text x="154" y="109" font-size="12" text-anchor="end">IR</text>
+<text x="738.0" y="106.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="166.0,93.0 806.0,93.0 810.0,102.0 806.0,111.0 166.0,111.0 162.0,102.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="486.0" y="106.0" text-anchor="middle" font-size="11">DMI</text>
+<polygon points="814.0,93.0 1022.0,93.0 1026.0,102.0 1022.0,111.0 814.0,111.0 810.0,102.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="918.0" y="106.0" text-anchor="middle" font-size="11">DTMCS</text>
+<text x="154" y="139" font-size="12" text-anchor="end">FSM dmi</text>
+<polygon points="166.0,123.0 230.0,123.0 234.0,132.0 230.0,141.0 166.0,141.0 162.0,132.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="198.0" y="136.0" text-anchor="middle" font-size="11">IDLE</text>
+<polygon points="238.0,123.0 662.0,123.0 666.0,132.0 662.0,141.0 238.0,141.0 234.0,132.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="450.0" y="136.0" text-anchor="middle" font-size="11">WAIT</text>
+<text x="738.0" y="136.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="670.0,123.0 1022.0,123.0 1026.0,132.0 1022.0,141.0 670.0,141.0 666.0,132.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="846.0" y="136.0" text-anchor="middle" font-size="11">IDLE</text>
+<text x="154" y="169" font-size="12" text-anchor="end">captured op</text>
+<rect x="162.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="#000"/>
+<rect x="234.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<rect x="306.0" y="153.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
+<text x="738.0" y="166.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="382.0,153.0 1022.0,153.0 1026.0,162.0 1022.0,171.0 382.0,171.0 378.0,162.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="702.0" y="166.0" text-anchor="middle" font-size="11">3 (busy)</text>
+<text x="154" y="199" font-size="12" text-anchor="end">dmistat</text>
+<polygon points="166.0,183.0 590.0,183.0 594.0,192.0 590.0,201.0 166.0,201.0 162.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="378.0" y="196.0" text-anchor="middle" font-size="11">0</text>
+<text x="738.0" y="196.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="598.0,183.0 878.0,183.0 882.0,192.0 878.0,201.0 598.0,201.0 594.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="738.0" y="196.0" text-anchor="middle" font-size="11">3</text>
+<polygon points="886.0,183.0 1022.0,183.0 1026.0,192.0 1022.0,201.0 886.0,201.0 882.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="954.0" y="196.0" text-anchor="middle" font-size="11">0</text>
+<text x="154" y="229" font-size="12" text-anchor="end">scan accepted</text>
+<polyline points="126.0,231.0 198.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="198.0,231.0 198.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="198.0,213.0 270.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,213.0 270.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,231.0 342.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="342.0,231.0 414.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="414.0,231.0 486.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,231.0 558.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="558.0,231.0 630.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="630.0,231.0 702.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="702.0" y="226.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="702.0,231.0 774.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="774.0,231.0 846.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="846.0,231.0 918.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="918.0,231.0 990.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="12" y="260" font-size="11" fill="#444">The next dmi scan starts before the response: Capture-DR loads op 3 (busy); its Update-DR with op 1 or 2 sets the sticky dmistat = 3 (DEC-023) and is ignored; later scans are ignored until dtmcs.dmireset = 1.</text>
+</svg>

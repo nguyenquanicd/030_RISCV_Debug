@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="2240" viewBox="180 80 910 2240" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="180" y="80" width="910" height="2240" fill="#FFFFFF"/>
+<rect x="230" y="110" width="340" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="145" text-anchor="middle">S01 [M]</text>
+<text x="400" y="167" text-anchor="middle">SoC reset released, life cycle</text>
+<text x="400" y="189" text-anchor="middle">drives i_ctrl_debug_en</text>
+<rect x="240" y="310" width="320" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="345" text-anchor="middle">S02 [M]</text>
+<text x="400" y="367" text-anchor="middle">SoC software initializes the</text>
+<text x="400" y="389" text-anchor="middle">CSR block</text>
+<polygon points="400,510 580,600 400,690 220,600" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="585" text-anchor="middle">S03 [O]</text>
+<text x="400" y="607" text-anchor="middle">Product locks debug</text>
+<text x="400" y="629" text-anchor="middle">after secure boot?</text>
+<rect x="740" y="810" width="320" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="900" y="836" text-anchor="middle">S03A [O]</text>
+<text x="900" y="858" text-anchor="middle">Write rvdbg_lock.lock_set = 1</text>
+<rect x="240" y="790" width="320" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="825" text-anchor="middle">S04 [M]</text>
+<text x="400" y="847" text-anchor="middle">Debugger connects: TAP reset,</text>
+<text x="400" y="869" text-anchor="middle">IDCODE, dtmcs</text>
+<rect x="250" y="990" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1016" text-anchor="middle">S05 [M]</text>
+<text x="400" y="1038" text-anchor="middle">dmactive = 1, read dmstatus</text>
+<polygon points="400,1150 590,1240 400,1330 210,1240" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1225" text-anchor="middle">S06 [O]</text>
+<text x="400" y="1247" text-anchor="middle">authenticated = 0 and</text>
+<text x="400" y="1269" text-anchor="middle">authentication built?</text>
+<rect x="240" y="1430" width="320" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1456" text-anchor="middle">S06A [O]</text>
+<text x="400" y="1478" text-anchor="middle">Authenticate through authdata</text>
+<rect x="260" y="1590" width="280" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1625" text-anchor="middle">S07 [M]</text>
+<text x="400" y="1647" text-anchor="middle">Run control, register and</text>
+<text x="400" y="1669" text-anchor="middle">memory access</text>
+<rect x="250" y="1790" width="300" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="1825" text-anchor="middle">S08 [O]</text>
+<text x="400" y="1847" text-anchor="middle">SBA access while harts run</text>
+<text x="400" y="1869" text-anchor="middle">(PARA_SBA_EN = 1)</text>
+<rect x="230" y="1990" width="340" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="2025" text-anchor="middle">S09 [O]</text>
+<text x="400" y="2047" text-anchor="middle">SoC interrupt service on conn,</text>
+<text x="400" y="2069" text-anchor="middle">disc, auerr, sberr</text>
+<rect x="230" y="2190" width="340" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400" y="2225" text-anchor="middle">S10 [M]</text>
+<text x="400" y="2247" text-anchor="middle">Debugger disconnects: dmactive</text>
+<text x="400" y="2269" text-anchor="middle">= 0</text>
+<text x="609" y="588" text-anchor="middle">yes</text>
+<text x="422" y="718" text-anchor="middle">no</text>
+<text x="427" y="1358" text-anchor="middle">yes</text>
+<text x="614" y="1228" text-anchor="middle">no</text>
+<path d="M 400 210 L 400 310" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,310 394,298 406,298" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 410 L 400 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,510 394,498 406,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 580 600 L 900 600 L 900 810" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="900,810 894,798 906,798" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 690 L 400 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,790 394,778 406,778" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 890 L 400 990" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,990 394,978 406,978" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1050 L 400 1150" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1150 394,1138 406,1138" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1330 L 400 1430" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1430 394,1418 406,1418" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 590 1240 L 610 1240 L 610 1560 L 470 1560 L 470 1590" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="470,1590 464,1578 476,1578" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1490 L 400 1590" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1590 394,1578 406,1578" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1690 L 400 1790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1790 394,1778 406,1778" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 1890 L 400 1990" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,1990 394,1978 406,1978" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 470 1690 L 470 1770 L 570 1770 L 570 1960 L 480 1960 L 480 1990" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="480,1990 474,1978 486,1978" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 400 2090 L 400 2190" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="400,2190 394,2178 406,2178" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

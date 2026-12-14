@@ -1,0 +1,62 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p...."
+  },
+  {
+   "name": "i_axi_dmem_awvalid",
+   "wave": "010.."
+  },
+  {
+   "name": "i_axi_dmem_awaddr",
+   "wave": "==...",
+   "data": [
+    "0",
+    "800"
+   ]
+  },
+  {
+   "name": "i_axi_dmem_wvalid",
+   "wave": "0.10."
+  },
+  {
+   "name": "o_axi_dmem_wready",
+   "wave": "0.10."
+  },
+  {
+   "name": "o_axi_dmem_bvalid",
+   "wave": "0..10"
+  },
+  {
+   "name": "i_axi_dmem_bready",
+   "wave": "0..10"
+  },
+  {
+   "name": "o_axi_dmem_bresp",
+   "wave": "=....",
+   "data": [
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_mem.reg_fsm_mem_current_state",
+   "wave": "=.===",
+   "data": [
+    "0",
+    "2",
+    "3",
+    "0"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-020 simulated (CFG-BASE, base_syn_TC11_s1)"
+ },
+ "foot": {
+  "text": "Window 4966875-4972875 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

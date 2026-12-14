@@ -1,0 +1,123 @@
+$comment WF-023 CFG-BASE window 4926875-4947875 ps from base_syn_TC09_s1 $end
+$timescale 1ps $end
+$scope module tb $end
+$var wire 1 t/ i_clk_dm $end
+$var wire 1 8+ o_int_rvdbg $end
+$var wire 1 H) i_apb_psel $end
+$var wire 1 I) i_apb_penable $end
+$var wire 1 J) i_apb_pwrite $end
+$var wire 16 G) i_apb_paddr $end
+$var wire 32 K) i_apb_pwdata $end
+$var wire 1 :+ o_apb_pready $end
+$var wire 32 9+ o_apb_prdata $end
+$var wire 1 _/ u_sec.reg_sw_lock $end
+$var wire 1 $/ u_sec.reg_gate $end
+$upscope $end
+$enddefinitions $end
+#4926875
+$dumpvars
+b0000000000010100 G)
+0H)
+0I)
+1J)
+b00000000000000000000000000000011 K)
+18+
+b00000000000000000000000000000000 9+
+0:+
+1$/
+0_/
+1t/
+$end
+#4927500
+0t/
+#4928125
+b0000000000000100 G)
+1H)
+0J)
+b00000000000000000000000000000000 K)
+1t/
+#4928750
+0t/
+#4929375
+1I)
+1t/
+#4930000
+0t/
+#4930625
+b00000000000000000000000000001101 9+
+1:+
+1t/
+#4931250
+0t/
+#4931875
+0H)
+0I)
+0:+
+1t/
+#4932500
+0t/
+#4933125
+b0000000000010000 G)
+1H)
+1t/
+#4933750
+0t/
+#4934375
+1I)
+1t/
+#4935000
+0t/
+#4935625
+b00000000000000000000000000000001 9+
+1:+
+1t/
+#4936250
+0t/
+#4936875
+0H)
+0I)
+0:+
+1t/
+#4937500
+0t/
+#4938125
+1H)
+1J)
+b00000000000000000000000000001111 K)
+1t/
+#4938750
+0t/
+#4939375
+1I)
+1t/
+#4940000
+0t/
+#4940625
+1:+
+1t/
+#4941250
+0t/
+#4941875
+0H)
+0I)
+08+
+0:+
+1t/
+#4942500
+0t/
+#4943125
+1t/
+#4943750
+0t/
+#4944375
+1t/
+#4945000
+0t/
+#4945625
+1t/
+#4946250
+0t/
+#4946875
+1t/
+#4947500
+0t/

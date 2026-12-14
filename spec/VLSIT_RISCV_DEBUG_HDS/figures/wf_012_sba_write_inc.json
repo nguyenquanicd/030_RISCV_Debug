@@ -1,0 +1,83 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppp|ppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=......|.=.......",
+   "data": [
+    "wr sbdata0 W0",
+    "wr sbdata0 W1"
+   ]
+  },
+  {
+   "name": "FSM sba",
+   "wave": "=.=.=.=.|..=.=.=..",
+   "data": [
+    "IDLE",
+    "WR_REQ",
+    "WR_RESP",
+    "IDLE",
+    "WR_REQ",
+    "WR_RESP",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "sbbusy",
+   "wave": "0.1...0.|..1...0.."
+  },
+  {
+   "name": "o_axi_sba_awvalid",
+   "wave": "0.1.0...|..1.0...."
+  },
+  {
+   "name": "o_axi_sba_awaddr",
+   "wave": "x.=.x...|..=.x....",
+   "data": [
+    "0x1000",
+    "0x1004"
+   ]
+  },
+  {
+   "name": "o_axi_sba_wvalid",
+   "wave": "0.1.0...|..1.0...."
+  },
+  {
+   "name": "o_axi_sba_wdata",
+   "wave": "x.=.x...|..=.x....",
+   "data": [
+    "W0",
+    "W1"
+   ]
+  },
+  {
+   "name": "AW and W ready",
+   "wave": "0..10...|...10...."
+  },
+  {
+   "name": "i_axi_sba_bvalid",
+   "wave": "0....10.|.....10.."
+  },
+  {
+   "name": "sbaddress0",
+   "wave": "=.....=.|......=..",
+   "data": [
+    "0x1000",
+    "0x1004",
+    "0x1008"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-012 SBA writes with auto-increment (OP-014)"
+ },
+ "foot": {
+  "text": "Each sbdata0 write starts one AXI4 write; AW and W are driven together; the address increments by 4 after B; | = next dmi scan."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

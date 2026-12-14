@@ -1,0 +1,475 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "TOP",
+      "(m_rvdbg_top)"
+    ],
+    "block_label": [
+      "TOP",
+      "(m_rvdbg_top)"
+    ],
+    "block_row": [
+      "TOP (m_rvdbg_top)",
+      "Structural top of the RISC-V debug system: JTAG DTM, DMI crossing, Debug Module, debug memory, SBA, security and CSR.",
+      "Section 14.2"
+    ]
+  },
+  "frame_row": [
+    "TOP (m_rvdbg_top) frame",
+    "Structural top of the RISC-V debug system: JTAG DTM, DMI crossing, Debug Module, debug memory, SBA, security and CSR.",
+    "Section 14.2"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "U_DTM",
+      "label": [
+        "u_dtm",
+        "(m_rvdbg_dtm)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 0,
+      "row_name": "u_dtm (m_rvdbg_dtm)",
+      "function": "JTAG TAP controller with IDCODE and BYPASS, the dtmcs and dmi registers, and the launch of DMI requests and capture of responses",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_DMI_REQ_CDC",
+      "label": [
+        "u_dmi_req_cdc",
+        "(m_vlsit_ahs2_top)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 1,
+      "row_name": "u_dmi_req_cdc (m_vlsit_ahs2_top)",
+      "function": "Two-phase handshake crossing of the 42-bit DMI request from CLK-TCK to CLK-DM",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_DM_CTRL",
+      "label": [
+        "u_dm_ctrl",
+        "(m_rvdbg_dm_ctrl)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 2,
+      "row_name": "u_dm_ctrl (m_rvdbg_dm_ctrl)",
+      "function": "Debug Module registers, hart selection, halt, resume and reset control, halt groups, abstract command engine, program buffer and data words, timeouts, authentication port and SBA register front end",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_DM_MEM",
+      "label": [
+        "u_dm_mem",
+        "(m_rvdbg_dm_mem)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 3,
+      "row_name": "u_dm_mem (m_rvdbg_dm_mem)",
+      "function": "AXI4 subordinate serving the 4 KiB debug memory window to the harts: debug ROM, flags, command words, program buffer and data",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_RST_CTRL",
+      "label": [
+        "u_rst_ctrl",
+        "(m_rvdbg_rst_ctrl)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 0,
+      "row_name": "u_rst_ctrl (m_rvdbg_rst_ctrl)",
+      "function": "Combines and synchronizes the TCK and DM resets and bypasses the synchronizers in scan mode",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_DMI_RESP_CDC",
+      "label": [
+        "u_dmi_resp_cdc",
+        "(m_vlsit_ahs2_top)"
+      ],
+      "width": 220,
+      "row_name": "u_dmi_resp_cdc (m_vlsit_ahs2_top)",
+      "function": "Two-phase handshake crossing of the 35-bit DMI response from CLK-DM to CLK-TCK",
+      "source": "Section 14.2",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "key": "U_SBA",
+      "label": [
+        "u_sba",
+        "(m_rvdbg_sba)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 2,
+      "row_name": "u_sba (m_rvdbg_sba)",
+      "function": "AXI4 manager performing one single-beat system bus access at a time for the debugger",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_SEC",
+      "label": [
+        "u_sec",
+        "(m_rvdbg_sec)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 3,
+      "row_name": "u_sec (m_rvdbg_sec)",
+      "function": "Synchronizers of asynchronous inputs, debug gate, sticky software lock, failed-attempt counter, interrupt events and interrupt output",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_TIE_VERSION",
+      "label": [
+        "u_tie_version",
+        "(m_vlsit_tie)"
+      ],
+      "width": 180,
+      "row": 3,
+      "col": 3,
+      "row_name": "u_tie_version (m_vlsit_tie)",
+      "function": "Tie cells driving the version register value 1.0",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "U_CSR",
+      "label": [
+        "u_csr",
+        "(m_vlsit_csr_rvdbg)"
+      ],
+      "width": 240,
+      "row": 2,
+      "col": 3,
+      "row_name": "u_csr (m_vlsit_csr_rvdbg)",
+      "function": "Generated APB CSR block: version, status, lock and interrupt registers",
+      "source": "Section 14.2"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "DREQ",
+      "src": "U_DTM",
+      "src_side": "R",
+      "dst": "U_DMI_REQ_CDC",
+      "dst_side": "L"
+    },
+    {
+      "id": "DREQS",
+      "src": "U_DMI_REQ_CDC",
+      "src_side": "R",
+      "dst": "U_DM_CTRL",
+      "dst_side": "L"
+    },
+    {
+      "id": "DRSP",
+      "src": "U_DM_CTRL",
+      "src_side": "B",
+      "dst": "U_DMI_RESP_CDC",
+      "dst_side": "R"
+    },
+    {
+      "id": "DRSPT",
+      "src": "U_DMI_RESP_CDC",
+      "src_side": "L",
+      "dst": "U_DTM",
+      "dst_side": "B"
+    },
+    {
+      "id": "DMW",
+      "src": "U_DM_CTRL",
+      "src_side": "R",
+      "dst": "U_DM_MEM",
+      "dst_side": "L"
+    },
+    {
+      "id": "SBAC",
+      "src": "U_DM_CTRL",
+      "src_side": "B",
+      "dst": "U_SBA",
+      "dst_side": "T"
+    },
+    {
+      "id": "GATE",
+      "src": "U_SEC",
+      "src_side": "T",
+      "dst": "U_DM_CTRL",
+      "dst_side": "B"
+    },
+    {
+      "id": "CSRF",
+      "src": "U_CSR",
+      "src_side": "T",
+      "dst": "U_SEC",
+      "dst_side": "B"
+    },
+    {
+      "id": "TIEV",
+      "src": "U_TIE_VERSION",
+      "src_side": "T",
+      "dst": "U_CSR",
+      "dst_side": "B"
+    },
+    {
+      "id": "RSTT",
+      "src": "U_RST_CTRL",
+      "src_side": "T",
+      "dst": "U_DTM",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "JTAG",
+      "block": "U_DTM",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "JTAG",
+        "TAP pins"
+      ],
+      "pad": true
+    },
+    {
+      "id": "RSTIN",
+      "block": "U_RST_CTRL",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "RSTIN",
+        "resets, scan mode"
+      ]
+    },
+    {
+      "id": "HART",
+      "block": "U_DM_CTRL",
+      "side": "T",
+      "dir": "out",
+      "pos": -30,
+      "text": [
+        "HART",
+        "debug, reset, trigger out"
+      ]
+    },
+    {
+      "id": "AUTH",
+      "block": "U_DM_CTRL",
+      "side": "T",
+      "dir": "out",
+      "pos": 30,
+      "text": [
+        "AUTH",
+        "auth engine"
+      ]
+    },
+    {
+      "id": "DMEM",
+      "block": "U_DM_MEM",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "DMEM",
+        "AXI4 sub (harts)"
+      ]
+    },
+    {
+      "id": "SBA",
+      "block": "U_SBA",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "SBA",
+        "AXI4 mgr"
+      ]
+    },
+    {
+      "id": "SYNC",
+      "block": "U_SEC",
+      "side": "R",
+      "dir": "in",
+      "pos": -15,
+      "text": [
+        "SYNC",
+        "async inputs"
+      ]
+    },
+    {
+      "id": "o_int_rvdbg",
+      "block": "U_SEC",
+      "side": "R",
+      "dir": "out",
+      "pos": 15,
+      "text": [
+        "o_int_rvdbg"
+      ]
+    },
+    {
+      "id": "APB",
+      "block": "U_CSR",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "APB",
+        "APB4 sub"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "JTAG",
+      "name": "IEEE 1149.1 test access port (CLK-TCK)",
+      "category": "standard protocol (IEEE 1149.1)",
+      "active": "debug probe -> u_dtm",
+      "signals": "probe -> IP: i_clk_tck, i_rst_n_tck, i_jtag_tms, i_jtag_tdi; IP -> probe: o_jtag_tdo, o_jtag_tdo_oe"
+    },
+    {
+      "id": "RSTIN",
+      "name": "Reset and DFT inputs",
+      "category": "reset",
+      "active": "SoC reset controller -> u_rst_ctrl",
+      "signals": "i_rst_n_dm, i_rst_n_tck, i_dft_scan_mode; clocks i_clk_dm and i_clk_tck go to every block of their domain (tree not drawn)"
+    },
+    {
+      "id": "RSTT",
+      "name": "Synchronized resets",
+      "category": "reset",
+      "active": "u_rst_ctrl -> all blocks",
+      "signals": "TCK reset to u_dtm and the TCK halves of the crossings; DM reset to every CLK-DM block (tree not drawn)"
+    },
+    {
+      "id": "DREQ",
+      "name": "DMI request launch (CLK-TCK)",
+      "category": "internal handshake",
+      "active": "u_dtm -> u_dmi_req_cdc",
+      "signals": "i_req, i_data[41:0] (sequence bit, address 7, data 32, op 2)"
+    },
+    {
+      "id": "DREQS",
+      "name": "DMI request delivery (CLK-DM)",
+      "category": "internal handshake",
+      "active": "u_dmi_req_cdc -> u_dm_ctrl",
+      "signals": "o_data[41:0], toggle-change detection by the sequence bit, i_ack tied 1"
+    },
+    {
+      "id": "DRSP",
+      "name": "DMI response launch (CLK-DM)",
+      "category": "internal handshake",
+      "active": "u_dm_ctrl -> u_dmi_resp_cdc",
+      "signals": "i_req, i_data[34:0] (sequence bit, data 32, op 2)"
+    },
+    {
+      "id": "DRSPT",
+      "name": "DMI response delivery (CLK-TCK)",
+      "category": "internal handshake",
+      "active": "u_dmi_resp_cdc -> u_dtm",
+      "signals": "o_data[34:0]"
+    },
+    {
+      "id": "DMW",
+      "name": "Debug memory images and hart events",
+      "category": "internal bus",
+      "active": "u_dm_ctrl -> u_dm_mem",
+      "signals": "u_dm_ctrl -> u_dm_mem: flags, command words, WHERETO, program buffer, data words; u_dm_mem -> u_dm_ctrl: HALTED, GOING, RESUMING, EXCEPTION events with hart index, data word writes"
+    },
+    {
+      "id": "SBAC",
+      "name": "SBA command and result",
+      "category": "internal handshake",
+      "active": "u_dm_ctrl -> u_sba",
+      "signals": "u_dm_ctrl -> u_sba: start, write, size, address, data, timeout; u_sba -> u_dm_ctrl: done, read data, error, busy"
+    },
+    {
+      "id": "GATE",
+      "name": "Debug gate and status",
+      "category": "internal control",
+      "active": "u_sec -> u_dm_ctrl",
+      "signals": "u_sec -> u_dm_ctrl: debug gate, synchronized i_sts_hart_in_rst, i_sts_hart_unavailable, i_sts_ndmreset_pending, i_ctrl_ext_trigger, failed-attempt pulse; u_dm_ctrl -> u_sec: dmactive, authenticated, any halt, sbbusy, sberror event"
+    },
+    {
+      "id": "CSRF",
+      "name": "CSR field ports",
+      "category": "internal register",
+      "active": "u_csr -> u_sec",
+      "signals": "u_csr -> u_sec: o_rvdbg_lock_lock_set, o_rvdbg_irq_raw_conn, o_rvdbg_irq_raw_disc, o_rvdbg_irq_raw_auerr, o_rvdbg_irq_raw_sberr, o_rvdbg_irq_en_conn, o_rvdbg_irq_en_disc, o_rvdbg_irq_en_auerr, o_rvdbg_irq_en_sberr, o_rvdbg_irq_inj_conn, o_rvdbg_irq_inj_disc, o_rvdbg_irq_inj_auerr, o_rvdbg_irq_inj_sberr; u_sec -> u_csr: i_rvdbg_sts_dbg_en, i_rvdbg_sts_sw_lock, i_rvdbg_sts_dm_active, i_rvdbg_sts_auth_ok, i_rvdbg_sts_any_halt, i_rvdbg_sts_sba_busy, i_rvdbg_auth_cnt_fail_cnt, i_rvdbg_irq_sts_conn, i_rvdbg_irq_sts_disc, i_rvdbg_irq_sts_auerr, i_rvdbg_irq_sts_sberr, i_hw_we_rvdbg_irq_raw_conn, i_hw_we_rvdbg_irq_raw_disc, i_hw_we_rvdbg_irq_raw_auerr, i_hw_we_rvdbg_irq_raw_sberr, i_hw_wdata_rvdbg_irq_raw_conn, i_hw_wdata_rvdbg_irq_raw_disc, i_hw_wdata_rvdbg_irq_raw_auerr, i_hw_wdata_rvdbg_irq_raw_sberr; tie 0: i_hw_clr_rvdbg_lock_lock_set"
+    },
+    {
+      "id": "TIEV",
+      "name": "Version constant",
+      "category": "tie",
+      "active": "u_tie_version -> u_csr",
+      "signals": "o_tie[31:16] -> i_rvdbg_version_ver_major, o_tie[15:0] -> i_rvdbg_version_ver_minor"
+    },
+    {
+      "id": "HART",
+      "name": "Hart and system control",
+      "category": "sideband",
+      "active": "u_dm_ctrl -> harts and reset controller",
+      "signals": "o_ctrl_hart_debug_req, o_ctrl_hart_rst_req, o_ctrl_ndmreset, o_ctrl_ext_trigger"
+    },
+    {
+      "id": "AUTH",
+      "name": "Authentication engine port",
+      "category": "sideband",
+      "active": "u_dm_ctrl -> authentication engine",
+      "signals": "IP -> engine: o_auth_wr_valid, o_auth_wr_data, o_auth_rd_valid; engine -> IP: i_auth_rd_data, i_auth_busy, i_auth_ok, i_auth_fail"
+    },
+    {
+      "id": "DMEM",
+      "name": "Debug memory port (CLK-DM)",
+      "category": "standard protocol (AXI4)",
+      "active": "harts -> u_dm_mem",
+      "signals": "harts -> IP: i_axi_dmem_araddr, i_axi_dmem_arburst, i_axi_dmem_arcache, i_axi_dmem_arid, i_axi_dmem_arlen, i_axi_dmem_arlock, i_axi_dmem_arprot, i_axi_dmem_arqos, i_axi_dmem_arregion, i_axi_dmem_arsize, i_axi_dmem_arvalid, i_axi_dmem_awaddr, i_axi_dmem_awburst, i_axi_dmem_awcache, i_axi_dmem_awid, i_axi_dmem_awlen, i_axi_dmem_awlock, i_axi_dmem_awprot, i_axi_dmem_awqos, i_axi_dmem_awregion, i_axi_dmem_awsize, i_axi_dmem_awvalid, i_axi_dmem_bready, i_axi_dmem_rready, i_axi_dmem_wdata, i_axi_dmem_wlast, i_axi_dmem_wstrb, i_axi_dmem_wvalid; IP -> harts: o_axi_dmem_arready, o_axi_dmem_awready, o_axi_dmem_bid, o_axi_dmem_bresp, o_axi_dmem_bvalid, o_axi_dmem_rdata, o_axi_dmem_rid, o_axi_dmem_rlast, o_axi_dmem_rresp, o_axi_dmem_rvalid, o_axi_dmem_wready"
+    },
+    {
+      "id": "SBA",
+      "name": "System bus access port (CLK-DM)",
+      "category": "standard protocol (AXI4)",
+      "active": "u_sba -> system interconnect",
+      "signals": "IP -> interconnect: o_axi_sba_araddr, o_axi_sba_arburst, o_axi_sba_arcache, o_axi_sba_arid, o_axi_sba_arlen, o_axi_sba_arlock, o_axi_sba_arprot, o_axi_sba_arqos, o_axi_sba_arregion, o_axi_sba_arsize, o_axi_sba_arvalid, o_axi_sba_awaddr, o_axi_sba_awburst, o_axi_sba_awcache, o_axi_sba_awid, o_axi_sba_awlen, o_axi_sba_awlock, o_axi_sba_awprot, o_axi_sba_awqos, o_axi_sba_awregion, o_axi_sba_awsize, o_axi_sba_awvalid, o_axi_sba_bready, o_axi_sba_rready, o_axi_sba_wdata, o_axi_sba_wlast, o_axi_sba_wstrb, o_axi_sba_wvalid; interconnect -> IP: i_axi_sba_arready, i_axi_sba_awready, i_axi_sba_bid, i_axi_sba_bresp, i_axi_sba_bvalid, i_axi_sba_rdata, i_axi_sba_rid, i_axi_sba_rlast, i_axi_sba_rresp, i_axi_sba_rvalid, i_axi_sba_wready"
+    },
+    {
+      "id": "SYNC",
+      "name": "Asynchronous control and status inputs",
+      "category": "sideband",
+      "active": "SoC -> u_sec",
+      "signals": "i_ctrl_debug_en, i_sts_hart_in_rst, i_sts_hart_unavailable, i_sts_ndmreset_pending, i_ctrl_ext_trigger"
+    },
+    {
+      "id": "o_int_rvdbg",
+      "name": "Debug event interrupt",
+      "category": "interrupt",
+      "active": "u_sec -> interrupt controller",
+      "signals": "o_int_rvdbg"
+    },
+    {
+      "id": "APB",
+      "name": "CSR access port (CLK-DM)",
+      "category": "standard protocol (APB4)",
+      "active": "SoC APB -> u_csr",
+      "signals": "i_apb_psel, i_apb_penable, i_apb_pwrite, i_apb_paddr, i_apb_pwdata, i_apb_pstrb, i_apb_pprot; o_apb_prdata, o_apb_pready, o_apb_pslverr"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_top; blocks inside are its instances. Clock trees and the synchronized reset tree are not drawn; the interface table lists them.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

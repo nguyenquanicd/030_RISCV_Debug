@@ -1,0 +1,37 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p.........."
+  },
+  {
+   "name": "i_rst_n_dm",
+   "wave": "1.0..1....."
+  },
+  {
+   "name": "o_rst_n_dm_sync",
+   "wave": "1.0....1..."
+  },
+  {
+   "name": "i_clk_tck",
+   "wave": "P.........."
+  },
+  {
+   "name": "i_rst_n_tck",
+   "wave": "1......0.1."
+  },
+  {
+   "name": "o_rst_n_tck_sync",
+   "wave": "1.0........"
+  }
+ ],
+ "head": {
+  "text": "DM reset asserts both resets; TRST* alone asserts only the TCK reset"
+ },
+ "foot": {
+  "text": "Release on the 2nd rising edge of the domain clock; the last release continues after the window"
+ },
+ "config": {
+  "hscale": 2
+ }
+}

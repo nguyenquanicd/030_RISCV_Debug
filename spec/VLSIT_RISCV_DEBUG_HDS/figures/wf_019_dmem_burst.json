@@ -1,0 +1,70 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppp"
+  },
+  {
+   "name": "i_axi_dmem_arvalid",
+   "wave": "010......."
+  },
+  {
+   "name": "o_axi_dmem_arready",
+   "wave": "1.0......."
+  },
+  {
+   "name": "i_axi_dmem_araddr",
+   "wave": "x=x.......",
+   "data": [
+    "0x800"
+   ]
+  },
+  {
+   "name": "FSM mem",
+   "wave": "=.=....=..",
+   "data": [
+    "IDLE",
+    "RD",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "o_axi_dmem_rvalid",
+   "wave": "0..1...0.."
+  },
+  {
+   "name": "i_axi_dmem_rready",
+   "wave": "1........."
+  },
+  {
+   "name": "o_axi_dmem_rdata",
+   "wave": "x..====x..",
+   "data": [
+    "ROM0",
+    "ROM1",
+    "ROM2",
+    "ROM3"
+   ]
+  },
+  {
+   "name": "o_axi_dmem_rlast",
+   "wave": "0.....10.."
+  },
+  {
+   "name": "o_axi_dmem_rresp",
+   "wave": "x..=...x..",
+   "data": [
+    "OKAY"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-019 Hart fetch with an INCR burst of 4 beats (OP-018)"
+ },
+ "foot": {
+  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first beat follows AR by 1 cycle; RLAST on beat 4; then FSM mem returns to IDLE."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

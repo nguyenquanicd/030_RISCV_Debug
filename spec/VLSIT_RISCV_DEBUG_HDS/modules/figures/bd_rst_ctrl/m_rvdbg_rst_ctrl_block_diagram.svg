@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="490" viewBox="310 380 1230 490" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="310" y="380" width="1230" height="490" fill="#FFFFFF"/>
+<rect x="560" y="410" width="840" height="350" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="600" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">TCK reset combine</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="900" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1010" y="536" text-anchor="middle">u_rst_sync_tck</text>
+<text x="1010" y="558" text-anchor="middle">(m_vlsit_rst_sync)</text>
+<rect x="900" y="660" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1010" y="686" text-anchor="middle">u_rst_sync_dm</text>
+<text x="1010" y="708" text-anchor="middle">(m_vlsit_rst_sync)</text>
+<rect x="1220" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1290" y="536" text-anchor="middle">Scan bypass</text>
+<text x="1290" y="558" text-anchor="middle">(function)</text>
+<text x="450" y="697" text-anchor="middle">i_rst_n_dm</text>
+<text x="425" y="536" text-anchor="middle">RSTI</text>
+<text x="425" y="558" text-anchor="middle">TRST*, DM reset</text>
+<text x="1378" y="451" text-anchor="end">m_rvdbg_rst_ctrl</text>
+<text x="1378" y="473" text-anchor="end">(module)</text>
+<text x="825" y="526" text-anchor="middle">RTA</text>
+<text x="1145" y="558" text-anchor="middle">RTS</text>
+<text x="1233" y="602" text-anchor="middle">RDS</text>
+<text x="705" y="476" text-anchor="middle">RTB</text>
+<text x="1290" y="832" text-anchor="middle">i_dft_scan_mode</text>
+<text x="1480" y="547" text-anchor="middle">RSTO</text>
+<path d="M 1290 810 L 1290 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1290,570 1296,582 1284,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1360 540 L 1450 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1450,540 1438,546 1438,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 690 L 900 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="900,690 888,696 888,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 540 L 600 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="600,540 588,546 588,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 800 540 L 900 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="900,540 888,546 888,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1120 530 L 1220 530" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1220,530 1208,536 1208,524" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1120 690 L 1200 690 L 1200 550 L 1220 550" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1220,550 1208,556 1208,544" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 510 L 700 490 L 1290 490 L 1290 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1290,510 1284,498 1296,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

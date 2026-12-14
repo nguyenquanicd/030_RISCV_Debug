@@ -1,0 +1,70 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p......................................."
+  },
+  {
+   "name": "w_dmi_req_data_dm",
+   "wave": "=.=.....................................",
+   "data": [
+    "21400000001",
+    "5C01084006"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_fsm_cmd_current_state",
+   "wave": "=.......................................",
+   "data": [
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.w_busy",
+   "wave": "0......................................."
+  },
+  {
+   "name": "u_dm_ctrl.reg_cmderr",
+   "wave": "=..=....................................",
+   "data": [
+    "0",
+    "2"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_flag_go",
+   "wave": "=.......................................",
+   "data": [
+    "0"
+   ]
+  },
+  {
+   "name": "u_dm_ctrl.reg_to_cnt",
+   "wave": "=.......................................",
+   "data": [
+    "FFFFFF57"
+   ]
+  },
+  {
+   "name": "u_dm_mem.o_mem_going",
+   "wave": "0......................................."
+  },
+  {
+   "name": "u_dm_mem.o_mem_halted",
+   "wave": "0......................................."
+  },
+  {
+   "name": "u_dm_mem.o_mem_exception",
+   "wave": "0......................................."
+  }
+ ],
+ "head": {
+  "text": "WF-009 simulated (CFG-BASE, base_syn_TC04_s1)"
+ },
+ "foot": {
+  "text": "Window 47512500-47562875 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

@@ -1,0 +1,811 @@
+// -----------------------------------------------------------------------------------------------
+// Project : VLSIT_OPEN_IP_CORE - 030 RISC-V debug system, verification
+// Author  : Nguyen Quan and Claude (user)
+// File    : tb_rvdbg_tests.svh (included in tb_rvdbg_top)
+// Purpose : Integrated testcases. Every testcase header gives the software flow, the method and
+//           the checks; every expected value comes from the TOP or module specification (REF-001
+//           for the debug registers). A testcase that does not apply to the configuration prints
+//           SKIP with the reason.
+// -----------------------------------------------------------------------------------------------
+
+  // Debug ROM of section 9 (DEC-024), PARA_HARTID_BASE = 0.
+  logic [31:0] rom_exp [32] = '{
+    32'h7B341073, 32'h0180006F, 32'hF14024F3, 32'h00048493, 32'h01F4F493, 32'h10902623,
+    32'h0080006F, 32'h7B249073, 32'h0FF0000F, 32'hF14024F3, 32'h00048493, 32'h01F4F493,
+    32'h10902023, 32'h4004C403, 32'hFE040EE3, 32'h00147413, 32'h00041A63, 32'h10902423,
+    32'h7B302473, 32'h7B2024F3, 32'h7B200073, 32'h10902223, 32'h7B302473, 32'h7B2024F3,
+    32'h30000067, 32'h00100073, 32'h00100073, 32'h00100073, 32'h00100073, 32'h00100073,
+    32'h00100073, 32'h00100073};
+
+  int trig_out_pulses [ETW];
+  initial for (int k = 0; k < ETW; k++) trig_out_pulses[k] = 0;
+  always @(posedge clk_dm) for (int k = 0; k < ETW; k++) if (trig_out[k]) trig_out_pulses[k]++;
+
+  // Access Memory command word (REF-001 3.7.1.3): cmdtype 2, aamvirtual, aamsize, aampostincrement,
+  // write; target-specific and the low bits 0.
+  function automatic logic [31:0] aam_cmd(input logic virt, input logic [2:0] sz, input logic post,
+                                         input logic wr);
+    return {8'd2, virt, sz, post, 2'b00, wr, 2'b00, 14'd0};
+  endfunction
+
+  function automatic int hsel1();   // a second hart for multi-hart cases, or hart 0
+    return (NH > 1) ? 1 : 0;
+  endfunction
+
+  // =============================================================================================
+  // TC01 JTAG TAP, DTM registers and DMI flow control
+  // Flow   : TLR -> IDCODE scan -> BYPASS scan -> dtmcs read -> dmstatus before dmactive -> reserved
+  //          op -> dmactive -> hartinfo/abstractcs -> DMI busy (no idle) -> dmireset ->
+  //          dtmhardreset -> APB version
+  // Method : JTAG driver with a reference TAP model (J01-J22), DMI checker (M01-M08)
+  // Spec   : REQ-IF-001..007, DEC-023, section 9 dtmcs/hartinfo, R-067, WF-001..004, WF-025
+  // =============================================================================================
+  task automatic tc01();
+    logic [63:0] o; logic [4:0] c; logic [31:0] v, cs; logic [40:0] cap; logic e;
+    wf_begin("WF-001");
+    jtag_tlr();
+    dr_scan(64'd0, 32, o);
+    wf_end();
+    chk(o[31:0] == IDCODE, "IDCODE after Test-Logic-Reset");
+    ir_scan(5'h1F, c); cur_ir = 5'h1F;
+    chk(c[1:0] == 2'b01, "IR capture pattern 01");
+    dr_scan(64'h5A, 8, o);
+    chk(o[7:0] == 8'hB4, "BYPASS delays TDI by one bit and captures 0");
+    dtmcs_wr(32'd0, cs);
+    chk(cs[3:0] == 4'd1 && cs[9:4] == 6'd7 && cs[14:12] == 3'd2 && cs[11:10] == 2'd0,
+        "dtmcs version 1, abits 7, idle 2, dmistat 0");
+    wf_arm("WF-003", 24);
+    dmi_rd(A_DMSTS, v);
+    chk(v[3:0] == 4'd3 && v[22] == 1'b1, "dmstatus version 3 and impebreak before dmactive");
+    dmi_scan(A_DMSTS, 32'd0, 2'd3, cap); dmi_scan(7'd0, 32'd0, 2'd0, cap);
+    chk(cap[1:0] == 2'd0, "reserved op 3 acts as nop, response op 0");
+    wf_arm("WF-002", 24);
+    activate();
+    dmi_rd(A_HINFO, v);
+    chk(v[11:0] == 12'h3C0 && v[15:12] == 4'(DCNT) && v[16] == 1'b1 && v[23:20] == 4'd0,
+        "hartinfo dataaddr 0x3C0, datasize, dataaccess 1, nscratch 0 (DEC-028)");
+    dmi_rd(A_ABSCS, v);
+    chk(v[28:24] == 5'(PB) && v[3:0] == 4'(DCNT), "abstractcs progbufsize and datacount");
+    // Busy, Example 1 of section 9 (DEC-023): the DM clock is stopped so that the read stays
+    // outstanding while the next scans run.
+    wf_begin("WF-004");
+    dm_clk_stop = 1;
+    dmi_scan(A_DMSTS, 32'd0, 2'd1, cap);
+    dmi_scan(7'd0, 32'd0, 2'd0, cap);
+    chk(cap[1:0] == 2'd3, "nop scan while a read is outstanding captures op 3");
+    dtmcs_wr(32'd0, cs);
+    chk(cs[11:10] == 2'd0, "the nop scan leaves dmistat = 0 (DEC-023)");
+    dmi_scan(A_DATA0, 32'h1111_2222, 2'd2, cap);
+    chk(cap[1:0] == 2'd3, "write scan while busy captures op 3");
+    dm_clk_stop = 0;
+    rti(20);
+    dtmcs_wr(32'd0, cs);
+    chk(cs[11:10] == 2'd3, "sticky dmistat = 3 after an op 2 scan while busy (DEC-023)");
+    dtmcs_wr(32'h0001_0000, cs);
+    dtmcs_wr(32'd0, cs);
+    chk(cs[11:10] == 2'd0, "dmireset clears dmistat");
+    wf_end();
+    // Sticky busy again (outside the WF-004 window): every scan is ignored until dmireset.
+    dm_clk_stop = 1;
+    dmi_scan(A_DMSTS, 32'd0, 2'd1, cap);
+    dmi_scan(A_DATA0, 32'h3333_4444, 2'd2, cap);
+    dm_clk_stop = 0;
+    rti(20);
+    dmi_scan(A_DMSTS, 32'd0, 2'd1, cap); dmi_scan(7'd0, 32'd0, 2'd0, cap);
+    chk(cap[1:0] == 2'd3, "scans are ignored while dmistat is sticky");
+    dtmcs_wr(32'h0001_0000, cs);
+    dtmcs_wr(32'd0, cs);
+    chk(cs[11:10] == 2'd0, "dmireset clears dmistat again");
+    dmi_rd(A_DATA0, v);
+    chk(v != 32'h1111_2222, "write scanned while busy was ignored");
+    // dtmhardreset while a request is outstanding (WF-025).
+    wf_begin("WF-025");
+    dm_clk_stop = 1;
+    dmi_scan(A_DMSTS, 32'd0, 2'd1, cap);
+    dtmcs_wr(32'h0002_0000, cs);
+    dm_clk_stop = 0;
+    rti(20);
+    wf_end();
+    dmi_rd(A_DMCTL, v);
+    chk(v[0] == 1'b1, "DMI works after dtmhardreset, the late response is dropped");
+    dmi_wr(A_DATA0, 32'h3344_5566);
+    dmi_rd(A_DATA0, v);
+    chk(v == 32'h3344_5566, "write and read after dtmhardreset");
+    apb_rd(16'h0, v);
+    chk(v == 32'h0001_0000, "rvdbg_version 1.0 over APB (R-067)");
+  endtask
+
+  // =============================================================================================
+  // TC02 Halt and resume through the debug ROM, hart array mask
+  // Flow   : dmactive -> haltreq hart 0 -> park loop -> registers frozen -> resumereq -> running ->
+  //          hasel + hawindow halt of all harts -> haltsum0 -> resume all
+  // Method : hart models run the real ROM over AXI (D01-D22); dmstatus summaries (DEC-017)
+  // Spec   : REQ-FUNC-001..004, REQ-FUNC-010, OP-004..008, WF-005, WF-006, WF-026, WF-027
+  // =============================================================================================
+  task automatic tc02();
+    logic [31:0] v; logic [63:0] x31a, x31b, s0a, s1a;
+    activate();
+    dmi_rd(A_DMSTS, v);
+    chk(v[11] && v[10] && !v[8], "hart 0 allrunning before the halt");
+    s0a = hx[0][8]; s1a = hx[0][9];
+    wf_arm("WF-005", 80);
+    halt_hart(0);
+    chk(hdbg[0] && dbg_req[0] == 1'b0, "hart 0 in debug mode, debug request removed");
+    x31a = hx[0][31];
+    repeat (200) @(posedge clk_dm);
+    x31b = hx[0][31];
+    chk(x31a == x31b, "a halted hart does not run");
+    chk(hds1[0] == s0a && hds0[0] == s1a,
+        "ROM saved s0 in dscratch1 and s1 in dscratch0 (DEC-028)");
+    dmi_rd(A_HSUM0, v);
+    chk(v[0] == 1'b1, "haltsum0 bit 0");
+    wf_arm("WF-006", 80);
+    resume_hart(0);
+    repeat (100) @(posedge clk_dm);
+    chk(!hdbg[0] && hx[0][31] != x31b, "hart 0 runs again after dret");
+    chk(hx[0][8] == s0a && hx[0][9] == s1a, "s0 and s1 restored by the ROM");
+    dmi_rd(A_DMSTS, v);
+    chk(v[11] && !v[9], "allrunning after resume");
+    if (NH > 1) begin
+      dmi_wr(A_HAWIN, 32'((64'd1 << NH) - 1));
+      wf_arm("WF-027", 120);
+      dmi_wr(A_DMCTL, {1'b1, 4'd0, 1'b1, 10'd0, 15'd0, 1'b1});
+      wait_sts(9, 1, "allhalted over the hart array mask");
+      dmi_rd(A_HSUM0, v);
+      chk(v == 32'((64'd1 << NH) - 1), "haltsum0 shows every hart");
+      dmi_wr(A_DMCTL, {1'b0, 1'b1, 3'd0, 1'b1, 10'd0, 15'd0, 1'b1});
+      wait_sts(17, 1, "allresumeack over the hart array mask");
+      dmi_wr(A_DMCTL, 32'h1);
+    end
+    // haltreq and resumereq in one write: haltreq wins (REF-001 3.14.2).
+    wf_arm("WF-026", 80);
+    dmi_wr(A_DMCTL, {1'b1, 1'b1, 4'd0, 10'd0, 15'd0, 1'b1});
+    wait_sts(9, 1, "haltreq wins over resumereq in the same write");
+    dmi_wr(A_DMCTL, 32'h1);
+    resume_hart(0);
+  endtask
+
+  // =============================================================================================
+  // TC03 Abstract Access Register to GPRs, s0/s1 handling, post-increment and auto-execute
+  // Flow   : halt -> read x1 -> write s0, s1, x5 -> read back -> 32-bit access -> post-increment
+  //          read of x10 with autoexecdata -> resume -> values in the hart
+  // Method : command words executed by the hart model; values compared with the hart registers
+  // Spec   : REQ-FUNC-012, REQ-FUNC-017, REQ-FUNC-018, DP-004, DEC-028, WF-007, WF-029
+  // =============================================================================================
+  task automatic tc03();
+    logic [63:0] v, p0, p1; logic [2:0] e; logic [31:0] w; int h;
+    h = hsel1();
+    activate();
+    halt_hart(h);
+    wf_arm("WF-007", 120);
+    reg_rd(16'h1001, XSZ, v, e);
+    chk(e == 0 && v == (hx[h][1] & XM), "read x1");
+    p0 = 64'hDEAD_BEEF_0BAD_F00D & XM; p1 = 64'h1234_5678_9ABC_DEF0 & XM;
+    reg_wr(16'h1008, XSZ, p0, e);
+    chk(e == 0, "write s0");
+    reg_wr(16'h1009, XSZ, p1, e);
+    reg_wr(16'h1005, XSZ, 64'h55AA, e);
+    reg_rd(16'h1008, XSZ, v, e);
+    chk(v == p0, "read back s0 through the command words");
+    reg_rd(16'h1009, XSZ, v, e);
+    chk(v == p1, "read back s1");
+    reg_wr(16'h1006, 3'd2, 64'h8000_0001, e);
+    chk(hx[h][6] == (64'hFFFF_FFFF_8000_0001 & XM), "32-bit write sign-extends (lw)");
+    // Post-increment with auto-execute on data0.
+    reg_wr(16'h100A, XSZ, 64'hA0, e); reg_wr(16'h100B, XSZ, 64'hA1, e); reg_wr(16'h100C, XSZ, 64'hA2, e);
+    dmi_wr(A_CMD, acc_reg(16'h100A, 0, 3'd2, 0, 1, 1));
+    wait_cmd(e);
+    dmi_wr(A_AUTO, 32'h1);
+    wf_arm("WF-029", 160);
+    dmi_rd(A_DATA0, w);
+    chk(w == 32'hA0, "post-increment read x10");
+    wait_cmd(e);
+    dmi_rd(A_DATA0, w);
+    chk(w == 32'hA1 && e == 0, "auto-execute read x11");
+    wait_cmd(e);
+    dmi_wr(A_AUTO, 32'h0);
+    dmi_rd(A_DATA0, w);
+    chk(w == 32'hA2, "auto-execute read x12");
+    dmi_rd(A_CMD, w);
+    chk(w == 32'h0, "command reads 0 (write-only register)");
+    resume_hart(h);
+    repeat (50) @(posedge clk_dm);
+    chk(hx[h][8] == p0 && hx[h][9] == p1 && hx[h][5] == 64'h55AA,
+        "written s0, s1, x5 survive the resume");
+  endtask
+
+  // =============================================================================================
+  // TC04 CSR and FPR access, command errors 2 and 3, write-1-to-clear
+  // Flow   : halt -> read dpc -> write mscratch -> FPR write/read -> aarsize 4 (cmderr 2) -> clear ->
+  //          unknown CSR (exception, cmderr 3) -> clear -> cmdtype 1 (cmderr 2) -> resume
+  // Spec   : REQ-FUNC-012..015, ERR-002..006, DEC-028, WF-008, WF-009
+  // =============================================================================================
+  task automatic tc04();
+    logic [63:0] v, s0; logic [2:0] e; logic [31:0] w; int h;
+    h = 0;
+    activate();
+    s0 = hx[h][8];
+    halt_hart(h);
+    chk(hds1[h] == s0, "user s0 saved in dscratch1 at the halt (DEC-028)");
+    reg_rd(16'h07B1, XSZ, v, e);
+    chk(e == 0 && v == hdpc[h], "read dpc through s0");
+    reg_wr(16'h0340, XSZ, 64'h0000_0000_CAFE_0001, e);
+    chk(e == 0 && hms[h] == 64'hCAFE_0001, "write mscratch");
+    chk(hds1[h] == s0, "dscratch1 still holds the user s0 after the CSR command");
+    reg_wr(16'h1023, XSZ, 64'h4000_0000_0000_0003 & XM, e);
+    reg_rd(16'h1023, XSZ, v, e);
+    chk(e == 0 && v == (64'h4000_0000_0000_0003 & XM), "FPR f3 write and read");
+    wf_arm("WF-009", 40);
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, 3'd4, 0, 1, 0));
+    wait_cmd(e);
+    chk(e == 3'd2, "aarsize 4 unsupported: cmderr 2");
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, 3'd2, 0, 1, 0));
+    wait_cmd(e);
+    chk(e == 3'd2, "cmderr is sticky and blocks the next command");
+    clr_cmderr();
+    wf_arm("WF-008", 120);
+    dmi_wr(A_CMD, acc_reg(16'h07C0, 0, XSZ, 0, 1, 0));
+    wait_cmd(e);
+    chk(e == 3'd3, "unknown CSR raises an exception: cmderr 3");
+    chk(hdbg[h], "hart still halted after the exception");
+    clr_cmderr();
+    dmi_wr(A_CMD, 32'h0100_0000);
+    wait_cmd(e);
+    chk(e == 3'd2, "Quick Access unsupported: cmderr 2");
+    clr_cmderr();
+    dmi_rd(A_ABSCS, w);
+    chk(w[10:8] == 3'd0, "write 1 clears cmderr");
+    resume_hart(h);
+    repeat (50) @(posedge clk_dm);
+    chk(hx[h][8] == s0, "s0 kept across the exception and the resume");
+  endtask
+
+  // =============================================================================================
+  // TC05 Program buffer: postexec, transfer = 0, autoexecprogbuf, exception, busy error
+  // Spec   : REQ-FUNC-012, REQ-FUNC-016, REQ-FUNC-018, MEM-002, ERR-003, WF-010
+  // =============================================================================================
+  task automatic tc05();
+    logic [63:0] v; logic [2:0] e; logic [31:0] w; int h;
+    h = 0;
+    activate();
+    halt_hart(h);
+    dmi_wr(A_PB0, 32'h0012_8293);                       // addi x5, x5, 1
+    if (PB > 1) dmi_wr(A_PB0 + 1, 32'h0010_0073);
+    dmi_rd(A_PB0, w);
+    chk(w == 32'h0012_8293, "program buffer word reads back");
+    reg_wr(16'h1005, XSZ, 64'd10, e);
+    wf_arm("WF-010", 160);
+    dmi_wr(A_CMD, acc_reg(16'h1005, 1, XSZ, 1, 1, 0));
+    wait_cmd(e);
+    chk(e == 0 && hx[h][5] == 64'd11, "transfer then postexec: x5 = 11");
+    dmi_wr(A_CMD, acc_reg(16'h0000, 0, XSZ, 1, 0, 0));
+    wait_cmd(e);
+    chk(e == 0 && hx[h][5] == 64'd12, "postexec without transfer: x5 = 12");
+    dmi_wr(A_AUTO, 32'h0001_0000);
+    dmi_wr(A_PB0, 32'h0012_8293);
+    wait_cmd(e);
+    chk(hx[h][5] == 64'd13, "autoexecprogbuf runs the command again: x5 = 13");
+    dmi_wr(A_AUTO, 32'h0);
+    dmi_wr(A_PB0, 32'hFFFF_FFFF);
+    dmi_wr(A_CMD, acc_reg(16'h0000, 0, XSZ, 1, 0, 0));
+    wait_cmd(e);
+    chk(e == 3'd3 && hdbg[h], "illegal instruction in the program buffer: cmderr 3");
+    clr_cmderr();
+    // Busy error: the hart is held off the bus, so the command stays busy.
+    dmi_wr(A_PB0, 32'h0012_8293);
+    hold[h] = 1;
+    dmi_wr(A_CMD, acc_reg(16'h0000, 0, XSZ, 1, 0, 0));
+    dmi_rd(A_ABSCS, w);
+    chk(w[12] == 1'b1, "busy while the hart is held");
+    dmi_wr(A_PB0, 32'h0000_0013);
+    dmi_rd(A_ABSCS, w);
+    chk(w[10:8] == 3'd1, "program buffer write while busy: cmderr 1");
+    dmi_rd(A_PB0, w);
+    chk(w == 32'h0012_8293, "the write while busy was ignored");
+    hold[h] = 0;
+    wait_cmd(e);
+    clr_cmderr();
+    resume_hart(h);
+  endtask
+
+  // =============================================================================================
+  // TC06 System Bus Access: sizes, lanes, auto-increment, read on address and data, errors,
+  //      timeout, busy error
+  // Spec   : REQ-FUNC-020..023, REQ-ERR-004, ERR-007..010, M04, WF-011..014, WF-028
+  // =============================================================================================
+  task automatic tc06();
+    logic [31:0] v, cs; logic [63:0] a;
+    if (SBA == 0) begin $display("SKIP TC06: PARA_SBA_EN = 0"); chk(1, "skip"); return; end
+    activate();
+    dmi_rd(A_SBCS, cs);
+    chk(cs[31:29] == 3'd1 && cs[11:5] == 7'(AW) && cs[2:0] == 3'b111 && cs[3] == (DW == 64),
+        "sbcs: version 1, sbasize, access sizes");
+    a = 64'h8000_1000;
+    dmi_wr(A_SBCS, {9'd0, 1'b0, 1'b0, 1'b0, 3'd2, 1'b0, 1'b0, 15'd0});
+    dmi_wr(A_SBA0, a[31:0]);
+    if (AW > 32) dmi_wr(A_SBA1, 32'd0);
+    dmi_wr(A_SBD0, 32'h1122_3344);
+    repeat (20) @(posedge clk_dm);
+    chk(smem_rd(a, 4) == 64'h1122_3344, "32-bit SBA write reaches the memory");
+    // 8-bit and 16-bit writes.
+    dmi_wr(A_SBCS, {12'd0, 3'd0, 17'd0});
+    dmi_wr(A_SBA0, a[31:0] + 1);
+    dmi_wr(A_SBD0, 32'h0000_00AB);
+    dmi_wr(A_SBCS, {12'd0, 3'd1, 17'd0});
+    dmi_wr(A_SBA0, a[31:0] + 2);
+    dmi_wr(A_SBD0, 32'h0000_CDEF);
+    repeat (20) @(posedge clk_dm);
+    chk(smem_rd(a, 4) == 64'hCDEF_AB44, "8-bit and 16-bit writes hit only their lanes");
+    // Read on address, 32 bit.
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0});
+    wf_arm("WF-011", 24);
+    dmi_wr(A_SBA0, a[31:0]);
+    dmi_rd(A_SBD0, v);
+    chk(v == 32'hCDEF_AB44, "sbreadonaddr read");
+    // 8-bit read at an odd address.
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd0, 17'd0});
+    wf_arm("WF-028", 24);
+    dmi_wr(A_SBA0, a[31:0] + 3);
+    dmi_rd(A_SBD0, v);
+    chk(v == 32'h0000_00CD, "8-bit read at an odd address is right-aligned");
+    // Auto-increment writes back to back.
+    dmi_wr(A_SBCS, {12'd0, 3'd2, 1'b1, 16'd0});
+    dmi_wr(A_SBA0, 32'h8000_5000);
+    wf_arm("WF-012", 24);
+    dmi_wr(A_SBD0, 32'hA1); dmi_wr(A_SBD0, 32'hA2);
+    repeat (20) @(posedge clk_dm);
+    chk(smem_rd(64'h8000_5000, 8) == 64'h0000_00A2_0000_00A1, "auto-increment writes back to back");
+    // Auto-increment with read on data.
+    smem_wr(64'h8000_2000, 64'h0000_0002_0000_0001, 8); smem_wr(64'h8000_2008, 64'h0000_0004_0000_0003, 8);
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 1'b1, 1'b1, 15'd0});
+    dmi_wr(A_SBA0, 32'h8000_2000);
+    dmi_rd(A_SBD0, v); chk(v == 1, "auto-increment beat 1");
+    dmi_rd(A_SBD0, v); chk(v == 2, "auto-increment beat 2");
+    dmi_rd(A_SBD0, v); chk(v == 3, "auto-increment beat 3");
+    dmi_rd(A_SBA0, v); chk(v == 32'h8000_2010, "address advanced by 4 per access");
+    if (DW == 64) begin
+      dmi_wr(A_SBCS, {12'd0, 3'd3, 17'd0});
+      dmi_wr(A_SBA0, 32'h8000_3000);
+      dmi_wr(A_SBD1, 32'h8877_6655);
+      dmi_wr(A_SBD0, 32'h4433_2211);
+      repeat (20) @(posedge clk_dm);
+      chk(smem_rd(64'h8000_3000, 8) == 64'h8877_6655_4433_2211, "64-bit SBA write");
+    end
+    // Alignment error.
+    dmi_wr(A_SBCS, {12'd0, 3'd2, 17'd0});
+    dmi_wr(A_SBA0, 32'h8000_1001);
+    dmi_wr(A_SBD0, 32'h0);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd3, "unaligned access: sberror 3");
+    dmi_wr(A_SBCS, {17'd0, 3'd7, 12'd0});
+    dmi_wr(A_SBCS, {12'd0, 3'd4, 17'd0});
+    dmi_wr(A_SBA0, 32'h8000_1000);
+    dmi_wr(A_SBD0, 32'h0);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd4, "128-bit access: sberror 4");
+    dmi_wr(A_SBCS, {17'd0, 3'd7, 12'd0});
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd0, "sberror cleared by writing 1");
+    // Bus errors.
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0});
+    wf_arm("WF-013", 24);
+    dmi_wr(A_SBA0, 32'hE000_0000);
+    repeat (40) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd7, "SLVERR: sberror 7");
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0} | {17'd0, 3'd7, 12'd0});
+    dmi_wr(A_SBA0, 32'hF000_0000);
+    repeat (40) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd2, "DECERR: sberror 2");
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0} | {17'd0, 3'd7, 12'd0});
+    // Timeout with custom1 and busy error during the drain.
+    dmi_wr(A_CUST1, 32'd60);
+    sba_hang_cycles = 6000;
+    wf_arm("WF-014", 100);
+    dmi_wr(A_SBA0, 32'hD000_0000);
+    dmi_rd(A_SBD0, v);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[21] == 1'b1 && cs[22] == 1'b1, "access while sbbusy sets sbbusyerror");
+    repeat (6200) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd1 && cs[21] == 1'b0, "timeout: sberror 1, drain finished");
+    dmi_wr(A_SBCS, {9'd0, 1'b1, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
+    dmi_rd(A_SBCS, cs);
+    chk(cs[22] == 1'b0 && cs[14:12] == 3'd0, "sbbusyerror and sberror cleared");
+    sba_hang_cycles = 400;
+    dmi_wr(A_CUST1, 32'hFFFF_FFFF);
+  endtask
+
+  // =============================================================================================
+  // TC07 Halt groups, resume groups and external triggers
+  // Spec   : REQ-FUNC-024, REQ-FUNC-025, MF-04, DP-008, WF-018
+  // =============================================================================================
+  task automatic tc07();
+    logic [31:0] v; int p0;
+    if (HG == 0 || NH < 3 || ET == 0) begin $display("SKIP TC07: needs groups, 3 harts and triggers"); chk(1, "skip"); return; end
+    activate();
+    // Halt group 1: harts 0 and 2, trigger 0.
+    dmi_wr(A_DMCTL, dmctl(0, 0, 0)); dmi_wr(A_DMCS2, {25'd0, 5'd1, 1'b1, 1'b0});
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0)); dmi_wr(A_DMCS2, {25'd0, 5'd1, 1'b1, 1'b0});
+    dmi_wr(A_DMCS2, {20'd0, 1'b0, 4'd0, 5'd1, 1'b1, 1'b1});
+    dmi_rd(A_DMCS2, v);
+    chk(v[0] == 1'b1 && v[6:2] == 5'd1, "trigger 0 in halt group 1");
+    dmi_wr(A_DMCS2, 32'd0);
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0));
+    dmi_rd(A_DMCS2, v);
+    chk(v[6:2] == 5'd1, "hart 2 in halt group 1");
+    p0 = trig_out_pulses[0];
+    wf_arm("WF-018", 80);
+    halt_hart(0);
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0));
+    wait_sts(9, 1, "hart 2 halted by the group");
+    chk(trig_out_pulses[0] > p0, "trigger output 0 pulsed");
+    dmi_wr(A_DMCTL, dmctl(1, 0, 0));
+    dmi_rd(A_DMSTS, v);
+    chk(v[11] == 1'b1, "hart 1 (no group) keeps running");
+    // Resume group 2: harts 0 and 2.
+    dmi_wr(A_DMCTL, dmctl(0, 0, 0)); dmi_wr(A_DMCS2, {20'd0, 1'b1, 4'd0, 5'd2, 1'b1, 1'b0});
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0)); dmi_wr(A_DMCS2, {20'd0, 1'b1, 4'd0, 5'd2, 1'b1, 1'b0});
+    resume_hart(0);
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0));
+    wait_sts(11, 1, "hart 2 resumed by the resume group");
+    // External trigger input halts group 1.
+    @(posedge clk_dm); trig_in[0] = 1; repeat (4) @(posedge clk_dm); trig_in[0] = 0;
+    dmi_wr(A_DMCTL, dmctl(0, 0, 0));
+    wait_sts(9, 1, "trigger input halts hart 0");
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0));
+    wait_sts(9, 1, "trigger input halts hart 2");
+    resume_hart(0);
+    dmi_wr(A_DMCTL, dmctl(2, 0, 0));
+    wait_sts(11, 1, "hart 2 resumed with hart 0");
+  endtask
+
+  // =============================================================================================
+  // TC08 Command errors 4 and 1, command timeout (custom0), recovery
+  // Spec   : REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-016, REQ-ERR-003, ERR-003..005, DEC-007, WF-015
+  // =============================================================================================
+  task automatic tc08();
+    logic [63:0] v; logic [2:0] e; logic [31:0] w; int t0, t1;
+    activate();
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, XSZ, 0, 1, 0));
+    wait_cmd(e);
+    chk(e == 3'd4, "command to a running hart: cmderr 4");
+    clr_cmderr();
+    dmi_wr(A_DMCTL, dmctl(NH, 0, 0));
+    dmi_rd(A_DMSTS, w);
+    chk(w[14] && w[15], "nonexistent hart: anynonexistent and allnonexistent");
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, XSZ, 0, 1, 0));
+    wait_cmd(e);
+    chk(e == 3'd4, "command to a nonexistent hart: cmderr 4");
+    clr_cmderr();
+    halt_hart(0);
+    dmi_wr(A_CUST0, 32'd20000);              // 25 us: longer than the DMI accesses below
+    hold[0] = 1;
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, XSZ, 0, 1, 0));
+    t0 = $time;
+    dmi_rd(A_DATA0, w);
+    dmi_rd(A_ABSCS, w);
+    chk(w[12] == 1'b1 && w[10:8] == 3'd1, "data0 access while busy: cmderr 1");
+    wait_cmd(e);
+    chk(e == 3'd1, "first error stays (timeout does not overwrite cmderr 1)");
+    clr_cmderr();
+    dmi_wr(A_CUST0, 32'd300);
+    wf_arm("WF-015", 330);
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, XSZ, 0, 1, 0));
+    wait_cmd(e);
+    chk(e == 3'd3, "command timeout after custom0 cycles: cmderr 3");
+    hold[0] = 0;
+    repeat (200) @(posedge clk_dm);
+    clr_cmderr();
+    dmi_wr(A_CUST0, 32'hFFFF_FFFF);
+    reg_rd(16'h1001, XSZ, v, e);
+    chk(e == 0 && v == (hx[0][1] & XM), "commands work again after the timeout");
+    dmi_rd(A_CUST0, w);
+    chk(w == 32'hFFFF_FFFF, "custom0 reads back");
+    resume_hart(0);
+  endtask
+
+  // =============================================================================================
+  // TC09 Debug gate, software lock, CSR status, interrupts, APB errors
+  // Spec   : REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001, 11.3, 11.4, 6.4, WF-022..024 (REQ-SEC-007 only with the open code, see dv_spec G3)
+  // =============================================================================================
+  task automatic tc09();
+    logic [31:0] v; logic e; logic [31:0] r;
+    activate();
+    apb_wr(16'h14, 32'h3);                    // irq_en conn, disc
+    wf_begin("WF-023");
+    apb_rd(16'h4, v);
+    chk(v[0] == 1'b1 && v[2] == 1'b1, "rvdbg_sts: dbg_en and dm_active");
+    apb_rd(16'h10, v);
+    chk(v[0] == 1'b1, "irq_raw.conn set by dmactive rising");
+    chk(int_rvdbg == 1'b1, "o_int_rvdbg for an enabled event");
+    apb_wr(16'h10, 32'hF);
+    repeat (4) @(posedge clk_dm);
+    chk(int_rvdbg == 1'b0, "irq_raw write 1 to clear");
+    wf_end();
+    halt_hart(0);
+    debug_en = GW'(0);
+    repeat (60) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    chk(v[7] == 1'b0, "authenticated = 0 with the gate closed");
+    repeat (400) @(posedge clk_dm);
+    chk(!hdbg[0], "a halted hart is resumed when the gate closes");
+    dmi_wr(A_DATA0, 32'h1234);
+    dmi_rd(A_DATA0, v);
+    chk(v == 32'h0, "data0 is not accessible with the gate closed");
+    dmi_wr(A_DMCTL, dmctl(0, 1, 0));
+    repeat (100) @(posedge clk_dm);
+    chk(!hdbg[0] && dbg_req[0] == 1'b0, "haltreq ignored with the gate closed");
+    apb_rd(16'h4, v);
+    chk(v[0] == 1'b0, "rvdbg_sts.dbg_en = 0");
+    debug_en = GW'(GOPEN);
+    repeat (20) @(posedge clk_dm);
+    // Event injection (REQ-REG-002): the rising edge of irq_inj.sberr sets irq_raw.sberr.
+    apb_wr(16'h10, 32'hF);
+    apb_wr(16'h18, 32'h8);
+    repeat (4) @(posedge clk_dm);
+    apb_rd(16'h10, v);
+    chk(v[3] == 1'b1, "irq_inj.sberr rising edge sets irq_raw.sberr");
+    apb_wr(16'h18, 32'h0);
+    apb_wr(16'h10, 32'hF);
+    // Scan mode forces the debug enable to 0 (REQ-DFT-001).
+    scan_mode = 1;
+    repeat (60) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    chk(v[7] == 1'b0, "scan mode closes the debug gate (REQ-DFT-001)");
+    scan_mode = 0;
+    repeat (60) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    chk(v[7] == 1'b1, "the gate opens again after scan mode");
+    wf_begin("WF-022");
+    apb_wr(16'h8, 32'h1);                     // software lock
+    repeat (20) @(posedge clk_dm);
+    apb_rd(16'h4, v);
+    chk(v[1] == 1'b1, "rvdbg_sts.sw_lock after the lock write");
+    wf_end();
+    dmi_rd(A_DMSTS, v);
+    chk(v[7] == 1'b0, "the lock closes the gate");
+    apb_wr(16'h8, 32'h0);
+    apb_rd(16'h4, v);
+    chk(v[1] == 1'b1, "a write of 0 does not unlock (DEC-008)");
+    wf_begin("WF-024");
+    apb(1, 16'h14, 32'h0, 4'h3, r, e);
+    chk(e == 1'b1, "partial PSTRB: PSLVERR");
+    apb(0, 16'h6, 32'h0, 4'h0, r, e);
+    chk(e == 1'b1, "unaligned PADDR: PSLVERR");
+    wf_end();
+    apb_rd(16'h20, v);
+    chk(v == 32'h0, "unmapped CSR offset reads 0");
+    apb_rd(16'h8, v);
+    chk(v == 32'h0, "rvdbg_lock is write-only and reads 0");
+    apb_rd(16'h14, v);
+    chk(v == 32'h3, "rvdbg_irq_en reads back conn and disc");
+    apb_rd(16'hC, v); apb_rd(16'h18, v); apb_rd(16'h1C, v);
+  endtask
+
+  // =============================================================================================
+  // TC10 ndmreset, hartreset, havereset, resethaltreq, dmactive soft reset
+  // Spec   : REQ-FUNC-005..009, REQ-RESET-002, section 7.3, WF-016, WF-017, WF-030
+  // =============================================================================================
+  task automatic tc10();
+    logic [31:0] v; int h;
+    activate();
+    wf_arm("WF-016", 120);
+    dmi_wr(A_DMCTL, 32'h0000_0003);
+    repeat (10) @(posedge clk_dm);
+    chk(ndmreset == 1'b1 && sts_in_rst[0] == 1'b1, "ndmreset drives the system reset");
+    dmi_rd(A_DMSTS, v);
+    chk(v[24] == 1'b1, "ndmresetpending while the system is in reset");
+    dmi_wr(A_DMCTL, 32'h0000_0001);
+    repeat (60) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    chk(v[24] == 1'b0 && v[19] == 1'b1, "ndmresetpending cleared, allhavereset");
+    dmi_wr(A_DMCTL, 32'h1000_0001);
+    dmi_rd(A_DMSTS, v);
+    chk(v[18] == 1'b0, "ackhavereset clears havereset");
+    h = hsel1();
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0008);       // setresethaltreq
+    dmi_rd(A_DMSTS, v);
+    chk(v[5] == 1'b1, "hasresethaltreq");
+    wf_arm("WF-017", 120);
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h2000_0000);       // hartreset
+    dmi_rd(A_DMCTL, v);
+    chk(v[29] == 1'b1, "hartreset reads back");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    wait_sts(9, 1, "hart halts when it leaves reset (resethaltreq)");
+    dmi_rd(A_DMSTS, v);
+    chk(v[19] == 1'b1, "havereset of the reset hart");
+    if (NH > 1) begin
+      dmi_wr(A_DMCTL, dmctl(0, 0, 0));
+      dmi_rd(A_DMSTS, v);
+      chk(v[18] == 1'b0, "the other hart has no havereset");
+      dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    end
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0004);       // clrresethaltreq
+    dmi_wr(A_DATA0, 32'h5555);
+    hold[h] = 1;
+    dmi_wr(A_CMD, acc_reg(16'h1001, 0, XSZ, 0, 1, 0));    // stays busy: the hart is held
+    wf_arm("WF-030", 40);
+    dmi_wr(A_DMCTL, 32'h0);                                // dmactive = 0
+    dmi_rd(A_DMCTL, v);
+    chk(v[0] == 1'b0, "dmactive = 0");
+    hold[h] = 0;
+    dmi_wr(A_DMCTL, 32'h1);
+    dmi_rd(A_ABSCS, v);
+    chk(v[12] == 1'b0 && v[10:8] == 3'd0, "dmactive = 0 ends the command, busy 0, cmderr 0");
+    dmi_rd(A_DATA0, v);
+    chk(v == 32'h0, "soft reset cleared data0");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    dmi_rd(A_DMSTS, v);
+    chk(v[9] == 1'b1, "halted state kept across dmactive = 0");
+    resume_hart(h);
+  endtask
+
+  // =============================================================================================
+  // TC11 Debug memory port: bursts, ROM content, ignored writes, data window
+  // Spec   : REQ-IF-008..010, DEC-004, DEC-024, DP-009, WF-019, WF-020
+  // =============================================================================================
+  task automatic tc11();
+    logic [DW-1:0] b [16]; logic [DW/8-1:0] s [16]; logic [1:0] r; int nb; logic [31:0] v;
+    logic [31:0] w [16];
+    activate();
+    mgr_lock = 1;
+    repeat (10) @(posedge clk_dm);
+    wf_begin("WF-019");
+    u_mgr.burst_rd(64'h800, 7, 3'd2, 2'b01, b, r, nb);
+    wf_end();
+    for (int i = 0; i < 8; i++) w[i] = (DW == 64) ? (((64'h800 + 4*i) & 4) ? b[i][63:32] : b[i][31:0]) : b[i][31:0];
+    chk(r == 0 && nb == 8, "INCR read of 8 beats, OKAY");
+    chk(w[0] == rom_exp[0] && w[3] == rom_exp[3] && w[7] == rom_exp[7], "ROM words 0, 3, 7 (DEC-024)");
+    u_mgr.burst_rd(64'h808, 3, 3'd2, 2'b10, b, r, nb);
+    for (int i = 0; i < 4; i++) w[i] = (DW == 64) ? ((i == 0 || i == 2) ? b[i][31:0] : b[i][63:32]) : b[i][31:0];
+    chk(w[0] == rom_exp[2] && w[1] == rom_exp[3] && w[2] == rom_exp[0] && w[3] == rom_exp[1],
+        "WRAP read wraps at the 16-byte boundary");
+    u_mgr.burst_rd(64'h804, 1, 3'd2, 2'b00, b, r, nb);
+    w[0] = (DW == 64) ? b[0][63:32] : b[0][31:0]; w[1] = (DW == 64) ? b[1][63:32] : b[1][31:0];
+    chk(w[0] == rom_exp[1] && w[1] == rom_exp[1], "FIXED read repeats the address");
+    b[0] = '1; s[0] = '1;
+    wf_begin("WF-020");
+    u_mgr.burst_wr(64'h800, 0, 3'd2, 2'b01, b, s, r);
+    wf_end();
+    chk(r == 0, "write to the ROM answers OKAY");
+    u_mgr.burst_rd(64'h800, 0, 3'd2, 2'b01, b, r, nb);
+    chk(b[0][31:0] == rom_exp[0], "the ROM write is ignored");
+    b[0] = DW'(64'h0000_0000_C0FF_EE00); s[0] = 'hF;
+    u_mgr.burst_wr(64'h3C0, 0, 3'd2, 2'b01, b, s, r);
+    u_mgr.burst_rd(64'h500, 0, 3'd2, 2'b01, b, r, nb);
+    chk(b[0] == 0, "unmapped offset reads 0");
+    mgr_lock = 0;
+    dmi_rd(A_DATA0, v);
+    chk(v == 32'hC0FF_EE00, "a hart write to 0x3C0 updates data0");
+  endtask
+
+  // =============================================================================================
+  // TC12 Access Memory through the hart: sizes, post-increment, s0/s1 handling, fault
+  // Spec   : REQ-FUNC-019, OP-012, DEC-028, WF-031
+  // =============================================================================================
+  task automatic tc12();
+    logic [31:0] v; logic [2:0] e; logic [63:0] s0, s1;
+    if (AMEM == 0) begin $display("SKIP TC12: PARA_ABS_MEM_EN = 0"); chk(1, "skip"); return; end
+    activate();
+    s0 = hx[0][8]; s1 = hx[0][9];
+    halt_hart(0);
+    smem_wr(64'h8000_4000, 64'h0807_0605_0403_0201, 8);
+    // Write 32 bit with post-increment (address in data1, or data3:data2 for RV64).
+    dmi_wr(A_DATA0, 32'hAABB_CCDD);
+    if (XLEN == 64) begin dmi_wr(A_DATA2, 32'h8000_4000); dmi_wr(A_DATA3, 32'h0); end
+    else dmi_wr(A_DATA1, 32'h8000_4000);
+    wf_arm("WF-031", 160);
+    dmi_wr(A_CMD, aam_cmd(1'b0, 3'd2, 1'b1, 1'b1));
+    wait_cmd(e);
+    chk(e == 0 && smem_rd(64'h8000_4000, 4) == 64'hAABB_CCDD, "Access Memory 32-bit write");
+    dmi_rd((XLEN == 64) ? A_DATA2 : A_DATA1, v);
+    chk(v == 32'h8000_4004, "post-increment by 4");
+    dmi_wr(A_CMD, aam_cmd(1'b0, 3'd0, 1'b0, 1'b0));
+    wait_cmd(e);
+    dmi_rd(A_DATA0, v);
+    chk(e == 0 && v == 32'h05, "Access Memory 8-bit read");
+    dmi_wr(A_CMD, aam_cmd(1'b0, 3'd1, 1'b0, 1'b0));
+    wait_cmd(e);
+    dmi_rd(A_DATA0, v);
+    chk(v == 32'h0605, "Access Memory 16-bit read");
+    if (XLEN == 64) begin dmi_wr(A_DATA2, 32'hFFF0_0000); end else dmi_wr(A_DATA1, 32'hFFF0_0000);
+    dmi_wr(A_CMD, aam_cmd(1'b0, 3'd2, 1'b0, 1'b1));
+    wait_cmd(e);
+    chk(e == 3'd3, "access fault: cmderr 3");
+    clr_cmderr();
+    dmi_wr(A_CMD, aam_cmd(1'b1, 3'd2, 1'b0, 1'b0));
+    wait_cmd(e);
+    chk(e == 3'd2, "aamvirtual = 1 unsupported: cmderr 2");
+    clr_cmderr();
+    resume_hart(0);
+    repeat (50) @(posedge clk_dm);
+    chk(hx[0][8] == s0 && hx[0][9] == s1,
+        "s0 and s1 restored after Access Memory and a fault (DEC-028)");
+  endtask
+
+  // =============================================================================================
+  // TC13 Authentication port, failed-attempt counter and auerr interrupt
+  // Spec   : REQ-SEC-004..006, OP-016, WF-021
+  // =============================================================================================
+  task automatic tc13();
+    logic [31:0] v;
+    if (AUTH == 0) begin $display("SKIP TC13: PARA_AUTH_EN = 0"); chk(1, "skip"); return; end
+    skip_auth = 1;
+    activate();
+    dmi_rd(A_DMSTS, v);
+    chk(v[7] == 1'b0, "not authenticated after reset");
+    dmi_wr(A_DATA0, 32'h77);
+    dmi_rd(A_DATA0, v);
+    chk(v == 0, "data0 blocked before authentication");
+    dmi_rd(A_AUTHD, v);
+    chk(v == 32'hC0DE_0042, "authdata returns the engine challenge");
+    apb_wr(16'h14, 32'h4);
+    wf_arm("WF-021", 40);
+    dmi_wr(A_AUTHD, 32'h1234_0000);
+    repeat (20) @(posedge clk_dm);
+    apb_rd(16'hC, v);
+    chk(v[15:0] == 16'd1, "fail_cnt = 1 after a wrong key");
+    chk(int_rvdbg == 1'b1, "auerr interrupt");
+    dmi_wr(A_AUTHD, 32'hA5A5_0001);
+    repeat (40) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    chk(v[7] == 1'b1 && v[6] == 1'b0, "authenticated, authbusy 0");
+    dmi_wr(A_DATA0, 32'h77);
+    dmi_rd(A_DATA0, v);
+    chk(v == 32'h77, "data0 accessible after authentication");
+  endtask
+
+  // ---------------------------------------------------------------------------------------------
+  // Test runner and final report
+  // ---------------------------------------------------------------------------------------------
+  string tests [13] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
+                        "TC10", "TC11", "TC12", "TC13"};
+  task automatic run_one(input string t);
+    cur_test = t; t_chk = 0; t_err = 0;
+    reset_all();
+    $display("TEST-START %s at %0t", t, $time);
+    case (t)
+      "TC01": tc01(); "TC02": tc02(); "TC03": tc03(); "TC04": tc04(); "TC05": tc05();
+      "TC06": tc06(); "TC07": tc07(); "TC08": tc08(); "TC09": tc09(); "TC10": tc10();
+      "TC11": tc11(); "TC12": tc12(); "TC13": tc13();
+      default: begin $display("CHECK-FAIL unknown test %s", t); n_err++; end
+    endcase
+    $display("TEST-END %s %s checks=%0d failures=%0d", t, (t_err == 0) ? "PASS" : "FAIL", t_chk, t_err);
+  endtask
+  task automatic run_tests(input string name);
+    if (name == "ALL") foreach (tests[i]) run_one(tests[i]);
+    else run_one(name);
+  endtask
+
+  // Required assertions of this configuration (R-025): every assertion of an interface that the
+  // configuration builds; J10/J11/A18/A19 are progress markers and count too.
+  task automatic finish_report();
+    int af, ne, tot;
+    af = 0; ne = 0; tot = 0;
+    for (int i = 1; i <= 22; i++) begin
+      $display("ASSERT J%0d hits=%0d fails=%0d", i, u_chk_jtag.hit[i], u_chk_jtag.fail[i]);
+      af += u_chk_jtag.fail[i]; tot++; if (u_chk_jtag.hit[i] == 0) ne++;
+    end
+    for (int i = 1; i <= 22; i++) begin
+      $display("ASSERT D%0d hits=%0d fails=%0d", i, u_chk_dmem.hit[i], u_chk_dmem.fail[i]);
+      af += u_chk_dmem.fail[i]; tot++; if (u_chk_dmem.hit[i] == 0) ne++;
+    end
+    for (int i = 1; i <= 22; i++) begin
+      $display("ASSERT S%0d hits=%0d fails=%0d", i, u_chk_sba.hit[i], u_chk_sba.fail[i]);
+      af += u_chk_sba.fail[i]; tot++; if (SBA != 0 && u_chk_sba.hit[i] == 0) ne++;
+    end
+    for (int i = 1; i <= 20; i++) begin
+      $display("ASSERT A%0d hits=%0d fails=%0d", i, u_chk_apb.hit[i], u_chk_apb.fail[i]);
+      af += u_chk_apb.fail[i]; tot++; if (u_chk_apb.hit[i] == 0) ne++;
+    end
+    for (int i = 1; i <= 8; i++) begin
+      $display("ASSERT M%0d hits=%0d fails=%0d", i, u_chk_dmi.hit[i], u_chk_dmi.fail[i]);
+      af += u_chk_dmi.fail[i]; tot++; if (u_chk_dmi.hit[i] == 0) ne++;
+    end
+    if (test_name != "ALL") ne = 0;
+    $display("SUMMARY test=%s checks=%0d check_failures=%0d assertions=%0d", test_name, n_chk, n_err, tot);
+    $display("assertion failures: %0d, assertions never exercised: %0d", af, ne);
+    $display("RESULT: %s", (n_err == 0 && af == 0 && ne == 0) ? "PASS" : "FAIL");
+  endtask

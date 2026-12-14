@@ -1,0 +1,55 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=.=........",
+   "data": [
+    "wr hawindow 0b1011",
+    "wr hasel=1 haltreq=1"
+   ]
+  },
+  {
+   "name": "o_ctrl_hart_debug_req",
+   "wave": "=....=..===.",
+   "data": [
+    "0000",
+    "1111",
+    "1110",
+    "0110",
+    "0000"
+   ]
+  },
+  {
+   "name": "halted[3:0]",
+   "wave": "=......====.",
+   "data": [
+    "0000",
+    "0001",
+    "1001",
+    "1101",
+    "1111"
+   ]
+  },
+  {
+   "name": "anyhalted",
+   "wave": "0.......1..."
+  },
+  {
+   "name": "allhalted",
+   "wave": "0..........1"
+  }
+ ],
+ "head": {
+  "text": "WF-027 Halt through the hart array mask (OP-004, REQ-FUNC-010)"
+ },
+ "foot": {
+  "text": "hasel = 1 with hawindow = 0b1011 and hartsel = 2: harts 0, 1, 2 and 3 are selected (hartsel always included); anyhalted then allhalted."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

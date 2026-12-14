@@ -1,0 +1,307 @@
+{
+  "page_name": "ENVIRONMENT",
+  "out_name": "dv_env.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 110,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "Environment",
+      "(tb_rvdbg_top)"
+    ],
+    "block_label": [
+      "Environment",
+      "(tb_rvdbg_top)"
+    ],
+    "block_row": [
+      "tb_rvdbg_top",
+      "Testbench top: clocks, DUT, models, drivers and checkers.",
+      "dv_spec 4.1"
+    ]
+  },
+  "frame_row": [
+    "tb_rvdbg_top frame",
+    "Simulation top of the 030 debug system testbench.",
+    "dv_spec 4.1"
+  ],
+  "frame_interfaces": [
+    "CLK"
+  ],
+  "blocks": [
+    {
+      "key": "J",
+      "label": [
+        "p_jtag_server",
+        "(JTAG driver)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 0,
+      "row_name": "p_jtag_server (JTAG/DMI driver)",
+      "function": "Owns the JTAG pins and runs every DMI and dtmcs access for the testcases.",
+      "source": "tb_rvdbg_top.sv"
+    },
+    {
+      "key": "P",
+      "label": [
+        "APB driver",
+        "(task apb)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 0,
+      "row_name": "APB driver (task apb)",
+      "function": "Drives APB4 transfers to the CSR block.",
+      "source": "tb_rvdbg_top.sv"
+    },
+    {
+      "key": "A",
+      "label": [
+        "auth model",
+        "(p_auth)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 0,
+      "row_name": "authentication engine model",
+      "function": "Answers authdata writes: one key authenticates after 3 busy cycles, others fail.",
+      "source": "tb_rvdbg_top.sv"
+    },
+    {
+      "key": "D",
+      "label": [
+        "dut",
+        "(m_rvdbg_top)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 1,
+      "row_name": "dut (m_rvdbg_top)",
+      "function": "Design under test in the configuration chosen by the CFG_* macros.",
+      "source": "rtl/filelist.f"
+    },
+    {
+      "key": "M",
+      "label": [
+        "u_mgr",
+        "(tb_rvdbg_dmem_mgr)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 2,
+      "row_name": "u_mgr (tb_rvdbg_dmem_mgr)",
+      "function": "AXI4 manager that carries the hart debug-memory accesses to the DUT.",
+      "source": "tb_rvdbg_dmem_mgr.sv"
+    },
+    {
+      "key": "H",
+      "label": [
+        "gen_hart[N]",
+        "(tb_rvdbg_hart)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 3,
+      "row_name": "gen_hart (tb_rvdbg_hart)",
+      "function": "Behavioral harts that execute the real debug ROM and abstract words.",
+      "source": "tb_rvdbg_hart.sv"
+    },
+    {
+      "key": "S",
+      "label": [
+        "smem + SBA sub",
+        "(p_sba_rd, p_sba_wr)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 3,
+      "row_name": "system memory and SBA subordinate",
+      "function": "Byte memory shared by the harts and an AXI4 subordinate with error and hang regions.",
+      "source": "tb_rvdbg_top.sv"
+    },
+    {
+      "key": "R",
+      "label": [
+        "hart reset model",
+        "(rst_cnt)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 3,
+      "row_name": "hart reset model",
+      "function": "Holds harts in reset for 24 cycles after hartreset or ndmreset.",
+      "source": "tb_rvdbg_top.sv"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "JTAG",
+      "src": "J",
+      "src_side": "R",
+      "dst": "D",
+      "dst_side": "L"
+    },
+    {
+      "id": "APB",
+      "src": "P",
+      "src_side": "R",
+      "dst": "D",
+      "dst_side": "L"
+    },
+    {
+      "id": "AUTH",
+      "src": "D",
+      "src_side": "L",
+      "dst": "A",
+      "dst_side": "R"
+    },
+    {
+      "id": "DMEM",
+      "src": "M",
+      "src_side": "B",
+      "dst": "D",
+      "dst_side": "T"
+    },
+    {
+      "id": "HREQ",
+      "src": "H",
+      "src_side": "L",
+      "dst": "M",
+      "dst_side": "R"
+    },
+    {
+      "id": "DREQ",
+      "src": "D",
+      "src_side": "R",
+      "dst": "H",
+      "dst_side": "L"
+    },
+    {
+      "id": "SBA",
+      "src": "D",
+      "src_side": "R",
+      "dst": "S",
+      "dst_side": "L"
+    },
+    {
+      "id": "SMEM",
+      "src": "H",
+      "src_side": "B",
+      "dst": "S",
+      "dst_side": "T"
+    },
+    {
+      "id": "RREQ",
+      "src": "D",
+      "src_side": "R",
+      "dst": "R",
+      "dst_side": "L"
+    },
+    {
+      "id": "INRST",
+      "src": "R",
+      "src_side": "T",
+      "dst": "S",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "CLK",
+      "block": "D",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CLK",
+        "clk_dm 800 MHz, clk_tck 49 MHz"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "JTAG",
+      "name": "JTAG",
+      "category": "custom",
+      "active": "p_jtag_server -> dut",
+      "signals": "tms, tdi -> dut; tdo, tdo_oe -> server"
+    },
+    {
+      "id": "APB",
+      "name": "APB4 CSR port",
+      "category": "handshake",
+      "active": "APB driver -> dut",
+      "signals": "paddr, psel, penable, pwrite, pwdata, pstrb, pprot; prdata, pready, pslverr"
+    },
+    {
+      "id": "AUTH",
+      "name": "Authentication port",
+      "category": "custom",
+      "active": "dut -> auth model",
+      "signals": "auth_wr_valid, auth_wr_data, auth_rd_valid; auth_rd_data, auth_busy, auth_ok, auth_fail"
+    },
+    {
+      "id": "DMEM",
+      "name": "AXI4 debug memory",
+      "category": "handshake",
+      "active": "u_mgr -> dut",
+      "signals": "d_awid, d_awaddr, d_awlen, d_awsize, d_awburst, d_awvalid, d_wdata, d_wstrb, d_wlast, d_wvalid, d_bready, d_arid, d_araddr, d_arlen, d_arsize, d_arburst, d_arvalid, d_rready -> dut; d_awready, d_wready, d_bid, d_bresp, d_bvalid, d_arready, d_rid, d_rdata, d_rresp, d_rlast, d_rvalid -> u_mgr"
+    },
+    {
+      "id": "HREQ",
+      "name": "Hart memory requests",
+      "category": "handshake",
+      "active": "harts -> u_mgr",
+      "signals": "c_req, c_we, c_addr, c_wdata, c_size; c_done, c_rdata, c_err"
+    },
+    {
+      "id": "DREQ",
+      "name": "Debug requests",
+      "category": "custom",
+      "active": "dut -> harts",
+      "signals": "dbg_req[N]"
+    },
+    {
+      "id": "SBA",
+      "name": "AXI4 system bus access",
+      "category": "handshake",
+      "active": "dut -> SBA subordinate",
+      "signals": "s_awaddr, s_awlen, s_awsize, s_awburst, s_awprot, s_awvalid, s_wdata, s_wstrb, s_wlast, s_wvalid, s_bready, s_araddr, s_arlen, s_arsize, s_arburst, s_arprot, s_arvalid, s_rready -> subordinate; s_awready, s_wready, s_bresp, s_bvalid, s_arready, s_rdata, s_rresp, s_rlast, s_rvalid -> dut"
+    },
+    {
+      "id": "SMEM",
+      "name": "Hart system memory",
+      "category": "handshake",
+      "active": "harts -> smem",
+      "signals": "sm_req, sm_we, sm_addr, sm_wdata, sm_size; sm_done, sm_rdata"
+    },
+    {
+      "id": "RREQ",
+      "name": "Reset requests",
+      "category": "custom",
+      "active": "dut -> reset model",
+      "signals": "hart_rst_req, ndmreset"
+    },
+    {
+      "id": "INRST",
+      "name": "Reset status",
+      "category": "custom",
+      "active": "reset model -> harts and dut",
+      "signals": "sts_in_rst, ndmrst_pend"
+    },
+    {
+      "id": "CLK",
+      "name": "Clocks and resets",
+      "category": "custom",
+      "active": "testbench -> dut",
+      "signals": "clk_dm, rst_n_dm, clk_tck, rst_n_tck"
+    }
+  ],
+  "legend_note": "The frame is the testbench top; solid blocks are its processes and instances; arrows go from manager to subordinate or from source to sink.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

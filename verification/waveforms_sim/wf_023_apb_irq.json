@@ -1,0 +1,72 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "p................"
+  },
+  {
+   "name": "o_int_rvdbg",
+   "wave": "1...........0...."
+  },
+  {
+   "name": "i_apb_psel",
+   "wave": "01..01..01..0...."
+  },
+  {
+   "name": "i_apb_penable",
+   "wave": "0.1.0.1.0.1.0...."
+  },
+  {
+   "name": "i_apb_pwrite",
+   "wave": "10.......1......."
+  },
+  {
+   "name": "i_apb_paddr",
+   "wave": "==...=...........",
+   "data": [
+    "14",
+    "4",
+    "10"
+   ]
+  },
+  {
+   "name": "i_apb_pwdata",
+   "wave": "==.......=.......",
+   "data": [
+    "3",
+    "0",
+    "F"
+   ]
+  },
+  {
+   "name": "o_apb_pready",
+   "wave": "0..10..10..10...."
+  },
+  {
+   "name": "o_apb_prdata",
+   "wave": "=..=...=.........",
+   "data": [
+    "0",
+    "D",
+    "1"
+   ]
+  },
+  {
+   "name": "u_sec.reg_sw_lock",
+   "wave": "0................"
+  },
+  {
+   "name": "u_sec.reg_gate",
+   "wave": "1................"
+  }
+ ],
+ "head": {
+  "text": "WF-023 simulated (CFG-BASE, base_syn_TC09_s1)"
+ },
+ "foot": {
+  "text": "Window 4926875-4947875 ps; one column per DM clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

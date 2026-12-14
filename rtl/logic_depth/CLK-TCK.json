@@ -1,0 +1,25 @@
+{
+  "clock": "CLK-TCK",
+  "max_levels": 30,
+  "measured_levels": 11,
+  "module": "m_rvdbg_dtm",
+  "deepest_path": "\\reg_ir -> $146y",
+  "path_nodes": [
+    "\\reg_ir",
+    "$abc$1053$auto$simplemap.cc:148:simplemap_reduce$685[1]",
+    "$abc$1053$auto$simplemap.cc:148:simplemap_reduce$688",
+    "$abc$1053$auto$rtlil.cc:3483:NotGate$1033",
+    "$abc$1059$new_n80",
+    "$abc$1063$new_n134",
+    "$abc$1048$procmux$12_CMP",
+    "$abc$1048$auto$simplemap.cc:465:simplemap_pmux$813",
+    "$abc$1060$new_n19",
+    "$abc$1060$new_n21",
+    "\\w_tdo_nxt",
+    "$146y"
+  ],
+  "unit": "generic gate levels",
+  "tool": "yosys ltp -noff",
+  "log": "logic_depth/logic_depth_CLK_TCK.log",
+  "within_limit": true
+}

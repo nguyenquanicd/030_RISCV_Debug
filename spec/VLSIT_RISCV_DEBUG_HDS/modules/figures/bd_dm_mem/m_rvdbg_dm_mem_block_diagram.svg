@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="610" viewBox="330 280 1030 610" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="330" y="280" width="1030" height="610" fill="#FFFFFF"/>
+<rect x="520" y="410" width="680" height="350" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="630" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">AXI control</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="940" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1050" y="536" text-anchor="middle">Read decode and ROM</text>
+<text x="1050" y="558" text-anchor="middle">(function)</text>
+<rect x="560" y="660" width="280" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="686" text-anchor="middle">Write decode and events</text>
+<text x="700" y="708" text-anchor="middle">(function)</text>
+<text x="1290" y="536" text-anchor="middle">IMG</text>
+<text x="1290" y="558" text-anchor="middle">images</text>
+<text x="700" y="831" text-anchor="middle">EVT</text>
+<text x="700" y="853" text-anchor="middle">events, data writes</text>
+<text x="1178" y="451" text-anchor="end">m_rvdbg_dm_mem</text>
+<text x="1178" y="473" text-anchor="end">(module)</text>
+<text x="815" y="526" text-anchor="middle">RADDR</text>
+<text x="743" y="602" text-anchor="middle">WBEAT</text>
+<text x="415" y="536" text-anchor="middle">AXREQ</text>
+<text x="415" y="558" text-anchor="middle">AW, W, AR</text>
+<text x="700" y="331" text-anchor="middle">AXRSP</text>
+<text x="700" y="353" text-anchor="middle">B, R control</text>
+<text x="1050" y="831" text-anchor="middle">RDATA</text>
+<text x="1050" y="853" text-anchor="middle">R data</text>
+<path d="M 470 540 L 630 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,540 618,546 618,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 510 L 700 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,360 706,372 694,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 570 L 1050 810" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1050,810 1044,798 1056,798" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1250 540 L 1160 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1160,540 1172,534 1172,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 720 L 700 810" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,810 694,798 706,798" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 540 L 940 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="940,540 928,546 928,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,660 694,648 706,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

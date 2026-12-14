@@ -1,0 +1,42 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=.....=....=...",
+   "data": [
+    "hartreset=1",
+    "hartreset=0",
+    "ackhavereset=1"
+   ]
+  },
+  {
+   "name": "o_ctrl_hart_rst_req[0]",
+   "wave": "0.1.....0......."
+  },
+  {
+   "name": "i_sts_hart_in_rst[0]",
+   "wave": "0..1.....0......"
+  },
+  {
+   "name": "havereset[0]",
+   "wave": "0....1.......0.."
+  },
+  {
+   "name": "allhavereset",
+   "wave": "0.....1.......0."
+  }
+ ],
+ "head": {
+  "text": "WF-017 Hart reset and ackhavereset (OP-006, OP-008)"
+ },
+ "foot": {
+  "text": "hartreset drives the level request of the selected hart; havereset is set while the hart reports reset and cleared by ackhavereset."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

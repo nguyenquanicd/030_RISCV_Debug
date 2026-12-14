@@ -1,0 +1,79 @@
+{
+  "title": "Abstract command flow",
+  "out_name": "rvdbg_abstract_cmd_sequence.drawio",
+  "participants": [
+    {
+      "id": "H",
+      "label": "Host (OpenOCD)"
+    },
+    {
+      "id": "T",
+      "label": "u_dtm (TCK)"
+    },
+    {
+      "id": "C",
+      "label": "u_dm_ctrl (DM)"
+    },
+    {
+      "id": "M",
+      "label": "u_dm_mem (AXI subordinate)"
+    },
+    {
+      "id": "R",
+      "label": "Hart"
+    }
+  ],
+  "messages": [
+    {
+      "src": "H",
+      "dst": "T",
+      "text": "dmi write command (Update-DR)"
+    },
+    {
+      "src": "T",
+      "dst": "C",
+      "text": "request via u_dmi_req_cdc"
+    },
+    {
+      "src": "C",
+      "dst": "M",
+      "text": "abstract words, WHERETO, GO flag"
+    },
+    {
+      "src": "C",
+      "dst": "T",
+      "text": "response via u_dmi_resp_cdc",
+      "kind": "reply"
+    },
+    {
+      "src": "R",
+      "dst": "M",
+      "text": "read flag (GO set), write GOING"
+    },
+    {
+      "src": "R",
+      "dst": "M",
+      "text": "fetch WHERETO, abstract words, progbuf"
+    },
+    {
+      "src": "R",
+      "dst": "M",
+      "text": "store or load data0"
+    },
+    {
+      "src": "R",
+      "dst": "M",
+      "text": "ebreak, write HALTED"
+    },
+    {
+      "src": "M",
+      "dst": "C",
+      "text": "HALTED event: busy = 0"
+    },
+    {
+      "src": "H",
+      "dst": "T",
+      "text": "dmi read abstractcs (busy, cmderr)"
+    }
+  ]
+}

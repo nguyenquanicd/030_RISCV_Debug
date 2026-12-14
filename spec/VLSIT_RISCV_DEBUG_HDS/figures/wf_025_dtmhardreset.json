@@ -1,0 +1,65 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_tck",
+   "wave": "pppppp",
+   "period": 8
+  },
+  {
+   "name": "TAP state",
+   "wave": "====.=",
+   "data": [
+    "Update-DR (dmi)",
+    "...",
+    "Update-DR (dtmcs)",
+    "Run-Test/Idle",
+    "Update-DR (dmi)"
+   ],
+   "period": 8
+  },
+  {
+   "name": "FSM dmi",
+   "wave": "=...=...............=...........=...........=...",
+   "data": [
+    "IDLE",
+    "WAIT",
+    "DROP",
+    "IDLE",
+    "WAIT"
+   ]
+  },
+  {
+   "name": "req toggle (TCK)",
+   "wave": "0.......1...................................0..."
+  },
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppppppppppppppppppppppppppppppppppp"
+  },
+  {
+   "name": "resp toggle (DM)",
+   "wave": "0................1.............................."
+  },
+  {
+   "name": "resp seq (TCK)",
+   "wave": "=...............................=...............",
+   "data": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "stored response",
+   "wave": "=...............................................",
+   "data": [
+    "none"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-025 dtmhardreset with a response in flight (OP-002, DEC-006)"
+ },
+ "foot": {
+  "text": "Ratio drawn 8:1. dtmhardreset moves FSM dmi to DROP; the late response (seq 1) is discarded; the next request uses seq 0 again."
+ }
+}

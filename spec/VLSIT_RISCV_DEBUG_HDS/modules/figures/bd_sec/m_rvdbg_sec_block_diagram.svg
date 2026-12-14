@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="760" viewBox="290 280 1270 760" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="290" y="280" width="1270" height="760" fill="#FFFFFF"/>
+<rect x="510" y="410" width="780" height="500" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="550" y="510" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">u_sync_*</text>
+<text x="700" y="558" text-anchor="middle">(m_vlsit_afifo_cell_sync)</text>
+<rect x="590" y="660" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="686" text-anchor="middle">Trigger edge detect</text>
+<text x="700" y="708" text-anchor="middle">(function)</text>
+<rect x="980" y="510" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1100" y="536" text-anchor="middle">Debug gate and checker</text>
+<text x="1100" y="558" text-anchor="middle">(function)</text>
+<rect x="1010" y="660" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1100" y="686" text-anchor="middle">Status assembly</text>
+<text x="1100" y="708" text-anchor="middle">(function)</text>
+<rect x="610" y="810" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="836" text-anchor="middle">Failure counter</text>
+<text x="700" y="858" text-anchor="middle">(function)</text>
+<rect x="950" y="810" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1100" y="836" text-anchor="middle">Event and interrupt logic</text>
+<text x="1100" y="858" text-anchor="middle">(function)</text>
+<text x="390" y="686" text-anchor="middle">SECO</text>
+<text x="390" y="708" text-anchor="middle">to u_dm_ctrl</text>
+<text x="1100" y="981" text-anchor="middle">SECI</text>
+<text x="1100" y="1003" text-anchor="middle">from u_dm_ctrl</text>
+<text x="1435" y="836" text-anchor="middle">IRQ</text>
+<text x="1435" y="858" text-anchor="middle">events, interrupt</text>
+<text x="1365" y="491" text-anchor="middle">AUTHI</text>
+<text x="1365" y="513" text-anchor="middle">i_auth_ok</text>
+<text x="1375" y="582" text-anchor="middle">o_sec_alarm</text>
+<text x="1100" y="331" text-anchor="middle">LOCK</text>
+<text x="1100" y="353" text-anchor="middle">lock, scan</text>
+<text x="1400" y="686" text-anchor="middle">STSO</text>
+<text x="1400" y="708" text-anchor="middle">CSR status</text>
+<text x="390" y="536" text-anchor="middle">ASYNC</text>
+<text x="390" y="558" text-anchor="middle">async inputs</text>
+<text x="1268" y="451" text-anchor="end">m_rvdbg_sec</text>
+<text x="1268" y="473" text-anchor="end">(module)</text>
+<text x="870" y="526" text-anchor="middle">SY</text>
+<text x="733" y="602" text-anchor="middle">SYT</text>
+<text x="1128" y="602" text-anchor="middle">GS</text>
+<text x="810" y="826" text-anchor="middle">CE</text>
+<text x="700" y="982" text-anchor="middle">i_auth_fail</text>
+<path d="M 700 960 L 700 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,870 706,882 694,882" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 590 690 L 460 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="460,690 472,684 472,696" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1100 960 L 1100 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1100,870 1106,882 1094,882" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1250 840 L 1340 840" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1340,840 1328,846 1328,834" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1340 530 L 1220 530" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1220,530 1232,524 1232,536" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1220 550 L 1340 550" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1340,550 1328,556 1328,544" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1100 360 L 1100 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1100,510 1094,498 1106,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1190 690 L 1340 690" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1340,690 1328,696 1328,684" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 460 540 L 550 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="550,540 538,546 538,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 850 540 L 980 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="980,540 968,546 968,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,660 694,648 706,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1100 570 L 1100 660" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1100,660 1094,648 1106,648" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 840 L 950 840" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="950,840 938,846 938,834" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

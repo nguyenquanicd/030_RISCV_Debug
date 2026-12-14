@@ -1,0 +1,65 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_dm",
+   "wave": "pppp|pppppppppp"
+  },
+  {
+   "name": "DMI request",
+   "wave": "x=..|..........",
+   "data": [
+    "wr dmcontrol resumereq=1"
+   ]
+  },
+  {
+   "name": "flag_resume[0]",
+   "wave": "0.1.|.......0.."
+  },
+  {
+   "name": "resumeack[0]",
+   "wave": "1.0.|.......1.."
+  },
+  {
+   "name": "i_axi_dmem_araddr",
+   "wave": "x...|.=x.......",
+   "data": [
+    "0x400"
+   ]
+  },
+  {
+   "name": "o_axi_dmem_rdata",
+   "wave": "x...|..=x......",
+   "data": [
+    "0x2"
+   ]
+  },
+  {
+   "name": "i_axi_dmem_awaddr",
+   "wave": "x...|.....=x...",
+   "data": [
+    "0x108"
+   ]
+  },
+  {
+   "name": "W beat",
+   "wave": "0...|......10.."
+  },
+  {
+   "name": "halted[0]",
+   "wave": "1...|.......0.."
+  },
+  {
+   "name": "allresumeack",
+   "wave": "1.0.|........1."
+  }
+ ],
+ "head": {
+  "text": "WF-006 Resume of hart 0 (OP-005)"
+ },
+ "foot": {
+  "text": "resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400), executes dret after writing RESUMING (0x108)."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

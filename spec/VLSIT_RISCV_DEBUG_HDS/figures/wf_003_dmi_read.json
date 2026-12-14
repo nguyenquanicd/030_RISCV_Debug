@@ -1,0 +1,87 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_tck",
+   "wave": "ppppppp",
+   "period": 8
+  },
+  {
+   "name": "TAP state",
+   "wave": "===.===",
+   "data": [
+    "Exit1-DR",
+    "Update-DR",
+    "Run-Test/Idle",
+    "Select-DR",
+    "Capture-DR",
+    "Shift-DR"
+   ],
+   "period": 8
+  },
+  {
+   "name": "FSM dmi",
+   "wave": "=...........=...........................=...............",
+   "data": [
+    "IDLE",
+    "WAIT",
+    "IDLE"
+   ]
+  },
+  {
+   "name": "req toggle (TCK)",
+   "wave": "0...............1......................................."
+  },
+  {
+   "name": "i_clk_dm",
+   "wave": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+  },
+  {
+   "name": "req toggle sync",
+   "wave": "0.................1....................................."
+  },
+  {
+   "name": "req o_data seq",
+   "wave": "=..................=....................................",
+   "data": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "DM register access",
+   "wave": "0...................10.................................."
+  },
+  {
+   "name": "resp toggle (DM)",
+   "wave": "0....................1.................................."
+  },
+  {
+   "name": "resp seq (TCK)",
+   "wave": "=.......................................=...............",
+   "data": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "resp data (TCK)",
+   "wave": "x.......................................=...............",
+   "data": [
+    "dmstatus"
+   ]
+  },
+  {
+   "name": "dmi DR captured",
+   "wave": "x...............................................=.......",
+   "data": [
+    "data, op 0"
+   ]
+  }
+ ],
+ "head": {
+  "text": "WF-003 DMI read across the clock crossing (OP-002)"
+ },
+ "foot": {
+  "text": "As WF-002; the DM registers the read data with the response; the next Capture-DR of dmi loads data and op 0."
+ }
+}

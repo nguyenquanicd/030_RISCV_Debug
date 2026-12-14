@@ -1,0 +1,342 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_rvdbg_sec_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 100,
+    "gap_v": 90,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "m_rvdbg_sec",
+      "(module)"
+    ],
+    "block_label": [
+      "m_rvdbg_sec",
+      "(module)"
+    ],
+    "block_row": [
+      "m_rvdbg_sec (module)",
+      "Security and SoC status block",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_rvdbg_sec frame",
+    "Security and SoC status block: synchronizes the asynchronous inputs, forms the debug gate from the life-cycle enable, the sticky software lock and scan mode, counts authentication failures, builds the four debug events and the interrupt, and assembles the CSR status fields",
+    "Section 1"
+  ],
+  "frame_interfaces": [],
+  "blocks": [
+    {
+      "key": "SYNC",
+      "label": [
+        "u_sync_*",
+        "(m_vlsit_afifo_cell_sync)"
+      ],
+      "width": 300,
+      "row": 0,
+      "col": 0,
+      "row_name": "u_sync_* (m_vlsit_afifo_cell_sync)",
+      "function": "One 2-flop synchronizer per asynchronous input bit: debug enable, hart status, ndmreset pending, triggers",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "EDGE",
+      "label": [
+        "Trigger edge detect",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 0,
+      "row_name": "Trigger edge detect (function)",
+      "function": "Rising-edge detector of each synchronized trigger",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "GATE",
+      "label": [
+        "Debug gate and checker",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 0,
+      "col": 1,
+      "row_name": "Debug gate and checker (function)",
+      "function": "Lock latch set by the CSR lock write; gate = enable AND NOT lock AND NOT alarm AND NOT scan mode; decode of the authentication result; optional 4-bit codes, complementary gate registers and sticky fault alarm",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "STS",
+      "label": [
+        "Status assembly",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 1,
+      "row_name": "Status assembly (function)",
+      "function": "Drives the seven status fields of the CSR",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "CNT",
+      "label": [
+        "Failure counter",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 2,
+      "col": 0,
+      "row_name": "Failure counter (function)",
+      "function": "Saturating 16-bit counter of authentication failures",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "EVT",
+      "label": [
+        "Event and interrupt logic",
+        "(function)"
+      ],
+      "width": 300,
+      "row": 2,
+      "col": 1,
+      "row_name": "Event and interrupt logic (function)",
+      "function": "Edge detectors of dmactive and injections; raw loads; status = raw AND enable; registered OR",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "SY",
+      "src": "SYNC",
+      "src_side": "R",
+      "dst": "GATE",
+      "dst_side": "L"
+    },
+    {
+      "id": "SYT",
+      "src": "SYNC",
+      "src_side": "B",
+      "dst": "EDGE",
+      "dst_side": "T"
+    },
+    {
+      "id": "GS",
+      "src": "GATE",
+      "src_side": "B",
+      "dst": "STS",
+      "dst_side": "T"
+    },
+    {
+      "id": "CE",
+      "src": "CNT",
+      "src_side": "R",
+      "dst": "EVT",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "ASYNC",
+      "block": "SYNC",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "ASYNC",
+        "async inputs"
+      ]
+    },
+    {
+      "id": "SECO",
+      "block": "EDGE",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "SECO",
+        "to u_dm_ctrl"
+      ]
+    },
+    {
+      "id": "LOCK",
+      "block": "GATE",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "LOCK",
+        "lock, scan"
+      ]
+    },
+    {
+      "id": "STSO",
+      "block": "STS",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "STSO",
+        "CSR status"
+      ]
+    },
+    {
+      "id": "i_auth_fail",
+      "block": "CNT",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "i_auth_fail"
+      ]
+    },
+    {
+      "id": "IRQ",
+      "block": "EVT",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "IRQ",
+        "events, interrupt"
+      ]
+    },
+    {
+      "id": "SECI",
+      "block": "EVT",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SECI",
+        "from u_dm_ctrl"
+      ]
+    },
+    {
+      "id": "AUTHI",
+      "block": "GATE",
+      "side": "R",
+      "dir": "in",
+      "pos": -15,
+      "text": [
+        "AUTHI",
+        "i_auth_ok"
+      ]
+    },
+    {
+      "id": "o_sec_alarm",
+      "block": "GATE",
+      "side": "R",
+      "dir": "out",
+      "pos": 15,
+      "text": [
+        "o_sec_alarm"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "ASYNC",
+      "name": "Asynchronous inputs",
+      "category": "sideband",
+      "active": "SoC -> u_sync_*",
+      "signals": "i_ctrl_debug_en, i_sts_hart_in_rst, i_sts_hart_unavailable, i_sts_ndmreset_pending, i_ctrl_ext_trigger; clock and reset of every block (tree not drawn): i_clk_dm, i_rst_n_dm"
+    },
+    {
+      "id": "SY",
+      "name": "Synchronized enable",
+      "category": "internal control",
+      "active": "u_sync_* -> Debug gate and checker",
+      "signals": "debug_en_sync (1 or 4 bits)"
+    },
+    {
+      "id": "SYT",
+      "name": "Synchronized status and triggers",
+      "category": "internal control",
+      "active": "u_sync_* -> Trigger edge detect",
+      "signals": "ext_trigger_sync, hart_in_rst_sync, hart_unavail_sync, ndmrst_pending_sync"
+    },
+    {
+      "id": "SECO",
+      "name": "Outputs to u_dm_ctrl",
+      "category": "internal control",
+      "active": "Debug gate and checker, trigger edge detect and u_sync_* -> u_dm_ctrl",
+      "signals": "o_sec_gate, o_sec_auth_dec, o_sec_hart_in_rst, o_sec_hart_unavail, o_sec_ndmrst_pending, o_sec_ext_trigger"
+    },
+    {
+      "id": "LOCK",
+      "name": "Lock and scan inputs",
+      "category": "internal register",
+      "active": "u_csr and tester -> Debug gate and checker",
+      "signals": "i_lock_set, i_dft_scan_mode"
+    },
+    {
+      "id": "AUTHI",
+      "name": "Authentication result",
+      "category": "sideband",
+      "active": "authentication engine -> Debug gate and checker",
+      "signals": "i_auth_ok (LPARA_GATE_W bits, CLK-DM)"
+    },
+    {
+      "id": "o_sec_alarm",
+      "name": "Gate fault alarm",
+      "category": "sideband",
+      "active": "Debug gate and checker -> SoC security monitor",
+      "signals": "o_sec_alarm (0 when PARA_GATE_HARDEN = 0)"
+    },
+    {
+      "id": "GS",
+      "name": "Gate and lock state",
+      "category": "internal control",
+      "active": "Debug gate and checker -> Status assembly",
+      "signals": "gate, sw_lock, debug_en decoded, gate_alarm"
+    },
+    {
+      "id": "STSO",
+      "name": "CSR status fields",
+      "category": "internal register",
+      "active": "Status assembly -> u_csr",
+      "signals": "o_sts_dbg_en, o_sts_sw_lock, o_sts_dm_active, o_sts_auth_ok, o_sts_any_halt, o_sts_sba_busy, o_sts_gate_alarm, o_auth_fail_cnt"
+    },
+    {
+      "id": "i_auth_fail",
+      "name": "Authentication failure",
+      "category": "sideband",
+      "active": "engine -> Failure counter",
+      "signals": "i_auth_fail"
+    },
+    {
+      "id": "CE",
+      "name": "Failure event",
+      "category": "internal control",
+      "active": "Failure counter -> Event and interrupt logic",
+      "signals": "auth_fail_evt"
+    },
+    {
+      "id": "SECI",
+      "name": "Status from u_dm_ctrl",
+      "category": "internal control",
+      "active": "u_dm_ctrl -> Event and interrupt logic",
+      "signals": "i_sec_dmactive, i_sec_auth_ok, i_sec_any_halt, i_sec_sba_busy, i_sec_sberr_evt"
+    },
+    {
+      "id": "IRQ",
+      "name": "Events and interrupt",
+      "category": "interrupt",
+      "active": "Event and interrupt logic -> u_csr and interrupt controller",
+      "signals": "o_irq_we_conn, o_irq_we_disc, o_irq_we_auerr, o_irq_we_sberr, o_irq_sts_conn, o_irq_sts_disc, o_irq_sts_auerr, o_irq_sts_sberr, i_irq_raw_conn, i_irq_raw_disc, i_irq_raw_auerr, i_irq_raw_sberr, i_irq_en_conn, i_irq_en_disc, i_irq_en_auerr, i_irq_en_sberr, i_irq_inj_conn, i_irq_inj_disc, i_irq_inj_auerr, i_irq_inj_sberr, o_int_rvdbg"
+    }
+  ],
+  "legend_note": "The enclosing frame is m_rvdbg_sec. Dashed blocks are function blocks of its own RTL; solid blocks are child instances. Clock and reset trees are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

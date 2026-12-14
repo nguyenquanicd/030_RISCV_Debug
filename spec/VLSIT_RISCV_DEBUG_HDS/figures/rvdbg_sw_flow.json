@@ -1,0 +1,26 @@
+{
+  "title": "Basic programming and use flow of m_rvdbg_top",
+  "out_name": "rvdbg_sw_flow.drawio",
+  "nodes": [
+    {"id": "S01", "kind": "step", "option": "M", "text": "SoC reset released, life cycle drives i_ctrl_debug_en"},
+    {"id": "S02", "kind": "step", "option": "M", "text": "SoC software initializes the CSR block"},
+    {"id": "S03", "kind": "decision", "option": "O", "text": "Product locks debug after secure boot?"},
+    {"id": "S03A", "kind": "step", "option": "O", "text": "Write rvdbg_lock.lock_set = 1"},
+    {"id": "S04", "kind": "step", "option": "M", "text": "Debugger connects: TAP reset, IDCODE, dtmcs"},
+    {"id": "S05", "kind": "step", "option": "M", "text": "dmactive = 1, read dmstatus"},
+    {"id": "S06", "kind": "decision", "option": "O", "text": "authenticated = 0 and authentication built?"},
+    {"id": "S06A", "kind": "step", "option": "O", "text": "Authenticate through authdata"},
+    {"id": "S07", "kind": "step", "option": "M", "text": "Run control, register and memory access"},
+    {"id": "S08", "kind": "step", "option": "O", "text": "SBA access while harts run (PARA_SBA_EN = 1)"},
+    {"id": "S09", "kind": "step", "option": "O", "text": "SoC interrupt service on conn, disc, auerr, sberr"},
+    {"id": "S10", "kind": "step", "option": "M", "text": "Debugger disconnects: dmactive = 0"}
+  ],
+  "edges": [
+    {"src": "S01", "dst": "S02"}, {"src": "S02", "dst": "S03"},
+    {"src": "S03", "dst": "S03A", "label": "yes"}, {"src": "S03", "dst": "S04", "label": "no"},
+    {"src": "S04", "dst": "S05"}, {"src": "S05", "dst": "S06"},
+    {"src": "S06", "dst": "S06A", "label": "yes"}, {"src": "S06", "dst": "S07", "label": "no"},
+    {"src": "S06A", "dst": "S07"}, {"src": "S07", "dst": "S08"}, {"src": "S08", "dst": "S09"},
+    {"src": "S07", "dst": "S09"}, {"src": "S09", "dst": "S10"}
+  ]
+}
