@@ -3,9 +3,9 @@
 | Item | Value |
 |---|---|
 | Document | `verification/bug_report.md` |
-| IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (not under version control; baseline = the files dated 2026-12-14) |
-| Version | 2 |
-| Date | 2026-12-15 |
+| IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
+| Version | 3 |
+| Date | 2026-12-16 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/dv_spec.md`, `verification/waveforms_sim/waveform_compare.md` (index required by the waveform evidence check) |
@@ -28,29 +28,29 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 |---|---|---|---|---|---|---|
 | BUG-001 | Hart events at 0x100-0x10C never decoded (word index compared with 0x40) | Critical | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | Access Memory write generates the read program | High | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-003 | WF-019 caption "the first beat follows AR by 1 cycle" is ambiguous | Low | Specification ambiguity | Update document (done) | Pending | Fixed - awaiting regression |
-| BUG-004 | Checker D20 expected the first R beat two edges after the wrong reference | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-005 | TC01 could not create a busy Update-DR | Medium | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-006 | Access Memory command word built with 30 bits | Medium | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-007 | User s0/s1 sampled after the halt in TC04 and TC12 | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-008 | Assertions J19 and M8 defined against the specification | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-009 | Timeout values in TC06 and TC08 shorter than one DMI access | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-010 | CFG-ALT tests ran without authentication | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-003 | WF-019 caption "the first beat follows AR by 1 cycle" is ambiguous | Low | Specification ambiguity | Update document (done) | Update document | Closed |
+| BUG-004 | Checker D20 expected the first R beat two edges after the wrong reference | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-005 | TC01 could not create a busy Update-DR | Medium | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-006 | Access Memory command word built with 30 bits | Medium | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-007 | User s0/s1 sampled after the halt in TC04 and TC12 | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-008 | Assertions J19 and M8 defined against the specification | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-009 | Timeout values in TC06 and TC08 shorter than one DMI access | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-010 | CFG-ALT tests ran without authentication | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-011 | Verilator 5.050 does not finish optimizing the first testbench | Medium | Tool or flow issue | Need more info (keep the workaround) | Pending | Open |
-| BUG-012 | JTAG checker J8/J13 restarted the shift count in Pause and Exit states | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-013 | TC11 expected IMPEBREAK at 0x380 for every program buffer size | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-012 | JTAG checker J8/J13 restarted the shift count in Pause and Exit states | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-013 | TC11 expected IMPEBREAK at 0x380 for every program buffer size | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-014 | CVA6 load-address trigger reports its exception on the wrong scoreboard entry (CPU repository, not this IP) | High | Not a defect | Need more info (report to the VLSIT_RISCV_CPU owner) | Pending | Open |
-| BUG-015 | System test resumed on an armed execute trigger without stepping over it | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-016 | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-017 | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-018 | TC15 counted DMI writes acknowledged after a TCK reset as lost | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-015 | System test resumed on an armed execute trigger without stepping over it | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-016 | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-017 | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-018 | TC15 counted DMI writes acknowledged after a TCK reset as lost | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-019 | `command` written while `cmderr` is not 0 is stored and later run by auto-execute | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-020 | Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-021 | RESUME flag stays set across a hart reset | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-022 | `hgselect` is writable when there are no external triggers | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Closed |
-| BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 
 ## 2. Summary
 
@@ -61,9 +61,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 2 |
 | Medium | 4 |
 | Low | 18 |
-| Pending confirmation | 17 |
-| Engineer confirmed | 8 |
-| Closed | 8 |
+| Pending confirmation | 2 |
+| Engineer confirmed | 23 |
+| Closed | 23 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -145,12 +145,12 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Confidence | FACT |
 | Severity | Low: documentation only |
 | Proposed action | Update document: "the first R beat is valid in the second cycle after the AR handshake (one idle cycle)" |
-| Conclusion | The drawing and the RTL agree; only the caption needed rewording. Done 2026-12-15 in the TOP specification (WF-019 caption and WaveJSON `foot`, SVG re-rendered); not committed |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Conclusion | The drawing and the RTL agree; only the caption needed rewording. Done 2026-12-15 in the TOP specification (WF-019 caption and WaveJSON `foot`, SVG re-rendered); committed in `3ce6ee9` |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` WF-019 caption and WaveJSON `foot` reworded; first committed in `3ce6ee9` (HDS revision 0.1), kept in revision 0.2 (`4f5a5fe`, `main` `7f92630`). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-004 Checker D20 reference
 
@@ -173,11 +173,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low |
 | Proposed action | Fix testbench (done): `ar_cyc == 1`; the fault-injection runs show D20 still fails on a wrong latency (fault 1 and 6 runs list D-assertion failures) |
 | Conclusion | Checker constant corrected to the drawing |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_checkers.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-005 TC01 busy scenario
 
@@ -200,11 +200,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Medium: without the fix the sticky-busy path was untested |
 | Proposed action | Fix testbench (done): TC01 stops the DM clock (`dm_clk_stop`) to keep a request outstanding, and follows Example 1 of section 9 (nop scan, then write scan) |
 | Conclusion | Stimulus corrected; DEC-023 behavior now checked |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-006 Access Memory command word width
 
@@ -227,11 +227,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Medium |
 | Proposed action | Fix testbench (done): `aam_cmd()` builds the 32-bit word |
 | Conclusion | Corrected; this exposed BUG-002 |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-007 User s0/s1 sampling
 
@@ -254,11 +254,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low |
 | Proposed action | Fix testbench (done): sample before the halt and compare dscratch1 while halted |
 | Conclusion | Corrected; the RTL behavior matches DEC-028 |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-008 Assertions J19 and M8
 
@@ -281,11 +281,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low |
 | Proposed action | Fix testbench (done): J19 "every dmi scan shifts 41 bits" at Exit1-DR; M8 "only op 1 and 2 reach the DM". A9-A15 were never exercised for want of stimulus; TC09 now reads every CSR |
 | Conclusion | Corrected; every required assertion fires in each configuration |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_checkers.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-009 Timeout values in TC06 and TC08
 
@@ -308,11 +308,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low |
 | Proposed action | Fix testbench (done): hang 6000 cycles in TC06, custom0 = 20000 for the busy check and 300 for the timeout check of TC08 |
 | Conclusion | Corrected |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-010 Authentication in CFG-ALT
 
@@ -335,11 +335,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low |
 | Proposed action | Fix testbench (done): `activate()` authenticates unless TC13 tests the authentication itself |
 | Conclusion | Corrected |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_top.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `c72275b` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-011 Verilator optimization stall
 
@@ -391,11 +391,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change. Rerun on 2026-12-15 passes (`dv_spec.md` Appendix B) |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_checkers.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `bb55c94` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ---
 
@@ -420,11 +420,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change. Rerun on 2026-12-15 passes (`dv_spec.md` Appendix B) |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `bb55c94` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ---
 
@@ -447,7 +447,7 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Classification | Not a defect |
 | Confidence | FACT (traced cycle by cycle; the CPU fix itself is not tried) |
 | Severity | High for the system: any data watchpoint whose load is not in scoreboard entry 0 hangs the hart. No effect on the 030 RTL |
-| Proposed action | Need more info: the VLSIT_RISCV_CPU owner fixes `load_unit`/`trigger_module` (options A and B of the CPU report); keep SYS03W as the known failing test until then, then rerun it |
+| Proposed action | Need more info: the VLSIT_RISCV_CPU owner fixes the CPU; keep SYS03W as the known failing test until then, then rerun it. Recommended first step (author proposal 2026-12-16, option A' refining option A of the CPU report): the load buffer already stores `{trans_id, vaddr, operation}` of the granted load (`load_unit.sv:216`, written at `load_unit.sv:196-198` when `ldbuf_w = data_req & data_gnt`, `load_unit.sv:470`), and `ldbuf_last_id_q` names that slot. Add one flop `ldbuf_w_q` (= `ldbuf_w` of the previous cycle) and, in the cancel branch of `load_unit.sv:522-524`, take `trans_id_o` and `ex_o.tval` from `ldbuf_q[ldbuf_last_id_q]` when `ldbuf_w_q` = 1, else from `lsu_ctrl_i` (load not granted, so not popped and still presented). This also corrects `tval` (`load_unit.sv:488` reads `lsu_ctrl_i.vaddr`, which is 0 in the cancel cycle; it matters for action 0, breakpoint exception). Cost: 1 flop and a 2:1 multiplexer, no new path from the trigger compare. The memory-access claim of the CPU report (the load reaches the bus) is INFERENCE, not shown: `data_gnt` accepts the index phase only; the tag (physical address) is sent in the next cycle with `tag_valid`, which the cancel cycle forces to 0 together with `kill_req`; CPU test 2 below decides it. Option B of the CPU report (cancel in the issue cycle) stays the complete fix if that test shows a bus access. Tests: (1) load-address trigger with the load in scoreboard entry 1 to 7, actions 0 and 1; (2) the same on an MMIO address with a read side effect; (3) 030 SYS03W and SYS01-SYS03 |
 | Conclusion | Not a defect of `m_rvdbg_top`; open dependency DEP-002 |
 | Engineer Confirmation | Pending |
 | Engineer |  |
@@ -478,11 +478,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/system/tb/tb_rvdbg_sys_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `bb55c94` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15, system tests SYS01-SYS03 PASS). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-016 JTAG checker J21/J22 and the asynchronous TAP reset
 
@@ -505,11 +505,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_checkers.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `3ce6ee9` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-017 DMI checker M8 and the spurious nop word after a TCK-only reset
 
@@ -532,11 +532,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change; the behavior is the documented one |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_checkers.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `3ce6ee9` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-018 TC15 lost-write check after a TCK reset
 
@@ -559,11 +559,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low: false failure, no escape |
 | Proposed action | Fix testbench (done) |
 | Conclusion | No RTL change |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_tests.svh`), not the RTL; the RTL was not changed for this bug. Correction committed in `3ce6ee9` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 
 ### BUG-019 `command` written while `cmderr` is not 0 is stored and later run by auto-execute
 
@@ -749,11 +749,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Severity | Low |
 | Proposed action | Fix testbench (done): capture the word with `auth_wr_valid`, answer 3 cycles later |
 | Conclusion | The model depended on undocumented RTL behavior; corrected before the RTL change |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-16, recorded by the author) |
+| Date | 2026-12-16 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_top.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `4f5a5fe` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
+| Status | Closed |
 ---
 
 ## 4. Closing rules
