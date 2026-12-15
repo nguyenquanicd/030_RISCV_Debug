@@ -3,8 +3,8 @@ document_type: asic_ip_design_specification
 document_id: "RISC-V-DEBUG-SYSTEM-SPEC"
 title: "RISC-V Debug System Design Specification"
 ip_name: "RISC-V Debug System"
-version: "0.1"
-status: "Draft"
+version: "0.2"
+status: "RTL implemented and verified (regression 2026-12-15); engineer review pending"
 language: "SystemVerilog IEEE 1800-2017"
 rtl_rules: "VLSIT_RTL_Design_Rule.md"
 csr_spec: "VLSIT_CSR_Specification_Template.xlsx"
@@ -66,12 +66,12 @@ The DM is execution-based (REF-001 appendix A.2). The harts run abstract command
   - the authentication hook;
   - the failed-attempt counter.
 - The APB CSR block generated from the workbook, and the debug-event interrupt.
-- The Synopsys Design Constraints (SDC) file of the IP clocks, crossings and JTAG I/O (section 17).
+- The Synopsys Design Constraints (SDC) file of the IP clocks, crossings and JTAG I/O (section 17); `sdc/m_rvdbg_top.sdc` is not delivered yet (the constraints are in section 17.1).
 
 **Excluded:**
 
 - Debug Mode, `dcsr`, `dpc`, `dscratch0`/`dscratch1` and the `dret` instruction inside the hart (REF-001 ch.4, Sdext). The hart owns these, and the integration requirements are in section 20.
-- Trigger modules (REF-001 ch.5, Sdtrig). The hart owns them. The VLSIT CVA6 cluster contains the CVA6 trigger module, but its current configuration builds it with `Sdtrig` = 0, so a debugger can use only software breakpoints until the CPU enables it (DEP-002, TBD-005).
+- Trigger modules (REF-001 ch.5, Sdtrig). The hart owns them. The VLSIT CVA6 cluster contains the CVA6 trigger module, but its current configuration builds it with `Sdtrig` = 0, so a debugger can use only software breakpoints until the CPU enables it (DEP-002, TBD-005). Status 2026-12-15: the VLSIT_RISCV_CPU RV32 profile is being extended with an Sdtrig trigger module (uncommitted); execute triggers work with this DM in the system test SYS03; load watchpoints are blocked by CPU bug BUG-014.
 - Instruction or data trace (E-Trace, N-Trace), trace funnel and trace sinks.
 - The cJTAG (IEEE 1149.7) two-wire transport, Serial Wire Debug (SWD), and USB-to-JTAG bridges.
 - The Quick Access abstract command. Commands of this type end with `cmderr` = 2.
@@ -183,7 +183,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-IF-010 | The debug ROM shall start at offset 0x800 (halt entry) with the exception entry at 0x808 and shall implement the park loop of REF-001 A.2. | REF-001 A.2; DEP-001 | All | Simulation with the hart model and with the VLSIT CPU (TEST-005) |
 | REQ-IF-011 | The SBA manager shall issue single-beat INCR transactions with ID 0, AxSIZE equal to the access size, the byte strobes of the addressed bytes, AxCACHE = 0000 and AxPROT = `PARA_SBA_AXPROT`, and shall have at most one transaction outstanding. | REF-001 §3.10; REF-007 A3.4 | `PARA_SBA_EN` = 1 | Protocol checker, simulation (TEST-011 to TEST-014) |
 | REQ-FUNC-001 | Writing `haltreq` = 1 shall assert `o_ctrl_hart_debug_req` of every selected hart that exists and is available, and the request shall stay asserted until the hart is halted or the debugger writes `haltreq` = 0. | REF-001 §3.5, §3.14.2 | All | Simulation (TEST-005) |
-| REQ-FUNC-002 | A hart shall be reported halted from the cycle after it writes its index to the HALTED word until it writes the RESUMING word. | REF-001 A.2 | All | Simulation (TEST-005, TEST-006) |
+| REQ-FUNC-002 | A hart shall be reported halted from the second CLK-DM cycle after the W handshake of its HALTED write until the second cycle after the W handshake of its RESUMING write (DEC-027). | REF-001 A.2 | All | Simulation (TEST-005, TEST-006) |
 | REQ-FUNC-003 | Writing `resumereq` = 1 while `haltreq` = 0 shall clear `resumeack` of every selected halted hart and set its RESUME flag; `resumeack` shall be set when the hart writes the RESUMING word. `resumereq` shall be ignored while `haltreq` = 1 is written in the same access. | REF-001 §3.5, §3.14.2 | All | Simulation (TEST-006, TEST-026) |
 | REQ-FUNC-004 | `dmstatus` shall report the all/any summaries of `halted`, `running`, `unavail`, `nonexistent`, `resumeack` and `havereset` over the selected harts, with `version` = 3, `authenticated`, `authbusy`, `hasresethaltreq` = 1, `impebreak` = 1 and `ndmresetpending`. | REF-001 §3.14.1 | All | Simulation, register test |
 | REQ-FUNC-005 | `havereset` of a hart shall be set when the hart is in reset for any cause and shall be cleared only by `ackhavereset`. | REF-001 §3.2, §3.4 | All | Simulation (TEST-016, TEST-017) |
@@ -194,7 +194,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-FUNC-010 | Hart selection shall decode `hartsello` (`hartselhi` reads 0) and the hart array mask (`hasel`, `hawindowsel`, `hawindow`); harts at or above `PARA_HART_NUM` shall be nonexistent. | REF-001 §3.3, §3.14.2, §3.14.4, §3.14.5 | All | Simulation (TEST-027) |
 | REQ-FUNC-011 | `haltsum0` shall report the halted state of harts 0 to 31; `haltsum1` to `haltsum3` shall read 0. | REF-001 §3.14.18 to §3.14.21 | All | Register test |
 | REQ-FUNC-012 | Access Register shall support GPR (`regno` 0x1000 to 0x101F), CSR (0x0000 to 0x0FFF) and FPR (0x1020 to 0x103F), with `transfer`, `write`, `postexec` and `aarpostincrement`. | REF-001 §3.7.1.1 | All | Simulation (TEST-007) |
-| REQ-FUNC-013 | `aarsize` 2 shall be accepted; `aarsize` 3 shall be accepted when `PARA_XLEN` = 64; other values, other `regno` ranges and other `cmdtype` values shall end with `cmderr` = 2 without hart activity. | REF-001 §3.7.1.1 | All | Simulation (TEST-009) |
+| REQ-FUNC-013 | `aarsize` 2 shall be accepted; `aarsize` 3 shall be accepted when `PARA_XLEN` = 64; with `transfer` = 1, other `aarsize` values and other `regno` ranges shall end with `cmderr` = 2 without hart activity (with `transfer` = 0 neither `aarsize` nor `regno` is checked); other `cmdtype` values shall end with `cmderr` = 2. | REF-001 §3.7.1.1 | All | Simulation (TEST-009) |
 | REQ-FUNC-014 | A command for a hart that is not halted shall end with `cmderr` = 4 without hart activity. | REF-001 §3.14.6 | All | Simulation (TEST-009) |
 | REQ-FUNC-015 | An exception in the hart while it runs a command shall end the command with `cmderr` = 3. | REF-001 §3.7, A.2 | All | Simulation (TEST-008) |
 | REQ-FUNC-016 | A write to `command`, `abstractauto`, `data` or `progbuf`, or a read of `data` or `progbuf`, while `busy` = 1 shall set `cmderr` = 1 if `cmderr` was 0 and shall not change the register; writes of `hartsel`, `haltreq`, `resumereq`, `ackhavereset`, `setresethaltreq` and `clrresethaltreq` while `busy` = 1 shall be ignored. | REF-001 §3.14.2, §3.14.6 | All | Simulation (TEST-009) |
@@ -209,8 +209,8 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-FUNC-025 | When a resume request resumes a hart of resume group g > 0, every halted hart of group g shall be resumed. | REF-001 §3.6, §3.14.17 | `PARA_HALT_GROUP_NUM` > 0 | Simulation (TEST-018) |
 | REQ-ERR-001 | An unimplemented DMI address shall read 0 and ignore writes, with op status 0. | REF-001 §3.14 | All | Register test |
 | REQ-ERR-002 | Abstract and SBA errors shall stay set until the debugger clears them by writing 1 to `cmderr` or `sberror`; no new command or SBA access shall start while the error is set. | REF-001 §3.14.6, §3.14.22 | All | Simulation |
-| REQ-ERR-003 | When the abstract-command time exceeds the value of DMI `custom0` (in `i_clk_dm` cycles, 0 disables), the command shall end with `cmderr` = 3. | DEC-007; user answer 2026-12-12 | All | Simulation (TEST-015) |
-| REQ-ERR-004 | When an SBA transaction exceeds the value of DMI `custom1` (in `i_clk_dm` cycles, 0 disables), `sberror` = 1 shall be set and the manager shall wait for and discard the late response while `sbbusy` stays 1. | DEC-007 | `PARA_SBA_EN` = 1 | Simulation (TEST-014) |
+| REQ-ERR-003 | When an abstract command has been busy for `custom0` CLK-DM cycles without completing (0 disables), it shall end with `cmderr` = 3; `busy` lasts exactly `custom0` cycles. | DEC-007; user answer 2026-12-12 | All | Simulation (TEST-015) |
+| REQ-ERR-004 | When an SBA transaction exceeds the value of DMI `custom1` (in `i_clk_dm` cycles, 0 disables), `sberror` = 1 shall be set `custom1` + 1 cycles after the transaction starts and the manager shall wait for and discard the late response while `sbbusy` stays 1. | DEC-007 | `PARA_SBA_EN` = 1 | Simulation (TEST-014) |
 | REQ-SEC-001 | While `i_ctrl_debug_en` is not asserted (0, or any value other than the open code 4'b1010 when `PARA_GATE_HARDEN` = 1), the software lock is set or the gate alarm is set, `authenticated` shall be 0, every DM register except those of REF-001 §3.12 shall read 0 and ignore writes, `o_ctrl_hart_debug_req`, `o_ctrl_hart_rst_req`, `o_ctrl_ndmreset` and `o_ctrl_ext_trigger` shall be 0, and no SBA access shall start. | REF-001 §3.12; DEC-009 | All | Simulation (TEST-022) |
 | REQ-SEC-002 | When debug becomes disabled or locked while harts are halted, the DM shall set the RESUME flag of every halted hart so that they leave Debug Mode, and shall end any running command. | DEC-009 | All | Simulation (TEST-022) |
 | REQ-SEC-003 | Writing 1 to `rvdbg_lock.lock_set` shall set the software lock, which only `i_rst_n_dm` clears. | User answer 2026-12-12; DEC-008 | All | Simulation (TEST-022) |
@@ -221,7 +221,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-SEC-008 | When `PARA_GATE_HARDEN` = 1, the software lock shall be held as a 4-bit code and the debug gate as a pair of complementary registers; a lock code other than unlocked (4'b0101) or locked (4'b0000), or a pair that is not complementary, shall set a sticky alarm within 2 CLK-DM cycles that closes the gate until RST-DM and drives `o_sec_alarm` and `rvdbg_sts.gate_alarm`. When `PARA_GATE_HARDEN` = 0 both shall be 0. | DEC-022 | All | Simulation with fault forcing (TEST-037) |
 | REQ-REG-001 | The APB CSR block shall be generated by APB-CSR-Generator from REF-005 and shall be synchronous to `i_clk_dm`. | REF-005; R-030 | All | Generator run, lint |
 | REQ-REG-002 | `rvdbg_irq_raw` events shall be set on: `dmactive` 0 to 1 (`conn`), `dmactive` 1 to 0 (`disc`), an authentication failure (`auerr`), and `sberror` becoming non-zero (`sberr`), and on the rising edge of the matching `rvdbg_irq_inj` bit. | User answer 2026-12-12 | All | Simulation (TEST-023) |
-| REQ-REG-003 | `o_int_rvdbg` shall be the OR of `rvdbg_irq_sts`, which is `rvdbg_irq_raw` AND `rvdbg_irq_en`. | R-040 | All | Simulation (TEST-023) |
+| REQ-REG-003 | `o_int_rvdbg` shall be the registered OR (1 CLK-DM cycle) of `rvdbg_irq_sts`, which is `rvdbg_irq_raw` AND `rvdbg_irq_en`. | R-040 | All | Simulation (TEST-023) |
 | REQ-REG-004 | `rvdbg_version` shall be driven by tie cells through `m_vlsit_tie` with version 1.0. | R-067 | All | Lint, register test |
 | REQ-CLK-001 | The IP shall have two asynchronous clock domains, CLK-TCK (`i_clk_tck`) and CLK-DM (`i_clk_dm`); the DM, both AXI4 ports, the APB port and all hart signals shall be synchronous to CLK-DM. | User answer 2026-12-12 | All | CDC analysis |
 | REQ-CLK-002 | The DMI shall cross between CLK-TCK and CLK-DM only through two instances of `m_vlsit_ahs2_top` with 2-stage synchronizers. | User answer 2026-12-12; DEC-005 | All | CDC analysis (CDC-001, CDC-002) |
@@ -231,7 +231,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-PARAM-001 | Illegal parameter values shall stop elaboration with a message. | REF-003 | All | Elaboration test |
 | REQ-PERF-001 | A DMI register access shall return its response to CLK-TCK in time for a Capture-DR that follows 2 Run-Test/Idle cycles (`dtmcs.idle` = 2) when f(CLK-DM) is at least 8 times f(CLK-TCK). | DEC-006 | All | Simulation (TEST-002) |
 | REQ-DFT-001 | When `i_dft_scan_mode` = 1, the reset synchronizers shall be bypassed and the debug enable shall be forced to 0. | User answer 2026-12-12 | All | DFT rule check |
-| REQ-PD-001 | The IP shall deliver an SDC file with the clocks, the asynchronous clock groups, the `set_max_delay` constraints of the DMI bundled data and the JTAG I/O delays of section 17. | User answer 2026-12-12 | All | SDC review |
+| REQ-PD-001 | The IP shall deliver an SDC file with the clocks, the asynchronous clock groups, the `set_max_delay` constraints of the DMI bundled data and the JTAG I/O delays of section 17 (`sdc/m_rvdbg_top.sdc` is not delivered yet; the constraints are in section 17.1). | User answer 2026-12-12 | All | SDC review |
 
 ## 4. Features and configurations
 
@@ -244,7 +244,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 
 Optional features:
 
-- **SBA (`PARA_SBA_EN` = 0):** the AXI4 manager ports stay in the port list. The outputs are tied to their idle values: every valid output is 0 and every ready output is 1. `sbcs` reads with `sbversion` = 1 and all `sbaccess*` bits 0, so the debugger sees that SBA is absent (REF-001 §3.14.22). The SBA engine is not elaborated.
+- **SBA (`PARA_SBA_EN` = 0):** the AXI4 manager ports stay in the port list. Every output, valid and ready included, is tied to 0 by one `m_vlsit_tie` instance (`gen_no_sba.u_tie_sba`). `sbcs`, `sbaddress*` and `sbdata*` read 0 (`sbversion` = 0, `sbasize` = 0 and all `sbaccess*` bits 0), so the debugger sees that SBA is absent (REF-001 §3.14.22). The SBA engine is not elaborated.
 - **Halt groups (`PARA_HALT_GROUP_NUM` = 0):** `dmcs2` reads 0 and ignores writes; `o_ctrl_ext_trigger` is tied to 0; `i_ctrl_ext_trigger` is ignored.
 - **External triggers (`PARA_EXT_TRIGGER_NUM` = 0):** the trigger ports keep a width of 1; the output is tied to 0 and the input is ignored.
 - **Authentication (`PARA_AUTH_EN` = 0):** the authentication outputs are tied to 0 and the inputs are ignored. `authdata` reads 0 and `rvdbg_auth_cnt.fail_cnt` stays 0.
@@ -275,12 +275,15 @@ The parts work as follows:
 | `u_dmi_req_cdc` (`m_vlsit_ahs2_top`) | Carries the DMI request word with a sequence bit from CLK-TCK to CLK-DM | 42-bit payload | CLK-TCK to CLK-DM | Toggle and bundled data registers |
 | `u_dmi_resp_cdc` (`m_vlsit_ahs2_top`) | Carries the DMI response word with a sequence bit from CLK-DM to CLK-TCK | 35-bit payload | CLK-DM to CLK-TCK | Toggle and bundled data registers |
 | `u_dm_ctrl` (`m_rvdbg_dm_ctrl`) | DM registers of REF-001 §3.14 and the per-hart state they control: hart selection, status, halt/resume/reset control, halt groups. Also the abstract command engine, program buffer and data words, timeouts, the authentication port and the SBA register front end | DMI request and response; hart control and status; debug memory events from `u_dm_mem`; SBA command and result to `u_sba`; gate from `u_sec` | CLK-DM / synchronized DM reset, plus soft reset by `dmactive` | All DM registers, per-hart flags and status, data and progbuf words, timeout counter |
-| `u_dm_mem` (`m_rvdbg_dm_mem`) | AXI4 subordinate of the debug memory: debug ROM, flags, WHERETO, abstract-command words, program buffer, data. Decodes hart writes to HALTED, GOING, RESUMING and EXCEPTION | `i_axi_dmem_*`/`o_axi_dmem_*`; word images from `u_dm_ctrl`; hart events and data writes to `u_dm_ctrl` | CLK-DM / synchronized DM reset | Burst address and beat counter; the ROM is combinational |
+| `u_dm_mem` (`m_rvdbg_dm_mem`) | AXI4 subordinate of the debug memory: debug ROM, flags, WHERETO, abstract-command words, program buffer, data. Decodes hart writes to HALTED, GOING, RESUMING and EXCEPTION | `i_axi_dmem_*`/`o_axi_dmem_*`; word images from `u_dm_ctrl`; hart events and data writes to `u_dm_ctrl` | CLK-DM / synchronized DM reset | FSM `mem`, round-robin pointer, burst address and beat counter, R data register, event and hart-index registers, data-word write registers; the ROM is combinational |
 | `u_sba` (`m_rvdbg_sba`) | AXI4 manager for SBA: alignment and size checks, byte lanes, response mapping, timeout and drain | `o_axi_sba_*`/`i_axi_sba_*`; command and result with `u_dm_ctrl` | CLK-DM / synchronized DM reset | SBA state, address and data hold registers, timeout counter |
 | `u_sec` (`m_rvdbg_sec`) | Synchronizers of the asynchronous inputs, software lock latch, debug gate, authentication decode, optional hardened gate checker and alarm, interrupt event detection, injection edges, failed-attempt counter, CSR status inputs, interrupt output | `i_ctrl_debug_en`, `i_sts_*`, `i_ctrl_ext_trigger`, `i_auth_ok`, `i_auth_fail`; CSR ports; gate and decoded authentication to `u_dm_ctrl`; `o_sec_alarm` | CLK-DM / synchronized DM reset | Lock latch, counter, edge registers, synchronizer flops |
 | `u_csr` (`m_vlsit_csr_rvdbg`) | APB CSR block generated from REF-005 | APB port; field ports | CLK-DM / synchronized DM reset | Generated register flops |
 | `u_rst_ctrl` (`m_rvdbg_rst_ctrl`) | Reset controller of the IP: AND of `i_rst_n_tck` and `i_rst_n_dm` for the TCK domain, one `m_vlsit_rst_sync` per domain, and the scan-mode bypass multiplexer required by REF-003 RST-04 | `i_rst_n_tck`, `i_rst_n_dm`, `i_dft_scan_mode`, both clocks; synchronized resets to all blocks | CLK-TCK, CLK-DM | Synchronizer flops only |
 | `u_tie_version` (`m_vlsit_tie`) | Tie cells for `rvdbg_version` | Constant 0x0001_0000 | None | None |
+| `u_tie_csr_ctrl` (`m_vlsit_tie`) | Tie cells for the CSR control inputs: `i_protect_en` 0, `i_slverr_en` 1, `i_hw_clr_rvdbg_lock_lock_set` 0, `i_hw_wdata_rvdbg_irq_raw_*` 1 | Constant 0x2F (7 bits) | None | None |
+| `u_tie_cdc` (`m_vlsit_tie`) | Tie cells for `i_ack` = 1 and `i_ack_data` = 0 of both DMI crossings | Constant 2'b10 | None | None |
+| `gen_no_sba.u_tie_sba` (`m_vlsit_tie`) | Tie-0 source of every SBA output when `PARA_SBA_EN` = 0 | Constant 0 | None | None |
 
 Fixed trade-offs:
 
@@ -779,8 +782,8 @@ Fixed trade-offs:
 
 1. The debugger scans `dmi` with op 1 (read) or op 2 (write).
 2. At Update-DR the DTM latches the address, data and op. It toggles its request sequence bit and drives `i_req` of `u_dmi_req_cdc` for one TCK cycle.
-3. Two CLK-DM cycles later the payload appears on `o_data` of `u_dmi_req_cdc`. `u_dm_ctrl` detects the new sequence bit and executes the access in the next cycle.
-4. In the following cycle `u_dm_ctrl` launches the response, with the same sequence bit, into `u_dmi_resp_cdc`.
+3. Two CLK-DM cycles later the payload appears on `o_data` of `u_dmi_req_cdc`. In that cycle `u_dm_ctrl` detects the new sequence bit and executes the access.
+4. At the end of that cycle `u_dm_ctrl` registers the response, with the same sequence bit, and pulses the request of `u_dmi_resp_cdc` for one cycle.
 5. After two TCK cycles the DTM sees that the response sequence bit equals its request bit. It stores the data and status for the next Capture-DR.
 
 **Abstract command (Access Register).**
@@ -891,10 +894,10 @@ Fixed trade-offs:
 1. At most one DMI request is outstanding between the DTM and the DM. The response sequence bit always equals the request sequence bit of the last launched request.
 2. The abstract-command engine serves one hart at a time. `busy` = 1 if and only if the command FSM is not in `ENUM_ST_CMD_IDLE`.
 3. At most one GO flag is set at any time, and only while `busy` = 1.
-4. A RESUME flag is set only for a halted hart. It clears when that hart writes RESUMING.
+4. A RESUME flag is set only for a halted hart (by `resumereq`, a resume group, or a gate closure). It clears when that hart writes RESUMING, while that hart is in reset (BUG-021), or at `dmactive` = 0 while the gate is open.
 5. The SBA manager has at most one AXI transaction outstanding, and `sbbusy` = 1 while it has one.
 6. The debug memory subordinate serves one AXI transaction at a time. Every accepted burst gets exactly AxLEN + 1 beats and one response.
-7. While the debug gate is 0, every hart-control output and every external trigger output is 0, and no SBA transaction starts.
+7. From the cycle after the debug gate or `authenticated` falls, every hart-control output and every external trigger output is 0; no new SBA transaction starts while it is 0, and one already in flight completes.
 8. `o_jtag_tdo_oe` is 1 only in Shift-IR and Shift-DR (REF-006 §3.5.1 b).
 
 ## 6. External interfaces and ports
@@ -905,8 +908,8 @@ Fixed trade-offs:
 |---|---|---|---|---|---|---|
 | IF-001 | JTAG, IEEE 1149.1-1990 TAP with RISC-V DTM (REF-001 §6.1) | Target TAP | TCK, TMS, TDI, TRST* in; TDO and TDO output enable out | CLK-TCK | Required | All |
 | IF-002 | AXI4 (REF-007) | Subordinate (debug memory) | Requests in, responses out | CLK-DM | Required | All |
-| IF-003 | AXI4 (REF-007) | Manager (SBA) | Requests out, responses in | CLK-DM | Ports required, function optional | All; idle when `PARA_SBA_EN` = 0 |
-| IF-004 | APB4 (REF-008) | Completer (CSR) | Requests in, responses out | CLK-DM | Required | All |
+| IF-003 | AXI4 (REF-007) | Manager (SBA) | Requests out, responses in | CLK-DM | Ports always present; connection optional (section 6.5, DEC-033) | All; idle when `PARA_SBA_EN` = 0 |
+| IF-004 | APB4 (REF-008) | Completer (CSR) | Requests in, responses out | CLK-DM | Ports always present; connection optional (section 6.5, DEC-033) | All |
 | IF-005 | Hart debug control (custom level signals, REF-001 A.2) | Controller | Halt and reset requests out, status in | CLK-DM (status inputs asynchronous) | Required | All |
 | IF-006 | SoC reset control (custom level signals) | Requester | `o_ctrl_ndmreset` out, `i_sts_ndmreset_pending` in | CLK-DM (input asynchronous) | Required | All |
 | IF-007 | External triggers (REF-001 §3.6) | Source and sink | Pulses out, edges in | CLK-DM (input asynchronous) | Optional | `PARA_EXT_TRIGGER_NUM` > 0 |
@@ -937,7 +940,7 @@ Every port exists in every configuration, and widths follow the parameters of se
 | `i_ctrl_ext_trigger` | Input | `LPARA_EXT_TRIGGER_W` | External trigger inputs (REF-001 §3.6), for example from another DM | Asynchronous | level (the rising edge is the event) | N/A: an asynchronous level has no qualifier | Synchronized by 2 flops; the source holds each pulse for at least 3 periods of `i_clk_dm` (ASM-005) | Used when `PARA_EXT_TRIGGER_NUM` > 0 |
 | `o_ctrl_ext_trigger` | Output | `LPARA_EXT_TRIGGER_W` | External trigger outputs (REF-001 §3.6) | CLK-DM | pulse (1 cycle of `i_clk_dm`) | 0 | Registered; a receiver in another clock domain uses a pulse synchronizer such as `m_vlsit_event_sync` | Tied to 0 when `PARA_EXT_TRIGGER_NUM` = 0 |
 | `o_auth_wr_valid` | Output | 1 | Authentication data write strobe: a DMI write of `authdata` | CLK-DM | pulse (1 cycle) | 0 | Registered | Tied to 0 when `PARA_AUTH_EN` = 0 |
-| `o_auth_wr_data` | Output | 32 | Authentication data written by the debugger | CLK-DM | data (valid with `o_auth_wr_valid`) | 0 | Registered | Tied to 0 when `PARA_AUTH_EN` = 0 |
+| `o_auth_wr_data` | Output | 32 | Authentication data written by the debugger; 0 outside the strobe cycle (DEC-034) | CLK-DM | data (valid with `o_auth_wr_valid`) | 0 | Registered | Tied to 0 when `PARA_AUTH_EN` = 0 |
 | `o_auth_rd_valid` | Output | 1 | Authentication data read strobe: a DMI read of `authdata` has taken `i_auth_rd_data` | CLK-DM | pulse (1 cycle) | 0 | Registered | Tied to 0 when `PARA_AUTH_EN` = 0 |
 | `i_auth_rd_data` | Input | 32 | Authentication data that the engine returns to the debugger, for example a challenge | CLK-DM | data (sampled when a DMI read of `authdata` executes) | N/A: an input has no reset value | Sampled at the rising edge of `i_clk_dm` | Ignored when `PARA_AUTH_EN` = 0 |
 | `i_auth_busy` | Input | 1 | Engine busy; drives `dmstatus.authbusy` | CLK-DM | level | N/A: an input has no reset value | Sampled at the rising edge of `i_clk_dm` | Ignored when `PARA_AUTH_EN` = 0 |
@@ -968,7 +971,7 @@ Every port exists in every configuration, and widths follow the parameters of se
 | `i_axi_dmem_awqos` | Input | 4 | Quality of service of the debug memory subordinate. Ignored | CLK-DM | data (valid with awvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_awregion` | Input | 4 | Region identifier of the debug memory subordinate. Ignored | CLK-DM | data (valid with awvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_awvalid` | Input | 1 | Write address valid of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
-| `o_axi_dmem_awready` | Output | 1 | Write address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | 0 | Sampled at the rising edge of `i_clk_dm` | All |
+| `o_axi_dmem_awready` | Output | 1 | Write address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | Combinational: NOT `i_axi_dmem_arvalid` after reset (FSM `mem` IDLE, pointer on the read) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_wdata` | Input | `PARA_AXI_DATA_W` | Write data of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | data (valid with wvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_wstrb` | Input | `PARA_AXI_DATA_W`/8 | Write byte strobes of the debug memory subordinate. Honoured per byte for writable words | CLK-DM | data (valid with wvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_wlast` | Input | 1 | Last beat of the burst of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | data (valid with wvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
@@ -989,7 +992,7 @@ Every port exists in every configuration, and widths follow the parameters of se
 | `i_axi_dmem_arqos` | Input | 4 | Quality of service of the debug memory subordinate. Ignored | CLK-DM | data (valid with arvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_arregion` | Input | 4 | Region identifier of the debug memory subordinate. Ignored | CLK-DM | data (valid with arvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
 | `i_axi_dmem_arvalid` | Input | 1 | Read address valid of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All |
-| `o_axi_dmem_arready` | Output | 1 | Read address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | 0 | Sampled at the rising edge of `i_clk_dm` | All |
+| `o_axi_dmem_arready` | Output | 1 | Read address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | Combinational: 1 after reset (FSM `mem` IDLE, round-robin pointer on the read) | Sampled at the rising edge of `i_clk_dm` | All |
 | `o_axi_dmem_rid` | Output | `PARA_DMEM_ID_W` | Read data ID of the debug memory subordinate. Echoes the accepted ARID | CLK-DM | data (valid with rvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All |
 | `o_axi_dmem_rdata` | Output | `PARA_AXI_DATA_W` | Read data of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | CLK-DM | data (valid with rvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All |
 | `o_axi_dmem_rresp` | Output | 2 | Read response of the debug memory subordinate. Always OKAY (0b00) | CLK-DM | data (valid with rvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All |
@@ -1000,17 +1003,17 @@ Every port exists in every configuration, and widths follow the parameters of se
 | `o_axi_sba_awaddr` | Output | `PARA_AXI_ADDR_W` | Write address of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awlen` | Output | 8 | Burst length minus one of the SBA manager. Constant 0 (single beat) | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awsize` | Output | 3 | Bytes per beat, encoded of the SBA manager. `sbaccess` of `sbcs` | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
-| `o_axi_sba_awburst` | Output | 2 | Burst type of the SBA manager. Constant INCR (0b01) | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
+| `o_axi_sba_awburst` | Output | 2 | Burst type of the SBA manager. Constant INCR (0b01) | CLK-DM | data (valid with awvalid) | 0b01 (0 when `PARA_SBA_EN` = 0) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awlock` | Output | 1 | Exclusive access of the SBA manager. Constant 0 | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awcache` | Output | 4 | Memory attributes of the SBA manager. Constant 0b0000 (Device non-bufferable) | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
-| `o_axi_sba_awprot` | Output | 3 | Protection attributes of the SBA manager. Constant `PARA_SBA_AXPROT` | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
+| `o_axi_sba_awprot` | Output | 3 | Protection attributes of the SBA manager. Constant `PARA_SBA_AXPROT` | CLK-DM | data (valid with awvalid) | `PARA_SBA_AXPROT` (0 when `PARA_SBA_EN` = 0) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awqos` | Output | 4 | Quality of service of the SBA manager. Constant 0 | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awregion` | Output | 4 | Region identifier of the SBA manager. Constant 0 | CLK-DM | data (valid with awvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_awvalid` | Output | 1 | Write address valid of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `i_axi_sba_awready` | Input | 1 | Write address ready of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_wdata` | Output | `PARA_AXI_DATA_W` | Write data of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | data (valid with wvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_wstrb` | Output | `PARA_AXI_DATA_W`/8 | Write byte strobes of the SBA manager. Lanes of the addressed bytes only | CLK-DM | data (valid with wvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
-| `o_axi_sba_wlast` | Output | 1 | Last beat of the burst of the SBA manager. Constant 1 | CLK-DM | data (valid with wvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
+| `o_axi_sba_wlast` | Output | 1 | Last beat of the burst of the SBA manager. Constant 1 | CLK-DM | data (valid with wvalid) | 1 (0 when `PARA_SBA_EN` = 0) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_wvalid` | Output | 1 | Write data valid of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `i_axi_sba_wready` | Input | 1 | Write data ready of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `i_axi_sba_bid` | Input | `PARA_SBA_ID_W` | Write response ID of the SBA manager. Ignored | CLK-DM | data (valid with bvalid) | N/A (input) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
@@ -1021,10 +1024,10 @@ Every port exists in every configuration, and widths follow the parameters of se
 | `o_axi_sba_araddr` | Output | `PARA_AXI_ADDR_W` | Read address of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arlen` | Output | 8 | Burst length minus one of the SBA manager. Constant 0 (single beat) | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arsize` | Output | 3 | Bytes per beat, encoded of the SBA manager. `sbaccess` of `sbcs` | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
-| `o_axi_sba_arburst` | Output | 2 | Burst type of the SBA manager. Constant INCR (0b01) | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
+| `o_axi_sba_arburst` | Output | 2 | Burst type of the SBA manager. Constant INCR (0b01) | CLK-DM | data (valid with arvalid) | 0b01 (0 when `PARA_SBA_EN` = 0) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arlock` | Output | 1 | Exclusive access of the SBA manager. Constant 0 | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arcache` | Output | 4 | Memory attributes of the SBA manager. Constant 0b0000 (Device non-bufferable) | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
-| `o_axi_sba_arprot` | Output | 3 | Protection attributes of the SBA manager. Constant `PARA_SBA_AXPROT` | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
+| `o_axi_sba_arprot` | Output | 3 | Protection attributes of the SBA manager. Constant `PARA_SBA_AXPROT` | CLK-DM | data (valid with arvalid) | `PARA_SBA_AXPROT` (0 when `PARA_SBA_EN` = 0) | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arqos` | Output | 4 | Quality of service of the SBA manager. Constant 0 | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arregion` | Output | 4 | Region identifier of the SBA manager. Constant 0 | CLK-DM | data (valid with arvalid) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
 | `o_axi_sba_arvalid` | Output | 1 | Read address valid of the SBA manager. Per REF-007 A3.2 to A3.4 | CLK-DM | level (valid/ready handshake) | 0 | Sampled at the rising edge of `i_clk_dm` | All (constant idle when `PARA_SBA_EN` = 0) |
@@ -1132,13 +1135,25 @@ Example 1 (DEC-023): a read is outstanding. Scan 1 shifts op 0: Capture-DR reads
 
 | Signal/event | Polarity | Assert condition | Clear/deassert condition | Mask/priority | Crossing | Reset state |
 |---|---|---|---|---|---|---|
-| `o_int_rvdbg` | Active high, level | Any bit of `rvdbg_irq_sts` is 1 | Software clears the raw bits by writing 1 to `rvdbg_irq_raw` | `rvdbg_irq_en` per event; no priority | None (CLK-DM) | 0 |
+| `o_int_rvdbg` | Active high, level | Any bit of `rvdbg_irq_sts` is 1 (registered: 1 CLK-DM cycle later) | Software clears the raw bits by writing 1 to `rvdbg_irq_raw` | `rvdbg_irq_en` per event; no priority | None (CLK-DM) | 0 |
 | Event `conn` | — | `dmcontrol.dmactive` changes from 0 to 1, or rising edge of `rvdbg_irq_inj.conn` | Write 1 to `rvdbg_irq_raw.conn` | `rvdbg_irq_en.conn` | None | 0 |
 | Event `disc` | — | `dmcontrol.dmactive` changes from 1 to 0, or rising edge of `rvdbg_irq_inj.disc` | Write 1 to `rvdbg_irq_raw.disc` | `rvdbg_irq_en.disc` | None | 0 |
-| Event `auerr` | — | `i_auth_fail` = 1, or rising edge of `rvdbg_irq_inj.auerr` | Write 1 to `rvdbg_irq_raw.auerr` | `rvdbg_irq_en.auerr` | None | 0 |
-| `o_sec_alarm` | Active high, level | The hardened gate checker sees a fault (REQ-SEC-008) | RST-DM only (sticky) | Not maskable; not part of `o_int_rvdbg` | None (CLK-DM) | 0 |
+| Event `auerr` | — | `i_auth_fail` = 1 while `PARA_AUTH_EN` = 1 (each such cycle), or rising edge of `rvdbg_irq_inj.auerr` | Write 1 to `rvdbg_irq_raw.auerr` | `rvdbg_irq_en.auerr` | None | 0 |
+| `o_sec_alarm` | Active high, level | The hardened gate checker sees a fault (REQ-SEC-008); `PARA_GATE_HARDEN` = 1 only, constant 0 otherwise | RST-DM only (sticky) | Not maskable; not part of `o_int_rvdbg` | None (CLK-DM) | 0 |
 | Event `sberr` | — | `sberror` changes from 0 to non-zero, or rising edge of `rvdbg_irq_inj.sberr` | Write 1 to `rvdbg_irq_raw.sberr` | `rvdbg_irq_en.sberr` | None | 0 |
-| `o_ctrl_ext_trigger[k]` | Active high pulse | A hart of the group of trigger k halts | Self-clearing after 1 cycle | Group assignment in `dmcs2` | The receiver synchronizes | 0 |
+| `o_ctrl_ext_trigger[k]` | Active high pulse | A hart of the halt group of trigger k newly halts, or an input trigger of that group fires (OP-015); registered, 2 cycles after HALTED; 0 while `authenticated` = 0 or `dmactive` = 0 | Self-clearing after 1 cycle | Group assignment in `dmcs2` | The receiver synchronizes | 0 |
+
+### 6.5 Integration of optional interfaces
+
+Every port of section 6.2 is present in every configuration (DEC-033). Which interfaces the SoC connects is the decision of the system integration engineer; the table gives the required connection when an interface is not used and what is lost. IF-001 (JTAG), IF-002 (debug memory subordinate), IF-005 (hart debug control), IF-006 (SoC reset control), IF-009 (security and DFT controls) and the clocks and resets must always be connected: without IF-002 no hart can enter, run or leave debug mode.
+
+| Interface | When it may be left unconnected | Inputs to tie | Outputs | Effect |
+|---|---|---|---|---|
+| IF-003 SBA manager (AXI4) | The debugger needs no memory access while the harts run; memory is reached through the harts (program buffer, or Access Memory with `PARA_ABS_MEM_EN` = 1) | Set `PARA_SBA_EN` = 0 (recommended): `sbcs` then reads 0, so the debugger sees no SBA, and the outputs are tied idle by `u_tie_sba`. Tie every `i_axi_sba_*` input to 0 | Leave open | No system bus access. With `PARA_SBA_EN` = 1 and the ports tied to 0, an SBA access waits for a ready that never comes and ends only by the `custom1` timeout (reset value 0xFFFF_FFFF cycles), so this combination must not be used |
+| IF-004 CSR (APB4) | The SoC software does not need the debug interrupt, the software lock or the status and version registers | `i_apb_psel` = 0, `i_apb_penable` = 0, other `i_apb_*` inputs 0 | `o_apb_*` and `o_int_rvdbg` open | All CSR fields keep their reset values: `rvdbg_irq_en` = 0, so `o_int_rvdbg` stays 0; `rvdbg_lock.lock_set` = 0, so the debug gate depends only on `i_ctrl_debug_en` and authentication (REQ-SEC-003 not available). The debugger side is unchanged |
+| IF-007 External triggers | No cross-trigger with other cores or instruments | `i_ctrl_ext_trigger` = 0 | `o_ctrl_ext_trigger` open | Halt groups between harts of this DM still work; or set `PARA_EXT_TRIGGER_NUM` = 0 |
+| IF-008 Authentication port | `PARA_AUTH_EN` = 0 | `i_auth_rd_data`, `i_auth_busy`, `i_auth_fail` = 0; `i_auth_ok` to any value (not used when `PARA_AUTH_EN` = 0) | `o_auth_*` open | `authenticated` reads 1 while the debug gate is open (section 18) |
+| IF-010 Interrupt | No CPU handles debug events | — | `o_int_rvdbg` open | No interrupt; the events stay visible in `rvdbg_irq_raw` if IF-004 is connected |
 
 ## 7. Clock, reset, and power
 
@@ -1153,7 +1168,7 @@ Example 1 (DEC-023): a read is outstanding. Scan 1 shifts op 0: Capture-DR reads
 
 | Crossing ID | From → to | Signals | Structure | Reset handling | Constraints / verification |
 |---|---|---|---|---|---|
-| CDC-001 | CLK-TCK → CLK-DM | DMI request: 1 sequence bit, 7-bit address, 32-bit data, 2-bit op | `u_dmi_req_cdc`: `m_vlsit_ahs2_top` with `PARA_AHS2_DATA_W` = 42, `PARA_AHS2_SYNC_TYPE` = 2, `PARA_AHS2_DST_MODE` = 0, `PARA_AHS2_ACK_DATA_MODE` = 0 and `i_ack` tied to 1. Toggle request, 2-flop synchronizer, bundled data held stable | The source half is reset by the TCK reset and the destination half by the DM reset. The TCK reset includes the DM reset (RDC-001). After a TRST-only reset, any spurious word carries op 0 (nop) and has no effect (DEC-005) | `set_max_delay` on the bundled data (EXC-002); CDC analysis; simulation with random clock ratios |
+| CDC-001 | CLK-TCK → CLK-DM | DMI request: 1 sequence bit, 7-bit address, 32-bit data, 2-bit op | `u_dmi_req_cdc`: `m_vlsit_ahs2_top` with `PARA_AHS2_DATA_W` = 42, `PARA_AHS2_SYNC_TYPE` = 2, `PARA_AHS2_DST_MODE` = 0, `PARA_AHS2_ACK_DATA_MODE` = 0 and `i_ack` tied to 1. Toggle request, 2-flop synchronizer, bundled data held stable; the acknowledge toggle returns through a 2-flop synchronizer (`u_src/u_sync_ack`) in the source clock | The source half is reset by the TCK reset and the destination half by the DM reset. The TCK reset includes the DM reset (RDC-001). After a TRST-only reset, any spurious word carries op 0 (nop) and has no effect (DEC-005) | `set_max_delay` on the bundled data (EXC-002); CDC analysis; simulation with random clock ratios |
 | CDC-002 | CLK-DM → CLK-TCK | DMI response: 1 sequence bit, 32-bit data, 2-bit op | `u_dmi_resp_cdc`: `m_vlsit_ahs2_top` with `PARA_AHS2_DATA_W` = 35, other parameters as in CDC-001 | As CDC-001. The DTM discards a response whose sequence bit does not match its outstanding request | As CDC-001 (EXC-003) |
 | CDC-003 | Asynchronous → CLK-DM | `i_ctrl_debug_en`, `i_sts_hart_in_rst`, `i_sts_hart_unavailable`, `i_sts_ndmreset_pending`, `i_ctrl_ext_trigger` | One `m_vlsit_afifo_cell_sync` (`PARA_AFIFO_CELL_TYPE` = 2, one 2-flop synchronizer cell) per bit in `u_sec`. All are levels; the bits of a vector are independent. The 4-bit enable code of `PARA_GATE_HARDEN` = 1 is not a multi-bit value crossing: any value seen while its bits change differs from 4'b1010 and closes the gate, which is the safe state | DM reset; reset value 0 (debug disabled, hart not in reset) | False path to the first flop (EXC-004); CDC analysis |
 | CDC-004 | Asynchronous → CLK-TCK, CLK-DM | Release of `i_rst_n_tck` and `i_rst_n_dm` | `m_vlsit_rst_sync` per domain | — | Recovery and removal checked after synchronization; RDC analysis |
@@ -1164,10 +1179,10 @@ Example 1 (DEC-023): a read is outstanding. Scan 1 shifts op 0: Capture-DR reads
 
 | Reset ID | Port | Polarity / assertion | Sync or async | Scope | Deassertion | Reset value |
 |---|---|---|---|---|---|---|
-| RST-DM | `i_rst_n_dm` | Active-low | Async assertion / synchronized release by `u_rst_ctrl` (`m_vlsit_rst_sync`, 2 stages) | All CLK-DM state: DM registers, debug memory, SBA, security (software lock, counter), CSR | 2 rising edges of `i_clk_dm` after release | All flops 0, except `custom0` and `custom1` = 0xFFFF_FFFF |
+| RST-DM | `i_rst_n_dm` | Active-low | Async assertion / synchronized release by `u_rst_ctrl` (`m_vlsit_rst_sync`, 2 stages) | All CLK-DM state: DM registers, debug memory, SBA, security (software lock, counter), CSR | 2 rising edges of `i_clk_dm` after release | All flops 0, except `custom0` and `custom1` = 0xFFFF_FFFF, `sbcs.sbaccess` = 2, the abstract-command words and WHERETO = `ebreak` (0x0010_0073), and with `PARA_GATE_HARDEN` = 1 the lock code = 4'b0101 and `reg_gate_n` = 1 |
 | RST-TCK | `i_rst_n_tck` AND `i_rst_n_dm` | Active-low | Async assertion / synchronized release by `u_rst_ctrl` (`m_vlsit_rst_sync`, 2 stages) | All CLK-TCK state: TAP (Test-Logic-Reset), IR (IDCODE), DTM, TCK halves of the DMI crossing | 2 rising edges of `i_clk_tck` after release | TAP in Test-Logic-Reset, IR = 0b00001 |
-| RST-SOFT-DM | `dmcontrol.dmactive` = 0 | Active-low level | Synchronous to `i_clk_dm` | DM registers of REF-001 §3.14 except `dmactive`, `custom0` and `custom1`. The halted state of each hart is kept because it reflects the hart; flags are cleared; the abstract command and the SBA front end return to idle | Next write of `dmactive` = 1 | Reset values of REF-001 §3.14 |
-| RST-SOFT-DTM | `dtmcs.dtmhardreset` = 1 | Pulse | Synchronous to `i_clk_tck` (Update-DR) | DTM state and `dmistat` | Immediate | Idle |
+| RST-SOFT-DM | `dmcontrol.dmactive` = 0 | Active-low level | Synchronous to `i_clk_dm` | DM registers of REF-001 §3.14 except `dmactive`, `custom0` and `custom1`. Kept: `halted` (reflects the hart), `havereset` (cleared only by `ackhavereset`, REQ-FUNC-005) and `resethaltreq`. Cleared: the pending halt on reset (it is not armed again while `dmactive` = 0, and no debug request is driven while `dmactive` = 0, DEC-034), GO and RESUME flags, `resumeack`, `haltreq`, `hartreset`, `ndmreset`, `hawindow`, groups, the abstract command state, `data`, `progbuf` and the SBA front end; the SBA manager drains a transaction in flight (`o_sba_abort`). Not affected: the DMI response register, the authentication port, `u_sec`, `u_dm_mem` and the CSR | Next write of `dmactive` = 1 | Reset values of REF-001 §3.14 |
+| RST-SOFT-DTM | `dtmcs.dtmhardreset` = 1 | Pulse | Synchronous to `i_clk_tck` (Update-DR) | DTM state and `dmistat` | Immediate | `dmistat` = 0; FSM `dmi` to `ENUM_ST_DMI_IDLE`, or to `ENUM_ST_DMI_DROP` when a request is outstanding (`ENUM_ST_DMI_WAIT`, section 10.1) |
 
 Reset rules:
 
@@ -1216,6 +1231,8 @@ Each parameter is declared as `parameter logic [31:0] PARA_*` with the three PAR
 | `LPARA_DMI_ABITS` | 7 | `dtmcs.abits` |
 | `LPARA_GATE_W` | 4 when `PARA_GATE_HARDEN` = 1, otherwise 1 | Width of `i_ctrl_debug_en` and `i_auth_ok` |
 | `LPARA_GATE_OPEN` | 4'b1010 when `PARA_GATE_HARDEN` = 1, otherwise 1'b1 | Value of `i_ctrl_debug_en` that permits debug and of `i_auth_ok` that authenticates |
+| `LPARA_MEM_WDATA_W` | 32 when `PARA_DMEM_WR_SPLIT` = 1, otherwise 32 × `LPARA_DATACOUNT` | Width of the data-word write port between `u_dm_mem` and `u_dm_ctrl` (DEC-025) |
+| `LPARA_MEM_WSTRB_W` | `LPARA_MEM_WDATA_W` / 8 | Byte-strobe width of that port |
 
 | Configuration | Parameter overrides | Features/interfaces | Expected hierarchy | Elaboration/lint/synthesis target |
 |---|---|---|---|---|
@@ -1224,7 +1241,7 @@ Each parameter is declared as `parameter logic [31:0] PARA_*` with the three PAR
 | CFG-MAX | `PARA_HART_NUM` 32, `PARA_PROGBUF_SIZE` 16, `PARA_ABS_MEM_EN` 1, `PARA_AUTH_EN` 1, `PARA_GATE_HARDEN` 1, `PARA_HALT_GROUP_NUM` 31, `PARA_EXT_TRIGGER_NUM` 16 | Section 4 | All | Elaboration, lint, synthesis (worst timing and area) |
 | CFG-MIN | `PARA_HART_NUM` 1, `PARA_XLEN` 32, `PARA_PROGBUF_SIZE` 1, `PARA_SBA_EN` 0, `PARA_HALT_GROUP_NUM` 0, `PARA_EXT_TRIGGER_NUM` 0, `PARA_AXI_DATA_W` 32, `PARA_AXI_ADDR_W` 32 | Section 4 | `m_rvdbg_sba` not elaborated | Elaboration, lint, synthesis (minimum area) |
 
-The top module checks for illegal configurations at elaboration time. The check instantiates no logic and stops elaboration with `$fatal` (REQ-PARAM-001) for any of these cases:
+The top module checks for illegal configurations at elaboration time in simulation and lint flows (the check sits in the `` `ifndef VLSIT_SYNTHESIS `` branch, an R-011 deviation of SCP-03 recorded in the RTL header; synthesis skips it). The check instantiates no logic and stops elaboration with `$fatal` (REQ-PARAM-001) for any of these cases:
 
 - a parameter outside its legal range;
 - `PARA_IDCODE[0]` = 0;
@@ -1293,9 +1310,9 @@ Every DM word lies below offset 0x800 or in the ROM. When the window is at addre
 | DMI response | 34 + 1 | `{seq, data[31:0], op[1:0]}`; op is always 0 | — | — |
 | Hart index | 5 | 0 to `PARA_HART_NUM` − 1 | Taken from bits [4:0] of the 32-bit word the hart writes; the ROM has already subtracted `PARA_HARTID_BASE` | Bits [31:5] not 0, or index ≥ `PARA_HART_NUM`: the write is ignored |
 | `hartsel` | 20 (`hartsello` 10 bits used, `hartselhi` reads 0) | 0 to 1023 can be written; a value ≥ `PARA_HART_NUM` selects a nonexistent hart | `HARTSELLEN` = 10 | Nonexistent hart: `anynonexistent` = 1, and commands end with `cmderr` = 4 |
-| Abstract and SBA timeout (`custom0`, `custom1`) | 32 | 0 disables; 1 to 0xFFFF_FFFF cycles of `i_clk_dm` | — | The counter counts down from the value; reaching 0 is the timeout |
-| SBA address | `PARA_AXI_ADDR_W` | `sbaddress1:sbaddress0`; unused high bits read 0 | Bits above `PARA_AXI_ADDR_W` are ignored on write | Auto-increment wraps modulo 2^`PARA_AXI_ADDR_W` |
-| SBA access size | 3 (`sbaccess`) | 0: 8 bit, 1: 16 bit, 2: 32 bit, 3: 64 bit, 4: 128 bit | Read data zero-extended into `sbdata0` and `sbdata1` | Unsupported size: `sberror` = 4 |
+| Abstract and SBA timeout (`custom0`, `custom1`) | 32 | 0 disables; 1 to 0xFFFF_FFFF cycles of `i_clk_dm` | — | `custom0`: counter loaded at command acceptance, decremented each busy cycle; the timeout is in the cycle where it reaches 1, so `busy` lasts exactly `custom0` cycles. `custom1`: counter loaded at the transaction start, decremented each transaction cycle; the timeout fires in transaction cycle `custom1` + 1 (registered zero flag, DEC-031), and a response in that cycle wins |
+| SBA address | `PARA_AXI_ADDR_W` | `sbaddress1:sbaddress0`; `sbaddress1` reads 0 when `PARA_AXI_ADDR_W` = 32, otherwise all 32 bits are stored and read back | Bits above `PARA_AXI_ADDR_W` are not driven on AxADDR | The register increments modulo 2^64; the AXI address is its low `PARA_AXI_ADDR_W` bits |
+| SBA access size | 3 (`sbaccess`) | 0: 8 bit, 1: 16 bit, 2: 32 bit, 3: 64 bit, 4: 128 bit | Read data zero-extended into `sbdata0`; `sbdata1` is written only by a 64-bit read and keeps its value otherwise (REF-001 §3.14.28 allows any value) | Unsupported size: `sberror` = 4 |
 | Failed-attempt count | 16 | 0 to 0xFFFF, saturating | — | Saturates at 0xFFFF (no wrap) |
 | `regno` after `aarpostincrement` | 16 | `regno` + 1 | — | Wraps from 0xFFFF to 0x0000; REF-001 §3.7.1.1 leaves overflow to the implementation, and the next command then targets a CSR number and is legal |
 
@@ -1922,11 +1939,11 @@ Purpose, owning block, clock and reset: the DMI request controller of `m_rvdbg_d
 | Source state | Destination state | Abstract transition event | Exact condition / priority |
 |---|---|---|---|
 | `ENUM_ST_DMI_IDLE` | `ENUM_ST_DMI_WAIT` | request launch | Update-DR with IR = DMI, scanned op 1 or 2, `dmistat` = 0 |
-| `ENUM_ST_DMI_WAIT` | `ENUM_ST_DMI_IDLE` | response | Response sequence bit changes to the request sequence bit; data and op stored |
+| `ENUM_ST_DMI_WAIT` | `ENUM_ST_DMI_IDLE` | response | Response sequence bit changes to the request sequence bit; the response data is stored (the response op is always 0) |
 | `ENUM_ST_DMI_WAIT` | `ENUM_ST_DMI_DROP` | hard reset | Update-DR with IR = DTMCS and `dtmhardreset` = 1 (priority over a response in the same cycle: the response is then discarded) |
 | `ENUM_ST_DMI_DROP` | `ENUM_ST_DMI_IDLE` | response discarded | Response sequence bit changes |
 
-The 2-bit state register has one unused encoding. It decodes to `ENUM_ST_DMI_IDLE` through the default branch.
+The 2-bit state register has one unused encoding. It decodes to `ENUM_ST_DMI_IDLE` through the default branch. The state register changes at the falling edge of `i_clk_tck`, together with the Update-DR actions.
 
 <!-- FSM-DIAGRAM:FSM dmi -->
 ![FSM dmi: DMI request controller of m_rvdbg_dtm](figures/fsm_dmi/rvdbg_fsm_dmi.svg)
@@ -2039,10 +2056,10 @@ Purpose, owning block, clock and reset: the abstract command engine of `m_rvdbg_
 
 | Source state | Destination state | Abstract transition event | Exact condition / priority |
 |---|---|---|---|
-| `ENUM_ST_CMD_IDLE` | `ENUM_ST_CMD_GO` | command accepted | DMI write of `command`, or auto-execute, with `cmderr` = 0, gate = 1, supported command, selected hart halted. A rejected command sets `cmderr` 2 or 4 and stays in IDLE |
+| `ENUM_ST_CMD_IDLE` | `ENUM_ST_CMD_GO` | command accepted | DMI write of `command` while `busy` = 0, or a pending auto-execute, with `cmderr` = 0, `dmactive` = 1, gate = 1 and authenticated, a supported command, and `hartsel` naming an existing hart that is halted and available. A rejected command sets `cmderr` = 2 (checked first) or 4 and stays in IDLE; with `cmderr` ≠ 0 the command starts nothing and the written value is not stored, so a later auto-execute re-runs the last accepted command (REF-001 §3.14.7, BUG-019) |
 | `ENUM_ST_CMD_GO` | `ENUM_ST_CMD_EXEC` | hart started | GOING write with the index of the selected hart |
-| `ENUM_ST_CMD_GO` | `ENUM_ST_CMD_IDLE` | timeout or abort | Timeout counter reaches 0 (`cmderr` = 3), or gate = 0 (`cmderr` = 3), or `dmactive` = 0 (no error kept) |
-| `ENUM_ST_CMD_EXEC` | `ENUM_ST_CMD_IDLE` | command done | HALTED write by the selected hart; `aarpostincrement` applied |
+| `ENUM_ST_CMD_GO` | `ENUM_ST_CMD_IDLE` | timeout or abort | Timeout: the counter loaded with `custom0` at acceptance reaches 1, so `busy` lasts exactly `custom0` cycles (`cmderr` = 3); or gate = 0 (`cmderr` = 3); or `dmactive` = 0 (no error kept) |
+| `ENUM_ST_CMD_EXEC` | `ENUM_ST_CMD_IDLE` | command done | HALTED write by the selected hart; `aarpostincrement` applied. HALTED or EXCEPTION in the same cycle as a timeout, gate loss or hart reset ends the command by that write |
 | `ENUM_ST_CMD_EXEC` | `ENUM_ST_CMD_IDLE` | exception | EXCEPTION write by the selected hart: `cmderr` = 3 (priority over a HALTED write in the same cycle) |
 | `ENUM_ST_CMD_EXEC` | `ENUM_ST_CMD_IDLE` | timeout or abort | As GO to IDLE; also the selected hart entering reset (`cmderr` = 3) |
 
@@ -2168,7 +2185,7 @@ Purpose, owning block, clock and reset: the SBA engine of `m_rvdbg_sba` (REF-001
 | `ENUM_ST_SBA_RD_DATA` | `ENUM_ST_SBA_IDLE` | read done | `i_axi_sba_rvalid`: data or `sberror` stored; auto-increment; `sbreadondata` read of the next word is started from IDLE |
 | `ENUM_ST_SBA_WR_REQ` | `ENUM_ST_SBA_WR_RESP` | write accepted | Both AW and W handshakes done (same or different cycles) |
 | `ENUM_ST_SBA_WR_RESP` | `ENUM_ST_SBA_IDLE` | write done | `i_axi_sba_bvalid`: `sberror` stored; auto-increment |
-| `ENUM_ST_SBA_RD_ADDR`, `ENUM_ST_SBA_RD_DATA`, `ENUM_ST_SBA_WR_REQ`, `ENUM_ST_SBA_WR_RESP` | `ENUM_ST_SBA_DRAIN` | timeout or abort | Timeout counter reaches 0 (`sberror` = 1), or `dmactive` = 0 |
+| `ENUM_ST_SBA_RD_ADDR`, `ENUM_ST_SBA_RD_DATA`, `ENUM_ST_SBA_WR_REQ`, `ENUM_ST_SBA_WR_RESP` | `ENUM_ST_SBA_DRAIN` | timeout or abort | Timeout (the enabled counter has been 0 for one cycle, i.e. transaction cycle `custom1` + 1; `sberror` = 1), or `dmactive` = 0. In `ENUM_ST_SBA_RD_DATA` and `ENUM_ST_SBA_WR_RESP` an R or B response in the same cycle has priority and the FSM returns to IDLE. In `ENUM_ST_SBA_RD_ADDR` and `ENUM_ST_SBA_WR_REQ` the timeout or abort has priority over an address handshake in the same cycle, which DRAIN then completes |
 | `ENUM_ST_SBA_DRAIN` | `ENUM_ST_SBA_IDLE` | drained | The last outstanding handshake (R or B) completes |
 
 The 3-bit state register has two unused encodings. They decode to `ENUM_ST_SBA_IDLE` through the default branch. In `ENUM_ST_SBA_DRAIN` a pending AR, AW or W is kept valid until it is accepted (REF-007 A3.2: valid cannot be withdrawn), and the response is then awaited.
@@ -2402,8 +2419,8 @@ Purpose, owning block, clock and reset: the AXI4 subordinate of `m_rvdbg_dm_mem`
 | Mode/state | Entry condition | State function | Hold behavior | Outputs / side effects |
 |---|---|---|---|---|
 | `ENUM_ST_MEM_IDLE` | Reset; burst completed | Arbitrates AR against AW (round robin) | Stays without a request | `o_axi_dmem_arready` or `o_axi_dmem_awready` = 1 for the chosen channel |
-| `ENUM_ST_MEM_RD` | AR accepted | Returns AxLEN + 1 beats | Stays until the last beat is accepted | `o_axi_dmem_rvalid` = 1; `o_axi_dmem_rlast` on the last beat |
-| `ENUM_ST_MEM_WR` | AW accepted | Accepts AxLEN + 1 write beats | Stays until the beat with `i_axi_dmem_wlast` | `o_axi_dmem_wready` = 1; one write per beat |
+| `ENUM_ST_MEM_RD` | AR accepted | Returns AxLEN + 1 beats | Stays until the last beat is accepted | `o_axi_dmem_rvalid` = 1 from the second cycle of the state (registered RDATA, loaded in the first cycle); `o_axi_dmem_rlast` on the last beat |
+| `ENUM_ST_MEM_WR` | AW accepted | Accepts AxLEN + 1 write beats | Stays until beat AxLEN + 1 is accepted (`i_axi_dmem_wlast` is ignored) | `o_axi_dmem_wready` = 1; one write per beat |
 | `ENUM_ST_MEM_BRESP` | Last write beat accepted | Returns the write response | Stays until `i_axi_dmem_bready` = 1 | `o_axi_dmem_bvalid` = 1 |
 
 | Source state | Destination state | Abstract transition event | Exact condition / priority |
@@ -2411,7 +2428,7 @@ Purpose, owning block, clock and reset: the AXI4 subordinate of `m_rvdbg_dm_mem`
 | `ENUM_ST_MEM_IDLE` | `ENUM_ST_MEM_RD` | read accepted | AR handshake; AR wins when the round-robin pointer points to read, or AW is not valid |
 | `ENUM_ST_MEM_IDLE` | `ENUM_ST_MEM_WR` | write accepted | AW handshake; AW wins when the pointer points to write, or AR is not valid |
 | `ENUM_ST_MEM_RD` | `ENUM_ST_MEM_IDLE` | read done | Last beat handshake (`o_axi_dmem_rlast`, `i_axi_dmem_rready`) |
-| `ENUM_ST_MEM_WR` | `ENUM_ST_MEM_BRESP` | write data done | Handshake of the beat with `i_axi_dmem_wlast` = 1 |
+| `ENUM_ST_MEM_WR` | `ENUM_ST_MEM_BRESP` | write data done | Handshake of beat AxLEN + 1 (beat count 0); `i_axi_dmem_wlast` is not used |
 | `ENUM_ST_MEM_BRESP` | `ENUM_ST_MEM_IDLE` | response done | `i_axi_dmem_bready` = 1 |
 
 The 2-bit state register uses every encoding. A write beat whose `wlast` disagrees with the beat count is accepted with the count: the FSM ends the burst at beat AxLEN + 1 and ignores `wlast` otherwise. A protocol checker flags that case in verification.
@@ -2557,49 +2574,49 @@ The 2-bit state register uses every encoding. A write beat whose `wlast` disagre
 | `custom` (0x1F) | §3.14.31 | Not implemented | Reads 0 |
 | `progbuf0` to `progbuf15` (0x20 to 0x2F) | §3.14.15 | `PARA_PROGBUF_SIZE` words | Others read 0 |
 | `authdata` (0x30) | §3.14.16 | When `PARA_AUTH_EN` = 1 | Reads 0 otherwise |
-| `dmcs2` (0x32) | §3.14.17 | When `PARA_HALT_GROUP_NUM` > 0 | `grouptype` 0 and 1; `dmexttrigger` up to `PARA_EXT_TRIGGER_NUM` − 1 |
+| `dmcs2` (0x32) | §3.14.17 | When `PARA_HALT_GROUP_NUM` > 0 | `grouptype` 0 and 1 for harts, 0 only for external triggers (`grouptype` = 1 with `hgselect` = 1 is ignored and `group` reads 0); `hgselect` reads 0 when `PARA_EXT_TRIGGER_NUM` = 0 (DEC-034); `group` 0 to `PARA_HALT_GROUP_NUM` (a larger value with `hgwrite` = 1 is ignored); `dmexttrigger` 0 to `PARA_EXT_TRIGGER_NUM` − 1 (another value is ignored); `hgwrite` applies to all selected harts |
 | `haltsum2`, `haltsum3` (0x34, 0x35) | §3.14.20, §3.14.21 | Not implemented | Read 0 |
 | `sbcs` (0x38) | §3.14.22 | When `PARA_SBA_EN` = 1 | `sbversion` = 1, `sbasize` = `PARA_AXI_ADDR_W`, `sbaccess128` = 0, `sbaccess64` = (`PARA_AXI_DATA_W` = 64), `sbaccess32`/`16`/`8` = 1 |
 | `sbaddress0`, `sbaddress1` (0x39, 0x3A) | §3.14.23, §3.14.24 | `sbaddress1` when `PARA_AXI_ADDR_W` > 32 | — |
 | `sbaddress2`, `sbaddress3` (0x3B, 0x37) | §3.14.25, §3.14.26 | Not implemented | Read 0 |
 | `sbdata0`, `sbdata1` (0x3C, 0x3D) | §3.14.27, §3.14.28 | `sbdata1` when `PARA_AXI_DATA_W` = 64 | — |
 | `sbdata2`, `sbdata3` (0x3E, 0x3F) | §3.14.29, §3.14.30 | Not implemented | Read 0 |
-| `haltsum0` (0x40) | §3.14.18 | Yes | Bit i = halted state of hart i |
+| `haltsum0` (0x40) | §3.14.18 | Yes | Bit i = halted state of hart i, registered (DEC-017); reads 0 when `hartsel[19:5]` ≠ 0 |
 | `custom0` (0x70) | §3.14.32 | Yes (vendor) | Abstract-command timeout, 32-bit read and write, reset 0xFFFF_FFFF, 0 disables (DEC-007) |
 | `custom1` (0x71) | §3.14.32 | Yes (vendor) | SBA timeout, same format (DEC-007) |
 | Any other address | — | No | Reads 0, write ignored |
 
-While the gate is closed, or while `authenticated` = 0, every register reads 0 and ignores writes, except the registers of REF-001 §3.12 (REQ-SEC-001). `custom0` and `custom1` follow that rule too.
+While the gate is closed, every register reads 0 and ignores writes except `dmstatus` and `dmcontrol.dmactive`; while the gate is open and `authenticated` = 0, `authdata` also responds (REF-001 §3.12, REQ-SEC-001). `custom0` and `custom1` follow that rule too.
 
 | Operation ID | Inputs / preconditions | Processing semantics | Result / completion | Latency / ordering |
 |---|---|---|---|---|
 | OP-001 TAP scan | TCK running | IR and DR scans per REF-006 §5, §6, §8 | IDCODE, BYPASS, `dtmcs`, `dmi` shifted | One TCK per bit |
-| OP-002 DMI access | `dmi` scan with op 1 or 2, DTM idle | Request crosses CDC-001, executes in `u_dm_ctrl`, response crosses CDC-002 | Read data and op 0 at the next Capture-DR | 2 CLK-DM cycles for the crossing, 1 for execution, 1 to launch, 3 TCK edges back (section 10.3) |
+| OP-002 DMI access | `dmi` scan with op 1 or 2, DTM idle | Request crosses CDC-001, executes in `u_dm_ctrl`, response crosses CDC-002 | Read data and op 0 at the next Capture-DR | 2 CLK-DM cycles for the crossing, 1 to execute and launch the response, 3 TCK edges back (section 10.3) |
 | OP-003 Activate and deactivate DM | Write `dmactive` | 1: DM leaves soft reset; 0: RST-SOFT-DM | `dmactive` reads the written value in the next access; `conn` or `disc` event | 1 CLK-DM cycle |
-| OP-004 Halt | `haltreq` = 1, gate = 1, hart exists and is available | `o_ctrl_hart_debug_req[i]` = 1 from the next cycle; the hart writes HALTED | `halted[i]` = 1, `allhalted` | Hart dependent; DM side 1 cycle |
-| OP-005 Resume | `resumereq` = 1, `haltreq` = 0, hart halted | `resumeack[i]` = 0 and `flag_resume[i]` = 1; the hart writes RESUMING | `resumeack[i]` = 1, `halted[i]` = 0 | Hart dependent |
+| OP-004 Halt | `haltreq` = 1, gate = 1, hart exists and is available; `busy` = 0 (REQ-FUNC-016) | `o_ctrl_hart_debug_req[i]` = 1 from the next cycle; the hart writes HALTED | `halted[i]` = 1, `allhalted` | Hart dependent; DM side 1 cycle |
+| OP-005 Resume | `resumereq` = 1, `haltreq` = 0, hart halted; `busy` = 0 (REQ-FUNC-016) | `resumeack[i]` = 0 and `flag_resume[i]` = 1; the hart writes RESUMING | `resumeack[i]` = 1, `halted[i]` = 0 | Hart dependent |
 | OP-006 Hart reset | `hartreset` = 1 | `o_ctrl_hart_rst_req[i]` = 1 for each selected hart | Hart reset; `havereset` set while `i_sts_hart_in_rst` = 1 | Reset controller dependent |
 | OP-007 System reset | `ndmreset` = 1 | `o_ctrl_ndmreset` = 1; `ndmresetpending` follows `i_sts_ndmreset_pending` | Harts reset; DM kept | Reset controller dependent |
-| OP-008 Halt on reset and `havereset` | `setresethaltreq`, `clrresethaltreq`, `ackhavereset` | `resethaltreq[i]` set or cleared per selected hart; while hart i is in reset with `resethaltreq[i]` = 1, `o_ctrl_hart_debug_req[i]` = 1 until it halts; `ackhavereset` clears `havereset` | Hart halts at its first instruction | 1 cycle |
+| OP-008 Halt on reset and `havereset` | `setresethaltreq`, `clrresethaltreq`, `ackhavereset`; `busy` = 0 (REQ-FUNC-016) | `resethaltreq[i]` set or cleared per selected hart; while hart i is in reset with `resethaltreq[i]` = 1, `o_ctrl_hart_debug_req[i]` = 1 until it halts; `ackhavereset` clears `havereset` | Hart halts at its first instruction | 1 cycle |
 | OP-009 Access Register | `cmdtype` 0; hart halted; checks of REQ-FUNC-013 | Instruction words generated (load or store between the register and DATA, or CSR read/write through `s0`), GO flag, hart execution | Register value in `data0` and `data1` (read) or written to the register (write) | About 20 to 40 hart cycles plus 2 AXI round trips (hart dependent) |
 | OP-010 Post-execution | `postexec` = 1 | WHERETO or the last abstract word jumps to PROGBUF; IMPEBREAK ends it | Program buffer executed after the transfer | Plus the program buffer length |
-| OP-011 Auto-execute | `abstractauto` bit set for the accessed `data` or `progbuf` word; `cmderr` = 0 | The last `command` is executed again after the DMI access | As OP-009 | Starts 1 cycle after the DMI access |
+| OP-011 Auto-execute | `abstractauto` bit set for the accessed `data` or `progbuf` word; `cmderr` = 0 | The last `command` is executed again after the DMI access | As OP-009 | GO 2 cycles after the request word (1 cycle later than a `command` write) |
 | OP-012 Access Memory | `PARA_ABS_MEM_EN` = 1; `cmdtype` 2 | Words generated: load or store between the address in `data1` (RV32) or `data2`/`data3` (RV64) and `data0`/`data1`, then `aampostincrement` | Memory read or written by the hart | As OP-009 |
 | OP-013 SBA read | `PARA_SBA_EN` = 1; `sbreadonaddr` with a write of `sbaddress0`, or `sbreadondata` with a read of `sbdata0` | Section 6.3 IF-003 | `sbdata0`/`sbdata1` updated, `sbbusy` = 0 | AXI latency plus 2 cycles |
 | OP-014 SBA write | `PARA_SBA_EN` = 1; write of `sbdata0` (and `sbdata1` before it for 64-bit) | Section 6.3 IF-003 | Write performed, `sbbusy` = 0 | AXI latency plus 2 cycles |
-| OP-015 Halt group and external trigger | `PARA_HALT_GROUP_NUM` > 0; `dmcs2` written with `hgwrite` = 1 | A halt event of a hart in group g, or a synchronized rising edge of an input trigger of group g, requests a halt of every running hart of group g and pulses every output trigger of group g. A resume of a hart in resume group g resumes every halted hart of group g | Group halted or resumed | Halt request within 3 CLK-DM cycles of the event |
+| OP-015 Halt group and external trigger | `PARA_HALT_GROUP_NUM` > 0; `dmcs2` written with `hgwrite` = 1 | A HALTED write of a running hart of group g, or a synchronized rising edge of an input trigger of group g, requests a halt of every running hart of group g and pulses every output trigger of group g. A resume of a hart in resume group g resumes every halted hart of group g | Group halted or resumed | Halt request within 3 CLK-DM cycles of the event |
 | OP-016 Authentication | `PARA_AUTH_EN` = 1; gate = 1 | `authdata` writes and reads go to the engine port | `authenticated` follows the decoded `i_auth_ok` | 1 cycle per access |
 | OP-017 Software lock | APB write of `rvdbg_lock.lock_set` = 1 | Lock latch set; gate closed | Debug disabled until RST-DM | 2 CLK-DM cycles |
-| OP-018 Hart debug memory access | Hart AXI4 access to the window | Section 9 and IF-002 | Data, or HALTED/GOING/RESUMING/EXCEPTION events | First read beat 1 cycle after AR; events 1 cycle after the beat |
+| OP-018 Hart debug memory access | Hart AXI4 access to the window | Section 9 and IF-002 | Data, or HALTED/GOING/RESUMING/EXCEPTION events | Events and data-word writes take effect 2 cycles after the W handshake (DEC-027); the first R beat (RVALID) is valid in the second cycle after the AR handshake (WF-019) |
 | OP-019 APB CSR access | APB4 transfer | Generated CSR (section 11) | Status, lock, interrupts | 1 wait state |
-| OP-020 Timeout | `custom0` or `custom1` not 0 | Counter loaded at command or transaction start, decremented each cycle, error at 0 | `cmderr` = 3 or `sberror` = 1 | Exactly the programmed number of cycles |
+| OP-020 Timeout | `custom0` or `custom1` not 0 | `custom0`: counter loaded at command acceptance, decremented each busy cycle, error when it reaches 1. `custom1`: counter loaded at the transaction start, decremented each transaction cycle, error in the cycle after it reaches 0 (registered zero flag, DEC-031); a response in that cycle wins. | `cmderr` = 3 or `sberror` = 1 | Command: `busy` lasts exactly `custom0` cycles. SBA: the timeout fires in transaction cycle `custom1` + 1. |
 
 **Hart index from the bus.** The hart writes its index into HALTED, GOING, RESUMING or EXCEPTION. These write events change hart state only when the index is valid (section 9):
 
 | Event | Effect in `u_dm_ctrl` |
 |---|---|
-| HALTED with index i | `halted[i]` = 1. If the command FSM is in `ENUM_ST_CMD_EXEC` and i is the command hart, the command completes. If hart i is in a halt group, the group halt of OP-015 starts. |
-| GOING with index i | `flag_go[i]` = 0; the command FSM moves to `ENUM_ST_CMD_EXEC` |
+| HALTED with index i | `halted[i]` = 1. If the command FSM is in `ENUM_ST_CMD_EXEC` and i is the command hart, the command completes. If hart i was running before this write and is in halt group g > 0, the group halt of OP-015 starts (the HALTED write that ends an abstract command does not fire the group). |
+| GOING with index i | `flag_go[i]` = 0; if the command FSM is in `ENUM_ST_CMD_GO` and i is the command hart, it moves to `ENUM_ST_CMD_EXEC` |
 | RESUMING with index i | `halted[i]` = 0, `resumeack[i]` = 1, `flag_resume[i]` = 0 |
 | EXCEPTION with index i | Command ends with `cmderr` = 3 when i is the command hart |
 
@@ -2619,33 +2636,33 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 | WF-002 | OP-002 DMI write across the CDC | Success | TAP state, DTM state, request toggle, synchronized toggle, `o_data` sequence bit, DM register write, response toggle | [WF-002](figures/wf_002_dmi_write.svg) | 2026-12-12 |
 | WF-003 | OP-002 DMI read across the CDC | Success | As WF-002 plus response data at Capture-DR | [WF-003](figures/wf_003_dmi_read.svg) | 2026-12-12 |
 | WF-004 | OP-002 DMI busy and `dmireset` | Error: scan too early, sticky busy, clear | TAP state, DTM state, `dmistat`, scanned op | [WF-004](figures/wf_004_dmi_busy.svg) | 2026-12-12 |
-| WF-005 | OP-004 Halt | Success | `haltreq`, `o_ctrl_hart_debug_req`, AXI write of HALTED, `halted`, `allhalted` | [WF-005](figures/wf_005_halt.svg) | 2026-12-12 |
-| WF-006 | OP-005 Resume | Success | `resumereq`, RESUME flag, flag read, RESUMING write, `resumeack`, `halted` | [WF-006](figures/wf_006_resume.svg) | 2026-12-12 |
-| WF-007 | OP-009 Access Register read of a GPR | Success | `command` write, `busy`, GO flag, GOING, data write by the hart, HALTED, `data0` | [WF-007](figures/wf_007_abs_read.svg) | 2026-12-12 |
-| WF-008 | OP-009 exception | Error: `cmderr` = 3 | GOING, EXCEPTION write, `busy`, `cmderr` | [WF-008](figures/wf_008_abs_exception.svg) | 2026-12-12 |
+| WF-005 | OP-004 Halt | Success | `haltreq`, `o_ctrl_hart_debug_req`, AXI write of HALTED, `halted`, `allhalted` | [WF-005](figures/wf_005_halt.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-006 | OP-005 Resume | Success | `resumereq`, RESUME flag, flag read, RESUMING write, `resumeack`, `halted` | [WF-006](figures/wf_006_resume.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-007 | OP-009 Access Register read of a GPR | Success | `command` write, `busy`, GO flag, GOING, data write by the hart, HALTED, `data0` | [WF-007](figures/wf_007_abs_read.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-008 | OP-009 exception | Error: `cmderr` = 3 | GOING, EXCEPTION write, `busy`, `cmderr` | [WF-008](figures/wf_008_abs_exception.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
 | WF-009 | OP-009 rejected and busy commands | Error: `cmderr` = 2 (unsupported `aarsize`), then `cmderr` = 1 (write of `data0` while busy) | DMI request, `busy`, `cmderr`, command FSM | [WF-009](figures/wf_009_cmderr.svg) | 2026-12-12 |
 | WF-010 | OP-010 and OP-011 post-execution and auto-execute | Success | `command` with `postexec`, WHERETO target, program buffer fetch, `abstractauto` trigger | [WF-010](figures/wf_010_postexec_auto.svg) | 2026-12-12 |
 | WF-011 | OP-013 SBA read | Success | `sbaddress0` write, AR, R, `sbdata0`, `sbbusy` | [WF-011](figures/wf_011_sba_read.svg) | 2026-12-12 |
 | WF-012 | OP-014 SBA writes with auto-increment back to back | Success, back to back | `sbdata0` writes, AW, W, B, `sbaddress0`, `sbbusy` | [WF-012](figures/wf_012_sba_write_inc.svg) | 2026-12-12 |
 | WF-013 | OP-013 SBA AXI error | Error: DECERR | AR, R with DECERR, `sberror`, `rvdbg_irq_raw.sberr`, `o_int_rvdbg` | [WF-013](figures/wf_013_sba_axi_err.svg) | 2026-12-12 |
-| WF-014 | OP-020 SBA timeout and drain | Error: timeout | AR, counter, `sberror`, late R, `sbbusy` | [WF-014](figures/wf_014_sba_timeout.svg) | 2026-12-12 |
+| WF-014 | OP-020 SBA timeout and drain | Error: timeout | AR, counter, `sberror`, late R, `sbbusy` | [WF-014](figures/wf_014_sba_timeout.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
 | WF-015 | OP-020 abstract-command timeout | Error: timeout | Command FSM, counter, `cmderr`, `busy` | [WF-015](figures/wf_015_cmd_timeout.svg) | 2026-12-12 |
-| WF-016 | OP-007 and OP-008 `ndmreset` with halt on reset | Success | `ndmreset`, `o_ctrl_ndmreset`, `i_sts_ndmreset_pending`, `i_sts_hart_in_rst`, `havereset`, `o_ctrl_hart_debug_req`, HALTED | [WF-016](figures/wf_016_ndmreset_haltreset.svg) | 2026-12-12 |
-| WF-017 | OP-006 hart reset | Success | `hartreset`, `o_ctrl_hart_rst_req`, `i_sts_hart_in_rst`, `havereset`, `ackhavereset` | [WF-017](figures/wf_017_hartreset.svg) | 2026-12-12 |
-| WF-018 | OP-015 halt group and external trigger | Success | HALTED of hart 0, `o_ctrl_hart_debug_req[1]`, `o_ctrl_ext_trigger[0]`, `i_ctrl_ext_trigger[1]` | [WF-018](figures/wf_018_halt_group.svg) | 2026-12-12 |
-| WF-019 | OP-018 hart fetch with an AXI burst | Success: INCR burst of 4 beats | AR, R beats, `rlast`, FSM `mem` | [WF-019](figures/wf_019_dmem_burst.svg) | 2026-12-12 |
-| WF-020 | OP-018 write to ROM or an unmapped offset | Error case without error response: ignored, OKAY | AW, W, B, memory content unchanged | [WF-020](figures/wf_020_dmem_ignored.svg) | 2026-12-12 |
-| WF-021 | OP-016 authentication | Success after one failure | `authdata` write, `o_auth_wr_valid`, `i_auth_fail`, `i_auth_ok`, `authenticated`, `rvdbg_auth_cnt.fail_cnt` | [WF-021](figures/wf_021_auth.svg) | 2026-12-12 |
+| WF-016 | OP-007 and OP-008 `ndmreset` with halt on reset | Success | `ndmreset`, `o_ctrl_ndmreset`, `i_sts_ndmreset_pending`, `i_sts_hart_in_rst`, `havereset`, `o_ctrl_hart_debug_req`, HALTED | [WF-016](figures/wf_016_ndmreset_haltreset.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-017 | OP-006 hart reset | Success | `hartreset`, `o_ctrl_hart_rst_req`, `i_sts_hart_in_rst`, `havereset`, `ackhavereset` | [WF-017](figures/wf_017_hartreset.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-018 | OP-015 halt group and external trigger | Success | HALTED of hart 0, `o_ctrl_hart_debug_req[1]`, `o_ctrl_ext_trigger[0]`, `i_ctrl_ext_trigger[1]` | [WF-018](figures/wf_018_halt_group.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-019 | OP-018 hart fetch with an AXI burst | Success: INCR burst of 4 beats | AR, R beats, `rlast`, FSM `mem` | [WF-019](figures/wf_019_dmem_burst.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-020 | OP-018 write to ROM or an unmapped offset | Error case without error response: ignored, OKAY | AW, W, B, memory content unchanged | [WF-020](figures/wf_020_dmem_ignored.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-021 | OP-016 authentication | Success after one failure | `authdata` write, `o_auth_wr_valid`, `i_auth_fail`, `i_auth_ok`, `authenticated`, `rvdbg_auth_cnt.fail_cnt` | [WF-021](figures/wf_021_auth.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
 | WF-022 | OP-017 debug disable and software lock | Error for the debugger: access refused, forced resume | `i_ctrl_debug_en`, `lock_set`, gate, `authenticated`, RESUME flag, `o_ctrl_hart_debug_req` | [WF-022](figures/wf_022_lock.svg) | 2026-12-12 |
-| WF-023 | OP-019 APB CSR access and interrupt | Success | APB read and write, `rvdbg_irq_raw.conn`, `o_int_rvdbg`, write-1-to-clear | [WF-023](figures/wf_023_apb_irq.svg) | 2026-12-12 |
+| WF-023 | OP-019 APB CSR access and interrupt | Success | APB read and write, `rvdbg_irq_raw.conn`, `o_int_rvdbg`, write-1-to-clear | [WF-023](figures/wf_023_apb_irq.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
 | WF-024 | OP-019 APB error | Error: partial strobe | APB write with `i_apb_pstrb` = 0x3, `o_apb_pslverr` | [WF-024](figures/wf_024_apb_slverr.svg) | 2026-12-12 |
 | WF-025 | OP-002 `dtmhardreset` with a response in flight | Corner: reset while waiting | DTM state, request toggle, response toggle, discarded response | [WF-025](figures/wf_025_dtmhardreset.svg) | 2026-12-12 |
 | WF-026 | OP-004 and OP-005 `haltreq` and `resumereq` in the same write | Corner | DMI write, `o_ctrl_hart_debug_req`, RESUME flag not set | [WF-026](figures/wf_026_halt_resume_same.svg) | 2026-12-12 |
-| WF-027 | OP-004 halt of several harts with the hart array mask | Corner | `hasel`, `hawindow`, `o_ctrl_hart_debug_req[3:0]`, `anyhalted`, `allhalted` | [WF-027](figures/wf_027_hart_array.svg) | 2026-12-12 |
+| WF-027 | OP-004 halt of several harts with the hart array mask | Corner | `hasel`, `hawindow`, `o_ctrl_hart_debug_req[3:0]`, `anyhalted`, `allhalted` | [WF-027](figures/wf_027_hart_array.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
 | WF-028 | OP-013 SBA 8-bit read at an odd address | Corner: byte lanes | `sbaddress0` = 0x...03, `o_axi_sba_arsize`, R lane 3, `sbdata0` | [WF-028](figures/wf_028_sba_byte.svg) | 2026-12-12 |
-| WF-029 | OP-011 auto-execute on consecutive `data0` writes | Corner: back to back | DMI writes of `data0`, `busy`, command restarts | [WF-029](figures/wf_029_autoexec_data.svg) | 2026-12-12 |
-| WF-030 | OP-003 `dmactive` = 0 during a command | Corner: soft reset while busy | Command FSM, `dmactive`, GO flag, `busy`, AXI read in flight completing | [WF-030](figures/wf_030_dmactive_abort.svg) | 2026-12-12 |
-| WF-031 | OP-012 Access Memory word read (`PARA_ABS_MEM_EN` = 1) | Success, with `aampostincrement` | `command` write, `busy`, GO flag, hart AXI fetch of the generated load, `data0`, `data2` address increment | [WF-031](figures/wf_031_abs_mem.svg) | 2026-12-12 (added: OP-012 is enabled only by a parameter) |
+| WF-029 | OP-011 auto-execute on consecutive `data0` writes | Corner: back to back | DMI writes of `data0`, `busy`, command restarts | [WF-029](figures/wf_029_autoexec_data.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-030 | OP-003 `dmactive` = 0 during a command | Corner: soft reset while busy | Command FSM, `dmactive`, GO flag, `busy`, AXI read in flight completing | [WF-030](figures/wf_030_dmactive_abort.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12) |
+| WF-031 | OP-012 Access Memory word read (`PARA_ABS_MEM_EN` = 1) | Success, with `aampostincrement` | `command` write, `busy`, GO flag, hart AXI fetch of the generated load, `data0`, `data2` address increment | [WF-031](figures/wf_031_abs_mem.svg) | Redrawn 2026-12-15 from RTL and simulation; re-confirmation by the designer pending (first confirmed 2026-12-12; added: OP-012 is enabled only by a parameter) |
 
 #### 10.3.1 Waveforms
 
@@ -2657,68 +2674,54 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 {
  "signal": [
   {
-   "name": "i_clk_dm",
-   "wave": "pppppppppp"
+   "name": "i_clk_tck",
+   "wave": "ppppppp|pppp"
   },
   {
-   "name": "i_axi_dmem_arvalid",
-   "wave": "010......."
+   "name": "i_rst_n_tck",
+   "wave": "01.....|...."
   },
   {
-   "name": "o_axi_dmem_arready",
-   "wave": "1.0......."
+   "name": "i_jtag_tms",
+   "wave": "1010...|1.0."
   },
   {
-   "name": "i_axi_dmem_araddr",
-   "wave": "x=x.......",
+   "name": "TAP state",
+   "wave": "=.====.|.===",
    "data": [
-    "0x800"
+    "TLR",
+    "RTI",
+    "SelDR",
+    "CapDR",
+    "ShiftDR",
+    "Exit1",
+    "Upd",
+    "RTI"
    ]
   },
   {
-   "name": "FSM mem",
-   "wave": "=.=....=..",
+   "name": "IR",
+   "wave": "=......|....",
    "data": [
-    "IDLE",
-    "RD",
-    "IDLE"
+    "IDCODE"
    ]
   },
   {
-   "name": "o_axi_dmem_rvalid",
-   "wave": "0..1...0.."
+   "name": "o_jtag_tdo_oe",
+   "wave": "0....1.|.0..",
+   "phase": 0.5
   },
   {
-   "name": "i_axi_dmem_rready",
-   "wave": "1........."
-  },
-  {
-   "name": "o_axi_dmem_rdata",
-   "wave": "x..====x..",
-   "data": [
-    "ROM0",
-    "ROM1",
-    "ROM2",
-    "ROM3"
-   ]
-  },
-  {
-   "name": "o_axi_dmem_rlast",
-   "wave": "0.....10.."
-  },
-  {
-   "name": "o_axi_dmem_rresp",
-   "wave": "x..=...x..",
-   "data": [
-    "OKAY"
-   ]
+   "name": "o_jtag_tdo",
+   "wave": "z....10|.z..",
+   "phase": 0.5
   }
  ],
  "head": {
-  "text": "WF-019 Hart fetch with an INCR burst of 4 beats (OP-018)"
+  "text": "WF-001 TAP reset and IDCODE scan (OP-001)"
  },
  "foot": {
-  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first R beat is valid in the second cycle after the AR handshake (one idle cycle); RLAST on beat 4; then FSM mem returns to IDLE."
+  "text": "TRST* low, then TMS 0-1-0-0 reaches Shift-DR; IDCODE shifts LSB first on falling TCK edges; | = 28 shift cycles omitted."
  },
  "config": {
   "hscale": 2
@@ -3046,18 +3049,18 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "halted[0]",
-   "wave": "0.....|...1..."
+   "wave": "0.....|....1.."
   },
   {
    "name": "allhalted",
-   "wave": "0.....|....1.."
+   "wave": "0.....|.....1."
   }
  ],
  "head": {
   "text": "WF-005 Halt of hart 0 (OP-004)"
  },
  "foot": {
-  "text": "haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); halted is set 1 cycle after the beat; | = hart entry time."
+  "text": "haltreq raises the debug request 1 cycle later; the hart writes its index to HALTED (0x100); halted is set 2 cycles after the W handshake (DEC-027), allhalted 1 cycle later; | = hart entry time."
  },
  "config": {
   "hscale": 2
@@ -3087,11 +3090,11 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "flag_resume[0]",
-   "wave": "0.1.|.......0.."
+   "wave": "0.1.|........0."
   },
   {
    "name": "resumeack[0]",
-   "wave": "1.0.|.......1.."
+   "wave": "1.0.|........1."
   },
   {
    "name": "i_axi_dmem_araddr",
@@ -3120,18 +3123,18 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "halted[0]",
-   "wave": "1...|.......0.."
+   "wave": "1...|........0."
   },
   {
    "name": "allresumeack",
-   "wave": "1.0.|........1."
+   "wave": "1.0.|.........1"
   }
  ],
  "head": {
   "text": "WF-006 Resume of hart 0 (OP-005)"
  },
  "foot": {
-  "text": "resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400), executes dret after writing RESUMING (0x108)."
+  "text": "resumereq clears resumeack and sets the RESUME flag; the hart reads FLAGS (0x400) and writes RESUMING (0x108); halted falls and resumeack rises 2 cycles after the W handshake (DEC-027)."
  },
  "config": {
   "hscale": 2
@@ -3141,7 +3144,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-11. WF-006 Resume of hart 0 (OP-005). Source: `figures/wf_006_resume.json` (WaveJSON).*
 
-**WF-007.** command sets GO; the hart writes GOING (0x104), runs WHERETO and the abstract words, stores the GPR to DATA (0x3C0), then writes HALTED.
+**WF-007.** command sets GO; the hart writes GOING (0x104), runs WHERETO and the abstract words, stores the GPR to DATA (0x3C0), then writes HALTED. GOING, the DATA write and HALTED take effect 2 cycles after their W handshake (DEC-027).
 
 ![WF-007 Access Register read of a GPR (OP-009)](figures/wf_007_abs_read.svg)
 
@@ -3161,7 +3164,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "FSM cmd",
-   "wave": "=.=.....=........=..",
+   "wave": "=.=......=........=.",
    "data": [
     "IDLE",
     "GO",
@@ -3171,11 +3174,11 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "busy",
-   "wave": "0.1..............0.."
+   "wave": "0.1...............0."
   },
   {
    "name": "flag_go[0]",
-   "wave": "0.1.....0..........."
+   "wave": "0.1......0.........."
   },
   {
    "name": "dmem AR addr",
@@ -3206,7 +3209,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "data0",
-   "wave": "=.............=.....",
+   "wave": "=..............=....",
    "data": [
     "old",
     "GPR value"
@@ -3217,7 +3220,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-007 Access Register read of a GPR (OP-009)"
  },
  "foot": {
-  "text": "command sets GO; the hart writes GOING (0x104), runs WHERETO and the abstract words, stores the GPR to DATA (0x3C0), then writes HALTED."
+  "text": "command sets GO; the hart writes GOING (0x104), runs WHERETO and the abstract words, stores the GPR to DATA (0x3C0), then writes HALTED. GOING, the DATA write and HALTED take effect 2 cycles after their W handshake (DEC-027)."
  },
  "config": {
   "hscale": 2
@@ -3227,7 +3230,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-12. WF-007 Access Register read of a GPR (OP-009). Source: `figures/wf_007_abs_read.json` (WaveJSON).*
 
-**WF-008.** The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): cmderr = 3, busy = 0; the later HALTED write has no command effect.
+**WF-008.** The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): 2 cycles after its W handshake cmderr = 3 and busy = 0 (DEC-027); the later HALTED write has no command effect.
 
 ![WF-008 Exception during an abstract command (OP-009, ERR-004)](figures/wf_008_abs_exception.svg)
 
@@ -3240,7 +3243,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "FSM cmd",
-   "wave": "=..=.....=....",
+   "wave": "=...=.....=...",
    "data": [
     "GO",
     "EXEC",
@@ -3249,7 +3252,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "busy",
-   "wave": "1........0...."
+   "wave": "1.........0..."
   },
   {
    "name": "dmem AW addr",
@@ -3266,7 +3269,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "cmderr",
-   "wave": "=........=....",
+   "wave": "=.........=...",
    "data": [
     "0",
     "3"
@@ -3281,7 +3284,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-008 Exception during an abstract command (OP-009, ERR-004)"
  },
  "foot": {
-  "text": "The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): cmderr = 3, busy = 0; the later HALTED write has no command effect."
+  "text": "The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): 2 cycles after its W handshake cmderr = 3 and busy = 0 (DEC-027); the later HALTED write has no command effect."
  },
  "config": {
   "hscale": 2
@@ -3690,7 +3693,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-18. WF-013 SBA read with DECERR (OP-013, ERR-009). Source: `figures/wf_013_sba_axi_err.json` (WaveJSON).*
 
-**WF-014.** custom1 = 5 for the figure: sberror = 1 after 5 cycles; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded.
+**WF-014.** custom1 = 5 for the figure: the counter loaded with 5 reaches 0 after 5 cycles and sberror = 1 is set 1 cycle later, N + 1 = 6 cycles after the transaction starts; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded.
 
 ![WF-014 SBA timeout and drain (OP-020, ERR-011)](figures/wf_014_sba_timeout.svg)
 
@@ -3760,7 +3763,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-014 SBA timeout and drain (OP-020, ERR-011)"
  },
  "foot": {
-  "text": "custom1 = 5 for the figure: sberror = 1 after 5 cycles; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded."
+  "text": "custom1 = 5 for the figure: the counter loaded with 5 reaches 0 after 5 cycles and sberror = 1 is set 1 cycle later, N + 1 = 6 cycles after the transaction starts; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded."
  },
  "config": {
   "hscale": 2
@@ -3838,7 +3841,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-20. WF-015 Abstract-command timeout (OP-020, ERR-006). Source: `figures/wf_015_cmd_timeout.json` (WaveJSON).*
 
-**WF-016.** Inputs are asynchronous and seen 2 cycles later. While hart 0 is in reset with resethaltreq, debug_req is held until HALTED; | = reset time.
+**WF-016.** Inputs are asynchronous and pass a 2-flop synchronizer: ndmresetpending follows 2 cycles after the input, havereset and the halt-on-reset request 3 cycles after it (plus up to 1 cycle for a mid-cycle change). While hart 0 is in reset with resethaltreq, debug_req is held until halted; | = reset time.
 
 ![WF-016 ndmreset with halt on reset (OP-007, OP-008)](figures/wf_016_ndmreset_haltreset.svg)
 
@@ -3880,11 +3883,11 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "havereset[0]",
-   "wave": "0......1.|......|..."
+   "wave": "0.......1|......|..."
   },
   {
    "name": "o_ctrl_hart_debug_req[0]",
-   "wave": "0.......1|......|..0"
+   "wave": "0.......1|......|.0."
   },
   {
    "name": "halted[0]",
@@ -3895,7 +3898,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-016 ndmreset with halt on reset (OP-007, OP-008)"
  },
  "foot": {
-  "text": "Inputs are asynchronous and seen 2 cycles later. While hart 0 is in reset with resethaltreq, debug_req is held until HALTED; | = reset time."
+  "text": "Inputs are asynchronous and pass a 2-flop synchronizer: ndmresetpending follows 2 cycles after the input, havereset and the halt-on-reset request 3 cycles after it (plus up to 1 cycle for a mid-cycle change). While hart 0 is in reset with resethaltreq, debug_req is held until halted; | = reset time."
  },
  "config": {
   "hscale": 2
@@ -3935,11 +3938,11 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "havereset[0]",
-   "wave": "0....1.......0.."
+   "wave": "0.....1......0.."
   },
   {
    "name": "allhavereset",
-   "wave": "0.....1.......0."
+   "wave": "0......1......0."
   }
  ],
  "head": {
@@ -3977,7 +3980,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "o_ctrl_hart_debug_req[1]",
-   "wave": "0...1..|..0."
+   "wave": "0...1..|.0.."
   },
   {
    "name": "o_ctrl_ext_trigger[0]",
@@ -4075,7 +4078,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-019 Hart fetch with an INCR burst of 4 beats (OP-018)"
  },
  "foot": {
-  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first beat follows AR by 1 cycle; RLAST on beat 4; then FSM mem returns to IDLE."
+  "text": "ARLEN = 3, ARSIZE = 2, address 0x800 (ROM); the first R beat is valid in the second cycle after the AR handshake (one idle cycle); RLAST on beat 4; then FSM mem returns to IDLE."
  },
  "config": {
   "hscale": 2
@@ -4109,7 +4112,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "FSM mem",
-   "wave": "=.=.=.=..",
+   "wave": "=.===....",
    "data": [
     "IDLE",
     "WR",
@@ -4119,23 +4122,23 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "i_axi_dmem_wvalid",
-   "wave": "0.1.0...."
+   "wave": "0.10....."
   },
   {
    "name": "o_axi_dmem_wready",
-   "wave": "0..10...."
+   "wave": "0.10....."
   },
   {
    "name": "o_axi_dmem_bvalid",
-   "wave": "0...1.0.."
+   "wave": "0..10...."
   },
   {
    "name": "i_axi_dmem_bready",
-   "wave": "0....10.."
+   "wave": "0..10...."
   },
   {
    "name": "o_axi_dmem_bresp",
-   "wave": "x...=.x..",
+   "wave": "x..=x....",
    "data": [
     "OKAY"
    ]
@@ -4152,7 +4155,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-020 Write to the ROM is ignored with OKAY (OP-018, DEC-004)"
  },
  "foot": {
-  "text": "AW to 0x800 (ROM): the beat is accepted, no storage changes and BRESP = OKAY; the same holds for unmapped and read-only offsets."
+  "text": "AW to 0x800 (ROM) accepted in cycle 1; WREADY in cycle 2; BVALID with BRESP = OKAY in cycle 3; FSM mem IDLE in cycle 4. No storage changes."
  },
  "config": {
   "hscale": 2
@@ -4207,7 +4210,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "authenticated",
-   "wave": "0..............1.."
+   "wave": "0.............1..."
   },
   {
    "name": "fail_cnt",
@@ -4219,7 +4222,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "irq_raw.auerr",
-   "wave": "0.......1........."
+   "wave": "0......1.........."
   }
  ],
  "head": {
@@ -4297,7 +4300,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-27. WF-022 Software lock while hart 0 is halted (OP-017, DEC-009). Source: `figures/wf_022_lock.json` (WaveJSON).*
 
-**WF-023.** dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears it (1 wait state per transfer).
+**WF-023.** dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears irq_raw.conn at the edge where PREADY rises and o_int_rvdbg falls 1 cycle later (1 wait state per transfer).
 
 ![WF-023 conn event, interrupt and write-1-to-clear (OP-019)](figures/wf_023_apb_irq.svg)
 
@@ -4314,11 +4317,11 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "irq_raw.conn",
-   "wave": "0.1..........0.."
+   "wave": "0.1.........0..."
   },
   {
    "name": "o_int_rvdbg",
-   "wave": "0..1..........0."
+   "wave": "0..1.........0.."
   },
   {
    "name": "i_apb_psel",
@@ -4363,7 +4366,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-023 conn event, interrupt and write-1-to-clear (OP-019)"
  },
  "foot": {
-  "text": "dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears it (1 wait state per transfer)."
+  "text": "dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears irq_raw.conn at the edge where PREADY rises and o_int_rvdbg falls 1 cycle later (1 wait state per transfer)."
  },
  "config": {
   "hscale": 2
@@ -4580,12 +4583,13 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "o_ctrl_hart_debug_req",
-   "wave": "=....=..===.",
+   "wave": "=....=.====.",
    "data": [
     "0000",
     "1111",
     "1110",
     "0110",
+    "0010",
     "0000"
    ]
   },
@@ -4689,7 +4693,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-33. WF-028 SBA 8-bit read at an odd address (OP-013, REQ-FUNC-020). Source: `figures/wf_028_sba_byte.json` (WaveJSON).*
 
-**WF-029.** abstractauto.autoexecdata[0] = 1: each data0 write reruns the command after the previous one ended; | = time of one dmi scan.
+**WF-029.** abstractauto.autoexecdata[0] = 1: each data0 write updates data0 in the next cycle and starts the command again (GO) 2 cycles after the request word, 1 cycle later than a command write; | = time of one dmi scan.
 
 ![WF-029 Auto-execute on consecutive data0 writes (OP-011)](figures/wf_029_autoexec_data.svg)
 
@@ -4710,7 +4714,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "FSM cmd",
-   "wave": "=.=.=...=.|..=.=...=..",
+   "wave": "=..=.=..=.|...=.=..=..",
    "data": [
     "IDLE",
     "GO",
@@ -4723,7 +4727,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "busy",
-   "wave": "0.1.....0.|..1.....0.."
+   "wave": "0..1....0.|...1....0.."
   },
   {
    "name": "data0",
@@ -4743,7 +4747,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-029 Auto-execute on consecutive data0 writes (OP-011)"
  },
  "foot": {
-  "text": "abstractauto.autoexecdata[0] = 1: each data0 write reruns the command after the previous one ended; | = time of one dmi scan."
+  "text": "abstractauto.autoexecdata[0] = 1: each data0 write updates data0 in the next cycle and starts the command again (GO) 2 cycles after the request word, 1 cycle later than a command write; | = time of one dmi scan."
  },
  "config": {
   "hscale": 2
@@ -4753,7 +4757,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
 
 *Figure 10-34. WF-029 Auto-execute on consecutive data0 writes (OP-011). Source: `figures/wf_029_autoexec_data.json` (WaveJSON).*
 
-**WF-030.** RST-SOFT-DM clears the command FSM, flags, data and progbuf in 1 cycle; an AXI read beat already accepted still completes (FSM mem is not reset).
+**WF-030.** RST-SOFT-DM clears the command FSM, flags, data and progbuf 1 cycle after dmactive falls; an AXI read beat already accepted still completes (FSM mem is not reset).
 
 ![WF-030 dmactive = 0 during a command (OP-003, RDC-002)](figures/wf_030_dmactive_abort.svg)
 
@@ -4781,7 +4785,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "dmactive",
-   "wave": "1...0........."
+   "wave": "1..0.........."
   },
   {
    "name": "flag_go[0]",
@@ -4821,7 +4825,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   "text": "WF-030 dmactive = 0 during a command (OP-003, RDC-002)"
  },
  "foot": {
-  "text": "RST-SOFT-DM clears the command FSM, flags, data and progbuf in 1 cycle; an AXI read beat already accepted still completes (FSM mem is not reset)."
+  "text": "RST-SOFT-DM clears the command FSM, flags, data and progbuf 1 cycle after dmactive falls; an AXI read beat already accepted still completes (FSM mem is not reset)."
  },
  "config": {
   "hscale": 2
@@ -4880,7 +4884,7 @@ While the gate is closed, or while `authenticated` = 0, every register reads 0 a
   },
   {
    "name": "data0",
-   "wave": "=............=......",
+   "wave": "=.............=.....",
    "data": [
     "old",
     "M[A]"
@@ -4937,9 +4941,11 @@ OpenOCD ignores the `idle` hint and adds Run-Test/Idle cycles itself after a bus
 | t0 | DMI write of `dmcontrol` with `haltreq` = 1 executes | `haltreq` state of the selected harts set | — |
 | t1 | — | Registered request | `o_ctrl_hart_debug_req[i]` = 1 |
 | Hart dependent | Hart enters Debug Mode, jumps to 0x800 | Hart writes HALTED over AXI | — |
-| Write beat + 1 | HALTED event in `u_dm_ctrl` | `halted[i]` = 1; debug request of hart i cleared | `o_ctrl_hart_debug_req[i]` = 0 at the next edge |
+| Write beat + 1 | HALTED event registered in `u_dm_mem` (`o_mem_halted`) | — | — |
+| Write beat + 2 | — | `halted[i]` = 1 (DEC-027) | `o_ctrl_hart_debug_req[i]` = 0 at the same edge |
+| Write beat + 3 | — | `allhalted`/`anyhalted` registered (DEC-017) | — |
 
-**Group halt timing.** A HALTED event of a hart in group g at edge t0 produces the halt request of the other harts of group g at t2, and the output trigger pulse at t2 (REQ-FUNC-024). A synchronized input trigger edge produces the same at two edges after the edge detector output.
+**Group halt timing.** For a HALTED write of a running hart of group g, the halt request and the trigger pulse come 2 CLK-DM cycles after the registered HALTED event (`o_mem_halted`), 3 cycles after the W handshake; for an input trigger, 4 cycles after an input edge aligned to a CLK-DM edge (2 synchronizer flops + fire register + request register) (REQ-FUNC-024). The halt request goes to the running harts of group g and the pulse to the output triggers of group g.
 
 ### 10.4 Arbitration, buffering, and throughput
 
@@ -4953,11 +4959,11 @@ OpenOCD ignores the `idle` hint and adds Run-Test/Idle cycles itself after a bus
 
 | Storage ID | Kind | Depth × width | Ports | Read latency | Write mask | Reset/init | ECC/parity | Implementation |
 |---|---|---|---|---|---|---|---|---|
-| MEM-001 | Debug ROM | 32 × 32 bits | 1 read (AXI) | 1 cycle (registered RDATA) | — | Constant | None | Combinational constant table, synthesized as logic |
-| MEM-002 | Program buffer | `PARA_PROGBUF_SIZE` × 32 | DMI write and read; AXI read | 1 cycle | Full word (DMI) | 0 at RST-DM and RST-SOFT-DM | None | Flops in `u_dm_ctrl` |
-| MEM-003 | Data words | `LPARA_DATACOUNT` × 32 | DMI write and read; AXI read and byte write | 1 cycle | Byte (AXI WSTRB) | 0 at RST-DM and RST-SOFT-DM | None | Flops in `u_dm_ctrl` |
-| MEM-004 | Abstract-command words | 8 × 32 + WHERETO | Written by the command FSM; AXI read | 1 cycle | Full word | `ebreak` | None | Flops in `u_dm_ctrl` |
-| MEM-005 | Flags | `PARA_HART_NUM` × 2 bits | Set and cleared by `u_dm_ctrl`; AXI read | 1 cycle | — | 0 | None | Flops in `u_dm_ctrl` |
+| MEM-001 | Debug ROM | 32 × 32 bits | 1 read (AXI) | 1 cycle to the R register (RVALID 2 cycles after the AR handshake) | — | Constant | None | Combinational constant table, synthesized as logic |
+| MEM-002 | Program buffer | `PARA_PROGBUF_SIZE` × 32 | DMI write and read; AXI read | 1 cycle to the R register (RVALID 2 cycles after the AR handshake) | Full word (DMI) | 0 at RST-DM and RST-SOFT-DM | None | Flops in `u_dm_ctrl` |
+| MEM-003 | Data words | `LPARA_DATACOUNT` × 32 | DMI write and read; AXI read and byte write | 1 cycle to the R register (RVALID 2 cycles after the AR handshake) | Byte (AXI WSTRB) | 0 at RST-DM and RST-SOFT-DM | None | Flops in `u_dm_ctrl` |
+| MEM-004 | Abstract-command words | 8 × 32 + WHERETO | Written by the command FSM; AXI read | 1 cycle to the R register (RVALID 2 cycles after the AR handshake) | Full word | `ebreak` | None | Flops in `u_dm_ctrl` |
+| MEM-005 | Flags | `PARA_HART_NUM` × 2 bits | Set and cleared by `u_dm_ctrl`; AXI read | 1 cycle to the R register (RVALID 2 cycles after the AR handshake) | — | 0 | None | Flops in `u_dm_ctrl` |
 
 No SRAM macro is used. A read and a write of the same word in the same cycle return the old value: the read data register samples before the write takes effect.
 
@@ -5208,7 +5214,7 @@ For a debugger step, the CSR column reads "N/A: DMI register", since the step ac
 
 #### 11.2.5 Mode 1: connect and examine
 
-**Scope and prerequisites:** debugger, all configurations. The JTAG probe is connected and powered, `i_ctrl_debug_en` = 1 and the software lock is not set. This is the sequence of the OpenOCD `riscv` target during `examine` (host study HSR-01 to HSR-08).
+**Scope and prerequisites:** debugger, all configurations. The JTAG probe is connected and powered, `i_ctrl_debug_en` = the open code (1, or 4'b1010 when `PARA_GATE_HARDEN` = 1) and the software lock is not set. This is the sequence of the OpenOCD `riscv` target during `examine` (host study HSR-01 to HSR-08).
 
 **Limitations:**
 
@@ -5344,7 +5350,7 @@ For a debugger step, the CSR column reads "N/A: DMI register", since the step ac
 
 #### 11.2.12 Mode 8: authentication
 
-**Scope and prerequisites:** debugger, `PARA_AUTH_EN` = 1, `i_ctrl_debug_en` = 1 and the software lock is not set. The authentication engine of the SoC is connected to the `auth` port.
+**Scope and prerequisites:** debugger, `PARA_AUTH_EN` = 1, `i_ctrl_debug_en` = the open code (1, or 4'b1010 when `PARA_GATE_HARDEN` = 1) and the software lock is not set. The authentication engine of the SoC is connected to the `auth` port.
 
 **Limitations:**
 
@@ -5386,7 +5392,7 @@ For a debugger step, the CSR column reads "N/A: DMI register", since the step ac
 | `rvdbg_sts.sw_lock` | Status in | Lock latch `reg_sw_lock` in `u_sec` | CLK-DM | Set by `o_rvdbg_lock_lock_set`, cleared only by RST-DM |
 | `rvdbg_sts.dm_active` | Status in | `dmcontrol.dmactive` from `u_dm_ctrl` | CLK-DM | — |
 | `rvdbg_sts.auth_ok` | Status in | `dmstatus.authenticated` from `u_dm_ctrl` | CLK-DM | — |
-| `rvdbg_sts.any_halt` | Status in | OR of the halted bits of all harts from `u_dm_ctrl` | CLK-DM | Registered summary |
+| `rvdbg_sts.any_halt` | Status in | OR of the halted bits of all harts from `u_dm_ctrl` | CLK-DM | Combinational OR of the per-hart `halted` flops (no extra register) |
 | `rvdbg_sts.sba_busy` | Status in | `sbbusy` from `u_sba`, including `ENUM_ST_SBA_DRAIN` | CLK-DM | 0 when `PARA_SBA_EN` = 0 |
 | `rvdbg_sts.gate_alarm` | Status in | Sticky alarm register `reg_gate_alarm` in `u_sec` (same value as `o_sec_alarm`) | CLK-DM | 0 when `PARA_GATE_HARDEN` = 0 (DEC-022) |
 | `rvdbg_lock.lock_set` | Control out (`wo`) and hardware clear | `o_rvdbg_lock_lock_set` sets `reg_sw_lock` in `u_sec`; `i_hw_clr_rvdbg_lock_lock_set` is tied to 0 through `m_vlsit_tie` | CLK-DM | The field reads 0; the latch keeps the lock after a later write of 0 (DEC-008) |
@@ -5425,10 +5431,10 @@ The behavior is that of APB-CSR-Generator with Asynchronous = 0, measured as rec
 | Error ID | Detection condition | Observable response/status | Interrupt | Clear/recovery | Reset behavior |
 |---|---|---|---|---|---|
 | ERR-001 | `dmi` scan while a request is outstanding | `dmistat` = 3, op 3 at Capture-DR; the scan is ignored | None | `dtmcs.dmireset` = 1, then repeat with more Run-Test/Idle cycles | Cleared by RST-TCK and `dtmhardreset` |
-| ERR-002 | Command with unsupported `cmdtype`, `aarsize`, `regno` range, or `aamvirtual` = 1 | `cmderr` = 2, no hart activity | None | Write 1 to `cmderr` | Cleared by RST-DM and RST-SOFT-DM |
-| ERR-003 | DMI access to `command`, `abstractauto`, `data` or `progbuf` while `busy` = 1 | `cmderr` = 1 (if it was 0); the access has no effect | None | Wait for `busy` = 0, write 1 to `cmderr` | As ERR-002 |
+| ERR-002 | Command with unsupported `cmdtype`, `aarsize` (with `transfer` = 1), `regno` range, `aamvirtual` = 1, `aamsize` above `PARA_XLEN`, or Access Memory with `PARA_ABS_MEM_EN` = 0 | `cmderr` = 2, no hart activity | None | Write 1 to `cmderr` | Cleared by RST-DM and RST-SOFT-DM |
+| ERR-003 | DMI write of `command` or `abstractauto`, or a DMI read or write of `data` or `progbuf`, while `busy` = 1 | `cmderr` = 1 (if it was 0); the access has no effect | None | Wait for `busy` = 0, write 1 to `cmderr` | As ERR-002 |
 | ERR-004 | Exception in the hart during a command | `cmderr` = 3 | None | Write 1 to `cmderr`; the hart stays halted | As ERR-002 |
-| ERR-005 | Command for a hart that is not halted or does not exist | `cmderr` = 4 | None | Halt the hart, write 1 to `cmderr` | As ERR-002 |
+| ERR-005 | Command for a hart that is not halted, does not exist, or is unavailable (including in reset) | `cmderr` = 4 | None | Halt the hart, write 1 to `cmderr` | As ERR-002 |
 | ERR-006 | Abstract-command timeout (`custom0`) | `cmderr` = 3; the GO flag is cleared; the hart may still be running the command in Debug Mode | None | Write 1 to `cmderr`; then `hartreset` or `ndmreset` to recover the hart | As ERR-002 |
 | ERR-007 | Misaligned SBA address | `sberror` = 3, no transaction | `sberr` | Write 1 to `sberror` | Cleared by RST-DM and RST-SOFT-DM |
 | ERR-008 | Unsupported SBA size | `sberror` = 4, no transaction | `sberr` | As ERR-007 | As ERR-007 |
@@ -5441,11 +5447,13 @@ The behavior is that of APB-CSR-Generator with Asynchronous = 0, measured as rec
 | ERR-015 | DMI access while the gate is closed or unauthenticated | Reads 0, writes ignored (REF-001 §3.12) | None | Authenticate, or no recovery while locked | — |
 | ERR-016 | Unimplemented DMI address | Reads 0, writes ignored, op 0 | None | None | — |
 | ERR-017 | Hart write to a read-only or unmapped debug memory offset | Ignored, OKAY | None | None | — |
+| ERR-018 | Gate closed or `authenticated` = 0 while `busy` = 1 | `cmderr` = 3; RESUME flag set for every halted hart | None | Restore the gate, write 1 to `cmderr` | As ERR-002 |
+| ERR-019 | Command hart enters reset while the command executes (`ENUM_ST_CMD_EXEC`) | `cmderr` = 3 | None | Write 1 to `cmderr` | As ERR-002 |
 
 Status precedence for simultaneous events:
 
-1. In one cycle, an EXCEPTION write beats a HALTED write, and a timeout beats both, for the command hart. Only the first non-zero `cmderr` is kept; a later error never overwrites it.
-2. `sberror` keeps its first non-zero value.
+1. In one cycle, for the command hart, an EXCEPTION write beats a HALTED write, and either write beats a timeout, a gate closure or the entry of the command hart into reset: the command ends by that write (no error for HALTED, `cmderr` = 3 for EXCEPTION). New errors while `cmderr` = 0 rank 1 (busy) > 2 (unsupported) > 4 (not halted) > 3. Only the first non-zero `cmderr` is kept.
+2. `sberror` keeps its first non-zero value. In one cycle a bus result beats the size check (4), which beats the alignment check (3).
 3. `sbbusyerror` is independent of `sberror`.
 
 ## 13. Performance, power, and area
@@ -5458,7 +5466,7 @@ Status precedence for simultaneous events:
 | PPA-004 | Dynamic power | Idle when no debugger is connected: only the DMI synchronizers and the hart status synchronizers toggle | CFG-BASE, `dmactive` = 0 | Synthesis power estimate with idle activity | Goal |
 | PERF-001 | DMI access rate | 1 access per `dmi` scan pair; about 1.0 M scans per second at TCK = 50 MHz | No busy (f(CLK-DM) ≥ 8 × f(CLK-TCK)) | Simulation and OpenOCD measurement | Goal |
 | PERF-002 | SBA read throughput | 1 access per `dmi` scan with `sbreadondata` and `sbautoincrement`: about 4 MB/s with 32-bit accesses at TCK = 50 MHz | AXI read latency below 40 CLK-DM cycles | Simulation | Goal |
-| PERF-003 | Group halt latency | 3 CLK-DM cycles from the first halt event to the other halt requests | `PARA_HALT_GROUP_NUM` > 0 | Simulation (TEST-018) | Hard |
+| PERF-003 | Group halt latency | The halt request and the trigger pulse come 2 CLK-DM cycles after the registered HALTED event (`o_mem_halted`), 3 cycles after the W handshake; for an input trigger, 4 cycles after an input edge aligned to a CLK-DM edge (2 synchronizer flops + fire register + request register) | `PARA_HALT_GROUP_NUM` > 0 | Simulation (TEST-018) | Hard |
 
 ### 13.1 Frequency and combinational logic depth targets
 
@@ -5466,6 +5474,8 @@ Status precedence for simultaneous events:
 |---|---|---|---|---|---|---|---|---|
 | FREQ-001 | CLK-DM | 800 MHz (1.25 ns) | Hard | 1.25 ns − clock-to-Q − setup − uncertainty, about 0.9 ns | 20 FO4 | AXI, APB and hart inputs: at most 6 FO4 of logic before the first flop; all outputs driven directly by flops | Technology-independent FO4; 40 nm LP, FO4 about 30 to 40 ps (ASM-003) | User answer 2026-12-12 |
 | FREQ-002 | CLK-TCK | 50 MHz (20 ns) | Hard | Full cycle 20 ns for rising-to-rising paths; half cycle 10 ns minus the I/O budget for the falling-edge TDO and update paths | 30 FO4 | TMS and TDI: at most 4 FO4 before the first flop; TDO driven by a falling-edge flop | Technology-independent FO4 | User answer 2026-12-12 |
+
+Measured 2026-12-15 (yosys ltp, generic gate levels, default parameters): CLK-DM 20, CLK-TCK 11.
 
 ### 13.2 Deep combinational paths and architecture decisions
 
@@ -5478,10 +5488,12 @@ Status precedence for simultaneous events:
 | DP-005 | Timeout counters in `u_dm_ctrl` and `u_sba` | Counter flops -> counter flops and error flag | About 14 FO4: 32-bit decrement with carry look-ahead (10) plus zero detect (4) | FREQ-001 | Meets target; zero detect taken from the next-state value (`u_sba` registers a zero flag, `reg_to_zero`, since 2026-12-15) | None | REQ-ERR-003, REQ-ERR-004 |
 | DP-006 | `u_sba` byte-lane selection | R data register of the AXI interface -> `sbdata` flops | About 8 FO4: 8:1 lane multiplexer (3 levels × 2) plus zero extension | FREQ-001 | Meets target | None | REQ-FUNC-020 |
 | DP-007 | `u_dm_ctrl` `sbaddress` auto-increment | `sbaddress`, `sbaccess` flops -> `sbaddress` flops | About 14 FO4: size decode (2), 6-level prefix AND of a power-of-two incrementer, toggle (1), register load multiplexer (3) | FREQ-001 | Meets target when written as a prefix incrementer (a generic `+` measured 58 generic gate levels on 2026-12-14; 20 after the change, 2026-12-15) | None | REQ-FUNC-020 |
-| DP-008 | `u_dm_ctrl` group halt broadcast over 32 harts | HALTED event -> halt request flops | About 22 FO4: index decode (3), group match of 32 harts (4), 32-input OR per group (8), request merge (4), plus event logic (3) | FREQ-001 | Pipeline: the 32-bit group fire vector is registered (stage 1: event decode and group OR; stage 2: group select of each hart and request merge). Before 2026-12-15 the HALTED event vector was registered instead, which left 22 generic gate levels in stage 2 | Group halt in 3 cycles instead of 2 (REQ-FUNC-024, section 10.3), unchanged by the move | REQ-FUNC-024 |
+| DP-008 | `u_dm_ctrl` group halt broadcast over 32 harts | HALTED event -> halt request flops | About 22 FO4: index decode (3), group match of 32 harts (4), 32-input OR per group (8), request merge (4), plus event logic (3) | FREQ-001 | Pipeline: the 32-bit group fire vector is registered (stage 1: event decode and group OR; stage 2: group select of each hart and request merge). Before 2026-12-15 the HALTED event vector was registered instead, which left 22 generic gate levels in stage 2 | The group halt request and the trigger pulse come 2 CLK-DM cycles after the registered HALTED event (`o_mem_halted`), 3 cycles after the W handshake (section 10.3); unchanged by the move | REQ-FUNC-024 |
+| DP-012 | `u_dm_ctrl` group resume broadcast over 32 harts | dmcontrol resume write -> RESUME flag and `resumeack` flops of the group | 20 generic gate levels measured on 2026-12-15 (resume-group number decode, OR over the harts, 32:1 select per hart, flag merge) | FREQ-001 | Pipeline: the 32-bit resume group fire vector is registered (stage 1: resume request of the write, group match from the `dmcs2` registers, AND-OR per group; stage 2: group select of each hart and flag merge). It replaces the register of the resume events, so the latency is unchanged | None: group resume one cycle after the resume write, as before (REQ-FUNC-025) | REQ-FUNC-025 |
+| DP-013 | `u_dm_ctrl` dmcontrol write to hart state | DMI request register -> RESUME flag, `haltreq`, resume group fire flops | 20 generic gate levels measured on 2026-12-15: address and op decode (5), `hartsel` / `hasel` / hart array mask selection (9), resume request and flag merge (6) | FREQ-001 | Meets the target with no margin; the next step, if STA needs it, is to register the decoded hart selection of the write (one more CLK-DM cycle per DMI write, invisible to the debugger) | None today | REQ-FUNC-001..003 |
 | DP-009 | `u_dm_mem` WRAP and INCR burst address | Address register -> address register | About 10 FO4: 12-bit add and wrap mask | FREQ-001 | Meets target | None | REQ-IF-008 |
 | DP-010 | `u_dtm` capture multiplexer and shift register | Register flops -> shift register (rising edge) | About 8 FO4 | FREQ-002 | Meets target | None | REQ-IF-001 |
-| DP-011 | `u_dtm` TDO path | Shift register bit 0 -> falling-edge TDO flop | About 4 FO4 (instruction multiplexer) in half a cycle | FREQ-002 | Meets target | None | REQ-IF-001 |
+| DP-011 | `u_dtm` TDO path | Shift register bit 0 -> falling-edge TDO flop | 11 generic gate levels measured (IR decode and TDO multiplexer) in half a cycle | FREQ-002 | Meets target | None | REQ-IF-001 |
 
 The SDC and analysis flow are in section 17. Timing closure is claimed only from STA of the synthesized netlist with that SDC.
 
@@ -5518,8 +5530,11 @@ Specific to this IP:
 | `m_vlsit_ahs2_top` | Two-phase handshake crossing (IP 011) | `m_rvdbg_top/u_dmi_req_cdc`, `m_rvdbg_top/u_dmi_resp_cdc` | CLK-TCK, CLK-DM | Section 7.2 | reused | [IP 011 specification](../../../011_Async2PhaseHandshake/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) |
 | `m_vlsit_csr_rvdbg` | APB CSR block | `m_rvdbg_top/u_csr` | CLK-DM | APB; field ports | generated | [Workbook](VLSIT_RISCV_DEBUG_CSR.xlsx) |
 | `m_vlsit_rst_sync` | Reset synchronizer | `m_rvdbg_rst_ctrl/u_rst_sync_tck`, `u_rst_sync_dm` | CLK-TCK, CLK-DM | — | reused | [000_Common README](../../../000_Common/README.md) |
-| `m_vlsit_afifo_cell_sync` | One-bit synchronizer cell wrapper | `m_rvdbg_sec/u_sync_*` | CLK-DM | — | reused | [000_Common README](../../../000_Common/README.md) |
-| `m_vlsit_tie` | Tie cells | `m_rvdbg_top/u_tie_version`, `u_tie_csr_ctrl` | — | — | reused | [000_Common README](../../../000_Common/README.md) |
+| `m_vlsit_afifo_cell_sync` | One-bit synchronizer cell wrapper | `m_rvdbg_sec/gen_sync_en[*].u_sync`, `gen_sync_hart[*].u_sync_rst`, `gen_sync_hart[*].u_sync_unavail`, `u_sync_ndmrst`, `gen_trigger.gen_sync_trig[*].u_sync` (`LPARA_GATE_W` + 2 × `PARA_HART_NUM` + 1 + `PARA_EXT_TRIGGER_NUM` instances) | CLK-DM | — | reused | [000_Common README](../../../000_Common/README.md) |
+| `m_vlsit_tie` | Tie cells | `m_rvdbg_top/u_tie_version`, `u_tie_csr_ctrl`, `u_tie_cdc`, `gen_no_sba.u_tie_sba` (when `PARA_SBA_EN` = 0) | — | — | reused | [000_Common README](../../../000_Common/README.md) |
+| `VLSIT_CELL_AND2` | Reset AND cell (R-032) | `m_rvdbg_rst_ctrl/u_dont_touch_rst_and_tck` | Asynchronous reset | — | reused | [000_Common README](../../../000_Common/README.md) |
+| `VLSIT_CELL_MUX2` | Scan-bypass reset multiplexer cell (R-032) | `m_rvdbg_rst_ctrl/u_dont_touch_rst_mux_tck`, `u_dont_touch_rst_mux_dm` | Asynchronous reset | — | reused | [000_Common README](../../../000_Common/README.md) |
+| `m_vlsit_ahs2_src`, `m_vlsit_ahs2_dst` | Source and destination halves of the crossing (IP 011) | children of `u_dmi_req_cdc` and `u_dmi_resp_cdc` | CLK-TCK, CLK-DM | — | reused | [IP 011 specification](../../../011_Async2PhaseHandshake/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) |
 
 The structural top holds no logic. The tie-offs of unused optional outputs, for example the SBA outputs when `PARA_SBA_EN` = 0, are made by `m_vlsit_tie` instances in the top's generate branches.
 
@@ -5527,13 +5542,13 @@ The structural top holds no logic. The tie-offs of unused optional outputs, for 
 
 | Item | Value / source |
 |---|---|
-| Top / source file list | `rtl/filelist.f` (to be created by the RTL step): `m_rvdbg_*.sv`, the generated `m_vlsit_csr_rvdbg.sv`, IP 011 files and the 000_Common library |
+| Top / source file list | `rtl/filelist.f` (compile order, top `m_rvdbg_top`): 000_Common `m_vlsit_tie`, `m_vlsit_afifo_cell_sync`, `m_vlsit_rst_sync`, `VLSIT_CELL_AND2`, `VLSIT_CELL_MUX2`; IP 011 `m_vlsit_ahs2_src`, `m_vlsit_ahs2_dst`, `m_vlsit_ahs2_top`; `m_rvdbg_*.sv`; the generated `csr/m_vlsit_csr_sync.sv` (not elaborated with `PARA_ASYNCHRONOUS` = 0) and `csr/m_vlsit_csr_rvdbg.sv` |
 | Frontend version and options | IEEE 1800-2017; Synopsys Design Compiler or Yosys with the slang frontend for open checks; flow macro `VLSIT_SYNTHESIS` selects the library cells in the cell wrappers |
 | Parameters/configuration | CFG-BASE for timing sign-off; CFG-MAX for the worst case |
 | Libraries/corners | SoC library; reference 40 nm low-power (ASM-003) |
 | Memory flow | No memory macro (section 10.5) |
 | Lint rule configuration | VLSIT lint configuration of the RTL skill (`vlsit-rtl-generator`) |
-| Redundant logic to keep | With `PARA_GATE_HARDEN` = 1, `set_dont_touch` on the complementary gate registers `reg_gate` and `reg_gate_n`, on the two code comparators that feed them and on the lock-code register of `u_sec`, so that synthesis does not merge the redundant copies (DEC-022) |
+| Redundant logic to keep | With `PARA_GATE_HARDEN` = 1, `set_dont_touch` on the complementary gate registers `reg_gate` and `reg_gate_n`, on the two code comparators that feed them and on the lock-code register of `u_sec`, so that synthesis does not merge the redundant copies (DEC-022); in every configuration, `set_dont_touch` on the R-032 reset cells `u_rst_ctrl/u_dont_touch_rst_and_tck`, `u_dont_touch_rst_mux_tck` and `u_dont_touch_rst_mux_dm` |
 
 ## 15. Verification specification
 
@@ -5592,6 +5607,8 @@ Every random test logs its seed. A regression runs each test with 10 seeds and t
 | TEST-037 | REQ-SEC-008 | `PARA_GATE_HARDEN` = 1: force one gate register, force each lock-code bit, while halted and idle | Alarm within 2 cycles, gate closed, forced resume, `o_sec_alarm` = `rvdbg_sts.gate_alarm` = 1 until RST-DM; with `PARA_GATE_HARDEN` = 0 both stay 0 | Directed with `force` | CFG-MAX, CFG-BASE |
 | TEST-034 | All host-visible requirements | OpenOCD `examine`, `halt`, `resume`, `step`, `reset halt`, `load_image`, `verify_image`, `mdw` with SBA, GDB `gdbserver.py` suite | All pass | Integration | CFG-BASE with the CVA6 cluster |
 
+Implementation status 2026-12-15: TEST-034 and TEST-036 are not implemented in the testbench (`verification/dv_spec.md` section 12.2); the other tests are merged into TC01 to TC15 and the system tests SYS01 to SYS03.
+
 ### 15.3 Assertions and coverage
 
 | Property / coverage ID | Intent | Requirements | Checker / source set | Acceptance criterion |
@@ -5603,7 +5620,7 @@ Every random test logs its seed. A regression runs each test with 10 seeds and t
 | SVA-005 | At most one GO flag set, and only while `busy` = 1 | Invariant 3 | Verification | Proven |
 | SVA-006 | AXI4 subordinate rules (valid stable until ready, RLAST on beat AxLEN + 1, B after the last W) | REQ-IF-008 | AXI protocol checker | No violation in all tests |
 | SVA-007 | AXI4 manager rules and single outstanding | REQ-IF-011 | AXI protocol checker | No violation in all tests |
-| SVA-008 | Gate = 0 implies all hart and trigger outputs 0 and no AR or AW handshake start | REQ-SEC-001 | Verification, formal | Proven |
+| SVA-008 | Gate = 0 implies, from the next CLK-DM cycle, `o_ctrl_hart_debug_req`, `o_ctrl_hart_rst_req`, `o_ctrl_ndmreset` and `o_ctrl_ext_trigger` = 0, and no SBA AR or AW handshake starts | REQ-SEC-001 | Verification, formal | Proven |
 | SVA-009 | `cmderr` and `sberror` never change from non-zero to another non-zero value | REQ-ERR-002 | Verification | No violation |
 | SVA-010 | `o_ctrl_hart_debug_req[i]` = 0 when hart i does not exist | REQ-FUNC-001 | Verification | No violation |
 | SVA-011 | The software lock never falls without RST-DM | REQ-SEC-003 | Verification, formal | Proven |
@@ -5616,6 +5633,8 @@ Every random test logs its seed. A regression runs each test with 10 seeds and t
 | COV-005 | AXI burst type × length class × size for the subordinate | REQ-IF-008 | Functional coverage | 100 % |
 | COV-006 | Clock ratio bins × DMI busy | REQ-PERF-001 | Functional coverage | All bins hit |
 | COV-007 | Code coverage of the RTL | All | Simulator | Line ≥ 95 %, branch ≥ 90 %, toggle ≥ 80 % with written exclusions |
+
+Implementation status 2026-12-15: SVA-004, SVA-005, SVA-008 to SVA-011 and SVA-013 are not implemented yet. The testbench has the protocol checkers J, D, S, A and M; no formal run has been made.
 
 X policy: no X reaches an output after reset. The data words and the program buffer are reset, so no payload is resetless.
 
@@ -5644,14 +5663,14 @@ X policy: no X reaches an output after reset. The data words and the program buf
 
 ### 17.1 Timing constraints and budgets
 
-The IP delivers `sdc/m_rvdbg_top.sdc` (REQ-PD-001). The SoC integrator supplies the port clocks and the I/O delays of the AXI, APB and hart ports.
+The IP delivers `sdc/m_rvdbg_top.sdc` (REQ-PD-001; not delivered yet: the constraints are in this section 17.1). The SoC integrator supplies the port clocks and the I/O delays of the AXI, APB and hart ports.
 
 #### 17.1.1 Clock and analysis scenarios
 
 | Clock ID | Port / source object | Primary/generated and master | Period, waveform, phase / ratio | Latency / uncertainty / transition | Clock group / mode | Constraint source |
 |---|---|---|---|---|---|---|
-| CLK-DM | `i_clk_dm` | Primary | 1.25 ns, 50 % duty cycle | Uncertainty 0.1 ns (setup) and 0.05 ns (hold) before CTS; latency by the SoC | Group `rvdbg_dm`, asynchronous to `rvdbg_tck`; functional mode | `sdc/m_rvdbg_top.sdc` |
-| CLK-TCK | `i_clk_tck` | Primary | 20 ns, 50 % duty cycle (40 to 60 % allowed) | Uncertainty 0.5 ns; transition 2 ns at the pad | Group `rvdbg_tck`; functional mode | `sdc/m_rvdbg_top.sdc` |
+| CLK-DM | `i_clk_dm` | Primary | 1.25 ns, 50 % duty cycle | Uncertainty 0.1 ns (setup) and 0.05 ns (hold) before CTS; latency by the SoC | Asynchronous to CLK-TCK (EXC-001: max delay 1.25 ns, no hold check); functional mode | `sdc/m_rvdbg_top.sdc` |
+| CLK-TCK | `i_clk_tck` | Primary | 20 ns, 50 % duty cycle (40 to 60 % allowed) | Uncertainty 0.5 ns; transition 2 ns at the pad | Asynchronous to CLK-DM (EXC-001); functional mode | `sdc/m_rvdbg_top.sdc` |
 
 Analysis views: setup at the slow corner and hold at the fast corner of the SoC library; functional mode with `i_dft_scan_mode` = 0 (EXC-006); scan mode in the SoC DFT flow.
 
@@ -5670,7 +5689,7 @@ Max transition, max capacitance and max fanout follow the SoC library defaults. 
 
 | Exception ID | Type / SDC command | From | Through | To | Value and setup/hold/min/max meaning | Mode / condition | Technical rationale |
 |---|---|---|---|---|---|---|---|
-| EXC-001 | `set_clock_groups -asynchronous` | Group `rvdbg_tck` | — | Group `rvdbg_dm` | No timing between the groups | All | The two clocks are unrelated; every crossing is synchronized (section 7.2) |
+| EXC-001 | `set_max_delay -datapath_only` and `set_false_path -hold` | Clock CLK_TCK, clock CLK_DM | — | Clock CLK_DM, clock CLK_TCK | 1.25 ns setup in both directions; no hold check | All | The two clocks are unrelated; every crossing is synchronized (section 7.2). Not `set_clock_groups -asynchronous`: STA tools give clock groups and false paths priority over `set_max_delay`, which would cancel EXC-002 and EXC-003 (corrected 2026-12-15) |
 | EXC-002 | `set_max_delay -datapath_only` | Payload flops of the source half of `u_dmi_req_cdc` (CLK-TCK) | — | Payload capture flops of the destination half (CLK-DM) | 1.25 ns, setup only | All | Bundled data must arrive before the toggle passes 2 synchronizer stages, which take at least 2 CLK-DM periods |
 | EXC-003 | `set_max_delay -datapath_only` | Payload flops of the source half of `u_dmi_resp_cdc` (CLK-DM) | — | Payload capture flops of the destination half (CLK-TCK) | 1.25 ns, setup only | All | As EXC-002 (the delay is bounded by the faster clock) |
 | EXC-004 | `set_false_path` | Ports `i_ctrl_debug_en`, `i_sts_hart_in_rst*`, `i_sts_hart_unavailable*`, `i_sts_ndmreset_pending`, `i_ctrl_ext_trigger*` | — | First flop of each `m_vlsit_afifo_cell_sync` in `u_sec` | No timing | All | Asynchronous levels with 2-flop synchronizers (CDC-003) |
@@ -5680,7 +5699,10 @@ Max transition, max capacitance and max fanout follow the SoC library defaults. 
 ```tcl
 create_clock -name CLK_DM  -period 1.25 [get_ports i_clk_dm]
 create_clock -name CLK_TCK -period 20.0 -waveform {0 10} [get_ports i_clk_tck]
-set_clock_groups -asynchronous -group [get_clocks CLK_TCK] -group [get_clocks CLK_DM]
+set_max_delay 1.25 -datapath_only -from [get_clocks CLK_TCK] -to [get_clocks CLK_DM]
+set_max_delay 1.25 -datapath_only -from [get_clocks CLK_DM]  -to [get_clocks CLK_TCK]
+set_false_path -hold -from [get_clocks CLK_TCK] -to [get_clocks CLK_DM]
+set_false_path -hold -from [get_clocks CLK_DM]  -to [get_clocks CLK_TCK]
 set_input_delay  -clock CLK_TCK -max 8.0 [get_ports {i_jtag_tms i_jtag_tdi}]
 set_input_delay  -clock CLK_TCK -min 1.0 [get_ports {i_jtag_tms i_jtag_tdi}]
 set_output_delay -clock CLK_TCK -clock_fall -max 8.0 [get_ports {o_jtag_tdo o_jtag_tdo_oe}]
@@ -5712,8 +5734,8 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | Topic | Requirement / rationale | Verification method / expected behavior |
 |---|---|---|
 | Security boundary and threat assumptions | Required. The DM is a privileged agent: a hart in Debug Mode bypasses PMP for the debug window and can access any address, and SBA reaches physical memory. The threat is an attacker with physical JTAG access to a production device. The IP gives three barriers: the life-cycle enable, the software lock and authentication (REQ-SEC-001 to REQ-SEC-006) | TEST-021, TEST-022, SVA-008, SVA-011 |
-| Access control / privilege | Required. When the gate is closed, only the registers of REF-001 §3.12 respond, and no hart, reset or bus action is possible. SBA uses `PARA_SBA_AXPROT`, so the SoC interconnect can block debugger accesses to secure targets by AxPROT | TEST-003, TEST-022 |
-| Secure clearing / zeroization | Required. RST-SOFT-DM clears the data words and the program buffer, so a later session cannot read the values of an earlier one. The authentication data is not stored in the IP | TEST-030 |
+| Access control / privilege | Required. When the gate is closed, only `dmstatus` and `dmcontrol.dmactive` respond (`authdata` also needs the gate open), and no hart, reset or bus action is possible. SBA uses `PARA_SBA_AXPROT`, so the SoC interconnect can block debugger accesses to secure targets by AxPROT | TEST-003, TEST-022 |
+| Secure clearing / zeroization | Required. RST-SOFT-DM clears the data words and the program buffer, so a later session cannot read the values of an earlier one. The authentication data is not kept in the IP: `o_auth_wr_data` carries the `authdata` word only in the cycle of `o_auth_wr_valid` and is 0 otherwise (DEC-034) | TEST-030 |
 | Information leakage / side channels | Not addressed beyond the gate. The IDCODE and `dtmcs` stay readable when debug is disabled, as needed for board test; they carry no secret | Inspection |
 | ECC/parity and fault detection | Optional (`PARA_GATE_HARDEN` = 1, DEC-022). The IP holds no long-lived data; the debug gate is its only security-critical state. The hardened gate uses 4-bit codes for the enable, the authentication result and the lock (as the multi-bit enables of OpenTitan `rv_dm`) and a complementary register pair with a sticky alarm. A single bit flip or glitch then closes debug instead of opening it. The duplicated registers need a `dont_touch` constraint (section 14.3) | TEST-036, TEST-037 |
 | Safety goal / integrity level | N/A: debug is not a safety function. The IP shall not disturb the harts when no debugger is connected: all hart outputs are 0 while `dmactive` = 0 | TEST-005 |
@@ -5783,7 +5805,7 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | REQ-PARAM-001 | `m_rvdbg_top` | TEST-033 | Elaboration | — |
 | REQ-PERF-001 | `m_rvdbg_dtm`, `m_rvdbg_dm_ctrl` | TEST-002, COV-006 | Simulation | CFG-BASE |
 | REQ-DFT-001 | `m_rvdbg_rst_ctrl`, `m_rvdbg_sec` | TEST-035, DFT rule check | Simulation, DFT tool | All |
-| REQ-PD-001 | `sdc/m_rvdbg_top.sdc` | SDC review | Inspection | All |
+| REQ-PD-001 | `sdc/m_rvdbg_top.sdc` (not delivered yet; the constraints are in section 17.1) | SDC review | Inspection | All |
 
 ## 20. Assumptions, dependencies, and decisions
 
@@ -5801,10 +5823,10 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | ASM-010 | Assumption | The hart fetches the debug window as non-cacheable memory and its PMP and PMA permit the window in Debug Mode (REF-001 A.2) | Abstract commands fail otherwise | Part of DEP-001 |
 | ASM-011 | Assumption | SBA is not coherent with the hart caches; the debugger writes back or invalidates caches through the program buffer when needed (VLSIT CPU review note) | Stale data through SBA | Documented in 11.2.9 |
 | DEP-001 | Dependency | Hart integration (VLSIT CVA6 cluster and any other hart):<br>- Sdext with `debug_req` per hart;<br>- `dret`;<br>- halt address 0x800 and exception address 0x808 in the window;<br>- DM base 0x0;<br>- `mhartid` = `PARA_HARTID_BASE` + index;<br>- `dcsr.step`, `dscratch0` and `dscratch1` | REQ-IF-010, REQ-FUNC-006 | Checked against the VLSIT CPU RTL (DEC-020) |
-| DEP-002 | Dependency | Triggers are in the hart. The VLSIT CVA6 cluster contains the CVA6 `trigger_module` (instantiated in `csr_regfile.sv`), but both configuration packages of VLSIT_RISCV_CPU c80a1de (`cv64a6_imafdc_sv39_hpdcache_wb_config_pkg.sv`, `cv32a6_imafc_sv32_hpdcache_wb_config_pkg.sv`) set `Sdtrig` = 0 with `SdtrigNrTriggers` = 4 | Without Sdtrig, GDB hardware breakpoints and watchpoints fail; software breakpoints (`ebreak`) still work | Hart feature; not part of this IP. Open: TBD-005 |
+| DEP-002 | Dependency | Triggers are in the hart. The VLSIT CVA6 cluster contains the CVA6 `trigger_module` (instantiated in `csr_regfile.sv`), but both configuration packages of VLSIT_RISCV_CPU c80a1de (`cv64a6_imafdc_sv39_hpdcache_wb_config_pkg.sv`, `cv32a6_imafc_sv32_hpdcache_wb_config_pkg.sv`) set `Sdtrig` = 0 with `SdtrigNrTriggers` = 4 | Without Sdtrig, GDB hardware breakpoints and watchpoints fail; software breakpoints (`ebreak`) still work | Hart feature; not part of this IP. Open: TBD-005. Status 2026-12-15: the VLSIT_RISCV_CPU RV32 profile is being extended with an Sdtrig trigger module (uncommitted); execute triggers work with this DM in the system test SYS03; load watchpoints are blocked by CPU bug BUG-014 |
 | DEP-003 | Dependency | Isolation values for harts in a power-down domain (section 7.4) | `unavail` reporting | SoC power intent |
 | DEP-004 | Dependency | `m_vlsit_ahs2_top` of IP 011 and the 000_Common library (`m_vlsit_rst_sync`, `m_vlsit_afifo_cell_sync`, `m_vlsit_tie`) at their released versions | CDC structure, cells | Reused as delivered |
-| DEP-005 | Dependency | APB-CSR-Generator 3.3 or newer (or 2.7 with the `i_hw_clear_` port name) | CSR RTL generation | RTL step |
+| DEP-005 | Dependency | APB-CSR-Generator 3.3 or newer (or 2.7 with the `i_hw_clear_` port name) | CSR RTL generation | Met: generated with APB-CSR-Generator 3.7, commit a5ec92e (see `rtl/csr/CSR_GENERATED.md` for version and commit) |
 | DEP-006 | Dependency | SoC reset controller: serves `o_ctrl_ndmreset` and `o_ctrl_hart_rst_req` as level requests, drives `i_sts_ndmreset_pending` and `i_sts_hart_in_rst`, and never resets this IP with them | REQ-FUNC-007, REQ-FUNC-008 | Integration |
 | DEP-007 | Dependency | Interrupt controller (PLIC) routes `o_int_rvdbg` | 11.2.3 | Integration |
 | DEC-001 | Decision | The DMI registers are not restated: section 10.2 lists only the implemented subset and the constant values, citing REF-001 §3.14. Rule R-016 covers the APB CSRs of the workbook | Single source for DMI behavior | Recorded 2026-12-12 |
@@ -5833,14 +5855,17 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | DEC-024 | Decision | Debug ROM content (section 9 table): 32 words, XLEN independent, hart index in `s1` = (`mhartid` − `PARA_HARTID_BASE`[4:0]) AND 31, HALTED written once per entry, flags polled with `lbu`; exception entry saves nothing (RTL generation, 2026-12-13) | REQ-IF-010, DEP-001 | Recorded by the RTL author |
 | DEC-025 | Decision | `PARA_DMEM_WR_SPLIT` selects the data-word write port: 0 one slice per word (option A), 1 one 32-bit lane per cycle with a W stall (option B). Designer answer 2026-12-13: "a parameter selects option A or B" | REQ-IF-008, MEM-003 | Confirmed by the designer |
 | DEC-026 | Decision | `PARA_DMEM_EVENT_DUAL` selects how two events in one 64-bit beat are reported: 0 lane 0 only, 1 both, with `o_mem_hart_idx_hi`; `u_dm_ctrl` takes HALTED and RESUMING from `i_mem_hart_idx` and GOING and EXCEPTION from `i_mem_hart_idx_hi`. Designer answer 2026-12-13 | OP-018 | Confirmed by the designer |
-| DEC-027 | Decision | Hart events are registered in `u_dm_mem` and the hart state in `u_dm_ctrl`, so `dmstatus` and the command FSM see a HALTED, GOING, RESUMING or EXCEPTION write 2 CLK-DM cycles after the W handshake. WF-005, WF-006 and WF-020 were redrawn from simulation on 2026-12-15 (TBD-006 closed) | OP-018, REQ-FUNC-001 | Recorded by the RTL author |
+| DEC-027 | Decision | Hart events are registered in `u_dm_mem` and the hart state in `u_dm_ctrl`, so `dmstatus` and the command FSM see a HALTED, GOING, RESUMING or EXCEPTION write 2 CLK-DM cycles after the W handshake, and data-word writes reach `data0`..`data3` 2 cycles after the W handshake (registered write port of `u_dm_mem`). WF-005 and WF-006 were redrawn on 2026-12-15; WF-007, -008, -016, -017, -018, -021, -023, -027, -029, -030, -031 were aligned to the RTL on 2026-12-15. WF-020 was redrawn from simulation on 2026-12-15 (TBD-006 closed) | OP-018, REQ-FUNC-001 | Recorded by the RTL author |
 | DEC-028 | Decision | Access Memory writes need two scratch registers: the ROM also keeps `s1` in `dscratch0`, `hartinfo.nscratch` = 0, and no `dscratch` register is free for the debugger; OpenOCD still works through `dataaccess` = 1. Designer answer 2026-12-13: "use dscratch0 too". Supersedes DEC-011 | REQ-FUNC-019, REF-001 §3.14.3 | Confirmed by the designer |
 | DEC-029 | Decision | The REQ-PARAM-001 configuration check uses `$fatal` inside the `VLSIT_SYNTHESIS` simulation branch (rule SCP-03, P14): simulation, lint and elaboration without the macro stop on an illegal configuration; synthesis flows skip the check | REQ-PARAM-001 | Recorded by the RTL author |
 | DEC-030 | Decision | `i_auth_fail` is not a port of `u_dm_ctrl`: only `u_sec` uses it (REQ-SEC-006) | M02 section 6 | Recorded by the RTL author |
-| DEC-031 | Decision | CLK-DM logic depth closure (FREQ-001, R-104): the `sbaddress` auto-increment is a prefix incrementer (DP-007), the `u_sba` timeout uses a registered zero flag (DP-005) and the group-halt pipeline register holds the group fire vector instead of the HALTED events (DP-008). No cycle of any port changes. Measured with `vlsit_logic_depth.py` (default parameters): 58 generic gate levels before, 20 after (target 20) | `m_rvdbg_dm_ctrl.sv`, `m_rvdbg_sba.sv`; section 13.2 | Recorded 2026-12-15 (designer request "fix the open issues") |
-| TBD-006 | Closed 2026-12-15 | Redraw WF-005, WF-006 (2-cycle event latency, DEC-027) and WF-020 (WREADY in the cycle after AW, BVALID one cycle later) from simulation: done, WaveJSON and SVG updated | Waveforms of section 10.3 | RTL author |
+| DEC-031 | Decision | CLK-DM logic depth closure (FREQ-001, R-104): the `sbaddress` auto-increment is a prefix incrementer (DP-007), the `u_sba` timeout uses a registered zero flag (DP-005) and the group-halt pipeline register holds the group fire vector instead of the HALTED events (DP-008). Second step (designer request "pipeline it", 2026-12-15): the resume-group fire vector is registered in place of the resume events (DP-012), and the `u_sba` response-done term uses RVALID / BVALID in RD_DATA / WR_RESP, where the ready is 1, so the ready logic is off the timeout and error path. No cycle of any port changes. Measured with `vlsit_logic_depth.py` (default parameters): 58 generic gate levels before, 20 after (target 20); the deepest path is now DP-013 | `m_rvdbg_dm_ctrl.sv`, `m_rvdbg_sba.sv`; section 13.2 | Recorded 2026-12-15 (designer request "fix the open issues") |
+| DEC-032 | Decision | RTL corrections of 2026-12-15 (designer request to fix BUG-019 and BUG-021): (1) a DMI write of `command` while `cmderr` ≠ 0 is ignored and does not replace the stored command (REF-001 §3.14.7), so auto-execute re-runs the last accepted command; (2) the RESUME flag of hart i is cleared while hart i is in reset, so a later halt does not resume from a stale flag (TOP 5.4 invariant 4). No port, latency or CSR change. Test TC16. `verification/bug_report.md` BUG-019, BUG-021 | `m_rvdbg_dm_ctrl.sv`; sections 5.4, 10.1 | Recorded 2026-12-15 (designer request) |
+| DEC-033 | Decision | Interfaces kept as they are (designer answer 2026-12-15): every port stays on the TOP in every configuration, and whether the SBA manager (IF-003), the CSR port (IF-004), the external triggers (IF-007) and the authentication port (IF-008) are connected is the decision of the system integration engineer. Section 6.5 gives the tie-off of each unused interface and its effect; IF-002 (debug memory) stays mandatory | Sections 6.1, 6.5 | Recorded 2026-12-15 (designer request) |
+| DEC-034 | Decision | RTL corrections of 2026-12-15 (designer accepted the recommendation for BUG-020, BUG-022, BUG-023, BUG-024): (1) no hart debug request while `dmactive` = 0, and the pending halt on reset is cleared and not armed while `dmactive` = 0; `resethaltreq` itself is still kept (REF-001 §3.14.2); (2) `dmcs2.hgselect` reads 0 when `PARA_EXT_TRIGGER_NUM` = 0 (REF-001 §3.14.17); (3) `o_auth_wr_data` is 0 outside the strobe cycle, so the key is not kept in the IP (section 18); (4) BUG-024: the RTL is kept, section 9 describes the `sbaddress1` bits above `PARA_AXI_ADDR_W`. No port, latency or CSR change. Test TC17 | `m_rvdbg_dm_ctrl.sv`; sections 6.2, 7.3, 9, 18 | Recorded 2026-12-15 (designer request) |
+| TBD-006 | Closed 2026-12-15 | Redraw WF-005, WF-006 (2-cycle event latency, DEC-027) and WF-020 (WREADY in the cycle after AW, BVALID one cycle later) from simulation: done, WaveJSON and SVG updated; the inline WaveDrom blocks of section 10.3 (WF-001, WF-005, WF-006, WF-019, WF-020) were also replaced by the content of their WaveJSON files on 2026-12-15 | Waveforms of section 10.3 | RTL author |
 | ASM-012 | Assumption | The SoC address-region table of the VLSIT CPU (`PARA_ADDR_REGION_*`, type 0 = cached) does not mark the debug window 0x0 to 0xFFF as cached | A cached window would make the hart read stale flags | Integration check (DEC-020) |
-| TBD-005 | Open item | The VLSIT CPU configuration enables Sdtrig (`Sdtrig` = 1 with `mcontrol6`) so that GDB hardware breakpoints and watchpoints work (DEP-002) | Debug feature set of the SoC, not this IP | CPU owner |
+| TBD-005 | Open item | The VLSIT CPU configuration enables Sdtrig (`Sdtrig` = 1 with `mcontrol6`) so that GDB hardware breakpoints and watchpoints work (DEP-002). Status 2026-12-15: the VLSIT_RISCV_CPU RV32 profile is being extended with an Sdtrig trigger module (uncommitted); execute triggers work with this DM in the system test SYS03; load watchpoints are blocked by CPU bug BUG-014 | Debug feature set of the SoC, not this IP | CPU owner |
 
 ## 21. Glossary
 

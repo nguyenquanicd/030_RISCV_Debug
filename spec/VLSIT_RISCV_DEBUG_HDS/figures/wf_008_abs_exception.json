@@ -6,7 +6,7 @@
   },
   {
    "name": "FSM cmd",
-   "wave": "=..=.....=....",
+   "wave": "=...=.....=...",
    "data": [
     "GO",
     "EXEC",
@@ -15,7 +15,7 @@
   },
   {
    "name": "busy",
-   "wave": "1........0...."
+   "wave": "1.........0..."
   },
   {
    "name": "dmem AW addr",
@@ -32,7 +32,7 @@
   },
   {
    "name": "cmderr",
-   "wave": "=........=....",
+   "wave": "=.........=...",
    "data": [
     "0",
     "3"
@@ -47,7 +47,7 @@
   "text": "WF-008 Exception during an abstract command (OP-009, ERR-004)"
  },
  "foot": {
-  "text": "The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): cmderr = 3, busy = 0; the later HALTED write has no command effect."
+  "text": "The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): 2 cycles after its W handshake cmderr = 3 and busy = 0 (DEC-027); the later HALTED write has no command effect."
  },
  "config": {
   "hscale": 2

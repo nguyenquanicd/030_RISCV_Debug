@@ -163,9 +163,11 @@ module m_rvdbg_sba #(
   assign w_r_hs = o_axi_sba_rready & i_axi_sba_rvalid;
   assign w_b_hs = o_axi_sba_bready & i_axi_sba_bvalid;
 
-  // Response of the transaction: an R or B handshake in RD_DATA or WR_RESP.
-  assign w_resp_done = ((reg_fsm_sba_current_state == ENUM_ST_SBA_RD_DATA) & w_r_hs) |
-                       ((reg_fsm_sba_current_state == ENUM_ST_SBA_WR_RESP) & w_b_hs);
+  // Response of the transaction: an R or B handshake in RD_DATA or WR_RESP. RREADY is 1 in
+  // RD_DATA and BREADY in WR_RESP, so the handshake is the valid alone there (DEC-031: keeps
+  // the ready logic off the timeout and error path).
+  assign w_resp_done = ((reg_fsm_sba_current_state == ENUM_ST_SBA_RD_DATA) & i_axi_sba_rvalid) |
+                       ((reg_fsm_sba_current_state == ENUM_ST_SBA_WR_RESP) & i_axi_sba_bvalid);
 
   // Timeout (REQ-ERR-004, DP-005): the enabled counter has reached 0 in a transaction state and
   // no response completes in this cycle; the zero flag is registered from the next-state value.

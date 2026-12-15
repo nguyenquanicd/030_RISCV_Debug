@@ -100,7 +100,7 @@ ASSERT M8 hits=43 fails=0
 SUMMARY test=TC14 checks=10 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:702: Verilog $finish
+- C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv:710: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 92us; walltime 0.372 s; speed 246.978 us/s
-- Verilator: cpu 0.344 s on 1 threads; allocated 6 MB
+- Verilator: $finish at 92us; walltime 0.317 s; speed 290.219 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

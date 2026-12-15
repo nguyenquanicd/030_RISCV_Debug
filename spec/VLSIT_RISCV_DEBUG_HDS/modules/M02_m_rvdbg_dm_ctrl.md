@@ -33,7 +33,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
-| MFN-01 | DMI access | New sequence bit on `i_dmi_req_data` | Register written or read; `o_dmi_resp_req` with the response | 1 to execute, 1 to launch | REQ-IF-007 |
+| MFN-01 | DMI access | New sequence bit on `i_dmi_req_data` | Register written or read; `o_dmi_resp_req` with the response | 1 (executes in the cycle of the new sequence bit; the response is launched at the same edge) | REQ-IF-007 |
 | MFN-02 | Halt | `haltreq` = 1 | `o_ctrl_hart_debug_req[i]` = 1 until `i_mem_halted` for hart i | 1 | REQ-FUNC-001 |
 | MFN-03 | Resume | `resumereq` = 1, `haltreq` = 0 | `o_mem_flag_resume[i]` = 1; `resumeack` on `i_mem_resuming` | 1 | REQ-FUNC-003 |
 | MFN-04 | Hart and system reset | `hartreset`, `ndmreset`, `setresethaltreq`, `ackhavereset` | `o_ctrl_hart_rst_req`, `o_ctrl_ndmreset`, `havereset`, halt on reset | 1 | REQ-FUNC-005 to REQ-FUNC-009 |
@@ -52,13 +52,13 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
 | DMI decode and response | function | Decodes the request, writes the selected register, builds the read data (DP-001) and launches the response | Response register 35 bits, sequence bit | `i_dmi_req_data`, all register blocks | `o_dmi_resp_*`, register write strobes |
-| Hart selection | function | `hartsel`, `hasel`, `hawindowsel`, `hawindow`; selected-hart mask | 10-bit `hartsel`, 32-bit `hawindow` | DMI decode | Hart control, Abstract command engine |
-| Hart control and status | function | Per-hart halt request, halted, resume ack, `havereset`, `resethaltreq`, reset requests, registered summaries (DEC-017) | About 7 bits per hart | Hart selection, `i_mem_*` events, `i_sec_*` status | `o_ctrl_*`, `o_mem_flag_resume`, `dmstatus`, `haltsum0` |
-| Halt groups | function | `dmcs2` group tables, group halt and resume broadcast, trigger in and out | 5 bits per hart and per trigger | Hart control events, `i_sec_ext_trigger` | Hart control, `o_ctrl_ext_trigger` |
+| Hart selection | function | `hartsel`, `hasel`, `hawindowsel`, `hawindow`; selected-hart mask | 10-bit `hartsel`, `hasel`, `PARA_HART_NUM`-bit `hawindow` (`hawindowsel` reads 0) | DMI decode | Hart control, Abstract command engine |
+| Hart control and status | function | Per-hart halt request, halted, resume ack, `havereset`, `resethaltreq`, reset requests, registered summaries (DEC-017) | 11 bits per hart (halted, resume ack, RESUME flag, GO flag, halt request, group request, reset-halt pending, `havereset`, `resethaltreq`, `hartreset`, debug request) plus 12-bit summary and 32-bit `haltsum0` registers | Hart selection, `i_mem_*` events, `i_sec_*` status | `o_ctrl_*`, `o_mem_flag_resume`, `dmstatus`, `haltsum0` |
+| Halt groups | function | `dmcs2` group tables, group halt and resume broadcast, trigger in and out. Pipeline registers (DP-008, DP-012, DEC-031): `reg_fire` holds the halt-group fire vector (newly halted harts and trigger edges), `reg_rfire` holds the resume-group fire vector (cleared by soft reset or a closed gate); the group select of every hart uses them one cycle later | 5-bit halt group and 5-bit resume group per hart, 5-bit group per trigger, `hgselect`, `grouptype`, 4-bit `dmexttrigger`, 32-bit `reg_fire`, 32-bit `reg_rfire`, 1 output flop per trigger | Hart control events, `i_sec_ext_trigger` | Hart control, `o_ctrl_ext_trigger` |
 | Abstract command engine | function | FSM `cmd`, `cmderr`, instruction generation (DP-004), `abstractauto`, `custom0` timeout counter | 2-bit state, 3-bit `cmderr`, 8 × 32 words, 32-bit counter | DMI decode, Hart control, `i_mem_*` | `o_mem_flag_go`, `o_mem_whereto`, `o_mem_abscmd` |
 | Data and program buffer | function | `data` and `progbuf` words, written by DMI or by a hart | 32 × (`LPARA_DATACOUNT` + `PARA_PROGBUF_SIZE`) | DMI decode, `i_mem_data_*` | `o_mem_data`, `o_mem_progbuf`, DMI read |
-| SBA front end | function | `sbcs`, `sbaddress`, `sbdata`, `custom1`; checks for alignment and size; auto-increment | About 170 flops | DMI decode, `i_sba_*` | `o_sba_*`, DMI read |
-| Authentication port | function | Pulses for `authdata` accesses; `authenticated` state | 1 flop | DMI decode, `i_auth_*`, `i_sec_auth_dec` | `o_auth_*`, gate logic |
+| SBA front end | function | `sbcs`, `sbaddress`, `sbdata`, `custom1`; checks for alignment and size; auto-increment by 2^`sbaccess` written as a 6-level prefix (Kogge-Stone) incrementer (DP-007, DEC-031) | About 140 flops (64-bit `sbaddress`, 64-bit `sbdata`, `sbcs` fields, `sberror` edge flop) | DMI decode, `i_sba_*` | `o_sba_*`, DMI read |
+| Authentication port | function | Strobes for `authdata` accesses; `authenticated` | 34 flops (write strobe, 32-bit write data, read strobe); `authenticated` is combinational (gate AND decoded `i_auth_ok`) | DMI decode, `i_auth_*`, `i_sec_auth_dec` | `o_auth_*`, gate logic |
 | Security and status out | function | Combines the gate with `authenticated`; status and event outputs to `u_sec` | Event edge flops | `i_sec_gate`, all blocks | `o_sec_*` |
 
 ### 4.2 Block diagram
@@ -529,7 +529,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `o_ctrl_ndmreset` | output | 1 | level | CLK-DM | 0 | Non-debug-module reset request from `dmcontrol.ndmreset`, to the SoC reset controller | TOP port of the same name |
 | `o_ctrl_ext_trigger` | output | `LPARA_EXT_TRIGGER_W` | pulse (1 cycle of `i_clk_dm`) | CLK-DM | 0 | External trigger outputs (REF-001 §3.6) | TOP port of the same name |
 | `o_auth_wr_valid` | output | 1 | pulse (1 cycle) | CLK-DM | 0 | Authentication data write strobe: a DMI write of `authdata` | TOP port of the same name |
-| `o_auth_wr_data` | output | 32 | data (valid with `o_auth_wr_valid`) | CLK-DM | 0 | Authentication data written by the debugger | TOP port of the same name |
+| `o_auth_wr_data` | output | 32 | data (valid with `o_auth_wr_valid`) | CLK-DM | 0 | Authentication data written by the debugger; 0 outside the strobe cycle (DEC-034) | TOP port of the same name |
 | `o_auth_rd_valid` | output | 1 | pulse (1 cycle) | CLK-DM | 0 | Authentication data read strobe: a DMI read of `authdata` has taken `i_auth_rd_data` | TOP port of the same name |
 | `i_auth_rd_data` | input | 32 | data (sampled when a DMI read of `authdata` executes) | CLK-DM | N/A: an input has no reset value | Authentication data that the engine returns to the debugger, for example a challenge | TOP port of the same name |
 | `i_auth_busy` | input | 1 | level | CLK-DM | N/A: an input has no reset value | Engine busy; drives `dmstatus.authbusy` | TOP port of the same name |
@@ -585,11 +585,10 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
 | `PARA_HART_NUM` | 4 | 1 to 32 | Width of the hart vectors |
-| `PARA_HARTID_BASE` | 0 | TOP section 8 | None in this module (ROM) |
 | `PARA_XLEN` | 64 | 32, 64 | `aarsize` 3; `LPARA_DATACOUNT` |
 | `PARA_PROGBUF_SIZE` | 2 | 1 to 16 | Program buffer storage |
 | `PARA_ABS_MEM_EN` | 0 | 0, 1 | Access Memory command |
-| `PARA_SBA_EN` | 1 | 0, 1 | SBA front end; `sbcs` reads 0 when 0 |
+| `PARA_SBA_EN` | 1 | 0, 1 | SBA front end; `sbcs`, `sbaddress*` and `sbdata*` read 0 (including `sbversion`) when 0 |
 | `PARA_AUTH_EN` | 0 | 0, 1 | Authentication port |
 | `PARA_HALT_GROUP_NUM` | 4 | 0 to 31 | Group tables |
 | `PARA_EXT_TRIGGER_NUM` | 2 | 0 to 16 | Trigger handling |
@@ -606,12 +605,6 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `ENUM_ST_CMD_IDLE` | Accepts a command from `command` or `abstractauto` |
 | `ENUM_ST_CMD_GO` | GO flag of the selected hart set; waiting for the hart to write GOING |
 | `ENUM_ST_CMD_EXEC` | The hart executes the abstract words and the program buffer |
-| `ENUM_ST_CMD_IDLE` | command accepted |
-| `ENUM_ST_CMD_GO` | hart started |
-| `ENUM_ST_CMD_GO` | timeout or abort |
-| `ENUM_ST_CMD_EXEC` | command done |
-| `ENUM_ST_CMD_EXEC` | exception |
-| `ENUM_ST_CMD_EXEC` | timeout or abort |
 
 Transitions, exact conditions and priorities: TOP section 10.1 "FSM cmd"; this file does not repeat them.
 
@@ -654,7 +647,7 @@ Area and power estimate: About 900 flops in CFG-BASE (data and program buffer 12
 
 ## 11. Reset, errors and corner cases
 
-RST-DM resets every register. RST-SOFT-DM (`dmactive` = 0) resets all registers except `dmactive` itself, the halt-on-reset and `havereset` bits required by REF-001 §3.2, and leaves `u_sba` to drain (`o_sba_abort`). Errors: ERR-002 to ERR-006, ERR-012, ERR-015, ERR-016 (TOP section 12). Simultaneous HALTED and EXCEPTION: EXCEPTION wins (TOP 10.1).
+RST-DM resets every register. RST-SOFT-DM (`dmactive` = 0) resets all registers except `dmactive`, `custom0`, `custom1`, the `halted` bits, `havereset` and `resethaltreq` (REF-001 §3.2, TOP 7.3); the pending halt on reset is cleared and no debug request is driven while `dmactive` = 0 (DEC-034), and leaves `u_sba` to drain (`o_sba_abort`). Errors: ERR-002 to ERR-006, ERR-012, ERR-015, ERR-016 (TOP section 12). Simultaneous HALTED and EXCEPTION: EXCEPTION wins (TOP 10.1).
 
 ## 12. Verification notes
 

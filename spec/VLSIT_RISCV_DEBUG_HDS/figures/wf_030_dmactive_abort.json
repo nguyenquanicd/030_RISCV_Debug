@@ -21,7 +21,7 @@
   },
   {
    "name": "dmactive",
-   "wave": "1...0........."
+   "wave": "1..0.........."
   },
   {
    "name": "flag_go[0]",
@@ -61,7 +61,7 @@
   "text": "WF-030 dmactive = 0 during a command (OP-003, RDC-002)"
  },
  "foot": {
-  "text": "RST-SOFT-DM clears the command FSM, flags, data and progbuf in 1 cycle; an AXI read beat already accepted still completes (FSM mem is not reset)."
+  "text": "RST-SOFT-DM clears the command FSM, flags, data and progbuf 1 cycle after dmactive falls; an AXI read beat already accepted still completes (FSM mem is not reset)."
  },
  "config": {
   "hscale": 2

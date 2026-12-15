@@ -255,7 +255,7 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | File | Lines | Role |
 |---|---|---|
 | `tb/tb_rvdbg_top.sv` | 713 | Testbench top: clocks, DUT, models, JTAG server, APB driver, API tasks, checkers, waveform windows, fault injection, main |
-| `tb/tb_rvdbg_tests.svh` | 1056 | Testcases TC01-TC15, runner, end-of-test report |
+| `tb/tb_rvdbg_tests.svh` | 1173 | Testcases TC01-TC17, runner, end-of-test report |
 | `tb/tb_rvdbg_hart.sv` | 282 | Behavioral hart |
 | `tb/tb_rvdbg_dmem_mgr.sv` | 198 | AXI4 manager for the harts' debug memory accesses |
 | `tb/tb_rvdbg_checkers.sv` | 389 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
@@ -276,7 +276,7 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | `+AFIFO_MSYNC_EN/SEED/WIN_PCT` | plusargs | off | `run_sim.py --branch meta` | Metastability model of the synchronizers |
 | `+HART_TRACE`, `+DBG_AXI` | plusargs | off | command line | Debug traces |
 
-Configurations: CFG-BASE = defaults; CFG-ALT = `ABS_MEM` 1, `AUTH_EN` 1, `GATE_HARDEN` 1, `WR_SPLIT` 1, `EVENT_DUAL` 1, `PROGBUF` 4; CFG-RV32 = 1 hart, XLEN 32, AXI 32/32, `ABS_MEM` 1 (added 2026-12-15 so that TC12 also runs with XLEN 32); CFG-MIN = CFG-RV32 with `PROGBUF` 1, SBA, groups and triggers off.
+Configurations: CFG-BASE = defaults; CFG-ALT = `ABS_MEM` 1, `AUTH_EN` 1, `GATE_HARDEN` 1, `WR_SPLIT` 1, `EVENT_DUAL` 1, `PROGBUF` 4; CFG-RV32 = 1 hart, XLEN 32, AXI 32/32, `ABS_MEM` 1 (added 2026-12-15 so that TC12 also runs with XLEN 32), `EXT_TRIG` 0 (added 2026-12-15: the only configuration with halt groups and no external trigger, for BUG-022 in TC17); CFG-MIN = CFG-RV32 with `PROGBUF` 1, SBA, groups and triggers off.
 
 ### 4.5 Directory layout
 
@@ -472,7 +472,7 @@ Directed, self-checking system tests with random bus delays. Each testcase is an
 
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
-| Full | TC01-TC15 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
+| Full | TC01-TC17 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
 | Negative | 15 fault builds | 1 | about 20 minutes | after a testbench change |
 | Clock ratios | TC14 and TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 (`python scripts/run_sim.py ratios`) | 1 | about 5 minutes | every change of a crossing or a reset |
 
@@ -657,6 +657,8 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC13 (`PARA_AUTH_EN` = 1) | TEST-021 | Challenge, failure, success, access before and after | C1-C8 | REQ-SEC-004..006 | authentication model | wrong key | WF-021 | pass, 8 checks (CFG-ALT); SKIP elsewhere |
 | TC14 (all; `+DMRATIO`) | TEST-002 | `dtmcs` fields, every data and program-buffer word, `custom0/1`, `sbaddress0`, read-only fields, 16 accesses with 2 idle cycles; busy counted by the JTAG server | C1-C10 | REQ-IF-005, REQ-PERF-001, REQ-CLK-002 | JTAG server (`n_dmi_busy`), `u_chk_dmi` | CLK-DM / TCK ratio 1, 2, 4, 8, 16 | none planned | pass, 10 checks, ratios 1-16 (CFG-BASE) and default ratio in all configurations, 2026-12-15 |
 | TC15 (all; `+DMRATIO`) | TEST-032 | 6 rounds: `i_rst_n_tck` or `i_rst_n_dm` for 2-6 TCK cycles at a random time during 12 DMI writes (SBA auto-increment, or `data0` without SBA); recovery; exactly-once, order and `sbaddress0` checks; 4 writes after recovery | C1-C45 (6 rounds) | REQ-CLK-001..003, REQ-RESET-001 | reset injection `inj_reset`, SBA subordinate, `u_chk_jtag`, `u_chk_dmi` | asynchronous resets at random phase | none planned | pass, 45 checks (CFG-BASE), ratios 1-16, 2026-12-15 |
+| TC16 (all) | REQ-FUNC-013, REQ-FUNC-018, TOP 5.4 invariant 4 | `command` write while `cmderr` = 2 is ignored, auto-execute re-runs the last accepted command, a0 untouched; RESUME flag of a held hart cleared by a hart reset, next halt stays halted | C1-C14 | BUG-019, BUG-021, DEC-032 | harts (`hold`), `u_dm_ctrl.reg_flag_resume` probe | RTL before the fix (4 checks fail, `sim/bug_evidence/`) | none | pass, 14 checks, 2026-12-15 |
+| TC17 (all; parts by configuration) | REQ-FUNC-009, REQ-SEC-001, TOP section 18 | `setresethaltreq`, `dmactive` = 0, hart reset from outside the DM: no debug request, no late halt, `resethaltreq` kept, positive control with `dmactive` = 1; `hgselect` reads 0 without external triggers (CFG-RV32) and 1 with them (CFG-BASE); `authdata` word only with the strobe (CFG-ALT) | C1-C15 | BUG-020, BUG-022, BUG-023, DEC-034 | harts, `ext_hart_rst`, authentication model | RTL before the fix (4-5 checks fail per configuration, `sim/bug_evidence/`) | none | pass, 12 (CFG-BASE), 15 (CFG-ALT), 12 (CFG-RV32), 11 (CFG-MIN) checks, 2026-12-15 |
 
 ---
 
@@ -668,15 +670,15 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | Campaign | Date | Tests or rows | Pass | Fail | Not evidenced |
 |---|---|---|---|---|---|
-| Regression, synthesis branch (CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1; DEC-031 RTL) | 2026-12-15 | 60 | 60 | 0 | 0 (SKIP rows listed in section 9) |
-| Regression, metastability branch (CFG-BASE, CFG-ALT, seeds 1, 2, 3) | 2026-12-15 | 90 | 90 | 0 | 0 |
+| Regression, synthesis branch (CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN, seed 1; DEC-031, DEC-032, DEC-034 RTL) | 2026-12-15 | 68 | 68 | 0 | 0 (SKIP rows listed in section 9) |
+| Regression, metastability branch (CFG-BASE, CFG-ALT, seeds 1, 2, 3) | 2026-12-15 | 102 | 102 | 0 | 0 |
 | Clock-ratio runs (TC14, TC15 at ratios 1, 2, 4, 8, 16, CFG-BASE) | 2026-12-15 | 10 | 10 | 0 | 0 |
-| ALL runs with the assertion table (4 configurations) | 2026-12-15 | 4 | 4 | 0 | 0; checks 230 / 251 / 220 / 174; 94 assertions, 0 failures, 0 required assertions never exercised |
-| Negative runs (one RTL fault per testcase) | 2026-12-15 | 15 | 15 detected | 0 missed | 0 |
-| Line coverage (Appendix D) | 2026-12-15 | 1180 points | 1169 hit (99.07 %) | 11 not hit (unreachable `default`) | 0 |
+| ALL runs with the assertion table (4 configurations) | 2026-12-15 | 4 | 4 | 0 | 0; checks 256 / 280 / 246 / 199; 94 assertions, 0 failures, 0 required assertions never exercised |
+| Negative runs (one RTL fault per testcase) | 2026-12-15 | 15 | 15 detected | 0 missed | 0; TC16 and TC17 are qualified by the runs on the RTL before the BUG-019/021 and BUG-020/022/023 fixes (`sim/bug_evidence/TC16_before_fix_*.log`, `TC17_before_fix_*.log`) |
+| Line coverage (Appendix D) | 2026-12-15 | 1188 points | 1177 hit (99.07 %) | 11 not hit (unreachable `default`) | 0 |
 | Waveform evidence (R-033) | 2026-12-14 | 31 | 12 match | 19 different (explained in Appendix E) | 0; not regenerated after the 2026-12-15 test additions (the WF windows were not changed) |
-| System tests with two CVA6 harts (Appendix F; rerun on the DEC-031 RTL) | 2026-12-15 | 3 | 3 | 0 | SYS03W (load watchpoint) fails, known CPU defect BUG-014 |
-| System negative runs (Appendix F; rerun on the DEC-031 RTL) | 2026-12-15 | 6 | 6 detected | 0 missed | 0 |
+| System tests with two CVA6 harts (Appendix F; rerun on the DEC-031, DEC-032, DEC-034 RTL) | 2026-12-15 | 3 | 3 | 0 | SYS03W (load watchpoint) fails, known CPU defect BUG-014 |
+| System negative runs (Appendix F; rerun on the DEC-031, DEC-032, DEC-034 RTL) | 2026-12-15 | 6 | 6 detected | 0 missed | 0 |
 
 ### 10.2 Failing tests
 
@@ -690,7 +692,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | Kind | Status | Evidence |
 |---|---|---|
-| Code coverage | Line coverage 99.07 % (1169 of 1180 points, DEC-031 RTL) merged over four configurations, target 99 % (designer, 2026-12-15) met; the 11 lines not hit are unreachable `default` branches (Appendix D); baseline 2026-12-14 was 97.8 % | Appendix D, `sim/coverage_merged.info` |
+| Code coverage | Line coverage 99.07 % (1177 of 1188 points, DEC-031, DEC-032, DEC-034 RTL) merged over four configurations, target 99 % (designer, 2026-12-15) met; the 11 lines not hit are unreachable `default` branches (Appendix D); baseline 2026-12-14 was 97.8 % | Appendix D, `sim/coverage_merged.info` |
 | Functional coverage | Not implemented | no output exists |
 | Assertions | 94 bound and active (J22, D22, S22, A20, M8); every required assertion fired in every ALL run, lowest count 1 in CFG-BASE; the 22 SBA assertions are not required in CFG-MIN (21 have 0 hits there) | `sim/{cfg}_syn_ALL_s1/sim.log`, lines `ASSERT` |
 | Requirement coverage | Counted by hand from section 2.6: requirements with a passing check except those listed under section 2.6 | this document |
@@ -702,7 +704,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 ### 12.1 Inconsistencies between files
 
 1. Closed 2026-12-15: WF-019 caption reworded to "the first R beat is valid in the second cycle after the AR handshake (one idle cycle)" (BUG-003).
-2. The specification TEST rows (TOP section 16) name TEST-001 to TEST-037; this testbench merges them into TC01-TC15 (section 2.6) and does not implement TEST-003 all addresses, TEST-034 and TEST-036 (TEST-037 is covered in part by TC09).
+2. The specification TEST rows (TOP section 16) name TEST-001 to TEST-037; this testbench merges them into TC01-TC17 (section 2.6; TC16 and TC17 are the regression tests of BUG-019 to BUG-023) and does not implement TEST-003 all addresses, TEST-034 and TEST-036 (TEST-037 is covered in part by TC09).
 3. Hart event latency: WF-005 and WF-006 were redrawn on 2026-12-15 with the DEC-027 latency (2 cycles from the beat) and TBD-006 is closed. The drawings WF-007 and WF-008 still show 1 cycle; they were outside TBD-006 and are not changed.
 4. WF-020 was redrawn from the simulation on 2026-12-15 (TBD-006). WF-023 (`o_int_rvdbg` falls 1 cycle after PREADY, drawn 2) and WF-029 (GO 2 cycles after the request word, drawn in the same cycle) differ from the simulation; the simulation follows the operation text - Appendix E.
 5. WF-016 caption says `havereset` 2 cycles after the input; the 2-flop synchronizer plus a register gives 2 to 3 - Appendix E.
@@ -732,7 +734,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 |---|---|---|---|
 | R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15 and committed (c72275b) | Fill the Resolution rows of `bug_report.md` with the commit and run IDs to close them | Designer |
 | R2 | Line coverage 99.07 %, target 99 % met; branch, toggle and functional coverage not measured | Decide whether branch or toggle coverage is needed | Designer |
-| R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Add TEST-036 as TC16 | Verification |
+| R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Add TEST-036 as TC18 | Verification |
 | R4 | The RTL and testbench up to bb55c94 are committed; the DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 are not | Commit them after review | Designer |
 | R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
 | R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Hand SYS03W to the VLSIT_RISCV_CPU owner; rerun SYS03W after the CPU fix | CPU designer |
@@ -768,7 +770,7 @@ python {vlsit-rtl-generator}/scripts/vlsit_sim_evidence.py check ../spec/VLSIT_R
 
 ## Appendix B - Regression runs
 
-Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regress --configs base,alt,rv32,min --meta base,alt --seeds 1,2,3 --jobs 4`, final RTL and testbench). Each log path is relative to `verification/`. PASS (SKIP) = the testcase is not applicable to the configuration and reports so.
+Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regress --configs base,alt,rv32,min --meta base,alt --seeds 1,2,3 --jobs 4`, final RTL and testbench; rerun on the DEC-034 RTL with TC16 and TC17: 170 of 170 PASS). Each log path is relative to `verification/`. PASS (SKIP) = the testcase is not applicable to the configuration and reports so.
 
 | Config | Branch | Test | Seed | Result | Log |
 |---|---|---|---|---|---|
@@ -787,6 +789,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | base | syn | TC13 | 1 | PASS | sim/base_syn_TC13_s1/sim.log |
 | base | syn | TC14 | 1 | PASS | sim/base_syn_TC14_s1/sim.log |
 | base | syn | TC15 | 1 | PASS | sim/base_syn_TC15_s1/sim.log |
+| base | syn | TC16 | 1 | PASS | sim/base_syn_TC16_s1/sim.log |
+| base | syn | TC17 | 1 | PASS | sim/base_syn_TC17_s1/sim.log |
 | alt | syn | TC01 | 1 | PASS | sim/alt_syn_TC01_s1/sim.log |
 | alt | syn | TC02 | 1 | PASS | sim/alt_syn_TC02_s1/sim.log |
 | alt | syn | TC03 | 1 | PASS | sim/alt_syn_TC03_s1/sim.log |
@@ -802,6 +806,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | alt | syn | TC13 | 1 | PASS | sim/alt_syn_TC13_s1/sim.log |
 | alt | syn | TC14 | 1 | PASS | sim/alt_syn_TC14_s1/sim.log |
 | alt | syn | TC15 | 1 | PASS | sim/alt_syn_TC15_s1/sim.log |
+| alt | syn | TC16 | 1 | PASS | sim/alt_syn_TC16_s1/sim.log |
+| alt | syn | TC17 | 1 | PASS | sim/alt_syn_TC17_s1/sim.log |
 | rv32 | syn | TC01 | 1 | PASS | sim/rv32_syn_TC01_s1/sim.log |
 | rv32 | syn | TC02 | 1 | PASS | sim/rv32_syn_TC02_s1/sim.log |
 | rv32 | syn | TC03 | 1 | PASS | sim/rv32_syn_TC03_s1/sim.log |
@@ -817,6 +823,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | rv32 | syn | TC13 | 1 | PASS | sim/rv32_syn_TC13_s1/sim.log |
 | rv32 | syn | TC14 | 1 | PASS | sim/rv32_syn_TC14_s1/sim.log |
 | rv32 | syn | TC15 | 1 | PASS | sim/rv32_syn_TC15_s1/sim.log |
+| rv32 | syn | TC16 | 1 | PASS | sim/rv32_syn_TC16_s1/sim.log |
+| rv32 | syn | TC17 | 1 | PASS | sim/rv32_syn_TC17_s1/sim.log |
 | min | syn | TC01 | 1 | PASS | sim/min_syn_TC01_s1/sim.log |
 | min | syn | TC02 | 1 | PASS | sim/min_syn_TC02_s1/sim.log |
 | min | syn | TC03 | 1 | PASS | sim/min_syn_TC03_s1/sim.log |
@@ -832,6 +840,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | min | syn | TC13 | 1 | PASS | sim/min_syn_TC13_s1/sim.log |
 | min | syn | TC14 | 1 | PASS | sim/min_syn_TC14_s1/sim.log |
 | min | syn | TC15 | 1 | PASS | sim/min_syn_TC15_s1/sim.log |
+| min | syn | TC16 | 1 | PASS | sim/min_syn_TC16_s1/sim.log |
+| min | syn | TC17 | 1 | PASS | sim/min_syn_TC17_s1/sim.log |
 | base | meta | TC01 | 1 | PASS | sim/base_meta_TC01_s1/sim.log |
 | base | meta | TC02 | 1 | PASS | sim/base_meta_TC02_s1/sim.log |
 | base | meta | TC03 | 1 | PASS | sim/base_meta_TC03_s1/sim.log |
@@ -847,6 +857,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | base | meta | TC13 | 1 | PASS | sim/base_meta_TC13_s1/sim.log |
 | base | meta | TC14 | 1 | PASS | sim/base_meta_TC14_s1/sim.log |
 | base | meta | TC15 | 1 | PASS | sim/base_meta_TC15_s1/sim.log |
+| base | meta | TC16 | 1 | PASS | sim/base_meta_TC16_s1/sim.log |
+| base | meta | TC17 | 1 | PASS | sim/base_meta_TC17_s1/sim.log |
 | base | meta | TC01 | 2 | PASS | sim/base_meta_TC01_s2/sim.log |
 | base | meta | TC02 | 2 | PASS | sim/base_meta_TC02_s2/sim.log |
 | base | meta | TC03 | 2 | PASS | sim/base_meta_TC03_s2/sim.log |
@@ -862,6 +874,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | base | meta | TC13 | 2 | PASS | sim/base_meta_TC13_s2/sim.log |
 | base | meta | TC14 | 2 | PASS | sim/base_meta_TC14_s2/sim.log |
 | base | meta | TC15 | 2 | PASS | sim/base_meta_TC15_s2/sim.log |
+| base | meta | TC16 | 2 | PASS | sim/base_meta_TC16_s2/sim.log |
+| base | meta | TC17 | 2 | PASS | sim/base_meta_TC17_s2/sim.log |
 | base | meta | TC01 | 3 | PASS | sim/base_meta_TC01_s3/sim.log |
 | base | meta | TC02 | 3 | PASS | sim/base_meta_TC02_s3/sim.log |
 | base | meta | TC03 | 3 | PASS | sim/base_meta_TC03_s3/sim.log |
@@ -877,6 +891,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | base | meta | TC13 | 3 | PASS | sim/base_meta_TC13_s3/sim.log |
 | base | meta | TC14 | 3 | PASS | sim/base_meta_TC14_s3/sim.log |
 | base | meta | TC15 | 3 | PASS | sim/base_meta_TC15_s3/sim.log |
+| base | meta | TC16 | 3 | PASS | sim/base_meta_TC16_s3/sim.log |
+| base | meta | TC17 | 3 | PASS | sim/base_meta_TC17_s3/sim.log |
 | alt | meta | TC01 | 1 | PASS | sim/alt_meta_TC01_s1/sim.log |
 | alt | meta | TC02 | 1 | PASS | sim/alt_meta_TC02_s1/sim.log |
 | alt | meta | TC03 | 1 | PASS | sim/alt_meta_TC03_s1/sim.log |
@@ -892,6 +908,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | alt | meta | TC13 | 1 | PASS | sim/alt_meta_TC13_s1/sim.log |
 | alt | meta | TC14 | 1 | PASS | sim/alt_meta_TC14_s1/sim.log |
 | alt | meta | TC15 | 1 | PASS | sim/alt_meta_TC15_s1/sim.log |
+| alt | meta | TC16 | 1 | PASS | sim/alt_meta_TC16_s1/sim.log |
+| alt | meta | TC17 | 1 | PASS | sim/alt_meta_TC17_s1/sim.log |
 | alt | meta | TC01 | 2 | PASS | sim/alt_meta_TC01_s2/sim.log |
 | alt | meta | TC02 | 2 | PASS | sim/alt_meta_TC02_s2/sim.log |
 | alt | meta | TC03 | 2 | PASS | sim/alt_meta_TC03_s2/sim.log |
@@ -907,6 +925,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | alt | meta | TC13 | 2 | PASS | sim/alt_meta_TC13_s2/sim.log |
 | alt | meta | TC14 | 2 | PASS | sim/alt_meta_TC14_s2/sim.log |
 | alt | meta | TC15 | 2 | PASS | sim/alt_meta_TC15_s2/sim.log |
+| alt | meta | TC16 | 2 | PASS | sim/alt_meta_TC16_s2/sim.log |
+| alt | meta | TC17 | 2 | PASS | sim/alt_meta_TC17_s2/sim.log |
 | alt | meta | TC01 | 3 | PASS | sim/alt_meta_TC01_s3/sim.log |
 | alt | meta | TC02 | 3 | PASS | sim/alt_meta_TC02_s3/sim.log |
 | alt | meta | TC03 | 3 | PASS | sim/alt_meta_TC03_s3/sim.log |
@@ -922,6 +942,8 @@ Every run of the final regression of 2026-12-15 (`python scripts/run_sim.py regr
 | alt | meta | TC13 | 3 | PASS | sim/alt_meta_TC13_s3/sim.log |
 | alt | meta | TC14 | 3 | PASS | sim/alt_meta_TC14_s3/sim.log |
 | alt | meta | TC15 | 3 | PASS | sim/alt_meta_TC15_s3/sim.log |
+| alt | meta | TC16 | 3 | PASS | sim/alt_meta_TC16_s3/sim.log |
+| alt | meta | TC17 | 3 | PASS | sim/alt_meta_TC17_s3/sim.log |
 
 Clock-ratio runs (`python scripts/run_sim.py ratios --configs base`, 2026-12-15): TC14 and TC15 at `+DMRATIO` = 1, 2, 4, 8, 16, 10 of 10 PASS; logs `sim/base_syn_TC14_r{n}/sim.log`, `sim/base_syn_TC15_r{n}/sim.log`. TC14 counted 1 busy answer at ratios 1 and 2 (recovered) and none at 4, 8 and 16.
 
@@ -967,7 +989,7 @@ One deliberate RTL fault per testcase, built with `-DTB_FAULT=n` and run with `p
 
 ## Appendix D - Line coverage
 
-Verilator `--coverage-line` (build 5.050), merged on 2026-12-15 over the ALL runs of CFG-BASE, CFG-ALT, CFG-RV32 and CFG-MIN on the DEC-031 RTL (seed 1, synthesis branch, TC01-TC15; `sim/{cfg}_syn_ALL_s1_cov/`). Data: `sim/coverage_merged.dat`, `sim/coverage_merged.info`; the table counts the RTL files only (the testbench files are in the same `.info`). The msys64 `verilator_coverage` wrapper needs the Perl module Pod::Usage, which is not installed, so the merge ran the OSS CAD Suite binary `verilator_coverage_bin.exe` directly (it reads the same `.dat` format). Baseline 2026-12-14: 97.8 % (1152 of 1178). Target set by the designer on 2026-12-15: 99 % line (R-047).
+Verilator `--coverage-line` (build 5.050), merged on 2026-12-15 over the ALL runs of CFG-BASE, CFG-ALT, CFG-RV32 and CFG-MIN on the DEC-031, DEC-032, DEC-034 RTL (seed 1, synthesis branch, TC01-TC17; `sim/{cfg}_syn_ALL_s1_cov/`). Data: `sim/coverage_merged.dat`, `sim/coverage_merged.info`; the table counts the RTL files only (the testbench files are in the same `.info`). The msys64 `verilator_coverage` wrapper needs the Perl module Pod::Usage, which is not installed, so the merge ran the OSS CAD Suite binary `verilator_coverage_bin.exe` directly (it reads the same `.dat` format). Baseline 2026-12-14: 97.8 % (1152 of 1178). Target set by the designer on 2026-12-15: 99 % line (R-047).
 
 ```powershell
 verilator_coverage_bin --write sim/coverage_merged.dat sim/base_syn_ALL_s1_cov/coverage.dat sim/alt_syn_ALL_s1_cov/coverage.dat sim/rv32_syn_ALL_s1_cov/coverage.dat sim/min_syn_ALL_s1_cov/coverage.dat
@@ -981,12 +1003,12 @@ verilator_coverage_bin --write-info sim/coverage_merged.info sim/coverage_merged
 | `m_vlsit_ahs2_dst.sv` | 7 | 7 | 100.0 % | - |
 | `m_vlsit_ahs2_src.sv` | 8 | 8 | 100.0 % | - |
 | `m_vlsit_csr_rvdbg.sv` | 150 | 150 | 100.0 % | - |
-| `m_rvdbg_dm_ctrl.sv` | 541 | 538 | 99.4 % | 853, 912, 913 |
+| `m_rvdbg_dm_ctrl.sv` | 549 | 546 | 99.5 % | 884, 943, 944 |
 | `m_rvdbg_dm_mem.sv` | 171 | 169 | 98.8 % | 264, 265 |
 | `m_rvdbg_dtm.sv` | 148 | 144 | 97.3 % | 164, 165, 292, 293 |
-| `m_rvdbg_sba.sv` | 99 | 97 | 98.0 % | 212, 213 |
+| `m_rvdbg_sba.sv` | 99 | 97 | 98.0 % | 214, 215 |
 | `m_rvdbg_sec.sv` | 51 | 51 | 100.0 % | - |
-| **Total** | 1180 | 1169 | **99.07 %** | |
+| **Total** | 1188 | 1177 | **99.07 %** | |
 
 #### Lines added to the hit set on 2026-12-15
 
@@ -1207,6 +1229,8 @@ Line numbers refer to `../spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md`.
 ## Appendix F - System tests with the CVA6 cluster
 
 **Purpose.** TEST-005 and REQ-IF-010 ask for the debug module to work with the VLSIT CPU. Appendix F runs `m_rvdbg_top` with the real RV32 cluster of the VLSIT_RISCV_CPU repository: two CVA6 harts execute application code from DRAM while a debugger model drives only the JTAG pins, as OpenOCD does. The CPU repository is read, never written: its filelist `rtl/rv32_profile/filelist_rv32.f` (with the uncommitted Sdtrig trigger module of DEC-051, state of 2026-12-15), its port lists `verification/rv32_profile/tb/dut_ports_*.svh` and its instruction encoder `asm_rv32.py`.
+
+**Rerun on the final RTL (2026-12-15, after the resume-group pipeline DP-012 and the BUG-019 to BUG-023 fixes, DEC-032 and DEC-034):** SYS01 PASS (40951 cycles), SYS02 PASS (44195), SYS03 PASS (77977), SYS03W FAIL at the 400000-cycle limit with the same first failure (`system/runs/SYS03W/sim.log:8`, BUG-014); system negative runs 6 of 6 DETECTED. The cycle counts equal those of the DEC-031 run.
 
 **Rerun on the DEC-031 RTL (2026-12-15).** SYS01 PASS (40951 cycles), SYS02 PASS (44195), SYS03 PASS (77977), SYS03W FAIL at the 400000-cycle limit (BUG-014, unchanged); system faults 6 of 6 detected. The `+PROBE` debug aid (`system/tb/tb_rvdbg_sys_probe.svh`) prints the CVA6 trigger-module and load-unit signals used for the BUG-014 root cause; its runs are `system/runs/SYS03W_probe/` and `system/runs/SYS03W_apptrig_probe/`.
 

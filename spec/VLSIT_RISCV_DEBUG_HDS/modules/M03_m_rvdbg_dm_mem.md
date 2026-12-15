@@ -30,7 +30,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
-| MFN-01 | Read burst | AR handshake | AxLEN + 1 beats from the decoded word; RLAST on the last | First beat 1 cycle after AR | REQ-IF-008 |
+| MFN-01 | Read burst | AR handshake | AxLEN + 1 beats from the decoded word; RLAST on the last | First beat 2 cycles after the AR handshake (one cycle loads the R register) | REQ-IF-008 |
 | MFN-02 | Write burst | AW handshake | One write per beat; B after the last beat; OKAY | B 1 cycle after the last beat | REQ-IF-008 |
 | MFN-03 | Hart events | Write beat to 0x100 to 0x10C | One `o_mem_*` event pulse with the hart index | 1 | REQ-IF-010 |
 | MFN-04 | Data write | Write beat to DATA | `o_mem_data_we` with lane and strobes | 1 | REQ-FUNC-012 |
@@ -46,7 +46,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 |---|---|---|---|---|---|
 | AXI control | function | FSM `mem`, round-robin pointer, burst address generation (DP-009), ID and response | 2-bit state, address 12 bits, beat count 8 bits, ID | AXI request channels | AXI response channels, read decode, write decode |
 | Read decode and ROM | function | Address decode and read multiplexer of ROM, flags, WHERETO, abstract words, program buffer with IMPEBREAK and data (DP-003) | R data register | AXI control, `i_mem_*` images | `o_axi_dmem_rdata` |
-| Write decode and events | function | Address decode of write beats; event pulses and data write strobes | Event pulse flops | AXI control, W data | `o_mem_*` events and data writes |
+| Write decode and events | function | Address decode of write beats; event pulses and data write strobes | Event pulse flops, two 5-bit hart-index registers, data-word write registers (`o_mem_data_we`/`wdata`/`wstrb`), split-phase flop when `PARA_DMEM_WR_SPLIT` = 1 and the bus is 64 bits (DEC-025) | AXI control, W data | `o_mem_*` events and data writes |
 
 ### 4.2 Block diagram
 
@@ -279,7 +279,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_axi_dmem_awqos` | input | 4 | data (valid with awvalid) | CLK-DM | N/A (input) | Quality of service of the debug memory subordinate. Ignored | TOP port of the same name |
 | `i_axi_dmem_awregion` | input | 4 | data (valid with awvalid) | CLK-DM | N/A (input) | Region identifier of the debug memory subordinate. Ignored | TOP port of the same name |
 | `i_axi_dmem_awvalid` | input | 1 | level (valid/ready handshake) | CLK-DM | N/A (input) | Write address valid of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
-| `o_axi_dmem_awready` | output | 1 | level (valid/ready handshake) | CLK-DM | 0 | Write address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
+| `o_axi_dmem_awready` | output | 1 | level (valid/ready handshake) | CLK-DM | Combinational: NOT `i_axi_dmem_arvalid` after reset (FSM `mem` IDLE, pointer on the read) | Write address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
 | `i_axi_dmem_wdata` | input | `PARA_AXI_DATA_W` | data (valid with wvalid) | CLK-DM | N/A (input) | Write data of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
 | `i_axi_dmem_wstrb` | input | `PARA_AXI_DATA_W`/8 | data (valid with wvalid) | CLK-DM | N/A (input) | Write byte strobes of the debug memory subordinate. Honoured per byte for writable words | TOP port of the same name |
 | `i_axi_dmem_wlast` | input | 1 | data (valid with wvalid) | CLK-DM | N/A (input) | Last beat of the burst of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
@@ -300,7 +300,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_axi_dmem_arqos` | input | 4 | data (valid with arvalid) | CLK-DM | N/A (input) | Quality of service of the debug memory subordinate. Ignored | TOP port of the same name |
 | `i_axi_dmem_arregion` | input | 4 | data (valid with arvalid) | CLK-DM | N/A (input) | Region identifier of the debug memory subordinate. Ignored | TOP port of the same name |
 | `i_axi_dmem_arvalid` | input | 1 | level (valid/ready handshake) | CLK-DM | N/A (input) | Read address valid of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
-| `o_axi_dmem_arready` | output | 1 | level (valid/ready handshake) | CLK-DM | 0 | Read address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
+| `o_axi_dmem_arready` | output | 1 | level (valid/ready handshake) | CLK-DM | Combinational: 1 after reset (FSM `mem` IDLE, round-robin pointer on the read) | Read address ready of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
 | `o_axi_dmem_rid` | output | `PARA_DMEM_ID_W` | data (valid with rvalid) | CLK-DM | 0 | Read data ID of the debug memory subordinate. Echoes the accepted ARID | TOP port of the same name |
 | `o_axi_dmem_rdata` | output | `PARA_AXI_DATA_W` | data (valid with rvalid) | CLK-DM | 0 | Read data of the debug memory subordinate. Per REF-007 A3.2 to A3.4 | TOP port of the same name |
 | `o_axi_dmem_rresp` | output | 2 | data (valid with rvalid) | CLK-DM | 0 | Read response of the debug memory subordinate. Always OKAY (0b00) | TOP port of the same name |
@@ -318,7 +318,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `o_mem_resuming` | output | 1 | pulse (1 cycle) | CLK-DM | 0 | Write beat to RESUMING (0x108) | `u_dm_ctrl` |
 | `o_mem_exception` | output | 1 | pulse (1 cycle) | CLK-DM | 0 | Write beat to EXCEPTION (0x10C) | `u_dm_ctrl` |
 | `o_mem_hart_idx` | output | 5 | data (valid with an event) | CLK-DM | 0 | Low 5 bits of the written word (lane 0 first) | `u_dm_ctrl` |
-| `o_mem_hart_idx_hi` | output | 5 | data (valid with an event) | CLK-DM | 0 | Index of the lane-1 event when `PARA_DMEM_EVENT_DUAL` = 1, otherwise the same as `o_mem_hart_idx` (DEC-026) | `u_dm_ctrl` |
+| `o_mem_hart_idx_hi` | output | 5 | data (valid with an event) | CLK-DM | 0 | Index of the GOING or EXCEPTION event when `PARA_DMEM_EVENT_DUAL` = 1, otherwise the same as `o_mem_hart_idx` (DEC-026) | `u_dm_ctrl` |
 | `o_mem_data_we` | output | `LPARA_DATACOUNT` | pulse (1 cycle per word) | CLK-DM | 0 | Write beat to a DATA word | `u_dm_ctrl` |
 | `o_mem_data_wdata` | output | 32 × `LPARA_DATACOUNT`, or 32 when `PARA_DMEM_WR_SPLIT` = 1 (DEC-025) | data (valid with `o_mem_data_we`) | CLK-DM | 0 | Written 32-bit lane | `u_dm_ctrl` |
 | `o_mem_data_wstrb` | output | 4 × `LPARA_DATACOUNT`, or 4 when `PARA_DMEM_WR_SPLIT` = 1 | data (valid with `o_mem_data_we`) | CLK-DM | 0 | Byte strobes of the lane | `u_dm_ctrl` |
@@ -336,7 +336,8 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `PARA_HART_NUM` | 4 | 1 to 32 | Flag words |
 | `PARA_HARTID_BASE` | 0 | TOP section 8 | ROM constant (DEC-010) |
 | `PARA_PROGBUF_SIZE` | 2 | 1 to 16 | Program buffer range, IMPEBREAK address |
-| `PARA_XLEN` | 64 | 32, 64 | ROM variant (`sd`/`sw` of `s0`) |
+| `PARA_ABS_MEM_EN` | 0 | 0, 1 | `LPARA_DATACOUNT` (number of data words, width of `i_mem_data` and `o_mem_data_we`) |
+| `PARA_XLEN` | 64 | 32, 64 | Number of data words at 0x3C0, `LPARA_DATACOUNT` = (`PARA_XLEN` / 32) × (1 + `PARA_ABS_MEM_EN`), and with it the width of `i_mem_data`, `o_mem_data_we` and, with `PARA_DMEM_WR_SPLIT` = 0, `o_mem_data_wdata`/`o_mem_data_wstrb`. The debug ROM does not depend on `PARA_XLEN` (DEC-024) |
 | `PARA_AXI_ADDR_W` | 64 | 32 to 64 | Address port width; only bits 11:0 decoded |
 | `PARA_AXI_DATA_W` | 64 | 32, 64 | Lanes |
 | `PARA_DMEM_ID_W` | 4 | 1 to 16 | ID width |
@@ -353,11 +354,6 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `ENUM_ST_MEM_RD` | Returns AxLEN + 1 beats |
 | `ENUM_ST_MEM_WR` | Accepts AxLEN + 1 write beats |
 | `ENUM_ST_MEM_BRESP` | Returns the write response |
-| `ENUM_ST_MEM_IDLE` | read accepted |
-| `ENUM_ST_MEM_IDLE` | write accepted |
-| `ENUM_ST_MEM_RD` | read done |
-| `ENUM_ST_MEM_WR` | write data done |
-| `ENUM_ST_MEM_BRESP` | response done |
 
 Transitions, exact conditions and priorities: TOP section 10.1 "FSM mem"; this file does not repeat them.
 

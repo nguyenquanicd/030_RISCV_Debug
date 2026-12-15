@@ -168,8 +168,8 @@
 <polyline points="954.0,261.0 1026.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1026.0,261.0 1098.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,261.0 1170.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1170.0,261.0 1242.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1242.0,261.0 1242.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1170.0,261.0 1170.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1170.0,243.0 1242.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1242.0,243.0 1314.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1314.0,243.0 1386.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1386.0,243.0 1458.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -186,8 +186,8 @@
 <polyline points="450.0,321.0 522.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="522.0,321.0 594.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="594.0,321.0 666.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="666.0,321.0 738.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="738.0,321.0 738.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,321.0 666.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="666.0,303.0 738.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="738.0,303.0 810.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="810.0,303.0 882.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="882.0,303.0 954.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>

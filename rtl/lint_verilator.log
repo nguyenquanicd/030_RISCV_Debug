@@ -133,17 +133,17 @@ $ C:\Users\PC\Tools\msys64\ucrt64\bin\verilator_bin.exe --lint-only -Wall --top-
                                                : ... note: In instance 'm_rvdbg_top.u_dm_mem'
   184 |   logic                                     w_split_first;
       |                                             ^~~~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:68:38: Signal is not used: 'i_axi_sba_bid'
+%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:69:38: Signal is not used: 'i_axi_sba_bid'
                                            : ... note: In instance 'm_rvdbg_top.gen_sba.u_sba'
-   68 |   input  wire  [PARA_SBA_ID_W-1:0]   i_axi_sba_bid,
+   69 |   input  wire  [PARA_SBA_ID_W-1:0]   i_axi_sba_bid,
       |                                      ^~~~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:88:38: Signal is not used: 'i_axi_sba_rid'
+%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:89:38: Signal is not used: 'i_axi_sba_rid'
                                            : ... note: In instance 'm_rvdbg_top.gen_sba.u_sba'
-   88 |   input  wire  [PARA_SBA_ID_W-1:0]   i_axi_sba_rid,
+   89 |   input  wire  [PARA_SBA_ID_W-1:0]   i_axi_sba_rid,
       |                                      ^~~~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:91:38: Signal is not used: 'i_axi_sba_rlast'
+%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:92:38: Signal is not used: 'i_axi_sba_rlast'
                                            : ... note: In instance 'm_rvdbg_top.gen_sba.u_sba'
-   91 |   input  wire                        i_axi_sba_rlast,
+   92 |   input  wire                        i_axi_sba_rlast,
       |                                      ^~~~~~~~~~~~~~~
 %Warning-UNUSEDSIGNAL: m_rvdbg_sec.sv:59:42: Signal is not used: 'i_auth_fail'
                                            : ... note: In instance 'm_rvdbg_top.u_sec'

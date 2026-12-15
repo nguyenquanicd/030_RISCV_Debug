@@ -32,12 +32,12 @@
 <polyline points="1026.0,51.0 1026.0,33.0 1062.0,33.0 1062.0,51.0 1098.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,51.0 1098.0,33.0 1134.0,33.0 1134.0,51.0 1170.0,51.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="79" font-size="12" text-anchor="end">FSM cmd</text>
-<polygon points="166.0,63.0 374.0,63.0 378.0,72.0 374.0,81.0 166.0,81.0 162.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="270.0" y="76.0" text-anchor="middle" font-size="11">GO</text>
-<polygon points="382.0,63.0 806.0,63.0 810.0,72.0 806.0,81.0 382.0,81.0 378.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="594.0" y="76.0" text-anchor="middle" font-size="11">EXEC</text>
-<polygon points="814.0,63.0 1166.0,63.0 1170.0,72.0 1166.0,81.0 814.0,81.0 810.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="990.0" y="76.0" text-anchor="middle" font-size="11">IDLE</text>
+<polygon points="166.0,63.0 446.0,63.0 450.0,72.0 446.0,81.0 166.0,81.0 162.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="306.0" y="76.0" text-anchor="middle" font-size="11">GO</text>
+<polygon points="454.0,63.0 878.0,63.0 882.0,72.0 878.0,81.0 454.0,81.0 450.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="666.0" y="76.0" text-anchor="middle" font-size="11">EXEC</text>
+<polygon points="886.0,63.0 1166.0,63.0 1170.0,72.0 1166.0,81.0 886.0,81.0 882.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="1026.0" y="76.0" text-anchor="middle" font-size="11">IDLE</text>
 <text x="154" y="109" font-size="12" text-anchor="end">busy</text>
 <polyline points="162.0,93.0 234.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="234.0,93.0 306.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -48,8 +48,8 @@
 <polyline points="594.0,93.0 666.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="666.0,93.0 738.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="738.0,93.0 810.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="810.0,93.0 810.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="810.0,111.0 882.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="810.0,93.0 882.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="882.0,93.0 882.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="882.0,111.0 954.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,111.0 1026.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1026.0,111.0 1098.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -94,10 +94,10 @@
 <polyline points="1098.0,153.0 1098.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,171.0 1170.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="199" font-size="12" text-anchor="end">cmderr</text>
-<polygon points="166.0,183.0 806.0,183.0 810.0,192.0 806.0,201.0 166.0,201.0 162.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="486.0" y="196.0" text-anchor="middle" font-size="11">0</text>
-<polygon points="814.0,183.0 1166.0,183.0 1170.0,192.0 1166.0,201.0 814.0,201.0 810.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="990.0" y="196.0" text-anchor="middle" font-size="11">3</text>
+<polygon points="166.0,183.0 878.0,183.0 882.0,192.0 878.0,201.0 166.0,201.0 162.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="522.0" y="196.0" text-anchor="middle" font-size="11">0</text>
+<polygon points="886.0,183.0 1166.0,183.0 1170.0,192.0 1166.0,201.0 886.0,201.0 882.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="1026.0" y="196.0" text-anchor="middle" font-size="11">3</text>
 <text x="154" y="229" font-size="12" text-anchor="end">halted[0]</text>
 <polyline points="162.0,213.0 234.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="234.0,213.0 306.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -113,5 +113,5 @@
 <polyline points="954.0,213.0 1026.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1026.0,213.0 1098.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,213.0 1170.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<text x="12" y="260" font-size="11" fill="#444">The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): cmderr = 3, busy = 0; the later HALTED write has no command effect.</text>
+<text x="12" y="260" font-size="11" fill="#444">The load faults; the hart enters 0x808 and writes EXCEPTION (0x10C): 2 cycles after its W handshake cmderr = 3 and busy = 0 (DEC-027); the later HALTED write has no command effect.</text>
 </svg>

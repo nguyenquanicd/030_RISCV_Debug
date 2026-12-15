@@ -32,9 +32,9 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
-| MFN-01 | Input synchronization | Any change of an asynchronous input | Synchronized value 2 cycles later; trigger rising edge as a 1-cycle pulse | 2 (3 for trigger pulses) | REQ-CLK-003 |
+| MFN-01 | Input synchronization | Any change of an asynchronous input | Synchronized value 2 cycles later; trigger rising edge as a 1-cycle pulse | 2 (the trigger pulse is in the cycle in which the synchronized level rises) | REQ-CLK-003 |
 | MFN-02 | Debug gate | `i_ctrl_debug_en`, lock, alarm, scan mode | `o_sec_gate` = (synchronized enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT scan mode | 2 from the APB write | REQ-SEC-001, REQ-SEC-007 |
-| MFN-03 | Software lock | `i_lock_set` pulse | Lock latch = 1 until RST-DM | 1 | REQ-SEC-003 |
+| MFN-03 | Software lock | `i_lock_set` = 1 | Lock latch = 1 until RST-DM | 1 | REQ-SEC-003 |
 | MFN-04 | Failure count | `i_auth_fail` pulse | `o_auth_fail_cnt` + 1, saturating at 0xFFFF | 1 | REQ-SEC-006 |
 | MFN-06 | Authentication decode | `i_auth_ok` | `o_sec_auth_dec` = (`i_auth_ok` = `LPARA_GATE_OPEN`), combinational | 0 | REQ-SEC-004, REQ-SEC-007 |
 | MFN-07 | Gate fault check | `PARA_GATE_HARDEN` = 1; `reg_gate` equal to `reg_gate_n`, or a lock code other than 4'b0101 and 4'b0000 | `reg_gate_alarm` = 1 until RST-DM; gate closed; `o_sec_alarm` = `o_sts_gate_alarm` = 1 | 1 | REQ-SEC-008 |
@@ -48,7 +48,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| u_sync_* | instance (`m_vlsit_afifo_cell_sync`) | One 2-flop synchronizer per asynchronous input bit: debug enable, hart status, ndmreset pending, triggers | 2 flops per bit | Asynchronous input pins | Trigger edge detect, Debug gate, `o_sec_*` |
+| u_sync_* | instance (`m_vlsit_afifo_cell_sync`): `gen_sync_en[*].u_sync`, `gen_sync_hart[*].u_sync_rst`, `gen_sync_hart[*].u_sync_unavail`, `u_sync_ndmrst`, `gen_trigger.gen_sync_trig[*].u_sync` | One 2-flop synchronizer per asynchronous input bit: debug enable, hart status, ndmreset pending, triggers | 2 flops per bit | Asynchronous input pins | Trigger edge detect, Debug gate, `o_sec_*` |
 | Trigger edge detect | function | Rising-edge detector of each synchronized trigger | 1 flop per trigger | u_sync_* | `o_sec_ext_trigger` |
 | Debug gate and checker | function | Lock latch set by `i_lock_set`; gate = (enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT `i_dft_scan_mode`; decode of `i_auth_ok`. With `PARA_GATE_HARDEN` = 1: lock code `reg_sw_lock` (4 bits, unlocked 4'b0101, locked 4'b0000), `reg_gate` and `reg_gate_n` each fed by its own comparator, and the sticky `reg_gate_alarm` (DEC-022) | 1-bit lock and gate register; with hardening 4-bit lock code, 2 gate registers, 1 alarm register | u_sync_*, `i_lock_set`, `i_dft_scan_mode`, `i_auth_ok` | `o_sec_gate`, `o_sec_auth_dec`, `o_sec_alarm`, status assembly |
 | Failure counter | function | Saturating 16-bit counter of `i_auth_fail` | 16-bit counter | `i_auth_fail` | `o_auth_fail_cnt`, event logic |
@@ -421,7 +421,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_sts_hart_unavailable` | input | `PARA_HART_NUM` | level | Asynchronous | N/A: an asynchronous level has no qualifier | 1 while the hart is powered down or otherwise unavailable; tie to 0 if the SoC has no such state | TOP port of the same name |
 | `i_sts_ndmreset_pending` | input | 1 | level | Asynchronous | N/A: an asynchronous level has no qualifier | 1 while the system reset requested by `o_ctrl_ndmreset` is still in progress; drives `dmstatus.ndmresetpending` | TOP port of the same name |
 | `i_ctrl_ext_trigger` | input | `LPARA_EXT_TRIGGER_W` | level (the rising edge is the event) | Asynchronous | N/A: an asynchronous level has no qualifier | External trigger inputs (REF-001 §3.6), for example from another DM | TOP port of the same name |
-| `i_auth_fail` | input | 1 | pulse (1 cycle) | CLK-DM | N/A: an input has no reset value | TOP port `i_auth_fail` (also to `u_dm_ctrl`) | TOP port |
+| `i_auth_fail` | input | 1 | pulse (1 cycle) | CLK-DM | N/A: an input has no reset value | TOP port `i_auth_fail`; counted and turned into the `auerr` event only when `PARA_AUTH_EN` = 1 | TOP port |
 | `o_int_rvdbg` | output | 1 | level | CLK-DM | 0 | Debug event interrupt, active high, level | TOP port of the same name |
 | `o_sec_gate` | output | 1 | level | CLK-DM | 0 | Debug gate | `u_dm_ctrl` |
 | `o_sec_auth_dec` | output | 1 | level | CLK-DM | 0 | Decoded `i_auth_ok` (combinational) | `u_dm_ctrl` (`i_sec_auth_dec`) |
@@ -435,7 +435,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_sec_any_halt` | input | 1 | level | CLK-DM | N/A: an input has no reset value | Any hart halted | `u_dm_ctrl` |
 | `i_sec_sba_busy` | input | 1 | level | CLK-DM | N/A: an input has no reset value | `sbbusy` | `u_dm_ctrl` |
 | `i_sec_sberr_evt` | input | 1 | pulse (1 cycle) | CLK-DM | N/A: an input has no reset value | `sberror` event | `u_dm_ctrl` |
-| `i_lock_set` | input | 1 | pulse (1 cycle, APB write) | CLK-DM | N/A: an input has no reset value | `o_rvdbg_lock_lock_set` of the CSR | `u_csr` |
+| `i_lock_set` | input | 1 | level (the `wo` flop of the CSR holds the last written value; any 1 sets the lock) | CLK-DM | N/A: an input has no reset value | `o_rvdbg_lock_lock_set` of the CSR | `u_csr` |
 | `i_irq_raw_conn` | input | 1 | level | CLK-DM | N/A: an input has no reset value | `o_rvdbg_irq_raw_conn` | `u_csr` |
 | `i_irq_raw_disc` | input | 1 | level | CLK-DM | N/A: an input has no reset value | `o_rvdbg_irq_raw_disc` | `u_csr` |
 | `i_irq_raw_auerr` | input | 1 | level | CLK-DM | N/A: an input has no reset value | `o_rvdbg_irq_raw_auerr` | `u_csr` |
@@ -588,11 +588,11 @@ Figure 8-2. Hardened gate: open code, then a fault on reg_gate_n. Source: [WaveJ
 |---|---|---|---|---|
 | CLK-DM | 800 MHz | 20 FO4 | 16-bit saturating increment, about 10 FO4 | Within target |
 
-Area and power estimate: About 70 flops in CFG-BASE (synchronizers 2 × 11, counter 16, edges and events); `PARA_GATE_HARDEN` = 1 adds about 20 flops (6 more synchronizer bits for the enable code, 3 lock-code bits, the second gate register and the alarm). The duplicated gate registers and comparators need `dont_touch` (TOP 14.3). Power: synchronizers toggle only on input changes.
+Area and power estimate: About 70 flops in CFG-BASE (synchronizers 2 × 12, counter 16, edges and events); `PARA_GATE_HARDEN` = 1 adds about 20 flops (6 more synchronizer bits for the enable code, 3 lock-code bits, the second gate register and the alarm). The duplicated gate registers and comparators need `dont_touch` (TOP 14.3). Power: synchronizers toggle only on input changes.
 
 ## 11. Reset, errors and corner cases
 
-RST-DM clears the lock (lock code 4'b0101 with `PARA_GATE_HARDEN` = 1), the alarm, the counter, the edge detectors and the interrupt register; synchronizers reset to 0 (`PARA_AFIFO_CELL_RST_VAL` = 0), so the gate is closed for 2 cycles after reset. In scan mode the gate is 0. A raw load and a software clear in the same cycle: the load wins (TOP 11.3).
+RST-DM clears the lock (lock code 4'b0101 with `PARA_GATE_HARDEN` = 1), the alarm, the counter, the edge detectors and the interrupt register; synchronizers reset to 0 (`PARA_AFIFO_CELL_RST_VAL` = 0), so the gate is closed for 3 cycles after reset (2 synchronizer stages and `reg_gate`). In scan mode the gate is 0. A raw load and a software clear in the same cycle: the load wins (TOP 11.3).
 
 ## 12. Verification notes
 

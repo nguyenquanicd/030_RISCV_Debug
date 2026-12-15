@@ -44,21 +44,28 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-016 | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-017 | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-018 | TC15 counted DMI writes acknowledged after a TCK reset as lost | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-019 | `command` written while `cmderr` is not 0 is stored and later run by auto-execute | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-020 | Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-021 | RESUME flag stays set across a hart reset | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-022 | `hgselect` is writable when there are no external triggers | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Open |
+| BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 18 |
+| Bugs | 25 |
 | Critical | 1 |
 | High | 2 |
-| Medium | 3 |
-| Low | 12 |
-| Pending confirmation | 16 |
-| Engineer confirmed | 2 |
+| Medium | 4 |
+| Low | 18 |
+| Pending confirmation | 17 |
+| Engineer confirmed | 8 |
 | Closed | 0 |
 
-Regression on the final RTL and testbench, 2026-12-15: 130 of 130 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
+Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
 ---
 
@@ -558,6 +565,195 @@ Regression on the final RTL and testbench, 2026-12-15: 130 of 130 runs pass (`dv
 | Resolution |  |
 | Status | Fixed - awaiting regression |
 
+### BUG-019 `command` written while `cmderr` is not 0 is stored and later run by auto-execute
+
+| Field | Value |
+|---|---|
+| ID | BUG-019 |
+| Title | `command` written while `cmderr` is not 0 is stored and later run by auto-execute |
+| Level | block (u_dm_ctrl, abstract command front end) |
+| Found by | Specification-to-RTL audit of 2026-12-15 (FSM and operation review of TOP 10.1/10.2 against `m_rvdbg_dm_ctrl.sv`); then reproduced by the new testcase TC16 |
+| Testcase | TC16 (CFG-BASE), checks "auto-execute re-ran the last accepted (unsupported) command, not B" and "a0 still unchanged after auto-execute" (`verification/tb/tb_rvdbg_tests.svh:1030-1036`) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (CHECK-FAIL at 33424000 ps). Pass after: `verification/sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log` (TEST-END TC16 PASS checks=14 failures=0) |
+| Reproduction | `python scripts/run_sim.py build base` then `python scripts/run_sim.py run base TC16` with the RTL before the fix (copy kept as `m_rvdbg_dm_ctrl.sv.pre_bug019` in the session scratchpad; to recreate, remove the `(reg_cmderr == 3'd0)` term at `rtl/m_rvdbg_dm_ctrl.sv:1007`). Sequence: halt hart 1; write `command` = 0xFF00_0000 (unsupported, `cmderr` = 2); write `data0`; write `command` B = Access Register write of a0 (regno 0x100A) while `cmderr` = 2; clear `cmderr`; set `abstractauto.autoexecdata[0]`; write `data0` |
+| Symptom | The `data0` write auto-executes command B (a0 = 0x5A5A_1234, `cmderr` = 0) although B was written while `cmderr` = 2. The debugger expects the last accepted command, the unsupported one, which ends with `cmderr` = 2 and does not touch a0 |
+| Expected | REF-001 §3.14.7 (`command`): if `cmderr` is non-zero, writes to this register are ignored. REQ-FUNC-018: auto-execute runs the last command written. TOP 10.1 cmd accept row |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:1007-1008` (before the fix 999-1000): `if (w_cmd_wr && !w_busy) reg_cmd <= w_req_wdata;` stored every `command` write while not busy. The start condition `w_cmd_go` (line 809) already required `reg_cmderr == 0`, so the write itself started nothing, but the stored value replaced the last accepted command. `reg_autoexec_pend` (line 998) later issues `reg_cmd`, which now held the ignored value |
+| Evidence | TC16 run before and after the one-term change (logs above): before, checks 1035 and 1036 fail (auto-execute gives `cmderr` 0 and writes a0); after, all 14 checks pass. Regression on all configurations: see Resolution |
+| Classification | RTL defect |
+| Confidence | FACT (shown by the run before and after the change) |
+| Severity | Medium: after an error, a debugger that uses auto-execute (for example a memory fill with `autoexecdata`) runs a command it believes was rejected; this can write the wrong register or memory word |
+| Proposed action | Fix RTL: store `command` only when `busy` = 0 and `cmderr` = 0 (`rtl/m_rvdbg_dm_ctrl.sv:1007`) |
+| Conclusion | Missing `cmderr` term on the `command` store; corrected by one term, no port, latency, CSR or logic-depth change (CLK-DM still 20/20 levels). Spec: TOP 10.1 cmd accept row and DEC-032 updated |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Fix BUG-019 và BUG-021 trong RTL", recorded by the author) |
+| Date | 2026-12-15 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-032). Fail before: `sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (4 of 14 checks fail). Pass after: `sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log`. Full regression on the fixed RTL, 2026-12-15: 160 of 160 runs PASS (TC01-TC16, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1171 of 1182). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
+| Status | Fixed - awaiting regression |
+
+### BUG-020 Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request
+
+| Field | Value |
+|---|---|
+| ID | BUG-020 |
+| Title | Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request |
+| Level | block (u_dm_ctrl, hart control) |
+| Found by | Specification-to-RTL audit of 2026-12-15 (four read-only reviews of the TOP specification against the RTL); then reproduced by the new testcase TC17 |
+| Testcase | TC17 in CFG-BASE, CFG-ALT and CFG-RV32, checks "no debug request after a hart reset while dmactive = 0", "the hart runs after its reset", "no late halt when dmactive returns to 1", "hart still running" (`verification/tb/tb_rvdbg_tests.svh:1088-1095`) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC17_before_fix_base.log`, `_alt.log`, `_rv32.log` (first CHECK-FAIL at 13819000 ps in CFG-BASE). Pass after: `verification/sim/bug_evidence/TC17_after_fix_{base,alt,rv32}.log` |
+| Reproduction | `python scripts/run_sim.py build base` then `python scripts/run_sim.py run base TC17` with the RTL before the fix (copy `m_rvdbg_dm_ctrl.sv.pre_bug020` in the session scratchpad). Sequence: `setresethaltreq` for hart 1; write `dmcontrol` = 0 (`dmactive` = 0); reset hart 1 from outside the DM (`ext_hart_rst`, a watchdog or power-domain reset; `hartreset` cannot be written while `dmactive` = 0); count `o_ctrl_hart_debug_req[1]` for 100 cycles; write `dmactive` = 1 and count again |
+| Symptom | `o_ctrl_hart_debug_req[1]` rises while `dmactive` = 0 and the hart enters debug mode with no debugger connected; it is still halted after `dmactive` returns to 1 |
+| Expected | TOP section 18 (safety goal): all hart outputs are 0 while `dmactive` = 0. REF-001 §3.14.2: `dmactive` = 0 puts the DM in its reset state; only `resethaltreq` may be kept |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:503` (before the fix 496): `reg_dbg_req` needed only `w_auth` (the gate), not `dmactive`. `reg_rsthalt_pend` (line 497, before 493) was armed by a hart reset with `resethaltreq` = 1 and kept across RST-SOFT-DM, so the request rose during and after `dmactive` = 0 |
+| Evidence | TC17 run before and after the change in three configurations (logs above): before, 4 checks fail in each; after, all checks pass. The positive control (hart reset with `dmactive` = 1 halts the hart, `resethaltreq` kept across `dmactive` = 0) passes before and after |
+| Classification | RTL defect |
+| Confidence | FACT (shown by the run before and after the change) |
+| Severity | Low: needs `resethaltreq` set by a debugger that then disconnects, followed by a hart reset; the effect is a hart stopped with no debugger, which looks like a hang |
+| Proposed action | Fix RTL (option a): gate `reg_dbg_req` with `reg_dmactive` (line 503); clear and do not arm `reg_rsthalt_pend` while `dmactive` = 0 (line 497). `resethaltreq` itself stays kept |
+| Conclusion | Missing `dmactive` term on the hart debug request and the pending halt on reset; corrected with two terms, no port, latency or CSR change. Spec: TOP 7.3 RST-SOFT-DM row, M02 section 11 and DEC-034 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
+| Date | 2026-12-15 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
+| Status | Fixed - awaiting regression |
+
+### BUG-021 RESUME flag stays set across a hart reset
+
+| Field | Value |
+|---|---|
+| ID | BUG-021 |
+| Title | RESUME flag stays set across a hart reset |
+| Level | block (u_dm_ctrl, hart control) |
+| Found by | Specification-to-RTL audit of 2026-12-15 (TOP 5.4 invariant 4 against `m_rvdbg_dm_ctrl.sv`); then reproduced by the new testcase TC16 |
+| Testcase | TC16 (CFG-BASE), checks "hart reset cleared the RESUME flag" and "hart stays halted: no resume from a stale flag" (`verification/tb/tb_rvdbg_tests.svh:1051-1058`) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (CHECK-FAIL at 48866000 ps and 62148000 ps). Pass after: `verification/sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log` |
+| Reproduction | Same build and run as BUG-019 (TC16, second part). Sequence: halt hart 1; hold the hart model (`hold[h]` = 1, the hart cannot fetch, so it never writes RESUMING); write `resumereq` (RESUME flag set); write `hartreset` = 1 then 0 (the hart model stays in reset 24 cycles); release the hold; after the reset the hart runs; acknowledge `havereset`; halt the hart again and wait 100 cycles |
+| Symptom | After the hart reset `dut.u_dm_ctrl.reg_flag_resume[1]` is still 1. When the hart is halted again, the ROM reads the stale RESUME flag, the hart writes RESUMING and runs: `dmstatus.allhalted` = 0 and `allresumeack` = 1 although no resume was requested |
+| Expected | TOP 5.4 invariant 4: a RESUME flag is set only for a halted hart and ends when that hart leaves the halted state. A hart reset ends the halted state (`halted` clears, `m_rvdbg_dm_ctrl.sv:478`), so the flag must clear too. REF-001 §3.5: a hart resumes only on a `resumereq` (or a resume group) after it halted |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:507-517` (before the fix 504-512): `reg_flag_resume[i]` was cleared only by the RESUMING event, `dmactive` = 0 or a gate closure. `i_sec_hart_in_rst[i]` cleared `reg_halted[i]` but not the flag. A reset between `resumereq` and the RESUMING write therefore left the flag set for the next halt. In the gate-closed branch (line 501) the flag was also set for a hart in reset in the cycle where `reg_halted` had not yet cleared |
+| Evidence | TC16 run before and after the change (logs above): before, checks 1051 and 1058 fail; after, all 14 checks pass. Regression on all configurations: see Resolution |
+| Classification | RTL defect |
+| Confidence | FACT (shown by the run before and after the change) |
+| Severity | Low: needs a hart reset inside the short window between `resumereq` and the RESUMING write (or a hart that cannot fetch); the effect is that the next halt does not stay halted, which the debugger sees as a failed halt |
+| Proposed action | Fix RTL: clear `reg_flag_resume[i]` while `i_sec_hart_in_rst[i]` = 1 (separate statement after the resume branch, `rtl/m_rvdbg_dm_ctrl.sv:518-519`, last assignment wins) and mask the gate-closed set with `~i_sec_hart_in_rst[i]` (line 501) |
+| Conclusion | Missing reset term on the RESUME flag; corrected with two terms, no port, latency or CSR change, logic depth CLK-DM 20/20. Spec: TOP 5.4 invariant 4 and DEC-032 updated |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Fix BUG-019 và BUG-021 trong RTL", recorded by the author) |
+| Date | 2026-12-15 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-032). Fail before: `sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (4 of 14 checks fail). Pass after: `sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log`. Full regression on the fixed RTL, 2026-12-15: 160 of 160 runs PASS (TC01-TC16, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1171 of 1182). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
+| Status | Fixed - awaiting regression |
+
+### BUG-022 `hgselect` is writable when there are no external triggers
+
+| Field | Value |
+|---|---|
+| ID | BUG-022 |
+| Title | `hgselect` is writable when there are no external triggers |
+| Level | block (u_dm_ctrl, halt groups) |
+| Found by | Specification-to-RTL audit of 2026-12-15 (four read-only reviews of the TOP specification against the RTL); then reproduced by the new testcase TC17 |
+| Testcase | TC17 in CFG-RV32 (halt groups on, external triggers off), check "hgselect reads 0 without external triggers" (`verification/tb/tb_rvdbg_tests.svh:1107`); in CFG-BASE the same step checks that `hgselect` = 1 is stored when triggers exist |
+| Seed | 1 (the path is not random) |
+| Log | Fail before: `verification/sim/bug_evidence/TC17_before_fix_rv32.log` (CHECK-FAIL at 42437000 ps). Pass after: `verification/sim/bug_evidence/TC17_after_fix_rv32.log` |
+| Reproduction | `python scripts/run_sim.py build rv32` and `python scripts/run_sim.py run rv32 TC17` with the RTL before the fix. Sequence: write `dmcs2` = 0x1 (`hgselect` = 1), read `dmcs2`. No configuration of the earlier regression had halt groups with no external trigger, so CFG-RV32 now sets `PARA_EXT_TRIGGER_NUM` = 0 (`scripts/run_sim.py`) |
+| Symptom | `dmcs2.hgselect` reads 1; from then on `group` reads 0 and `hgwrite` writes act on a trigger that does not exist |
+| Expected | REF-001 §3.14.17: `hgselect` is 0 (read-only) when the DM has no external triggers |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:624` (before 618): `reg_hgselect <= w_req_wdata[0];` in every configuration |
+| Evidence | TC17 in CFG-RV32 before and after (logs above); CFG-BASE keeps `hgselect` = 1 (positive control) |
+| Classification | RTL defect |
+| Confidence | FACT (shown by the run before and after the change) |
+| Severity | Low: a debugger that probes `hgselect` to find external triggers sees one that does not exist |
+| Proposed action | Fix RTL: `reg_hgselect <= w_req_wdata[0] & (PARA_EXT_TRIGGER_NUM != 0)` (line 624) |
+| Conclusion | Missing configuration term; corrected with one term. Spec: TOP section 9 `dmcs2` row and DEC-034 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
+| Date | 2026-12-15 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 CFG-RV32 logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
+| Status | Fixed - awaiting regression |
+
+### BUG-023 Last `authdata` word is kept in a register
+
+| Field | Value |
+|---|---|
+| ID | BUG-023 |
+| Title | Last `authdata` word is kept in a register |
+| Level | block (u_dm_ctrl, authentication port) |
+| Found by | Specification-to-RTL audit of 2026-12-15 (four read-only reviews of the TOP specification against the RTL); then reproduced by the new testcase TC17 |
+| Testcase | TC17 in CFG-ALT (`PARA_AUTH_EN` = 1), checks "the engine received the authdata word with the strobe", "o_auth_wr_data is 0 after the strobe", "still authenticated" (`verification/tb/tb_rvdbg_tests.svh:1115-1118`) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before: `verification/sim/bug_evidence/TC17_before_fix_alt.log` (CHECK-FAIL at 49067000 ps). Pass after: `verification/sim/bug_evidence/TC17_after_fix_alt.log` |
+| Reproduction | `python scripts/run_sim.py build alt` and `python scripts/run_sim.py run alt TC17` with the RTL before the fix. Sequence: write `authdata` = 0xA5A5_0001, wait 10 cycles, sample `o_auth_wr_data` |
+| Symptom | `o_auth_wr_data` keeps 0xA5A5_0001 (the key) until the next RST-DM |
+| Expected | TOP section 18: the authentication data is not kept in the IP; TOP 6.2: `o_auth_wr_data` is valid with `o_auth_wr_valid` |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:1166-1169` (before 1152-1153): `reg_auth_wr_data` loaded the word on a write and had no other load, so it held the last key |
+| Evidence | TC17 in CFG-ALT before and after (logs above). The fix exposed a testbench defect: the authentication model read the data 3 cycles after the strobe (BUG-025); it was corrected first, and the positive checks pass before and after |
+| Classification | RTL defect |
+| Confidence | FACT (shown by the run before and after the change) |
+| Severity | Low: the key stays visible on an internal bus and in 32 flops, readable by scan or by a probe |
+| Proposed action | Fix RTL (option a): load 0 in every cycle without an `authdata` write (line 1169) |
+| Conclusion | Register without a clear; corrected, no port or latency change (the data is still valid in the strobe cycle). Spec: TOP 6.2 `o_auth_wr_data`, section 18, M02 port table and DEC-034 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
+| Date | 2026-12-15 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 CFG-ALT logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
+| Status | Fixed - awaiting regression |
+
+### BUG-024 `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W`
+
+| Field | Value |
+|---|---|
+| ID | BUG-024 |
+| Title | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` |
+| Level | review |
+| Found by | Specification-to-RTL audit of 2026-12-15 (four read-only reviews of the TOP specification against the RTL) |
+| Testcase | none yet |
+| Seed | not applicable |
+| Log | none: found by code reading, not by a run |
+| Reproduction | `PARA_AXI_ADDR_W` = 48: write `sbaddress1` = 0xFFFF_FFFF and read it back |
+| Symptom | The earlier TOP text said unused high bits read 0; REF-001 leaves bits above `sbasize` to the implementation. Visible only for 32 < `PARA_AXI_ADDR_W` < 64 |
+| Expected | See Symptom (REF-001 or TOP specification text) |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:1293,1319`: all 32 bits of `sbaddress1` are stored and read back when 32 < `PARA_AXI_ADDR_W` < 64 |
+| Evidence | Code reading of the cited lines; no RTL was changed |
+| Classification | Specification ambiguity |
+| Confidence | FACT |
+| Severity | Low |
+| Proposed action | Update document: keep the RTL; TOP section 9 states the as-built behavior (all 32 bits of `sbaddress1` are stored and read back for 32 < `PARA_AXI_ADDR_W` < 64) |
+| Conclusion | Implementation-defined behavior allowed by REF-001; the specification now matches the RTL |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
+| Date | 2026-12-15 |
+| Resolution | `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` section 9 (SBA address row) and DEC-034, HDS version 0.2 (not committed yet; the bug closes with that commit) |
+| Status | Open |
+
+
+### BUG-025 Authentication model read `o_auth_wr_data` 3 cycles after the strobe
+
+| Field | Value |
+|---|---|
+| ID | BUG-025 |
+| Title | Authentication model read `o_auth_wr_data` 3 cycles after the strobe |
+| Level | testbench |
+| Found by | Review of the testbench while writing TC17 for BUG-023, before the RTL fix |
+| Testcase | TC13, TC17 and every CFG-ALT test that authenticates (`activate()`) |
+| Seed | 1 |
+| Log | No failing log: found by code reading before the RTL change; the corrected model passes on the old RTL (`TC17_before_fix_alt.log`: "the engine received the authdata word" passes) and on the new RTL |
+| Reproduction | Apply the BUG-023 RTL fix with the old model (`tb_rvdbg_top.sv.pre_tc17` in the session scratchpad): the model compares 0 with the key 3 cycles after the strobe, so authentication fails in CFG-ALT |
+| Symptom | With the BUG-023 fix the old model would never authenticate, and every CFG-ALT test would fail |
+| Expected | TOP 6.2: `o_auth_wr_data` is valid with `o_auth_wr_valid`; an engine must capture the word in the strobe cycle |
+| Root-cause analysis | `verification/tb/tb_rvdbg_top.sv:327-341` (before: a `fork` that waited 3 cycles and then read `auth_wr_data`); the model relied on the register holding the key (BUG-023) |
+| Evidence | Model rewritten to capture `auth_q` with the strobe (`tb_rvdbg_top.sv:332`); regression 170 of 170 PASS |
+| Classification | Testbench defect |
+| Confidence | FACT |
+| Severity | Low |
+| Proposed action | Fix testbench (done): capture the word with `auth_wr_valid`, answer 3 cycles later |
+| Conclusion | The model depended on undocumented RTL behavior; corrected before the RTL change |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - awaiting regression |
 ---
 
 ## 4. Closing rules

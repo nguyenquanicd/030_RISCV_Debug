@@ -15,5 +15,5 @@ testbench errors: 0
 RESULT: PASS cycles=40951
 - C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:554: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
-- Verilator: $finish at 410us; walltime 1.815 s; speed 225.629 us/s
-- Verilator: cpu 0.000 s on 1 threads; allocated 10 MB
+- Verilator: $finish at 410us; walltime 1.619 s; speed 253.007 us/s
+- Verilator: cpu 1.453 s on 1 threads; allocated 10 MB

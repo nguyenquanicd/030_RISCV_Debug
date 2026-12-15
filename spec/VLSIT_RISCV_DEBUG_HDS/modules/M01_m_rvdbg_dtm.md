@@ -49,7 +49,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | IDCODE and BYPASS | function | 32-bit IDCODE shift register loaded with `PARA_IDCODE`, 1-bit BYPASS | 33 flops | TAP controller, `i_jtag_tdi` | TDO output |
 | dtmcs register | function | 32-bit `dtmcs` shift register; capture of version, abits, idle, `dmistat`; update of `dmireset` and `dtmhardreset` | 32-bit shift | TAP controller, DMI control | DMI control, TDO output |
 | dmi register | function | 41-bit `dmi` shift register (address 7, data 32, op 2) | 41-bit shift | TAP controller, DMI control | DMI control, TDO output |
-| DMI control | function | FSM `dmi` (TOP 10.1), sticky `dmistat`, sequence bit, request payload register, response register | 2-bit state, 2-bit `dmistat`, 1-bit sequence, 42-bit request, 34-bit response | dmi register, dtmcs register, `i_dmi_resp_data` | `o_dmi_req`, `o_dmi_req_data`, dmi register capture |
+| DMI control | function | FSM `dmi` (TOP 10.1), sticky `dmistat`, sequence bit, request payload register, response register | 2-bit state, 2-bit `dmistat`, 1-bit sequence, 41-bit request (address 7, data 32, op 2) plus the sequence bit, 1-bit launch flag, 32-bit response data (the capture op comes from `dmistat` and busy) | dmi register, dtmcs register, `i_dmi_resp_data` | `o_dmi_req`, `o_dmi_req_data`, dmi register capture |
 | TDO output | function | Selects the LSB of the selected shift register and drives TDO and its enable on the falling TCK edge | 2 falling-edge flops | All shift registers, TAP controller | `o_jtag_tdo`, `o_jtag_tdo_oe` |
 
 ### 4.2 Block diagram

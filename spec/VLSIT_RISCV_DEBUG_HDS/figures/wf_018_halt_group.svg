@@ -71,8 +71,8 @@
 <text x="682.0" y="136.0" text-anchor="middle" font-size="14" fill="#555">//</text>
 <polyline points="682.0,123.0 754.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="754.0,123.0 826.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="826.0,123.0 898.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="898.0,123.0 898.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,123.0 826.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="826.0,141.0 898.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="898.0,141.0 970.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="970.0,141.0 1042.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="170" y="169" font-size="12" text-anchor="end">o_ctrl_ext_trigger[0]</text>

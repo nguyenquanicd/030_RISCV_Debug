@@ -10,7 +10,7 @@ Usage:
 Configurations (section 8 of the TOP specification plus the DEC-025/026 options):
   base  defaults (CFG-BASE)
   alt   ABS_MEM, AUTH, GATE_HARDEN, WR_SPLIT, EVENT_DUAL, PROGBUF 4
-  rv32  CFG-RV32 (1 hart, XLEN 32, AXI 32/32)
+  rv32  CFG-RV32 (1 hart, XLEN 32, AXI 32/32, no external triggers)
   min   CFG-MIN (SBA, groups and triggers off)
 Branches: syn = -DVLSIT_SYNTHESIS with the library cell models (SIM-BRANCH: synthesis);
           meta = simulation models with the metastability window (+AFIFO_MSYNC_EN=1).
@@ -39,11 +39,12 @@ CONFIGS = {
     "alt": ["CFG_ABS_MEM=1", "CFG_AUTH_EN=1", "CFG_GATE_HARDEN=1", "CFG_WR_SPLIT=1",
             "CFG_EVENT_DUAL=1", "CFG_PROGBUF=4", 'CFG_NAME="CFG-ALT"'],
     "rv32": ["CFG_HART_NUM=1", "CFG_XLEN=32", "CFG_AXI_ADDR_W=32", "CFG_AXI_DATA_W=32", "CFG_ABS_MEM=1",
+             "CFG_EXT_TRIG=0",
              'CFG_NAME="CFG-RV32"'],
     "min": ["CFG_HART_NUM=1", "CFG_XLEN=32", "CFG_PROGBUF=1", "CFG_SBA_EN=0", "CFG_HALT_GROUP=0",
             "CFG_EXT_TRIG=0", "CFG_AXI_ADDR_W=32", "CFG_AXI_DATA_W=32", 'CFG_NAME="CFG-MIN"'],
 }
-TESTS = ["TC%02d" % i for i in range(1, 16)]
+TESTS = ["TC%02d" % i for i in range(1, 18)]
 
 
 def env():

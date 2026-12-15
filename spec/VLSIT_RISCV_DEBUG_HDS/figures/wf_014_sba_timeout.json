@@ -63,7 +63,7 @@
   "text": "WF-014 SBA timeout and drain (OP-020, ERR-011)"
  },
  "foot": {
-  "text": "custom1 = 5 for the figure: sberror = 1 after 5 cycles; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded."
+  "text": "custom1 = 5 for the figure: the counter loaded with 5 reaches 0 after 5 cycles and sberror = 1 is set 1 cycle later, N + 1 = 6 cycles after the transaction starts; sbbusy stays 1 in DRAIN until the late R beat, whose data is discarded."
  },
  "config": {
   "hscale": 2

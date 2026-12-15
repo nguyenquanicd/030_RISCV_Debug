@@ -35,11 +35,11 @@
   },
   {
    "name": "havereset[0]",
-   "wave": "0......1.|......|..."
+   "wave": "0.......1|......|..."
   },
   {
    "name": "o_ctrl_hart_debug_req[0]",
-   "wave": "0.......1|......|..0"
+   "wave": "0.......1|......|.0."
   },
   {
    "name": "halted[0]",
@@ -50,7 +50,7 @@
   "text": "WF-016 ndmreset with halt on reset (OP-007, OP-008)"
  },
  "foot": {
-  "text": "Inputs are asynchronous and seen 2 cycles later. While hart 0 is in reset with resethaltreq, debug_req is held until HALTED; | = reset time."
+  "text": "Inputs are asynchronous and pass a 2-flop synchronizer: ndmresetpending follows 2 cycles after the input, havereset and the halt-on-reset request 3 cycles after it (plus up to 1 cycle for a mid-cycle change). While hart 0 is in reset with resethaltreq, debug_req is held until halted; | = reset time."
  },
  "config": {
   "hscale": 2

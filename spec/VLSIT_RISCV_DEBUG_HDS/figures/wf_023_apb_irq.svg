@@ -67,8 +67,8 @@
 <polyline points="810.0,93.0 882.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="882.0,93.0 954.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,93.0 1026.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1026.0,93.0 1098.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1098.0,93.0 1098.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1026.0,93.0 1026.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1026.0,111.0 1098.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1098.0,111.0 1170.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1170.0,111.0 1242.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1242.0,111.0 1314.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -87,8 +87,8 @@
 <polyline points="882.0,123.0 954.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="954.0,123.0 1026.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1026.0,123.0 1098.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1098.0,123.0 1170.0,123.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1170.0,123.0 1170.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1098.0,123.0 1098.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1098.0,141.0 1170.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1170.0,141.0 1242.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1242.0,141.0 1314.0,141.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="169" font-size="12" text-anchor="end">i_apb_psel</text>
@@ -222,5 +222,5 @@
 <rect x="1098.0" y="333.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
 <rect x="1170.0" y="333.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
 <rect x="1242.0" y="333.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
-<text x="12" y="380" font-size="11" fill="#444">dmactive 0 -&gt; 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears it (1 wait state per transfer).</text>
+<text x="12" y="380" font-size="11" fill="#444">dmactive 0 -&gt; 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears irq_raw.conn at the edge where PREADY rises and o_int_rvdbg falls 1 cycle later (1 wait state per transfer).</text>
 </svg>

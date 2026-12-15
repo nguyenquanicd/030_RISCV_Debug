@@ -14,7 +14,7 @@
   },
   {
    "name": "FSM cmd",
-   "wave": "=.=.=...=.|..=.=...=..",
+   "wave": "=..=.=..=.|...=.=..=..",
    "data": [
     "IDLE",
     "GO",
@@ -27,7 +27,7 @@
   },
   {
    "name": "busy",
-   "wave": "0.1.....0.|..1.....0.."
+   "wave": "0..1....0.|...1....0.."
   },
   {
    "name": "data0",
@@ -47,7 +47,7 @@
   "text": "WF-029 Auto-execute on consecutive data0 writes (OP-011)"
  },
  "foot": {
-  "text": "abstractauto.autoexecdata[0] = 1: each data0 write reruns the command after the previous one ended; | = time of one dmi scan."
+  "text": "abstractauto.autoexecdata[0] = 1: each data0 write updates data0 in the next cycle and starts the command again (GO) 2 cycles after the request word, 1 cycle later than a command write; | = time of one dmi scan."
  },
  "config": {
   "hscale": 2

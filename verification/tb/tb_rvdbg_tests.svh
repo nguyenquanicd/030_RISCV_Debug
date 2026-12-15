@@ -1002,11 +1002,128 @@
     end
   endtask
 
+  // =============================================================================================
+  // TC16 Ignored command write while cmderr is set, RESUME flag cleared by a hart reset
+  // Spec   : REQ-FUNC-013, REQ-FUNC-018, ERR-002, OP-005, TOP 5.4 invariant 4, BUG-019, BUG-021
+  // Flow: halt hart -> unsupported command (cmderr 2) -> command write B while cmderr = 2 (must be
+  //       ignored) -> clear cmderr -> autoexecdata[0] -> data0 write re-runs the LAST accepted
+  //       command (the unsupported one: cmderr 2, register untouched) -> B with cmderr 0 runs ->
+  //       hold the hart, resumereq (RESUME flag set, no RESUMING) -> hart reset -> release ->
+  //       halt again: the hart must stay halted (no stale RESUME flag).
+  // Method: a0 (x10) of the hart model (s0/s1 are ROM scratch registers, DEC-028), abstractcs, dmstatus; RESUME flag probe in u_dm_ctrl.
+  // =============================================================================================
+  task automatic tc16();
+    logic [31:0] v; logic [2:0] err; logic [63:0] x10a; int h;
+    activate();
+    h = hsel1();
+    halt_hart(h);
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    // BUG-019: a command write while cmderr != 0 is ignored (REF-001 3.14.7).
+    dmi_wr(A_CMD, 32'hFF00_0000);                           // cmdtype 255: unsupported
+    wait_cmd(err);
+    chk(err == 3'd2, "unsupported command gives cmderr 2");
+    x10a = hx[h][10];
+    dmi_wr(A_DATA0, 32'h5A5A_1234);
+    dmi_wr(A_CMD, acc_reg(16'h100A, 1, XSZ, 0, 1, 0));    // B: write a0 (x10), must be ignored
+    wait_cmd(err);
+    chk(err == 3'd2, "command write while cmderr = 2 starts nothing, cmderr kept");
+    chk((hx[h][10] & XM) == (x10a & XM), "ignored command did not write a0");
+    clr_cmderr();
+    dmi_wr(A_AUTO, 32'h1);                                  // autoexecdata[0]
+    dmi_wr(A_DATA0, 32'h5A5A_1234);                         // re-runs the last accepted command
+    wait_cmd(err);
+    chk(err == 3'd2, "auto-execute re-ran the last accepted (unsupported) command, not B");
+    chk((hx[h][10] & XM) == (x10a & XM), "a0 still unchanged after auto-execute");
+    dmi_wr(A_AUTO, 32'h0);
+    clr_cmderr();
+    dmi_wr(A_CMD, acc_reg(16'h100A, 1, XSZ, 0, 1, 0));    // B again with cmderr = 0
+    wait_cmd(err);
+    chk(err == 3'd0 && (hx[h][10] & 64'hFFFF_FFFF) == 64'h5A5A_1234, "command B runs with cmderr 0");
+    // BUG-021: a hart reset clears the RESUME flag of that hart.
+    hold[h] = 1;                                            // hart cannot fetch: no RESUMING write
+    dmi_wr(A_DMCTL, dmctl(h, 0, 1));                        // resumereq
+    repeat (10) @(posedge clk_dm);
+    chk(dut.u_dm_ctrl.reg_flag_resume[h] == 1'b1, "RESUME flag set, hart held before RESUMING");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h2000_0000);       // hartreset
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    hold[h] = 0;
+    repeat (60) @(posedge clk_dm);
+    chk(dut.u_dm_ctrl.reg_flag_resume[h] == 1'b0, "hart reset cleared the RESUME flag");
+    dmi_rd(A_DMSTS, v);
+    chk(v[11] == 1'b1 && v[9] == 1'b0, "hart runs after its reset");
+    dmi_wr(A_DMCTL, 32'h1000_0001 | dmctl(h, 0, 0));        // ackhavereset
+    halt_hart(h);
+    repeat (100) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    chk(v[9] == 1'b1 && v[17] == 1'b0, "hart stays halted: no resume from a stale flag");
+    resume_hart(h);
+  endtask
+
+  // =============================================================================================
+  // TC17 Halt-on-reset while dmactive = 0, hgselect without external triggers, authdata not kept
+  // Spec   : REQ-FUNC-009, REQ-SEC-001, TOP section 18, REF-001 3.14.2 and 3.14.17, BUG-020,
+  //          BUG-022, BUG-023
+  // Flow: setresethaltreq -> dmactive = 0 -> hart reset from outside the DM: no debug request,
+  //       the hart runs -> dmactive = 1: no late halt, resethaltreq kept -> hart reset with
+  //       dmactive = 1 halts the hart (positive control) -> hgselect write (reads 0 without
+  //       external triggers) -> authdata write: the engine gets the word with the strobe and the
+  //       port is 0 afterwards.
+  // Method: hart debug request counted every CLK-DM cycle, dmstatus, dmcs2 read back,
+  //         o_auth_wr_data and the word captured by the authentication model.
+  // =============================================================================================
+  task automatic tc17();
+    logic [31:0] v; int h; int nreq;
+    activate();
+    h = hsel1();
+    // BUG-020: no debug request while dmactive = 0.
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0008);       // setresethaltreq
+    dmi_rd(A_DMSTS, v);
+    chk(v[5] == 1'b1, "hasresethaltreq set");
+    dmi_wr(A_DMCTL, 32'h0);                                // dmactive = 0
+    dmi_rd(A_DMCTL, v);
+    chk(v[0] == 1'b0, "dmactive = 0");
+    nreq = 0;
+    @(posedge clk_dm); ext_hart_rst[h] = 1; @(posedge clk_dm); ext_hart_rst[h] = 0;
+    repeat (100) begin @(posedge clk_dm); if (dbg_req[h]) nreq++; end
+    chk(nreq == 0, "no debug request after a hart reset while dmactive = 0");
+    chk(hdbg[h] == 1'b0, "the hart runs after its reset (no debugger active)");
+    activate();
+    repeat (100) begin @(posedge clk_dm); if (dbg_req[h]) nreq++; end
+    chk(nreq == 0, "no late halt when dmactive returns to 1");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    dmi_rd(A_DMSTS, v);
+    chk(v[11] == 1'b1 && v[9] == 1'b0, "hart still running");
+    chk(v[5] == 1'b1, "resethaltreq kept across dmactive = 0");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h1000_0000);       // ackhavereset
+    @(posedge clk_dm); ext_hart_rst[h] = 1; @(posedge clk_dm); ext_hart_rst[h] = 0;
+    wait_sts(9, 1, "hart reset with dmactive = 1 halts the hart (positive control)");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0004);       // clrresethaltreq
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h1000_0000);       // ackhavereset
+    resume_hart(h);
+    // BUG-022: hgselect is 0 when the DM has no external triggers.
+    if (HG > 0) begin
+      dmi_wr(A_DMCS2, 32'h0000_0001);
+      dmi_rd(A_DMCS2, v);
+      if (ET == 0) chk(v[0] == 1'b0, "hgselect reads 0 without external triggers");
+      else         chk(v[0] == 1'b1, "hgselect = 1 with external triggers");
+      dmi_wr(A_DMCS2, 32'h0);
+    end
+    // BUG-023: the authdata word is on o_auth_wr_data only with the strobe.
+    if (AUTH != 0) begin
+      dmi_wr(A_AUTHD, 32'hA5A5_0001);
+      repeat (10) @(posedge clk_dm);
+      chk(auth_q == 32'hA5A5_0001, "the engine received the authdata word with the strobe");
+      chk(auth_wr_data == 32'h0, "o_auth_wr_data is 0 after the strobe (data not kept)");
+      dmi_rd(A_DMSTS, v);
+      chk(v[7] == 1'b1, "still authenticated");
+    end
+  endtask
+
   // ---------------------------------------------------------------------------------------------
   // Test runner and final report
   // ---------------------------------------------------------------------------------------------
-  string tests [15] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
-                        "TC10", "TC11", "TC12", "TC13", "TC14", "TC15"};
+  string tests [17] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
+                        "TC10", "TC11", "TC12", "TC13", "TC14", "TC15", "TC16", "TC17"};
   task automatic run_one(input string t);
     cur_test = t; t_chk = 0; t_err = 0;
     reset_all();
@@ -1014,7 +1131,7 @@
     case (t)
       "TC01": tc01(); "TC02": tc02(); "TC03": tc03(); "TC04": tc04(); "TC05": tc05();
       "TC06": tc06(); "TC07": tc07(); "TC08": tc08(); "TC09": tc09(); "TC10": tc10();
-      "TC11": tc11(); "TC12": tc12(); "TC13": tc13(); "TC14": tc14(); "TC15": tc15();
+      "TC11": tc11(); "TC12": tc12(); "TC13": tc13(); "TC14": tc14(); "TC15": tc15(); "TC16": tc16(); "TC17": tc17();
       default: begin $display("CHECK-FAIL unknown test %s", t); n_err++; end
     endcase
     $display("TEST-END %s %s checks=%0d failures=%0d", t, (t_err == 0) ? "PASS" : "FAIL", t_chk, t_err);

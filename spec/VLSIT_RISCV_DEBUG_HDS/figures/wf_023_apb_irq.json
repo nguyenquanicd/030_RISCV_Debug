@@ -10,11 +10,11 @@
   },
   {
    "name": "irq_raw.conn",
-   "wave": "0.1..........0.."
+   "wave": "0.1.........0..."
   },
   {
    "name": "o_int_rvdbg",
-   "wave": "0..1..........0."
+   "wave": "0..1.........0.."
   },
   {
    "name": "i_apb_psel",
@@ -59,7 +59,7 @@
   "text": "WF-023 conn event, interrupt and write-1-to-clear (OP-019)"
  },
  "foot": {
-  "text": "dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears it (1 wait state per transfer)."
+  "text": "dmactive 0 -> 1 loads irq_raw.conn; with irq_en.conn = 1 o_int_rvdbg rises; an APB write of 1 clears irq_raw.conn at the edge where PREADY rises and o_int_rvdbg falls 1 cycle later (1 wait state per transfer)."
  },
  "config": {
   "hscale": 2

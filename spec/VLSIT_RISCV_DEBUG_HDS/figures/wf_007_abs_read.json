@@ -13,7 +13,7 @@
   },
   {
    "name": "FSM cmd",
-   "wave": "=.=.....=........=..",
+   "wave": "=.=......=........=.",
    "data": [
     "IDLE",
     "GO",
@@ -23,11 +23,11 @@
   },
   {
    "name": "busy",
-   "wave": "0.1..............0.."
+   "wave": "0.1...............0."
   },
   {
    "name": "flag_go[0]",
-   "wave": "0.1.....0..........."
+   "wave": "0.1......0.........."
   },
   {
    "name": "dmem AR addr",
@@ -58,7 +58,7 @@
   },
   {
    "name": "data0",
-   "wave": "=.............=.....",
+   "wave": "=..............=....",
    "data": [
     "old",
     "GPR value"
@@ -69,7 +69,7 @@
   "text": "WF-007 Access Register read of a GPR (OP-009)"
  },
  "foot": {
-  "text": "command sets GO; the hart writes GOING (0x104), runs WHERETO and the abstract words, stores the GPR to DATA (0x3C0), then writes HALTED."
+  "text": "command sets GO; the hart writes GOING (0x104), runs WHERETO and the abstract words, stores the GPR to DATA (0x3C0), then writes HALTED. GOING, the DATA write and HALTED take effect 2 cycles after their W handshake (DEC-027)."
  },
  "config": {
   "hscale": 2

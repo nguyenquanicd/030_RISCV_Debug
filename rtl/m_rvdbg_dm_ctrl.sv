@@ -23,10 +23,16 @@
  *                reaches 1, so busy lasts exactly custom0 cycles (WF-015); the group halt is
  *                pipelined once (DP-008), halt request and trigger pulse 2 cycles after the
  *                HALTED event (WF-018); summaries are registered (DEC-017). DEC-031: the
- *                group fire vector is the pipeline register of DP-008 and the sbaddress
- *                auto-increment is a prefix incrementer (DP-007), for the 20-level CLK-DM target.
+ *                halt and resume group fire vectors are the pipeline registers of DP-008 and
+ *                the sbaddress auto-increment is a prefix incrementer (DP-007), for the 20-level
+ *                CLK-DM target.
+ *                BUG-019: a command write while cmderr != 0 is ignored (REF-001 3.14.7).
+ *                BUG-021: a hart reset clears the RESUME flag of that hart.
+ *                BUG-020: no debug request while dmactive = 0; the pending halt on reset is
+ *                cleared and not armed then. BUG-022: hgselect reads 0 without external
+ *                triggers. BUG-023: o_auth_wr_data carries the authdata word only with the strobe.
  *                Kept by RST-SOFT-DM (dmactive = 0): dmactive, custom0, custom1, halted,
- *                havereset, resethaltreq and the pending halt on reset (section 7.3).
+ *                havereset and resethaltreq (section 7.3).
  *                Groups: an external trigger has a halt group only; dmcs2 writes of a resume group
  *                for a trigger, or of a group number above PARA_HALT_GROUP_NUM, are ignored.
  */
@@ -252,7 +258,6 @@ module m_rvdbg_dm_ctrl #(
   logic [PARA_HART_NUM-1:0]          reg_resethaltreq;
   logic [PARA_HART_NUM-1:0]          reg_hartrst;
   logic [PARA_HART_NUM-1:0]          reg_dbg_req;
-  logic [PARA_HART_NUM-1:0]          reg_res_ev;
   logic [PARA_HART_NUM-1:0]          w_unavail;
   logic [PARA_HART_NUM-1:0]          w_ev_halted;
   logic [PARA_HART_NUM-1:0]          w_ev_resuming;
@@ -470,7 +475,6 @@ module m_rvdbg_dm_ctrl #(
       reg_resethaltreq <= '0;
       reg_hartrst <= '0;
       reg_dbg_req <= '0;
-      reg_res_ev <= '0;
     end else begin
       for (int i = 0; i < PARA_HART_NUM; i++) begin
         // Halted state, kept by RST-SOFT-DM.
@@ -488,24 +492,27 @@ module m_rvdbg_dm_ctrl #(
           reg_resethaltreq[i] <= 1'b0;
         else if (w_dmctl_nb && w_req_wdata[3] && w_sel_new[i])
           reg_resethaltreq[i] <= 1'b1;
-        // Pending halt on reset: armed in reset, kept until the hart halts.
-        if (w_ev_halted[i] || !w_auth)
+        // Pending halt on reset: armed in reset while dmactive = 1, kept until the hart halts;
+        // cleared while dmactive = 0 (BUG-020).
+        if (w_ev_halted[i] || !w_auth || w_soft)
           reg_rsthalt_pend[i] <= 1'b0;
         else if (i_sec_hart_in_rst[i] && reg_resethaltreq[i])
           reg_rsthalt_pend[i] <= 1'b1;
         // Debug request output flop (REQ-FUNC-001, REQ-FUNC-009, REQ-FUNC-024).
-        reg_dbg_req[i] <= w_auth & ~reg_halted[i] & ~w_ev_halted[i] &
+        // No request while dmactive = 0 (BUG-020, REF-001 3.14.2).
+        reg_dbg_req[i] <= w_auth & reg_dmactive & ~reg_halted[i] & ~w_ev_halted[i] &
                           (reg_haltreq[i] | reg_grp_req[i] | w_grp_set[i] | reg_rsthalt_pend[i] |
                            (reg_resethaltreq[i] & i_sec_hart_in_rst[i]));
         if (w_soft || !w_auth) begin
           reg_resumeack[i] <= 1'b0;
-          reg_flag_resume[i] <= ~w_auth & reg_halted[i] & ~w_ev_resuming[i];
+          reg_flag_resume[i] <= ~w_auth & reg_halted[i] & ~w_ev_resuming[i] & ~i_sec_hart_in_rst[i];
           reg_haltreq[i] <= 1'b0;
           reg_grp_req[i] <= 1'b0;
           reg_hartrst[i] <= 1'b0;
-          reg_res_ev[i] <= 1'b0;
         end else begin
           // Resume acknowledge and RESUME flag.
+          // BUG-021: a hart in reset has left the ROM, so its RESUME flag is cleared; otherwise
+          // the next halt would read the stale flag and resume at once.
           if (w_ev_resuming[i]) begin
             reg_resumeack[i] <= 1'b1;
             reg_flag_resume[i] <= 1'b0;
@@ -513,6 +520,8 @@ module m_rvdbg_dm_ctrl #(
             reg_resumeack[i] <= 1'b0;
             reg_flag_resume[i] <= 1'b1;
           end
+          if (i_sec_hart_in_rst[i])
+            reg_flag_resume[i] <= 1'b0;
           // haltreq and hartreset of the selected harts.
           if (w_dmctl_nb && w_sel_new[i])
             reg_haltreq[i] <= w_req_wdata[31];
@@ -523,8 +532,6 @@ module m_rvdbg_dm_ctrl #(
             reg_grp_req[i] <= 1'b0;
           else if (w_grp_set[i])
             reg_grp_req[i] <= 1'b1;
-          // Harts resumed by DMI in this cycle, for the resume group of the next cycle.
-          reg_res_ev[i] <= w_resume_dmi[i];
         end
       end
     end
@@ -583,6 +590,9 @@ module m_rvdbg_dm_ctrl #(
       logic [31:0]                         w_fire;
       logic [31:0]                         w_fire_hart;
       logic [31:0]                         w_fire_trig;
+      logic [31:0][PARA_HART_NUM-1:0]      w_rgrp_hit;
+      logic [31:0]                         w_rfire_nxt;
+      logic [31:0]                         reg_rfire;
       logic [31:0]                         w_rfire;
       logic                                w_dmcs2_wr;
       logic                                w_grp_legal;
@@ -610,7 +620,8 @@ module m_rvdbg_dm_ctrl #(
           reg_grouptype <= 1'b0;
           reg_exttrig <= '0;
         end else if (w_dmcs2_wr) begin
-          reg_hgselect <= w_req_wdata[0];
+          // hgselect is 0 when the DM has no external triggers (REF-001 3.14.17, BUG-022).
+          reg_hgselect <= w_req_wdata[0] & (PARA_EXT_TRIGGER_NUM != 32'd0);
           reg_grouptype <= w_req_wdata[11];
           if ({28'd0, w_req_wdata[10:7]} < PARA_EXT_TRIGGER_NUM)
             reg_exttrig <= w_req_wdata[10:7];
@@ -687,16 +698,36 @@ module m_rvdbg_dm_ctrl #(
       // Group fire of both sources, from the pipeline stage; group 0 never fires.
       assign w_fire = reg_fire;
 
-      // Resume group fire (REQ-FUNC-025): bit g = 1 when the debugger resumed a hart of resume
-      // group g in the previous cycle.
+      // Resume group fire (REQ-FUNC-025): bit g = 1 when the debugger resumes a hart of resume
+      // group g in this cycle; group 0 never fires.
+      // Written as AND-OR: the group match of each hart comes from registers only, so the late
+      // resume request passes one AND and one OR tree (no priority chain over the harts).
       always_comb begin : p_com_rfire
-        w_rfire = 32'd0;
-        for (int i = 0; i < PARA_HART_NUM; i++) begin
-          if (reg_res_ev[i])
-            w_rfire[reg_rgrp[i]] = 1'b1;
+        w_rgrp_hit = '0;
+        for (int g = 1; g < 32; g++) begin
+          for (int i = 0; i < PARA_HART_NUM; i++)
+            w_rgrp_hit[g][i] = (reg_rgrp[i] == 5'(g));
         end
-        w_rfire[0] = 1'b0;
+        w_rfire_nxt = 32'd0;
+        for (int g = 1; g < 32; g++)
+          w_rfire_nxt[g] = |(w_resume_dmi & w_rgrp_hit[g]);
       end
+
+      // Resume pipeline stage (DP-008, DEC-031): the resume group fire vector is registered, so
+      // that the group decode and OR are in one stage and the group select of every hart in the
+      // next. Same latency as registering the resume events first (the register it replaces);
+      // a soft reset or a closed gate clears it, as it cleared those events.
+      always_ff @(posedge i_clk_dm, negedge i_rst_n_dm) begin : p_ff_grp_res
+        if (!i_rst_n_dm)
+          reg_rfire <= '0;
+        else if (w_soft || !w_auth)
+          reg_rfire <= '0;
+        else
+          reg_rfire <= w_rfire_nxt;
+      end
+
+      // Resume group fire of the previous cycle, from the pipeline stage.
+      assign w_rfire = reg_rfire;
 
       // Group requests: running harts of a fired halt group, halted harts of a fired resume
       // group, and the output triggers of a fired halt group.
@@ -977,7 +1008,9 @@ module m_rvdbg_dm_ctrl #(
     end else begin
       reg_cmderr <= w_cmderr_nxt;
       reg_autoexec_pend <= w_auto_trig;
-      if (w_cmd_wr && !w_busy)
+      // BUG-019: a command write while cmderr != 0 is ignored (REF-001 3.14.7), so auto-execute
+      // later re-runs the last accepted command.
+      if (w_cmd_wr && !w_busy && (reg_cmderr == 3'd0))
         reg_cmd <= w_req_wdata;
       else if (w_cmd_done && !reg_run_aam && reg_run_inc)
         reg_cmd[15:0] <= reg_run_regno + 16'd1;
@@ -1129,8 +1162,11 @@ module m_rvdbg_dm_ctrl #(
     end else begin
       reg_auth_wr_valid <= w_dmi_wr & w_auth_port;
       reg_auth_rd_valid <= w_dmi_rd & w_auth_port;
+      // The word is driven only in the strobe cycle and is 0 otherwise (BUG-023, TOP section 18).
       if (w_dmi_wr && w_auth_port)
         reg_auth_wr_data <= w_req_wdata;
+      else
+        reg_auth_wr_data <= '0;
     end
   end
 

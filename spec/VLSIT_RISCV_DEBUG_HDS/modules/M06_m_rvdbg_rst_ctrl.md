@@ -42,10 +42,10 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| TCK reset combine | function | AND of `i_rst_n_tck` and `i_rst_n_dm`: one `VLSIT_CELL_AND2` instance (R-032), no flop | None | `i_rst_n_tck`, `i_rst_n_dm` | `u_rst_sync_tck`, Scan bypass |
+| TCK reset combine | function | AND of `i_rst_n_tck` and `i_rst_n_dm`: one `VLSIT_CELL_AND2` instance (`u_dont_touch_rst_and_tck`, R-032), no flop | None | `i_rst_n_tck`, `i_rst_n_dm` | `u_rst_sync_tck`, Scan bypass |
 | u_rst_sync_tck | instance (`m_vlsit_rst_sync`) | Reset synchronizer of CLK-TCK, `PARA_RST_SYNC_TYPE` = 2 | 2 synchronizer flops (see 000_Common) | TCK reset combine, `i_clk_tck` | Scan bypass |
 | u_rst_sync_dm | instance (`m_vlsit_rst_sync`) | Reset synchronizer of CLK-DM, `PARA_RST_SYNC_TYPE` = 2 | 2 synchronizer flops | `i_rst_n_dm`, `i_clk_dm` | Scan bypass |
-| Scan bypass | function | Two `VLSIT_CELL_MUX2` instances (R-032) selecting the unsynchronized reset when `i_dft_scan_mode` = 1 | None | Both synchronizers, TCK reset combine, `i_rst_n_dm`, `i_dft_scan_mode` | `o_rst_n_tck_sync`, `o_rst_n_dm_sync` |
+| Scan bypass | function | Two `VLSIT_CELL_MUX2` instances (`u_dont_touch_rst_mux_tck`, `u_dont_touch_rst_mux_dm`, R-032) selecting the unsynchronized reset when `i_dft_scan_mode` = 1 | None | Both synchronizers, TCK reset combine, `i_rst_n_dm`, `i_dft_scan_mode` | `o_rst_n_tck_sync`, `o_rst_n_dm_sync` |
 
 ### 4.2 Block diagram
 
@@ -300,7 +300,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 
 ## 6. Parameters
 
-The module has no parameter. The synchronizers use `PARA_RST_SYNC_TYPE` = 2 (2 flops), fixed in this module.
+The module has no parameter. The localparam `LPARA_RST_SYNC_TYPE` = 2 sets `PARA_RST_SYNC_TYPE` of both synchronizers (2 flops).
 
 ## 7. FSMs
 

@@ -306,10 +306,11 @@ module tb_rvdbg_top;
   int rst_cnt [NH];
   int ndm_cnt;
   initial begin for (int h = 0; h < NH; h++) rst_cnt[h] = 0; ndm_cnt = 0; end
+  logic [NH-1:0] ext_hart_rst;        // TC17: hart reset from outside the DM (watchdog, power domain)
   always @(posedge clk_dm) begin
     ndm_cnt <= ndmreset ? 24 : (ndm_cnt > 0 ? ndm_cnt - 1 : 0);
     for (int h = 0; h < NH; h++)
-      rst_cnt[h] <= (hart_rst_req[h] || ndmreset) ? 24 : (rst_cnt[h] > 0 ? rst_cnt[h] - 1 : 0);
+      rst_cnt[h] <= (hart_rst_req[h] || ndmreset || ext_hart_rst[h]) ? 24 : (rst_cnt[h] > 0 ? rst_cnt[h] - 1 : 0);
   end
   always_comb begin
     for (int h = 0; h < NH; h++) sts_in_rst[h] = (rst_cnt[h] > 0);
@@ -321,15 +322,22 @@ module tb_rvdbg_top;
   logic auth_state = 0;
   assign auth_rd_data = 32'hC0DE_0042;
   initial begin auth_busy = 0; auth_fail = 0; end
+  // The engine captures the data word with the strobe (TOP 6.2: o_auth_wr_data is valid with
+  // o_auth_wr_valid only) and answers 3 cycles later.
+  logic [31:0] auth_q = 0;
+  int          auth_cnt = 0;
   always @(posedge clk_dm) begin
     auth_fail <= 0;
     if (auth_wr_valid) begin
+      auth_q <= auth_wr_data;
       auth_busy <= 1;
-      fork begin
-        repeat (3) @(posedge clk_dm);
+      auth_cnt <= 3;
+    end else if (auth_cnt > 0) begin
+      auth_cnt <= auth_cnt - 1;
+      if (auth_cnt == 1) begin
         auth_busy <= 0;
-        if (auth_wr_data == 32'hA5A5_0001) auth_state <= 1; else auth_fail <= 1;
-      end join_none
+        if (auth_q == 32'hA5A5_0001) auth_state <= 1; else auth_fail <= 1;
+      end
     end
   end
   assign auth_ok = auth_state ? GW'(GOPEN) : GW'(0);
@@ -583,7 +591,7 @@ module tb_rvdbg_top;
   task automatic reset_all();
     logic [31:0] c;
     rst_n_dm = 0; rst_n_tck = 0; tms = 1; tdi = 1;
-    debug_en = GW'(GOPEN); trig_in = '0; scan_mode = 0; sts_unavail = '0; hold = '0;
+    debug_en = GW'(GOPEN); trig_in = '0; scan_mode = 0; sts_unavail = '0; hold = '0; ext_hart_rst = '0;
     mgr_lock = 0; auth_state = 0; cur_ir = 5'h01; dmi_idle = 8; skip_auth = 0;
     repeat (20) @(posedge clk_dm);
     rst_n_dm = 1; rst_n_tck = 1;
