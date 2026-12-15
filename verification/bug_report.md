@@ -44,11 +44,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-016 | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-017 | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-018 | TC15 counted DMI writes acknowledged after a TCK reset as lost | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
-| BUG-019 | `command` written while `cmderr` is not 0 is stored and later run by auto-execute | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-020 | Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-021 | RESUME flag stays set across a hart reset | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-022 | `hgselect` is writable when there are no external triggers | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-019 | `command` written while `cmderr` is not 0 is stored and later run by auto-execute | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-020 | Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-021 | RESUME flag stays set across a hart reset | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-022 | `hgselect` is writable when there are no external triggers | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Open |
 | BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 
@@ -63,7 +63,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 18 |
 | Pending confirmation | 17 |
 | Engineer confirmed | 8 |
-| Closed | 0 |
+| Closed | 5 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -589,8 +589,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Fix BUG-019 và BUG-021 trong RTL", recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-032). Fail before: `sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (4 of 14 checks fail). Pass after: `sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log`. Full regression on the fixed RTL, 2026-12-15: 160 of 160 runs PASS (TC01-TC16, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1171 of 1182). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-032). Fail before: `sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (4 of 14 checks fail). Pass after: `sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log`. Full regression on the fixed RTL, 2026-12-15: 160 of 160 runs PASS (TC01-TC16, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1171 of 1182). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Committed in `4f5a5fe` on `feature/rvdbg-dec031-g2` (2026-12-15), merged into `main`; closed 2026-12-15. |
+| Status | Closed |
 
 ### BUG-020 Debug request can be raised while `dmactive` = 0 by the kept halt-on-reset request
 
@@ -616,8 +616,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Committed in `4f5a5fe` on `feature/rvdbg-dec031-g2` (2026-12-15), merged into `main`; closed 2026-12-15. |
+| Status | Closed |
 
 ### BUG-021 RESUME flag stays set across a hart reset
 
@@ -643,8 +643,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Fix BUG-019 và BUG-021 trong RTL", recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-032). Fail before: `sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (4 of 14 checks fail). Pass after: `sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log`. Full regression on the fixed RTL, 2026-12-15: 160 of 160 runs PASS (TC01-TC16, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1171 of 1182). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-032). Fail before: `sim/bug_evidence/TC16_before_fix_BUG019_BUG021.log` (4 of 14 checks fail). Pass after: `sim/bug_evidence/TC16_after_fix_BUG019_BUG021.log`. Full regression on the fixed RTL, 2026-12-15: 160 of 160 runs PASS (TC01-TC16, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1171 of 1182). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Committed in `4f5a5fe` on `feature/rvdbg-dec031-g2` (2026-12-15), merged into `main`; closed 2026-12-15. |
+| Status | Closed |
 
 ### BUG-022 `hgselect` is writable when there are no external triggers
 
@@ -670,8 +670,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 CFG-RV32 logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 CFG-RV32 logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Committed in `4f5a5fe` on `feature/rvdbg-dec031-g2` (2026-12-15), merged into `main`; closed 2026-12-15. |
+| Status | Closed |
 
 ### BUG-023 Last `authdata` word is kept in a register
 
@@ -697,8 +697,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 CFG-ALT logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (DEC-034). Fail before and pass after: TC17 CFG-ALT logs above. Full regression on the fixed RTL, 2026-12-15: 170 of 170 runs PASS (TC01-TC17, 4 configurations synthesis branch, CFG-BASE and CFG-ALT metastability branch seeds 1-3), ALL runs 4 of 4 with 0 assertion failures, clock ratios 10 of 10, negative runs 15 of 15 detected, line coverage 99.07 % (1177 of 1188). Rule check, lint, parameter elaboration (6 configurations) and CLK-DM logic depth 20/20 pass. Committed in `4f5a5fe` on `feature/rvdbg-dec031-g2` (2026-12-15), merged into `main`; closed 2026-12-15. |
+| Status | Closed |
 
 ### BUG-024 `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W`
 
