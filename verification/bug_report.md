@@ -12,7 +12,7 @@
 
 **How to read this report.** This is the only list of defects of the IP (R-310): every defect found by a test, a checker, a review or a tool run is here, and the design verification specification refers to it by bug ID. Each bug has one table (R-311). The analysis columns are filled by the author; the last four rows (`Engineer Confirmation`, `Engineer`, `Date`, `Resolution`) are filled only by the engineer who decides (R-312). The author writes `Pending` and leaves the other three empty.
 
-**Note on the order of events.** BUG-001 and BUG-002 are defects of RTL written in this same session by the author. They blocked every later test, so the author corrected them before the engineer's decision and recorded the change in this report. The corrections are therefore applied but not confirmed: the engineer may still reject them. All other bugs are testbench, tool or document items; no RTL was changed for them. Only the final RTL is kept (designer's request, 2026-12-15); the earlier copies and failing logs no longer exist, so the Reproduction rows describe the change to undo instead.
+**Note on the order of events.** BUG-001 and BUG-002 are defects of RTL written in this same session by the author. They blocked every later test, so the author corrected them before the engineer's decision and recorded the change in this report. The corrections are therefore applied but not confirmed: the engineer may still reject them. All other bugs are testbench, tool or document items; no RTL was changed for them. Only the final RTL is kept (designer's request, 2026-12-15); the earlier copies and failing logs no longer exist, so the Reproduction rows describe the change to undo instead. On 2026-12-15 both failures were reproduced again by undoing the change in a temporary build; those logs are in `sim/bug_evidence/`.
 
 Allowed `Engineer Confirmation` values: `Pending` (author), `Fix RTL`, `Update document`, `Ignore (waive)`, `Need more info`.
 
@@ -26,8 +26,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
-| BUG-001 | Hart events at 0x100-0x10C never decoded (word index compared with 0x40) | Critical | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-002 | Access Memory write generates the read program | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-001 | Hart events at 0x100-0x10C never decoded (word index compared with 0x40) | Critical | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-002 | Access Memory write generates the read program | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-003 | WF-019 caption "the first beat follows AR by 1 cycle" is ambiguous | Low | Specification ambiguity | Update document (done) | Pending | Fixed - awaiting regression |
 | BUG-004 | Checker D20 expected the first R beat two edges after the wrong reference | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 | BUG-005 | TC01 could not create a busy Update-DR | Medium | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
@@ -49,7 +49,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-021 | RESUME flag stays set across a hart reset | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-022 | `hgselect` is writable when there are no external triggers | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Open |
+| BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Closed |
 | BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 
 ## 2. Summary
@@ -63,7 +63,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 18 |
 | Pending confirmation | 17 |
 | Engineer confirmed | 8 |
-| Closed | 5 |
+| Closed | 8 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -81,7 +81,7 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Found by | TC02 check "hart 0 allhalted"; hart trace showed the hart parked in the ROM loop |
 | Testcase | TC02, CFG-BASE (every test that halts a hart fails the same way) |
 | Seed | 1 (not random for this path) |
-| Log | First failure was `CHECK-FAIL [TC02] ... hart 0 allhalted` at line 11 of the TC02 log of 2026-12-14. The log file and the RTL copy before the fix were deleted by mistake in the clean-up of `verification/sim/` on 2026-12-14; only this record remains |
+| Log | The original log of 2026-12-14 was deleted by mistake. Reproduced on 2026-12-15 by restoring `8'h40` in `rtl/m_rvdbg_dm_mem.sv:525` in a temporary build: `verification/sim/bug_evidence/TC02_before_fix_BUG001.log` (first `CHECK-FAIL [TC02] 97004000: hart 0 allhalted`, 4 failures). Pass after: `verification/sim/bug_evidence/TC02_after_fix_BUG001.log` (TEST-END TC02 PASS checks=16 failures=0) |
 | Reproduction | In a copy of `rtl/`, change `8'h10` back to `8'h40` in `m_rvdbg_dm_mem.sv:525` (event-word compare), then `python scripts/run_sim.py build base` and `python scripts/run_sim.py run base TC02` |
 | Symptom | The hart executes `sw s1, 0x100(x0)` (AXI AW address 0x100, WSTRB 0x0F, BRESP OKAY at 8.13 us) but `o_mem_halted` never pulses; `allhalted` stays 0 |
 | Expected | TOP section 9 and DEC-024: a write of the hart index to 0x100 is the HALTED event, 0x104 GOING, 0x108 RESUMING, 0x10C EXCEPTION |
@@ -95,8 +95,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat, recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Keep the correction (`rtl/m_rvdbg_dm_mem.sv:525`). Fail before: TC02 run of 2026-12-14 (log lost, see Log row). Pass after: TC02-TC12 in `dv_spec.md` Appendix B (2026-12-14, 130/130). Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Correction `rtl/m_rvdbg_dm_mem.sv:525` (`8'h10`) committed in `c72275b` (first RTL commit, merged into `main`) and unchanged up to `d642949`. Fail before: `sim/bug_evidence/TC02_before_fix_BUG001.log`. Pass after: `sim/bug_evidence/TC02_after_fix_BUG001.log`, and every regression since (170 of 170 on 2026-12-15). Closed 2026-12-15 |
+| Status | Closed |
 
 ### BUG-002 Access Memory write generates the read program
 
@@ -108,11 +108,11 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Found by | TC12 check "Access Memory 32-bit write" on CFG-ALT; hart trace of the abstract words |
 | Testcase | TC12, CFG-ALT (`PARA_ABS_MEM_EN` = 1) |
 | Seed | 1 (not random) |
-| Log | First failure was `CHECK-FAIL [TC12] ... Access Memory 32-bit write` at line 1270 of the CFG-ALT TC12 log of 2026-12-14. The log file and the RTL copy before the fix were deleted by mistake in the clean-up of `verification/sim/` on 2026-12-14; only this record remains |
+| Log | The original log of 2026-12-14 was deleted by mistake. Reproduced on 2026-12-15 by restoring the old case labels at `rtl/m_rvdbg_dm_ctrl.sv:874` and `:889` (read `3'b100, 3'b101, 3'b110`, write `3'b111`) in a temporary CFG-ALT build: `verification/sim/bug_evidence/TC12_before_fix_BUG002.log` (`CHECK-FAIL [TC12] 24695000: Access Memory 32-bit write`). Pass after: `verification/sim/bug_evidence/TC12_after_fix_BUG002.log` (TEST-END TC12 PASS checks=10 failures=0) |
 | Reproduction | In a copy of `rtl/`, put the labels back to `3'b100, 3'b101, 3'b110` (read) and `3'b111` (write) in `m_rvdbg_dm_ctrl.sv:836`, then `python scripts/run_sim.py build alt` and `python scripts/run_sim.py run alt TC12` |
 | Symptom | For command 0x0219_0000 (cmdtype 2, aamsize 2, aampostincrement 1, write 1) the hart executes `ld s0, 0x3C8(x0)`, `lbu s0, 0(s0)`, `sd s0, 0x3C0(x0)`: a byte read, not a word write |
 | Expected | REF-001 3.7.1.3 and TOP DP-004 / DEC-028: write = 1 stores data0 to the address in data2/data3 (RV64) with the size of `aamsize` |
-| Root-cause analysis | `p_com_gen` selects the program with `{cmd[25], cmd[17], cmd[16]}`. Bit 17 is `transfer` of Access Register; in Access Memory it is reserved 0, so a write is `3'b101`, which the case listed among the read labels (`3'b100, 3'b101, 3'b110`); the write label was only `3'b111`. `rtl/m_rvdbg_dm_ctrl.sv:836` (case item "Access Memory read", line number of the corrected file) |
+| Root-cause analysis | `p_com_gen` selects the program with `{cmd[25], cmd[17], cmd[16]}`. Bit 17 is `transfer` of Access Register; in Access Memory it is reserved 0, so a write is `3'b101`, which the case listed among the read labels (`3'b100, 3'b101, 3'b110`); the write label was only `3'b111`. `rtl/m_rvdbg_dm_ctrl.sv:874` (case item "Access Memory read"; line 836 in `c72275b`) |
 | Evidence | Hart trace `+HART_TRACE` in the log above, lines `pc=...320 ins=3c803403`, `pc=...324 ins=00046403`, `pc=...328 ins=3c803023` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -122,8 +122,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat, recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | Keep the correction (`rtl/m_rvdbg_dm_ctrl.sv:836`). Fail before: CFG-ALT TC12 run of 2026-12-14 (log lost, see Log row). Pass after: TC12 CFG-ALT in `dv_spec.md` Appendix B (2026-12-14). Closes when the RTL is committed (commit not made yet). |
-| Status | Fixed - awaiting regression |
+| Resolution | Correction (read labels `3'b100, 3'b110`, write labels `3'b101, 3'b111`, now `rtl/m_rvdbg_dm_ctrl.sv:874` and `:889`) committed in `c72275b` (first RTL commit, merged into `main`) and unchanged up to `d642949`. Fail before: `sim/bug_evidence/TC12_before_fix_BUG002.log`. Pass after: `sim/bug_evidence/TC12_after_fix_BUG002.log`, and every regression since (170 of 170 on 2026-12-15). Closed 2026-12-15 |
+| Status | Closed |
 
 ### BUG-003 WF-019 caption is ambiguous
 
@@ -724,8 +724,8 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-15: "Theo khuyến nghị" for BUG-020, BUG-022, BUG-023 and BUG-024, recorded by the author) |
 | Date | 2026-12-15 |
-| Resolution | `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` section 9 (SBA address row) and DEC-034, HDS version 0.2 (not committed yet; the bug closes with that commit) |
-| Status | Open |
+| Resolution | `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` revision 0.2 (front matter `version: "0.2"`), section 9 SBA address row and DEC-034; committed in `4f5a5fe` and merged into `main` (`d642949`), 2026-12-15. Closed 2026-12-15 |
+| Status | Closed |
 
 
 ### BUG-025 Authentication model read `o_auth_wr_data` 3 cycles after the strobe
