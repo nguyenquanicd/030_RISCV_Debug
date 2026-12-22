@@ -4,8 +4,8 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 3 |
-| Date | 2026-12-16 |
+| Version | 4 |
+| Date | 2026-12-23 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/dv_spec.md`, `verification/waveforms_sim/waveform_compare.md` (index required by the waveform evidence check) |
@@ -51,21 +51,31 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Closed |
 | BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-026 | Stale DMI response accepted after a TRST-only reset | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-027 | Hardened gate output ignores the complement register and the alarm | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-028 | Hardened gate opens for one cycle on a closed-to-closed enable change | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-029 | Hart reset of the command hart in state GO runs the stale command | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-030 | abstractcs write while busy does not set cmderr 1 | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-031 | dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-032 | Halted and unavailable hart reported halted in dmstatus and haltsum0 | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-033 | Elaboration check misses the PARA_HARTID_BASE range and overflows | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 25 |
+| Bugs | 33 |
 | Critical | 1 |
-| High | 2 |
-| Medium | 4 |
+| High | 5 |
+| Medium | 9 |
 | Low | 18 |
 | Pending confirmation | 2 |
-| Engineer confirmed | 23 |
+| Engineer confirmed | 31 |
 | Closed | 23 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
+
+Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-12-23: 72 of 72 runs pass (TC01-TC24, CFG-BASE and CFG-ALT synthesis branch, CFG-ALT metastability branch, seed 1) with 0 assertion failures; TC20 also passes with seeds 2 and 3 at window 100 %. CFG-RV32 and CFG-MIN were linted and elaborated, not simulated. The rows marked `Fixed - awaiting commit` close when the change is committed.
 
 ---
 
@@ -754,6 +764,222 @@ Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes fo
 | Date | 2026-12-16 |
 | Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_top.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `4f5a5fe` and kept up to `7f92630` (`main`); every regression since passes (170 of 170 on 2026-12-15). Closed 2026-12-16 |
 | Status | Closed |
+### BUG-026 Stale DMI response accepted after a TRST-only reset
+
+| Field | Value |
+|---|---|
+| ID | BUG-026 |
+| Title | Stale DMI response accepted after a TRST-only reset |
+| Level | block (u_dtm, u_rst_ctrl, DMI crossings u_dmi_req_cdc / u_dmi_resp_cdc) |
+| Found by | Implementation review 2026-12-22 (PB-01, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TR01 variant A (review test, CFG-BASE), check "first DMI read after a TRST-only reset returns dmcontrol" |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC18_before_fix_BUG026.log` (CHECK-FAIL A at 14707000 ps). Pass after: `verification/sim/bug_evidence/TC18_after_fix_BUG026.log` |
+| Reproduction | Build CFG-BASE syn branch with the review testcases; run `sim +TEST=TR01 +SEED=1`. Sequence: activate, write data0 = 0xAAAA5555, read data0 (odd number of DMI accesses), pulse `i_rst_n_tck` for 4 TCK cycles with `i_rst_n_dm` = 1, TAP reset, read dmcontrol |
+| Symptom | The first read after the TRST pulse returns 0xAAAA5555 (the previous data0 response) with op 0; the second read returns 0x00000001 |
+| Expected | REQ-IF-007 (every response delivered exactly once), REQ-IF-006 (Capture-DR returns the response of the last request), DEC-005 and section 7.2 CDC-001/CDC-002 (after a TRST-only reset a stale response is discarded) |
+| Root-cause analysis | `rtl/m_rvdbg_rst_ctrl.sv:42-46` builds one TCK reset from TRST AND the DM reset; `rtl/m_rvdbg_top.sv:403` and `rtl/m_rvdbg_top.sv:423` reset the TCK halves of both DMI crossings and `rtl/m_rvdbg_dtm.sv:298-341` (FSM dmi, sequence bit, dmistat) with it, while the DM halves (`rtl/m_rvdbg_top.sv:409`, `:418`) and the DM sequence bit (`rtl/m_rvdbg_dm_ctrl.sv:358-368`) keep their state. The DTM sequence restarts at 0, the DM sees a spurious word, its response is dropped by the not-ready source, the old response word is re-delivered and its sequence bit matches the next request (`rtl/m_rvdbg_dtm.sv:267`) |
+| Evidence | Run IDs: before/TC18_base_syn_s1 FAIL -> after/TC18_base_syn_s1 PASS; neighbours after/TC01_base_syn_s1, after/TC15_base_syn_s1 (random domain resets), after/TC14_base_syn_s1, after/TC18_alt_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | High |
+| Proposed action | Fix RTL (user option 1): add a TCK-domain reset that is the DM reset only; TRST resets only the TAP controller, the IR and the scan registers; FSM dmi, sequence bit, dmistat, the request/response registers of the DTM and the TCK halves of both crossings use the new reset |
+| Conclusion | The single TCK reset desynchronized the DTM and DM sequence bits on a TRST-only reset. A DMI reset (DM reset only, released in CLK-TCK) now resets the DMI path and the TCK halves of both crossings; TRST* resets only the TAP (user option 1). Spec REQ-RESET-001, RST-DMI row, CDC-001/002, RDC-001, DEC-005, DEC-035, M01, M06 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_rst_ctrl.sv` (new `u_rst_sync_dmi`, `u_dont_touch_rst_mux_dmi`, port `o_rst_n_dmi_sync`), `rtl/m_rvdbg_dtm.sv` (port `i_rst_n_dmi` for `p_ff_fsm_dmi` and `p_ff_dmi_ctrl`), `rtl/m_rvdbg_top.sv` (DMI reset to the TCK halves of both crossings). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-027 Hardened gate output ignores the complement register and the alarm
+
+| Field | Value |
+|---|---|
+| ID | BUG-027 |
+| Title | Hardened gate output ignores the complement register and the alarm |
+| Level | block (u_sec, gen_harden) |
+| Found by | Implementation review 2026-12-22 (PB-02, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TR02 (review test, CFG-ALT), checks "o_sec_gate is 0 while the alarm is set" and "no DMI write is served while the gate must be closed" |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC19_before_fix_BUG027.log` (2 CHECK-FAIL at 13759000 ps). Pass after: `verification/sim/bug_evidence/TC19_after_fix_BUG027.log` |
+| Reproduction | Build CFG-ALT syn branch; run `sim +TEST=TR02 +SEED=1`. Sequence: activate, set `i_ctrl_debug_en` = 0000 (gate closed), `force dut.u_sec.reg_gate = 1`, write and read data0 through DMI, release |
+| Symptom | `o_sec_gate` = 1 for 3505 CLK-DM cycles, all with `o_sec_alarm` = 1; the data0 write is served and read back |
+| Expected | REQ-SEC-008 and DEC-022: a non-complementary gate pair sets a sticky alarm that closes the gate until RST-DM; section 18: a single fault closes debug |
+| Root-cause analysis | `rtl/m_rvdbg_sec.sv:369` drives `o_sec_gate = reg_gate` only; `reg_gate_n` (`rtl/m_rvdbg_sec.sv:202-207`) and `reg_gate_alarm` (`rtl/m_rvdbg_sec.sv:210-215`) reach only the alarm outputs |
+| Evidence | Run IDs: before/TC19_alt_syn_s1 FAIL -> after/TC19_alt_syn_s1 PASS (gate open 0 cycles with the alarm, data0 write not served); neighbour after/TC09_alt_syn_s1 PASS (TEST-036, TEST-037) |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | High |
+| Proposed action | Fix RTL: in gen_harden drive `o_sec_gate = reg_gate & ~reg_gate_n & ~reg_gate_alarm`; gen_no_harden unchanged |
+| Conclusion | The gate output ignored `reg_gate_n` and the alarm. With `PARA_GATE_HARDEN` = 1 `o_sec_gate` is now `reg_gate` AND NOT `reg_gate_n` AND NOT alarm. Spec REQ-SEC-008, keep list, DEC-035, M05 (MWF-05-02 redrawn) |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_sec.sv` (`o_sec_gate` assigned in `gen_harden` and `gen_no_harden`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-028 Hardened gate opens for one cycle on a closed-to-closed enable change
+
+| Field | Value |
+|---|---|
+| ID | BUG-028 |
+| Title | Hardened gate opens for one cycle on a closed-to-closed enable change |
+| Level | block (u_sec, enable synchronizers and gate comparators) |
+| Found by | Implementation review 2026-12-22 (PB-03, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TR02B (review test, CFG-ALT metastability branch, window 100 %), check "the gate never opens while 1010 is never applied" |
+| Seed | 1 (the path is not random) ; TR02B also seeds 2 and 3 |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC20_before_fix_BUG028_s1.log`, `_s2.log`, `_s3.log` (49, 44, 45 openings). Pass after: `verification/sim/bug_evidence/TC20_after_fix_BUG028_s1.log`, `_s2.log`, `_s3.log` (0 openings) |
+| Reproduction | Build CFG-ALT meta branch; run `sim +TEST=TR02B +SEED=<1..3> +AFIFO_MSYNC_EN=1 +AFIFO_MSYNC_SEED=<s> +AFIFO_MSYNC_WIN_PCT=100`. 800 transitions of `i_ctrl_debug_en` between 0000 and 1111 at random phase |
+| Symptom | The synchronized enable equals 1010 in 49, 44 and 45 cycles (seeds 1-3); the gate opens each time; no alarm |
+| Expected | REQ-SEC-007: every value other than 1010, including transient values, acts as 0; section 7.2 CDC-003 |
+| Root-cause analysis | `rtl/m_rvdbg_sec.sv:226-236` synchronizes each enable bit separately, so one cycle can show any old/new mix; `rtl/m_rvdbg_sec.sv:146` decodes that mix and both comparators (`:157`, `:190-192`) see the same value, so the pair stays complementary |
+| Evidence | Run IDs: before/TC20_alt_meta_s1 FAIL -> after/TC20_alt_meta_s1 PASS; before/TC20_alt_meta_s2 FAIL -> after/TC20_alt_meta_s2 PASS; before/TC20_alt_meta_s3 FAIL -> after/TC20_alt_meta_s3 PASS; the synchronized enable still shows 1010 in 49/44/45 cycles, none opens the gate; neighbour after/TC09_alt_meta_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | High |
+| Proposed action | Fix RTL (user option 1): in gen_harden open only when the synchronized code is 1010 in two consecutive CLK-DM cycles (one 4-bit delayed copy, compared in both comparators); +1 cycle opening latency in PARA_GATE_HARDEN = 1 only |
+| Conclusion | A one-cycle mix of old and new enable bits decoded as 1010 opened the gate. With `PARA_GATE_HARDEN` = 1 both comparators now need 1010 in two consecutive cycles (`reg_debug_en_d`), +1 cycle opening latency (user option 1). Spec REQ-SEC-007, keep list, DEC-035, M05 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_sec.sv` (`reg_debug_en_d`, `w_en_open` per generate branch). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-029 Hart reset of the command hart in state GO runs the stale command
+
+| Field | Value |
+|---|---|
+| ID | BUG-029 |
+| Title | Hart reset of the command hart in state GO runs the stale command |
+| Level | block (u_dm_ctrl, FSM cmd) |
+| Found by | Implementation review 2026-12-22 (PB-04, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TR03 (review test, CFG-BASE), checks "the command ends with cmderr 3 after the hart reset" and "the stale command did not run on the reset hart" |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC21_before_fix_BUG029.log` (2 CHECK-FAIL). Pass after: `verification/sim/bug_evidence/TC21_after_fix_BUG029.log` |
+| Reproduction | Build CFG-BASE syn branch; run `sim +TEST=TR03 +SEED=1`. Sequence: setresethaltreq, halt hart 1, hold its fetch, write data0 = 0x0BADC0DE and an Access Register write of a0 (FSM in GO), hartreset 1 then 0, release |
+| Symptom | After the reset the hart halts, reads the stale GO flag and runs the command: a0 = 0x0BADC0DE, cmderr 0, busy 0 |
+| Expected | ERR-019 and TOP 5.4 invariant 3: a command whose hart enters reset ends with cmderr 3; the BUG-021 rationale: no flag survives a hart reset |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:918-919` qualifies the reset abort with state EXEC only; the GO flag (`rtl/m_rvdbg_dm_ctrl.sv:1040-1052`) is cleared only by GOING, leaving GO or an abort |
+| Evidence | Run IDs: before/TC21_base_syn_s1 FAIL -> after/TC21_base_syn_s1 PASS (cmderr 3, a0 not written); neighbours after/TC10_base_syn_s1, after/TC16_base_syn_s1, after/TC08_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Medium |
+| Proposed action | Fix RTL: qualify `w_cmd_inrst` with busy (GO or EXEC) instead of EXEC; the abort then ends the command with cmderr 3 and clears the GO flag |
+| Conclusion | The hart-reset abort was qualified with state EXEC only. It is now qualified with busy (GO or EXEC), so the command ends with cmderr 3 and the GO flag is cleared. Spec ERR-019, FSM cmd table, DEC-035, M02 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_cmd_inrst`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-030 abstractcs write while busy does not set cmderr 1
+
+| Field | Value |
+|---|---|
+| ID | BUG-030 |
+| Title | abstractcs write while busy does not set cmderr 1 |
+| Level | block (u_dm_ctrl, cmderr) |
+| Found by | Implementation review 2026-12-22 (PB-05, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TR04 part 1 (review test, CFG-BASE), check "an abstractcs write while busy sets cmderr 1" |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC22_before_fix_BUG030.log` (CHECK-FAIL). Pass after: `verification/sim/bug_evidence/TC22_after_fix_BUG030.log` |
+| Reproduction | Build CFG-BASE syn branch; run `sim +TEST=TR04 +SEED=1`. Sequence: halt hart 1, hold its fetch, issue a command (busy), write abstractcs = 0, release, wait for the end |
+| Symptom | cmderr = 0 after completion |
+| Expected | REF-001 section 3.14.6: writing abstractcs while a command executes sets cmderr 1 if it is 0 (the TOP REQ-FUNC-016 and ERR-003 omit abstractcs) |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:776-777` (`w_busy_err`) lists data, progbuf, command and abstractauto accesses only; the W1C row of `rtl/m_rvdbg_dm_ctrl.sv:962-969` applies while busy |
+| Evidence | Run IDs: before/TC22_base_syn_s1 FAIL -> after/TC22_base_syn_s1 PASS (cmderr 1); neighbours after/TC05_base_syn_s1, after/TC08_base_syn_s1, after/TC04_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Medium |
+| Proposed action | Fix RTL: add the abstractcs write to `w_busy_err` and block its write-1-to-clear while busy; add abstractcs to REQ-FUNC-016 and ERR-003 |
+| Conclusion | `w_busy_err` omitted the abstractcs write. It is added; the write-1-to-clear while busy is kept (designer choice 2026-12-23: blocking it added 4 CLK-DM logic levels and is not required by REF-001). Spec REQ-FUNC-016, ERR-003, DEC-035, M02 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_busy_err`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-031 dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq
+
+| Field | Value |
+|---|---|
+| ID | BUG-031 |
+| Title | dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq |
+| Level | block (u_dm_ctrl, dmcontrol) |
+| Found by | Implementation review 2026-12-22 (PB-06, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TR04 part 2 (review test, CFG-BASE), checks "a dmactive = 0 write does not pulse ndmreset", "... a hart reset request", "... does not set resethaltreq" |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC23_before_fix_BUG031.log` (3 CHECK-FAIL). Pass after: `verification/sim/bug_evidence/TC23_after_fix_BUG031.log` |
+| Reproduction | Same run as BUG-030. Sequence: from dmactive = 1 write dmcontrol = 0x0000_0002; activate; write {dmactive 0, hartreset 1}; activate; write {dmactive 0, setresethaltreq 1} |
+| Symptom | `o_ctrl_ndmreset` and `o_ctrl_hart_rst_req` each high for 1 CLK-DM cycle; `reg_resethaltreq[1]` = 1 |
+| Expected | REF-001 section 3.14.2: writing dmactive = 0 returns the DM to reset state; dmactive is the only bit that can take a non-reset value in that write |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:378` evaluates `w_dmctl_wr` with the current dmactive, so the fields of a deactivating write are loaded at `:429-430`, `:493-494` and `:528-529` and cleared by `w_soft` only one edge later (resethaltreq is kept by RST-SOFT-DM) |
+| Evidence | Run IDs: before/TC23_base_syn_s1 FAIL -> after/TC23_base_syn_s1 PASS (ndmreset 0 cycles, hart reset request 0 cycles, resethaltreq 0); neighbours after/TC10_base_syn_s1, after/TC17_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Medium |
+| Proposed action | Fix RTL: qualify `w_dmctl_wr` with the written dmactive bit (`w_req_wdata[0]`); state in section 7.3 that the other fields of a dmactive = 0 write are ignored |
+| Conclusion | The fields of a deactivating dmcontrol write were loaded before RST-SOFT-DM. They are now qualified with the written dmactive bit (`w_dmctl_act`, `w_dmctl_act_nb`); hartsel, hasel and hawindow unchanged. Spec RST-SOFT-DM row, DEC-035, M02 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (ndmreset, hartreset, haltreq, resumereq, ackhavereset, set/clrresethaltreq). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-032 Halted and unavailable hart reported halted in dmstatus and haltsum0
+
+| Field | Value |
+|---|---|
+| ID | BUG-032 |
+| Title | Halted and unavailable hart reported halted in dmstatus and haltsum0 |
+| Level | block (u_dm_ctrl, summaries) |
+| Found by | Implementation review 2026-12-22 (PB-07, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | TC24 (CFG-BASE), checks "an unavailable hart is not reported halted in dmstatus" and "... in haltsum0" |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC24_before_fix_BUG032.log` (2 CHECK-FAIL). Pass after: `verification/sim/bug_evidence/TC24_after_fix_BUG032.log` |
+| Reproduction | `sim +TEST=TC24 +SEED=1` (CFG-BASE syn branch). Sequence: activate, halt hart 1, set `i_sts_hart_unavailable[1]` = 1, read dmstatus and haltsum0, clear it, read again |
+| Symptom | dmstatus anyhalted = allhalted = 1 together with anyunavail = allunavail = 1; haltsum0 = 0x00000002 |
+| Expected | REF-001 haltsum0: unavailable harts are not considered halted; the command check `rtl/m_rvdbg_dm_ctrl.sv:816` already treats them as not halted |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv:556-557` and `rtl/m_rvdbg_dm_ctrl.sv:561` use `reg_halted` without the `~w_unavail` mask that the running summaries use (`:554-555`) |
+| Evidence | Run IDs: before/TC24_base_syn_s1 FAIL -> after/TC24_base_syn_s1 PASS (anyhalted 0, allhalted 0, haltsum0 0, positive control halted again once available); neighbours after/TC02_base_syn_s1, after/TC10_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Medium |
+| Proposed action | Fix RTL: mask the halted summaries and haltsum0 with `~w_unavail`; state the exclusivity in section 10.2 |
+| Conclusion | The halted summaries and haltsum0 did not mask unavailable harts. They now use `reg_halted & ~w_unavail`. Spec REQ-FUNC-004, REQ-FUNC-011, DEC-035, M02 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_sum[1:0]`, `w_halted_pad`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
+### BUG-033 Elaboration check misses the PARA_HARTID_BASE range and overflows
+
+| Field | Value |
+|---|---|
+| ID | BUG-033 |
+| Title | Elaboration check misses the PARA_HARTID_BASE range and overflows |
+| Level | top (parameter check) |
+| Found by | Implementation review 2026-12-22 (PB-08, `review/vlsit_impl_2026-12-22.md`), confirmed by the approved review tests (`review/tests/`) |
+| Testcase | T5 elaboration (review test): Verilator lint-only of `m_rvdbg_top` with `-GPARA_HARTID_BASE=32'h000FFFFF -GPARA_HART_NUM=1` and `-GPARA_HARTID_BASE=32'hFFFFFFF0 -GPARA_HART_NUM=32` |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/T5_before_fix_BUG033_illegal_FFFFFFF0_n32.log`, `verification/sim/bug_evidence/T5_before_fix_BUG033_illegal_FFFFF_n1.log` (no message). Pass after: `verification/sim/bug_evidence/T5_after_fix_BUG033_illegal_FFFFFFF0_n32.log`, `verification/sim/bug_evidence/T5_after_fix_BUG033_illegal_FFFFF_n1.log` (REQ-PARAM-001 message), `verification/sim/bug_evidence/T5_after_fix_BUG033_legal_FFFE0_n32.log` (legal, no message) |
+| Reproduction | `verilator --lint-only -Wno-fatal --top-module m_rvdbg_top <filelist> -G...`; the positive control `-GPARA_HARTID_BASE=32'h00100000 -GPARA_HART_NUM=1` reports the $fatal message |
+| Symptom | Both illegal sets elaborate without the REQ-PARAM-001 message |
+| Expected | Section 8: PARA_HARTID_BASE range 0 to 2^20 - 32 and PARA_HARTID_BASE + PARA_HART_NUM <= 2^20; REQ-PARAM-001: an illegal value stops elaboration |
+| Root-cause analysis | `rtl/m_rvdbg_top.sv:349` checks only the 32-bit sum, which wraps for large bases; the range of PARA_HARTID_BASE is not checked |
+| Evidence | Run IDs: T5_base_fffffff0_32 FAIL -> T5after_illegal_FFFFFFF0_n32 PASS; T5_illegal_FFFFF_n1 FAIL -> T5after_illegal_FFFFF_n1 PASS; T5after_legal_FFFE0_n32 PASS; T5after_posctl_100000_n1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Medium |
+| Proposed action | Fix RTL: add `(PARA_HARTID_BASE > 32'h000F_FFE0)` and compute the sum in 33 bits |
+| Conclusion | The check had no range test of PARA_HARTID_BASE and a 32-bit sum that wrapped. It now checks PARA_HARTID_BASE <= 2^20 - 32 and the sum in 33 bits. Spec section 8 check list, DEC-035 |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Fixed in `rtl/m_rvdbg_top.sv` (`gen_cfg_err` condition). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
+| Status | Fixed - awaiting commit |
+
 ---
 
 ## 4. Closing rules

@@ -1119,11 +1119,258 @@
     end
   endtask
 
+
+  // =============================================================================================
+  // TC18 TRST-only reset after an odd number of DMI accesses (BUG-026)
+  // Spec   : REQ-IF-006, REQ-IF-007, REQ-RESET-001, DEC-005, CDC-001, CDC-002
+  // Flow: (A) activate -> write and read data0 until the DTM sequence bit is 1 -> TRST pulse with
+  //       the DM reset high -> TAP reset -> read dmcontrol; (B) the same with CLK-DM 20 times slower
+  //       than TCK, then a data0 write and read.
+  // Method: value and op status of the first accesses after the TRST pulse.
+  // =============================================================================================
+  task automatic tc18_trst();
+    repeat (20) @(posedge clk_tck);
+    $display("TC18 TRST pulse at %0t: DTM seq %0d, DM seq %0d", $time, dut.u_dtm.reg_req_seq,
+             dut.u_dm_ctrl.reg_req_seq);
+    rst_n_tck = 0; repeat (4) @(posedge clk_tck); rst_n_tck = 1;
+    repeat (8) @(posedge clk_tck);
+    jtag_tlr(); cur_ir = 5'h01;
+  endtask
+
+  task automatic tc18();
+    logic [31:0] v, w; logic [1:0] st, stw;
+    activate();
+    dmi_wr(A_DATA0, 32'hAAAA_5555);
+    dmi_rd(A_DATA0, v);
+    if (dut.u_dtm.reg_req_seq == 1'b0) dmi_rd(A_DATA0, v);
+    chk(dut.u_dtm.reg_req_seq == 1'b1, "A: odd number of DMI accesses before TRST");
+    tc18_trst();
+    dmi_idle = 8;
+    dmi_rd(A_DMCTL, v); st = q_stat;
+    $display("TC18A first read after TRST: dmcontrol = %h op %0d (expected 00000001 op 0)", v, st);
+    chk(v == 32'h0000_0001 && st == 2'd0, "A: first DMI read after a TRST-only reset returns dmcontrol");
+    dmi_rd(A_DMCTL, v);
+    chk(v == 32'h0000_0001 && q_stat == 2'd0, "A: second DMI read after TRST returns dmcontrol");
+    reset_all();
+    activate();
+    dm_half = 10.15 * 20.0;
+    dmi_idle = 400;
+    dmi_wr(A_DATA0, 32'h1111_1111);
+    dmi_rd(A_DATA0, v);
+    if (dut.u_dtm.reg_req_seq == 1'b0) dmi_rd(A_DATA0, v);
+    chk(dut.u_dtm.reg_req_seq == 1'b1, "B: odd number of DMI accesses before TRST");
+    tc18_trst();
+    dmi_wr(A_DATA0, 32'h1234_5678); stw = q_stat;
+    dmi_rd(A_DATA0, w); st = q_stat;
+    $display("TC18B slow CLK-DM: write status %0d, data0 %h op %0d", stw, w, st);
+    chk(stw == 2'd0 && w == 32'h1234_5678, "B: the write acknowledged after TRST is performed");
+    dm_half = 0.625; dmi_idle = 8;
+  endtask
+
+  // =============================================================================================
+  // TC19 Fault on the primary gate register of the hardened gate (BUG-027)
+  // Spec   : REQ-SEC-008, DEC-022, TOP section 18
+  // Flow: enable closed -> force u_sec.reg_gate = 1 -> DMI write and read of data0 -> release.
+  // Method: o_sec_gate and o_sec_alarm every CLK-DM cycle; data0 read value. CFG-ALT only.
+  // =============================================================================================
+  logic tc_mon = 0;
+  int   tc_open = 0, tc_open_alarm = 0, tc_ndm = 0, tc_hrst = 0;
+  always @(posedge clk_dm) if (tc_mon) begin
+    if (dut.u_sec.o_sec_gate) tc_open++;
+    if (dut.u_sec.o_sec_gate && sec_alarm) tc_open_alarm++;
+    if (ndmreset) tc_ndm++;
+    if (|hart_rst_req) tc_hrst++;
+  end
+
+  task automatic tc19();
+    logic [31:0] v;
+    if (HARD == 0) begin $display("TC19 needs PARA_GATE_HARDEN = 1: nothing to check"); return; end
+    activate();
+    dmi_wr(A_DATA0, 32'h0000_0000);
+    debug_en = 4'h0;
+    repeat (20) @(posedge clk_dm);
+    chk(dut.u_sec.o_sec_gate == 1'b0 && sec_alarm == 1'b0, "gate closed, no alarm before the fault");
+    tc_open = 0; tc_open_alarm = 0; tc_mon = 1;
+    force dut.u_sec.reg_gate = 1'b1;
+    dmi_wr(A_DATA0, 32'h5EC0_0001);
+    dmi_rd(A_DATA0, v);
+    release dut.u_sec.reg_gate;
+    repeat (5) @(posedge clk_dm);
+    tc_mon = 0;
+    $display("TC19 fault on reg_gate: alarm %0d, gate open %0d cycles, %0d with the alarm; data0 %h",
+             sec_alarm, tc_open, tc_open_alarm, v);
+    chk(sec_alarm == 1'b1, "the non-complementary pair sets the alarm");
+    chk(tc_open_alarm == 0, "o_sec_gate is 0 while the alarm is set");
+    chk(v != 32'h5EC0_0001, "no DMI write is served while the gate must be closed");
+  endtask
+
+  // =============================================================================================
+  // TC20 Closed-to-closed changes of the hardened enable (BUG-028)
+  // Spec   : REQ-SEC-007, CDC-003
+  // Flow: 400 pairs of enable changes 0000 -> 1111 -> 0000 at random phase. Meaningful on the
+  //       metastability branch (run with +AFIFO_MSYNC_WIN_PCT=100); CFG-ALT only.
+  // Method: count gate openings and cycles where the synchronized enable is 1010.
+  // =============================================================================================
+  task automatic tc20();
+    int n_rise, n_mix;
+    logic prev;
+    if (HARD == 0) begin $display("TC20 needs PARA_GATE_HARDEN = 1: nothing to check"); return; end
+    activate();
+    debug_en = 4'h0;
+    repeat (20) @(posedge clk_dm);
+    n_rise = 0; n_mix = 0; prev = 0;
+    fork
+      begin
+        for (int i = 0; i < 400; i++) begin
+          #($urandom_range(1250, 0) / 1000.0); debug_en = 4'hF;
+          repeat ($urandom_range(8, 4)) @(posedge clk_dm);
+          #($urandom_range(1250, 0) / 1000.0); debug_en = 4'h0;
+          repeat ($urandom_range(8, 4)) @(posedge clk_dm);
+        end
+      end
+      begin
+        repeat (400 * 20) begin
+          @(posedge clk_dm);
+          if (dut.u_sec.w_debug_en_sync == 4'hA) n_mix++;
+          if (dut.u_sec.o_sec_gate && !prev) n_rise++;
+          prev = dut.u_sec.o_sec_gate;
+        end
+      end
+    join
+    $display("TC20 800 enable changes: synchronized 1010 in %0d cycles, gate opened %0d times, alarm %0d",
+             n_mix, n_rise, sec_alarm);
+    chk(n_rise == 0, "the gate never opens while 1010 is never applied");
+    debug_en = 4'hA;
+    repeat (20) @(posedge clk_dm);
+    chk(dut.u_sec.o_sec_gate == 1'b1, "the gate opens with a stable 1010 (positive control)");
+  endtask
+
+  // =============================================================================================
+  // TC21 Reset of the command hart while the command waits in GO (BUG-029)
+  // Spec   : ERR-019, TOP 5.4 invariant 3
+  // Flow: setresethaltreq -> halt -> hold the hart fetch -> Access Register write of a0 (GO) ->
+  //       hartreset -> release -> the hart halts again on reset.
+  // Method: abstractcs, FSM cmd, GO flag and a0 of the hart model.
+  // =============================================================================================
+  task automatic tc21();
+    logic [31:0] cs; int h;
+    activate();
+    h = hsel1();
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0008);
+    halt_hart(h);
+    hold[h] = 1;
+    dmi_wr(A_DATA0, 32'h0BAD_C0DE);
+    dmi_wr(A_CMD, acc_reg(16'h100A, 1, XSZ, 0, 1, 0));
+    repeat (10) @(posedge clk_dm);
+    chk(dut.u_dm_ctrl.reg_fsm_cmd_current_state == 2'b01 && dut.u_dm_ctrl.reg_flag_go[h] == 1'b1,
+        "command waits in GO with the GO flag set");
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h2000_0000);
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+    hold[h] = 0;
+    repeat (300) @(posedge clk_dm);
+    dmi_rd(A_ABSCS, cs);
+    $display("TC21 after the hart reset: FSM cmd %0d, GO flag %0d, busy %0d, cmderr %0d, halted %0d, a0 %h",
+             dut.u_dm_ctrl.reg_fsm_cmd_current_state, dut.u_dm_ctrl.reg_flag_go[h], cs[12], cs[10:8],
+             hdbg[h], hx[h][10]);
+    chk(cs[12] == 1'b0 && cs[10:8] == 3'd3, "the command ends with cmderr 3 after the hart reset");
+    chk(hx[h][10][31:0] != 32'h0BAD_C0DE, "the stale command did not run on the reset hart");
+    clr_cmderr();
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h1000_0004);       // ackhavereset, clrresethaltreq
+  endtask
+
+  // =============================================================================================
+  // TC22 abstractcs write while busy (BUG-030)
+  // Spec   : REF-001 3.14.6, REQ-FUNC-016, ERR-003
+  // Flow: halt -> hold the hart fetch -> command (busy) -> write abstractcs = 0 -> release -> end;
+  //       then the same with cmderr already 2: a W1C write while busy must not clear it.
+  // Method: cmderr after the command.
+  // =============================================================================================
+  task automatic tc22();
+    logic [2:0] err; int h;
+    activate();
+    h = hsel1();
+    halt_hart(h);
+    hold[h] = 1;
+    dmi_wr(A_DATA0, 32'h0000_1234);
+    dmi_wr(A_CMD, acc_reg(16'h100A, 1, XSZ, 0, 1, 0));
+    repeat (10) @(posedge clk_dm);
+    chk(dut.u_dm_ctrl.reg_fsm_cmd_current_state != 2'b00, "command busy");
+    dmi_wr(A_ABSCS, 32'h0000_0000);
+    hold[h] = 0;
+    wait_cmd(err);
+    $display("TC22 abstractcs write while busy: cmderr %0d (expected 1)", err);
+    chk(err == 3'd1, "an abstractcs write while busy sets cmderr 1");
+    clr_cmderr();
+    wait_cmd(err);
+    chk(err == 3'd0, "cmderr cleared by W1C while idle");
+    resume_hart(h);
+  endtask
+
+  // =============================================================================================
+  // TC23 dmcontrol writes with dmactive = 0 and other fields set (BUG-031)
+  // Spec   : REF-001 3.14.2, section 7.3 RST-SOFT-DM
+  // Flow: {dmactive 0, ndmreset 1}; activate; {dmactive 0, hartreset 1}; activate;
+  //       {dmactive 0, setresethaltreq 1}.
+  // Method: ndmreset and hart reset request counted every CLK-DM cycle; resethaltreq probe.
+  // =============================================================================================
+  task automatic tc23();
+    int h;
+    activate();
+    h = hsel1();
+    tc_ndm = 0; tc_hrst = 0; tc_mon = 1;
+    dmi_wr(A_DMCTL, 32'h0000_0002);
+    repeat (40) @(posedge clk_dm);
+    activate();
+    dmi_wr(A_DMCTL, (dmctl(h, 0, 0) & ~32'h1) | 32'h2000_0000);
+    repeat (40) @(posedge clk_dm);
+    tc_mon = 0;
+    activate();
+    dmi_wr(A_DMCTL, (dmctl(h, 0, 0) & ~32'h1) | 32'h0000_0008);
+    repeat (5) @(posedge clk_dm);
+    $display("TC23 dmactive = 0 writes: ndmreset %0d cycles, hart reset request %0d cycles, resethaltreq[%0d] %0d",
+             tc_ndm, tc_hrst, h, dut.u_dm_ctrl.reg_resethaltreq[h]);
+    chk(tc_ndm == 0, "a dmactive = 0 write does not pulse ndmreset");
+    chk(tc_hrst == 0, "a dmactive = 0 write does not pulse a hart reset request");
+    chk(dut.u_dm_ctrl.reg_resethaltreq[h] == 1'b0, "a dmactive = 0 write does not set resethaltreq");
+    activate();
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h1000_0004);       // ackhavereset, clrresethaltreq
+  endtask
+
+  // =============================================================================================
+  // TC24 Halted hart that becomes unavailable (BUG-032)
+  // Spec   : REQ-FUNC-004, REQ-FUNC-011, REF-001 haltsum0
+  // Flow: halt -> i_sts_hart_unavailable = 1 -> read dmstatus and haltsum0 -> unavailable = 0 ->
+  //       read again -> resume.
+  // Method: dmstatus anyhalted/allhalted/anyunavail/allunavail and haltsum0 bit of the hart.
+  // =============================================================================================
+  task automatic tc24();
+    logic [31:0] v, s; int h;
+    activate();
+    h = hsel1();
+    halt_hart(h);
+    sts_unavail[h] = 1'b1;
+    repeat (10) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    dmi_rd(A_HSUM0, s);
+    $display("TC24 halted + unavailable: anyhalted %0d allhalted %0d anyunavail %0d allunavail %0d haltsum0 %h",
+             v[8], v[9], v[12], v[13], s);
+    chk(v[12] == 1'b1 && v[13] == 1'b1, "the hart is reported unavailable");
+    chk(v[8] == 1'b0 && v[9] == 1'b0, "an unavailable hart is not reported halted in dmstatus");
+    chk(s[h] == 1'b0, "an unavailable hart is not reported halted in haltsum0");
+    sts_unavail[h] = 1'b0;
+    repeat (10) @(posedge clk_dm);
+    dmi_rd(A_DMSTS, v);
+    dmi_rd(A_HSUM0, s);
+    chk(v[9] == 1'b1 && s[h] == 1'b1, "halted again once available (positive control)");
+    resume_hart(h);
+  endtask
+
   // ---------------------------------------------------------------------------------------------
   // Test runner and final report
   // ---------------------------------------------------------------------------------------------
-  string tests [17] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
-                        "TC10", "TC11", "TC12", "TC13", "TC14", "TC15", "TC16", "TC17"};
+  string tests [24] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
+                        "TC10", "TC11", "TC12", "TC13", "TC14", "TC15", "TC16", "TC17", "TC18",
+                        "TC19", "TC20", "TC21", "TC22", "TC23", "TC24"};
   task automatic run_one(input string t);
     cur_test = t; t_chk = 0; t_err = 0;
     reset_all();
@@ -1132,6 +1379,8 @@
       "TC01": tc01(); "TC02": tc02(); "TC03": tc03(); "TC04": tc04(); "TC05": tc05();
       "TC06": tc06(); "TC07": tc07(); "TC08": tc08(); "TC09": tc09(); "TC10": tc10();
       "TC11": tc11(); "TC12": tc12(); "TC13": tc13(); "TC14": tc14(); "TC15": tc15(); "TC16": tc16(); "TC17": tc17();
+      "TC18": tc18(); "TC19": tc19(); "TC20": tc20(); "TC21": tc21(); "TC22": tc22(); "TC23": tc23();
+      "TC24": tc24();
       default: begin $display("CHECK-FAIL unknown test %s", t); n_err++; end
     endcase
     $display("TEST-END %s %s checks=%0d failures=%0d", t, (t_err == 0) ? "PASS" : "FAIL", t_chk, t_err);

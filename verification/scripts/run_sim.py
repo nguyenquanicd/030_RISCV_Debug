@@ -44,7 +44,7 @@ CONFIGS = {
     "min": ["CFG_HART_NUM=1", "CFG_XLEN=32", "CFG_PROGBUF=1", "CFG_SBA_EN=0", "CFG_HALT_GROUP=0",
             "CFG_EXT_TRIG=0", "CFG_AXI_ADDR_W=32", "CFG_AXI_DATA_W=32", 'CFG_NAME="CFG-MIN"'],
 }
-TESTS = ["TC%02d" % i for i in range(1, 18)]
+TESTS = ["TC%02d" % i for i in range(1, 25)]
 
 
 def env():

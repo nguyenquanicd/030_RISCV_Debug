@@ -245,6 +245,7 @@ module m_rvdbg_top #(
 
   // Internal signal declarations: resets and DMI crossing
   logic                           w_rst_n_tck;
+  logic                           w_rst_n_dmi;
   logic                           w_rst_n_dm;
   logic                           w_dmi_req;
   logic [LPARA_DMI_REQ_W-1:0]     w_dmi_req_data_tck;
@@ -346,7 +347,8 @@ module m_rvdbg_top #(
         (PARA_SBA_ID_W < 1) || (PARA_SBA_ID_W > 16) ||
         (PARA_DMEM_WR_SPLIT > 1) || (PARA_DMEM_EVENT_DUAL > 1) || (PARA_IDCODE[0] == 1'b0) ||
         ((PARA_EXT_TRIGGER_NUM > 0) && (PARA_HALT_GROUP_NUM == 0)) ||
-        ((PARA_HARTID_BASE + PARA_HART_NUM) > 32'h0010_0000)) begin : gen_cfg_err
+        (PARA_HARTID_BASE > 32'h000F_FFE0) ||
+        (({1'b0, PARA_HARTID_BASE} + {1'b0, PARA_HART_NUM}) > 33'h0_0010_0000)) begin : gen_cfg_err
       $fatal(1, "m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)");
     end
   endgenerate
@@ -362,6 +364,7 @@ module m_rvdbg_top #(
     .i_rst_n_dm       (i_rst_n_dm),
     .i_dft_scan_mode  (i_dft_scan_mode),
     .o_rst_n_tck_sync (w_rst_n_tck),
+    .o_rst_n_dmi_sync (w_rst_n_dmi),
     .o_rst_n_dm_sync  (w_rst_n_dm)
   );
 
@@ -373,6 +376,7 @@ module m_rvdbg_top #(
   ) u_dtm (
     .i_clk_tck       (i_clk_tck),
     .i_rst_n_tck     (w_rst_n_tck),
+    .i_rst_n_dmi     (w_rst_n_dmi),
     .i_jtag_tms      (i_jtag_tms),
     .i_jtag_tdi      (i_jtag_tdi),
     .o_jtag_tdo      (o_jtag_tdo),
@@ -400,7 +404,7 @@ module m_rvdbg_top #(
     .PARA_AHS2_ACK_DATA_MODE (32'd0)
   ) u_dmi_req_cdc (
     .i_clk_src   (i_clk_tck),
-    .i_rst_n_src (w_rst_n_tck),
+    .i_rst_n_src (w_rst_n_dmi),
     .i_req       (w_dmi_req),
     .i_data      (w_dmi_req_data_tck),
     .o_ack_data  (w_req_ack_data_nc),
@@ -425,7 +429,7 @@ module m_rvdbg_top #(
     .i_data      (w_dmi_resp_data_dm),
     .o_ack_data  (w_resp_ack_data_nc),
     .i_clk_dst   (i_clk_tck),
-    .i_rst_n_dst (w_rst_n_tck),
+    .i_rst_n_dst (w_rst_n_dmi),
     .o_data      (w_dmi_resp_data_tck),
     .i_ack       (w_tie_cdc[1]),
     .i_ack_data  (w_tie_cdc[0])

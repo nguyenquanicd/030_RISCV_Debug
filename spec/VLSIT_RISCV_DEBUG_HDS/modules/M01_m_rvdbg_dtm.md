@@ -1,7 +1,7 @@
 ---
 module: "m_rvdbg_dtm"
 top_specification: "../VLSIT_RISCV_DEBUG_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M01. m_rvdbg_dtm module specification
@@ -16,7 +16,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | Parent and instance names | `m_rvdbg_top/u_dtm` |
 | Purpose | JTAG Debug Transport Module: the IEEE 1149.1 TAP controller with a 5-bit IR, IDCODE and BYPASS, and the `dtmcs` and `dmi` data registers of REF-001 §6.1. It launches a DMI request after each accepted `dmi` scan and stores the response for the next Capture-DR. |
 | TOP requirements implemented | REQ-IF-001 to REQ-IF-007, REQ-PERF-001 |
-| Clock and reset domains | CLK-TCK with RST-TCK; falling-edge flops for TDO and Update actions (TOP section 7.1) |
+| Clock and reset domains | CLK-TCK with RST-TCK (TAP) and RST-DMI (DMI path, DEC-035); falling-edge flops for TDO and Update actions (TOP section 7.1) |
 
 ## 2. Features
 
@@ -377,7 +377,8 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | Port | Direction | Width | Signal type | Clock domain | Reset value | Function | Connected to |
 |---|---|---|---|---|---|---|---|
 | `i_clk_tck` | input | 1 | clock | CLK-TCK | N/A: a clock has no qualifier | JTAG test clock TCK | TOP port of the same name |
-| `i_rst_n_tck` | input | 1 | reset | CLK-TCK | N/A: an input has no reset value | RST-TCK from `u_rst_ctrl` (`o_rst_n_tck_sync`) | `u_rst_ctrl` |
+| `i_rst_n_tck` | input | 1 | reset | CLK-TCK | N/A: an input has no reset value | RST-TCK from `u_rst_ctrl` (`o_rst_n_tck_sync`): resets FSM `tap`, the IR, the scan registers and TDO | `u_rst_ctrl` |
+| `i_rst_n_dmi` | input | 1 | reset | CLK-TCK | N/A: an input has no reset value | RST-DMI from `u_rst_ctrl` (`o_rst_n_dmi_sync`): the DM reset released in CLK-TCK; resets FSM `dmi`, the sequence bit, the request and response registers and `dmistat`; not asserted by TRST* (DEC-035, BUG-026) | `u_rst_ctrl` |
 | `i_jtag_tms` | input | 1 | data (sampled at every TCK rising edge) | CLK-TCK | N/A (the pad pull-up gives 1, REF-006 §3.3.1 b) | JTAG test mode select TMS | TOP port of the same name |
 | `i_jtag_tdi` | input | 1 | data (valid in Shift-IR and Shift-DR) | CLK-TCK | N/A (the pad pull-up gives 1) | JTAG test data input TDI | TOP port of the same name |
 | `o_jtag_tdo` | output | 1 | data (valid while `o_jtag_tdo_oe` = 1) | CLK-TCK | 0 | JTAG test data output TDO | TOP port of the same name |
@@ -452,7 +453,7 @@ Area and power estimate: About 160 flops (shift registers 33 + 32 + 41 + 5, IR 5
 
 ## 11. Reset, errors and corner cases
 
-RST-TCK puts FSM `tap` in Test-Logic-Reset, the IR to IDCODE, FSM `dmi` to IDLE, `dmistat` to 0 and the sequence bit to 0. Five TCK cycles with TMS = 1 also reach Test-Logic-Reset. A response whose sequence bit does not match is discarded. Errors: busy (ERR-001); a scan with op 3 is treated as a nop.
+RST-TCK puts FSM `tap` in Test-Logic-Reset and the IR to IDCODE. RST-DMI (the DM reset only) puts FSM `dmi` to IDLE, `dmistat` to 0 and the sequence bit to 0, so a TRST*-only reset keeps the DMI path in step with the DM and a DMI access in flight completes; a sticky `dmistat` is then cleared by `dmireset` or `dtmhardreset` (BUG-026). Five TCK cycles with TMS = 1 also reach Test-Logic-Reset. A response whose sequence bit does not match is discarded. Errors: busy (ERR-001); a scan with op 3 is treated as a nop.
 
 ## 12. Verification notes
 

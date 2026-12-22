@@ -1,7 +1,7 @@
 ---
 module: "m_rvdbg_dm_ctrl"
 top_specification: "../VLSIT_RISCV_DEBUG_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M02. m_rvdbg_dm_ctrl module specification
@@ -36,8 +36,8 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | MFN-01 | DMI access | New sequence bit on `i_dmi_req_data` | Register written or read; `o_dmi_resp_req` with the response | 1 (executes in the cycle of the new sequence bit; the response is launched at the same edge) | REQ-IF-007 |
 | MFN-02 | Halt | `haltreq` = 1 | `o_ctrl_hart_debug_req[i]` = 1 until `i_mem_halted` for hart i | 1 | REQ-FUNC-001 |
 | MFN-03 | Resume | `resumereq` = 1, `haltreq` = 0 | `o_mem_flag_resume[i]` = 1; `resumeack` on `i_mem_resuming` | 1 | REQ-FUNC-003 |
-| MFN-04 | Hart and system reset | `hartreset`, `ndmreset`, `setresethaltreq`, `ackhavereset` | `o_ctrl_hart_rst_req`, `o_ctrl_ndmreset`, `havereset`, halt on reset | 1 | REQ-FUNC-005 to REQ-FUNC-009 |
-| MFN-05 | Abstract command | Write of `command` or auto-execute | FSM `cmd`; images on `o_mem_*`; `cmderr`; timeout | As OP-009 | REQ-FUNC-012 to REQ-FUNC-019 |
+| MFN-04 | Hart and system reset | `hartreset`, `ndmreset`, `setresethaltreq`, `ackhavereset` | `o_ctrl_hart_rst_req`, `o_ctrl_ndmreset`, `havereset`, halt on reset; ignored in a write that clears `dmactive` (BUG-031) | 1 | REQ-FUNC-005 to REQ-FUNC-009 |
+| MFN-05 | Abstract command | Write of `command` or auto-execute | FSM `cmd`; images on `o_mem_*`; `cmderr`; timeout; a write of `abstractcs` while busy sets `cmderr` = 1 (BUG-030); a reset of the command hart in GO or EXEC ends the command with `cmderr` = 3 (BUG-029) | As OP-009 | REQ-FUNC-012 to REQ-FUNC-019 |
 | MFN-06 | Halt group | `i_mem_halted` of a group member or `i_sec_ext_trigger` | Halt request of the group at t0 + 2; `o_ctrl_ext_trigger` pulse | 2 | REQ-FUNC-024 |
 | MFN-07 | SBA front end | Write of `sbaddress0` or `sbdata0`, read of `sbdata0` | `o_sba_start`; `sbdata`, `sberror`, `sbbusyerror` updated on `i_sba_done` | 1 | REQ-FUNC-020 to REQ-FUNC-023 |
 | MFN-08 | Authentication | DMI access of `authdata` | `o_auth_wr_valid` or `o_auth_rd_valid` pulse; `authenticated` follows `i_sec_auth_dec` (decoded `i_auth_ok` from `u_sec`) | 1 | REQ-SEC-004 |
@@ -647,7 +647,7 @@ Area and power estimate: About 900 flops in CFG-BASE (data and program buffer 12
 
 ## 11. Reset, errors and corner cases
 
-RST-DM resets every register. RST-SOFT-DM (`dmactive` = 0) resets all registers except `dmactive`, `custom0`, `custom1`, the `halted` bits, `havereset` and `resethaltreq` (REF-001 §3.2, TOP 7.3); the pending halt on reset is cleared and no debug request is driven while `dmactive` = 0 (DEC-034), and leaves `u_sba` to drain (`o_sba_abort`). Errors: ERR-002 to ERR-006, ERR-012, ERR-015, ERR-016 (TOP section 12). Simultaneous HALTED and EXCEPTION: EXCEPTION wins (TOP 10.1).
+RST-DM resets every register. RST-SOFT-DM (`dmactive` = 0) resets all registers except `dmactive`, `custom0`, `custom1`, the `halted` bits, `havereset` and `resethaltreq` (REF-001 §3.2, TOP 7.3); the other fields of the `dmcontrol` write that clears `dmactive` are ignored (BUG-031); the pending halt on reset is cleared and no debug request is driven while `dmactive` = 0 (DEC-034), and leaves `u_sba` to drain (`o_sba_abort`). Errors: ERR-002 to ERR-006, ERR-012, ERR-015, ERR-016 (TOP section 12). Simultaneous HALTED and EXCEPTION: EXCEPTION wins (TOP 10.1). The halted summaries of `dmstatus` and `haltsum0` exclude unavailable harts, so a hart is counted in exactly one of halted, running and unavailable (BUG-032).
 
 ## 12. Verification notes
 

@@ -141,9 +141,8 @@ module m_rvdbg_sec #(
   logic                    w_irq_sts_sberr;
 
   // Enable decode (MFN-02, REQ-SEC-007): debug is permitted only by the open code of the
-  // synchronized enable; a value seen while the code bits change is not the open code, so the
-  // gate closes, which is the safe state.
-  assign w_en_open = (w_debug_en_sync == LPARA_GATE_OPEN[LPARA_GATE_W-1:0]);
+  // synchronized enable; it is built in gen_harden (two consecutive samples, BUG-028) and in
+  // gen_no_harden (one sample).
 
   // Lock decode (MFN-03): any lock code other than the unlocked code counts as locked, so a
   // corrupted code also closes the gate.
@@ -178,16 +177,34 @@ module m_rvdbg_sec #(
   // Hardened gate checker (MFN-07, DEC-022): the complement register is fed by its own copy of
   // the gate comparator; a pair that is not complementary or a lock code that is neither the
   // unlocked nor the locked code sets the alarm one cycle later; the alarm closes the gate
-  // through w_gate_alarm and stays set until RST-DM (REQ-SEC-008).
+  // through w_gate_alarm and stays set until RST-DM (REQ-SEC-008). The gate output is the AND of
+  // the pair and the inverted alarm, so a fault of either register or a set alarm closes it
+  // (BUG-027).
   if (PARA_GATE_HARDEN == 32'd1) begin : gen_harden
-    logic w_gate_open_dup;
-    logic w_lock_bad;
-    logic reg_gate_n;
-    logic reg_gate_alarm;
+    logic                    w_gate_open_dup;
+    logic                    w_lock_bad;
+    logic                    reg_gate_n;
+    logic                    reg_gate_alarm;
+    logic [LPARA_GATE_W-1:0] reg_debug_en_d;
+
+    // Delayed enable sample (BUG-028, REQ-SEC-007): the bits of the enable code are synchronized
+    // one by one, so a code change can show any mix of old and new bits for one cycle; the open
+    // code must be seen in two consecutive cycles, so such a mix never opens the gate.
+    always_ff @(posedge i_clk_dm, negedge i_rst_n_dm) begin : p_ff_debug_en_d
+      if (!i_rst_n_dm)
+        reg_debug_en_d <= '0;
+      else
+        reg_debug_en_d <= w_debug_en_sync;
+    end
+
+    // Enable decode A: open code in the synchronized and in the delayed sample.
+    assign w_en_open = (w_debug_en_sync == LPARA_GATE_OPEN[LPARA_GATE_W-1:0]) &
+                       (reg_debug_en_d == LPARA_GATE_OPEN[LPARA_GATE_W-1:0]);
 
     // Duplicated gate comparator B: the same function as comparator A from separate logic.
     always_comb begin : p_com_gate_dup
       w_gate_open_dup = (w_debug_en_sync == LPARA_GATE_OPEN[LPARA_GATE_W-1:0]) &
+                        (reg_debug_en_d == LPARA_GATE_OPEN[LPARA_GATE_W-1:0]) &
                         (reg_sw_lock == LPARA_LOCK_FREE[LPARA_GATE_W-1:0]) &
                         ~reg_gate_alarm & ~i_dft_scan_mode;
     end
@@ -216,9 +233,18 @@ module m_rvdbg_sec #(
 
     // The alarm register closes the gate and drives the alarm outputs.
     assign w_gate_alarm = reg_gate_alarm;
+
+    // Gate output (BUG-027, REQ-SEC-008): open only with a complementary pair and no alarm.
+    assign o_sec_gate = reg_gate & ~reg_gate_n & ~reg_gate_alarm;
   end else begin : gen_no_harden
+    // Enable decode: one sample of the synchronized 1-bit enable.
+    assign w_en_open = (w_debug_en_sync == LPARA_GATE_OPEN[LPARA_GATE_W-1:0]);
+
     // Without hardening the alarm does not exist and reads 0 (DEC-022).
     assign w_gate_alarm = 1'b0;
+
+    // Gate output: the single gate register.
+    assign o_sec_gate = reg_gate;
   end
 
   // Enable synchronizers (MFN-01, CDC-003): one library 2-flop cell with reset value 0 per enable
@@ -366,7 +392,6 @@ module m_rvdbg_sec #(
   end
 
   // Output mapping: gate, alarm, interrupt status and CSR status fields (TOP 11.3).
-  assign o_sec_gate = reg_gate;
   assign o_sec_alarm = w_gate_alarm;
   assign o_int_rvdbg = reg_int_rvdbg;
   assign o_irq_sts_conn = w_irq_sts_conn;

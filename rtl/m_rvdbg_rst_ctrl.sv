@@ -5,10 +5,11 @@
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
  * Date         : 2026-12-13
  * Description  : Reset controller of the RISC-V debug system (module spec M06). The TCK reset is
- *                the AND of TRST* and the DM reset (RDC-001); each reset is asserted
- *                asynchronously and released on the 2nd rising edge of its clock by
- *                m_vlsit_rst_sync; in scan mode both synchronizers are bypassed so that ATPG
- *                drives the resets directly (REQ-DFT-001). The AND gate and the two bypass
+ *                the AND of TRST* and the DM reset (RDC-001); the DMI reset is the DM reset
+ *                released in CLK-TCK, so a TRST-only reset spares the DMI path (BUG-026); each
+ *                reset is asserted asynchronously and released on the 2nd rising edge of its
+ *                clock by m_vlsit_rst_sync; in scan mode the synchronizers are bypassed so that
+ *                ATPG drives the resets directly (REQ-DFT-001). The AND gate and the bypass
  *                multiplexers are library cells, so this module is the dedicated wrapper of the
  *                reset-tree cells (R-062, RST-04).
  */
@@ -31,12 +32,14 @@ module m_rvdbg_rst_ctrl #(
 
   // Synchronized resets
   output logic o_rst_n_tck_sync,
+  output logic o_rst_n_dmi_sync,
   output logic o_rst_n_dm_sync
 );
 
   // Internal signal declarations
   logic w_rst_n_tck_comb;
   logic w_rst_n_tck_sync;
+  logic w_rst_n_dmi_sync;
   logic w_rst_n_dm_sync;
 
   // TCK reset combine (MFN-02): the TCK domain is also reset by the DM reset, so a DM power-on
@@ -57,6 +60,16 @@ module m_rvdbg_rst_ctrl #(
     .o_rst_n_dst (w_rst_n_tck_sync)
   );
 
+  // DMI reset (BUG-026): the DM reset alone, released in CLK-TCK; it resets the DMI state of the
+  // DTM and the TCK halves of both DMI crossings, which must stay in step with the DM halves.
+  m_vlsit_rst_sync #(
+    .PARA_RST_SYNC_TYPE (LPARA_RST_SYNC_TYPE)
+  ) u_rst_sync_dmi (
+    .i_clk_dst   (i_clk_tck),
+    .i_rst_n_src (i_rst_n_dm),
+    .o_rst_n_dst (w_rst_n_dmi_sync)
+  );
+
   m_vlsit_rst_sync #(
     .PARA_RST_SYNC_TYPE (LPARA_RST_SYNC_TYPE)
   ) u_rst_sync_dm (
@@ -72,6 +85,13 @@ module m_rvdbg_rst_ctrl #(
     .I1 (w_rst_n_tck_comb),
     .S  (i_dft_scan_mode),
     .Z  (o_rst_n_tck_sync)
+  );
+
+  VLSIT_CELL_MUX2 u_dont_touch_rst_mux_dmi (
+    .I0 (w_rst_n_dmi_sync),
+    .I1 (i_rst_n_dm),
+    .S  (i_dft_scan_mode),
+    .Z  (o_rst_n_dmi_sync)
   );
 
   VLSIT_CELL_MUX2 u_dont_touch_rst_mux_dm (

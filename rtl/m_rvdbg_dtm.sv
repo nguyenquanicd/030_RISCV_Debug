@@ -42,6 +42,8 @@ module m_rvdbg_dtm #(
   // JTAG clock and reset
   input  wire                     i_clk_tck,
   input  wire                     i_rst_n_tck,
+  // DMI reset: the DM reset released in CLK-TCK; not asserted by TRST* (BUG-026)
+  input  wire                     i_rst_n_dmi,
 
   // JTAG pins
   input  wire                     i_jtag_tms,
@@ -294,9 +296,10 @@ module m_rvdbg_dtm #(
     endcase
   end
 
-  // FSM dmi current state: falling-edge register, idle at RST-TCK.
-  always_ff @(negedge i_clk_tck, negedge i_rst_n_tck) begin : p_ff_fsm_dmi
-    if (!i_rst_n_tck)
+  // FSM dmi current state: falling-edge register, idle at the DMI reset (DM reset only, so a
+  // TRST-only reset keeps it in step with the DM side of the crossings, BUG-026).
+  always_ff @(negedge i_clk_tck, negedge i_rst_n_dmi) begin : p_ff_fsm_dmi
+    if (!i_rst_n_dmi)
       reg_fsm_dmi_current_state <= ENUM_ST_DMI_IDLE;
     else
       reg_fsm_dmi_current_state <= w_fsm_dmi_nxt_state;
@@ -315,9 +318,10 @@ module m_rvdbg_dtm #(
 
   // DMI control registers (MFN-04, MFN-05), falling edge: dmistat; the request payload and its
   // toggled sequence bit at each launch; the one-cycle launch flag; the response data stored when
-  // the matching response arrives in WAIT (a dropped response is not stored).
-  always_ff @(negedge i_clk_tck, negedge i_rst_n_tck) begin : p_ff_dmi_ctrl
-    if (!i_rst_n_tck) begin
+  // the matching response arrives in WAIT (a dropped response is not stored). Reset by the DMI
+  // reset, not by TRST* (BUG-026).
+  always_ff @(negedge i_clk_tck, negedge i_rst_n_dmi) begin : p_ff_dmi_ctrl
+    if (!i_rst_n_dmi) begin
       reg_dmistat <= LPARA_DMI_OP_NOP[1:0];
       reg_req_seq <= 1'b0;
       reg_req_addr <= '0;

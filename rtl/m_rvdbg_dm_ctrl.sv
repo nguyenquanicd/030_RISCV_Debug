@@ -241,6 +241,8 @@ module m_rvdbg_dm_ctrl #(
   logic                              reg_ndmreset;
   logic                              w_dmctl_wr;
   logic                              w_dmctl_nb;
+  logic                              w_dmctl_act;
+  logic                              w_dmctl_act_nb;
   logic [9:0]                        w_hartsel_new;
   logic                              w_hasel_new;
   logic [PARA_HART_NUM-1:0]          w_sel_new;
@@ -379,6 +381,12 @@ module m_rvdbg_dm_ctrl #(
   assign w_dmctl_wr = w_dmi_wr & (w_req_addr == LPARA_A_DMCONTROL[6:0]) & w_acc;
   assign w_dmctl_nb = w_dmctl_wr & ~w_busy;
 
+  // Field writes that act on harts or the system (BUG-031, REF-001 3.14.2): only a write that
+  // keeps dmactive = 1; a write of dmactive = 0 resets the DM and its other fields are ignored.
+  // hartsel, hasel and hawindow are cleared by RST-SOFT-DM one edge later, without effect.
+  assign w_dmctl_act = w_dmctl_wr & w_req_wdata[0];
+  assign w_dmctl_act_nb = w_dmctl_nb & w_req_wdata[0];
+
   // Selection of this write (REQ-FUNC-010): the written hartsel and hasel apply to the fields
   // of the same write; hartselhi is not implemented.
   assign w_hartsel_new = w_dmctl_nb ? w_req_wdata[25:16] : reg_hartsel;
@@ -426,7 +434,7 @@ module m_rvdbg_dm_ctrl #(
         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
       if (!w_auth)
         reg_ndmreset <= 1'b0;
-      else if (w_dmctl_wr)
+      else if (w_dmctl_act)
         reg_ndmreset <= w_req_wdata[1];
     end
   end
@@ -453,7 +461,7 @@ module m_rvdbg_dm_ctrl #(
   end
 
   // Resume request of this write (REQ-FUNC-003): selected halted harts when haltreq = 0.
-  assign w_resume_dmi = {PARA_HART_NUM{w_dmctl_nb & w_req_wdata[30] & ~w_req_wdata[31]}} &
+  assign w_resume_dmi = {PARA_HART_NUM{w_dmctl_act_nb & w_req_wdata[30] & ~w_req_wdata[31]}} &
                         w_sel_new & reg_halted;
 
   // Hart state registers (OP-004 to OP-008, REQ-SEC-002):
@@ -485,12 +493,12 @@ module m_rvdbg_dm_ctrl #(
         // havereset: set while the hart is in reset; cleared by ackhavereset.
         if (i_sec_hart_in_rst[i])
           reg_havereset[i] <= 1'b1;
-        else if (w_dmctl_nb && w_req_wdata[28] && w_sel_new[i])
+        else if (w_dmctl_act_nb && w_req_wdata[28] && w_sel_new[i])
           reg_havereset[i] <= 1'b0;
         // Halt on reset request: clrresethaltreq wins over setresethaltreq.
-        if (w_dmctl_nb && w_req_wdata[2] && w_sel_new[i])
+        if (w_dmctl_act_nb && w_req_wdata[2] && w_sel_new[i])
           reg_resethaltreq[i] <= 1'b0;
-        else if (w_dmctl_nb && w_req_wdata[3] && w_sel_new[i])
+        else if (w_dmctl_act_nb && w_req_wdata[3] && w_sel_new[i])
           reg_resethaltreq[i] <= 1'b1;
         // Pending halt on reset: armed in reset while dmactive = 1, kept until the hart halts;
         // cleared while dmactive = 0 (BUG-020).
@@ -523,9 +531,9 @@ module m_rvdbg_dm_ctrl #(
           if (i_sec_hart_in_rst[i])
             reg_flag_resume[i] <= 1'b0;
           // haltreq and hartreset of the selected harts.
-          if (w_dmctl_nb && w_sel_new[i])
+          if (w_dmctl_act_nb && w_sel_new[i])
             reg_haltreq[i] <= w_req_wdata[31];
-          if (w_dmctl_wr && w_sel_new[i])
+          if (w_dmctl_act && w_sel_new[i])
             reg_hartrst[i] <= w_req_wdata[29];
           // Group halt request: set by a group fire of a running hart, cleared by its halt.
           if (w_ev_halted[i] || reg_halted[i])
@@ -553,12 +561,12 @@ module m_rvdbg_dm_ctrl #(
     w_sum[4] = |(w_unavail & w_sel_cur);
     w_sum[3] = w_any_sel & ~w_sel_nonexist & (&((~reg_halted & ~w_unavail) | ~w_sel_cur));
     w_sum[2] = |(~reg_halted & ~w_unavail & w_sel_cur);
-    w_sum[1] = w_any_sel & ~w_sel_nonexist & (&(reg_halted | ~w_sel_cur));
-    w_sum[0] = |(reg_halted & w_sel_cur);
+    w_sum[1] = w_any_sel & ~w_sel_nonexist & (&((reg_halted & ~w_unavail) | ~w_sel_cur));
+    w_sum[0] = |(reg_halted & ~w_unavail & w_sel_cur);
   end
 
-  // Halted state padded to 32 harts for haltsum0.
-  assign w_halted_pad = 32'(reg_halted);
+  // Halted state padded to 32 harts for haltsum0; an unavailable hart is not halted (BUG-032).
+  assign w_halted_pad = 32'(reg_halted & ~w_unavail);
 
   // Registered summaries and haltsum0 (DEC-017): haltsum0 covers harts 0 to 31, the window of
   // hartsel[9:5] = 0, and reads 0 for another window.
@@ -770,10 +778,11 @@ module m_rvdbg_dm_ctrl #(
       w_pb_hit[k] = w_dmi_acc & w_acc & (w_req_addr == 7'(LPARA_A_PROGBUF0 + k));
   end
 
-  // Command write and busy error (REQ-FUNC-016, ERR-003): a write of command or abstractauto, or
-  // an access of a data or program buffer word, while busy.
+  // Command write and busy error (REQ-FUNC-016, ERR-003): a write of command, abstractcs
+  // (BUG-030) or abstractauto, or an access of a data or program buffer word, while busy.
   assign w_cmd_wr = w_dmi_wr & (w_req_addr == LPARA_A_CMD[6:0]) & w_acc;
   assign w_busy_err = w_busy & ((|w_data_hit) | (|w_pb_hit) | w_cmd_wr |
+                                (w_dmi_wr & (w_req_addr == LPARA_A_ABSTRACTCS[6:0]) & w_acc) |
                                 (w_dmi_wr & (w_req_addr == LPARA_A_ABSTRACTAUTO[6:0]) & w_acc));
 
   // Auto-execute trigger (REQ-FUNC-018): an access of an enabled data or program buffer word
@@ -915,8 +924,9 @@ module m_rvdbg_dm_ctrl #(
                        (reg_fsm_cmd_current_state == ENUM_ST_CMD_GO);
   // Timeout: the counter loaded with custom0 reaches 1 while busy (WF-015).
   assign w_cmd_timeout = w_busy & reg_to_en & (reg_to_cnt == 32'd1);
-  assign w_cmd_inrst = |(i_sec_hart_in_rst & w_cmd_hart_vec) &
-                       (reg_fsm_cmd_current_state == ENUM_ST_CMD_EXEC);
+  // A reset of the command hart ends the command in state GO or EXEC (BUG-029, ERR-019): in GO
+  // the hart has not yet read the GO flag, which must not survive its reset.
+  assign w_cmd_inrst = |(i_sec_hart_in_rst & w_cmd_hart_vec) & w_busy;
 
   // Error end of a busy command: gate closed, timeout, or reset of the hart (cmderr = 3).
   assign w_cmd_abort_err = w_busy & ~w_cmd_done & ~w_cmd_exc &

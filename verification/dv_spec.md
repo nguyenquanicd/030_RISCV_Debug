@@ -255,7 +255,7 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | File | Lines | Role |
 |---|---|---|
 | `tb/tb_rvdbg_top.sv` | 713 | Testbench top: clocks, DUT, models, JTAG server, APB driver, API tasks, checkers, waveform windows, fault injection, main |
-| `tb/tb_rvdbg_tests.svh` | 1173 | Testcases TC01-TC17, runner, end-of-test report |
+| `tb/tb_rvdbg_tests.svh` | 1422 | Testcases TC01-TC24, runner, end-of-test report |
 | `tb/tb_rvdbg_hart.sv` | 282 | Behavioral hart |
 | `tb/tb_rvdbg_dmem_mgr.sv` | 198 | AXI4 manager for the harts' debug memory accesses |
 | `tb/tb_rvdbg_checkers.sv` | 389 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
@@ -472,7 +472,7 @@ Directed, self-checking system tests with random bus delays. Each testcase is an
 
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
-| Full | TC01-TC17 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
+| Full | TC01-TC24 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
 | Negative | 15 fault builds | 1 | about 20 minutes | after a testbench change |
 | Clock ratios | TC14 and TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 (`python scripts/run_sim.py ratios`) | 1 | about 5 minutes | every change of a crossing or a reset |
 
@@ -659,6 +659,13 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC15 (all; `+DMRATIO`) | TEST-032 | 6 rounds: `i_rst_n_tck` or `i_rst_n_dm` for 2-6 TCK cycles at a random time during 12 DMI writes (SBA auto-increment, or `data0` without SBA); recovery; exactly-once, order and `sbaddress0` checks; 4 writes after recovery | C1-C45 (6 rounds) | REQ-CLK-001..003, REQ-RESET-001 | reset injection `inj_reset`, SBA subordinate, `u_chk_jtag`, `u_chk_dmi` | asynchronous resets at random phase | none planned | pass, 45 checks (CFG-BASE), ratios 1-16, 2026-12-15 |
 | TC16 (all) | REQ-FUNC-013, REQ-FUNC-018, TOP 5.4 invariant 4 | `command` write while `cmderr` = 2 is ignored, auto-execute re-runs the last accepted command, a0 untouched; RESUME flag of a held hart cleared by a hart reset, next halt stays halted | C1-C14 | BUG-019, BUG-021, DEC-032 | harts (`hold`), `u_dm_ctrl.reg_flag_resume` probe | RTL before the fix (4 checks fail, `sim/bug_evidence/`) | none | pass, 14 checks, 2026-12-15 |
 | TC17 (all; parts by configuration) | REQ-FUNC-009, REQ-SEC-001, TOP section 18 | `setresethaltreq`, `dmactive` = 0, hart reset from outside the DM: no debug request, no late halt, `resethaltreq` kept, positive control with `dmactive` = 1; `hgselect` reads 0 without external triggers (CFG-RV32) and 1 with them (CFG-BASE); `authdata` word only with the strobe (CFG-ALT) | C1-C15 | BUG-020, BUG-022, BUG-023, DEC-034 | harts, `ext_hart_rst`, authentication model | RTL before the fix (4-5 checks fail per configuration, `sim/bug_evidence/`) | none | pass, 12 (CFG-BASE), 15 (CFG-ALT), 12 (CFG-RV32), 11 (CFG-MIN) checks, 2026-12-15 |
+| TC18 (all) | REQ-IF-006, REQ-IF-007, REQ-RESET-001, DEC-005 | TRST*-only reset after an odd number of DMI accesses (A), and with CLK-DM 20 times slower than TCK (B): the first read returns `dmcontrol`, a write acknowledged after TRST* is performed | A, B (7 checks) | BUG-026, DEC-035 | JTAG server, `rst_n_tck` | RTL before the fix (check A fails, `sim/bug_evidence/`) | none | pass, CFG-BASE and CFG-ALT, 2026-12-23 |
+| TC19 (`PARA_GATE_HARDEN` = 1) | REQ-SEC-008, TEST-037 | Enable closed, `force u_sec.reg_gate = 1`: alarm set, `o_sec_gate` 0 in every alarm cycle, a data0 write is not served | 5 checks | BUG-027, DEC-035 | `u_sec` force | RTL before the fix (2 checks fail) | none | pass, CFG-ALT, 2026-12-23 |
+| TC20 (`PARA_GATE_HARDEN` = 1, metastability branch) | REQ-SEC-007, CDC-003 | 800 changes 0000 <-> 1111 of `i_ctrl_debug_en` at random phase with window 100 %: the gate never opens; positive control with a stable 1010 | 3 checks | BUG-028, DEC-035 | metastability model | RTL before the fix (49, 44, 45 openings for seeds 1-3) | none | pass, CFG-ALT meta seeds 1-3, 2026-12-23 |
+| TC21 (all) | ERR-019, TOP 5.4 invariant 3 | Reset of the command hart while the command waits in GO: cmderr 3, the stale command does not run | 5 checks | BUG-029, DEC-035 | harts, `hold` | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
+| TC22 (all) | REQ-FUNC-016, ERR-003 | `abstractcs` write while busy sets cmderr 1; W1C while idle clears it | 6 checks | BUG-030, DEC-035 | harts, `hold` | RTL before the fix (1 check fails) | none | pass, 2026-12-23 |
+| TC23 (all) | REF-001 3.14.2, TOP 7.3 | `dmcontrol` writes with `dmactive` = 0 and `ndmreset`, `hartreset`, `setresethaltreq`: no pulse, no state | 7 checks | BUG-031, DEC-035 | reset monitors | RTL before the fix (3 checks fail) | none | pass, 2026-12-23 |
+| TC24 (all) | REQ-FUNC-004, REQ-FUNC-011 | Halted hart made unavailable: not halted in `dmstatus` and `haltsum0`; halted again once available | 7 checks | BUG-032, DEC-035 | `sts_unavail` | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
 
 ---
 

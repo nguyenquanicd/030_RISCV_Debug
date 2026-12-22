@@ -1,7 +1,7 @@
 ---
 module: "m_rvdbg_rst_ctrl"
 top_specification: "../VLSIT_RISCV_DEBUG_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M06. m_rvdbg_rst_ctrl module specification
@@ -14,9 +14,9 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 |---|---|
 | Module | `m_rvdbg_rst_ctrl` |
 | Parent and instance names | `m_rvdbg_top/u_rst_ctrl` |
-| Purpose | Builds the two reset trees of the IP: the TCK reset is the AND of TRST* and the DM reset (RDC-001), each reset is asserted asynchronously and released synchronously by a reset synchronizer, and in scan mode both synchronizers are bypassed so that ATPG controls the resets directly (REF-003 RST-04). |
+| Purpose | Builds the three reset trees of the IP: the TCK reset is the AND of TRST* and the DM reset (RDC-001), the DMI reset is the DM reset released in CLK-TCK (DEC-035, BUG-026), each reset is asserted asynchronously and released synchronously by a reset synchronizer, and in scan mode the synchronizers are bypassed so that ATPG controls the resets directly (REF-003 RST-04). |
 | TOP requirements implemented | REQ-RESET-001, REQ-DFT-001, REQ-CLK-001 |
-| Clock and reset domains | CLK-TCK with RST-TCK, CLK-DM with RST-DM (TOP section 7.3) |
+| Clock and reset domains | CLK-TCK with RST-TCK and RST-DMI, CLK-DM with RST-DM (TOP section 7.3) |
 
 ## 2. Features
 
@@ -24,7 +24,8 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 |---|---|---|---|
 | MF-01 | Asynchronous assertion and 2-stage synchronized release of each reset | Always | REQ-RESET-001 |
 | MF-02 | TCK reset includes the DM reset | Always | REQ-RESET-001 (RDC-001) |
-| MF-03 | Scan bypass of both synchronizers | Always | REQ-DFT-001 |
+| MF-03 | Scan bypass of the three synchronizers | Always | REQ-DFT-001 |
+| MF-04 | DMI reset: the DM reset alone, released in CLK-TCK; TRST* does not reset the DMI path | Always | REQ-RESET-001 (RDC-001, DEC-035) |
 
 ## 3. Functions
 
@@ -32,7 +33,8 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 |---|---|---|---|---|---|
 | MFN-01 | DM reset | `i_rst_n_dm` falls, or rises | `o_rst_n_dm_sync` falls at once; it rises on the 2nd `i_clk_dm` rising edge after `i_rst_n_dm` rises | 0 (assert), 2 (release) | REQ-RESET-001 |
 | MFN-02 | TCK reset | `i_rst_n_tck` or `i_rst_n_dm` falls, or both are 1 again | `o_rst_n_tck_sync` falls at once; it rises on the 2nd `i_clk_tck` rising edge after both inputs are 1 | 0 (assert), 2 (release) | REQ-RESET-001 |
-| MFN-03 | Scan bypass | `i_dft_scan_mode` = 1 | `o_rst_n_dm_sync` = `i_rst_n_dm` and `o_rst_n_tck_sync` = `i_rst_n_tck` AND `i_rst_n_dm`, without synchronizer delay | 0 | REQ-DFT-001 |
+| MFN-03 | Scan bypass | `i_dft_scan_mode` = 1 | `o_rst_n_dm_sync` = `o_rst_n_dmi_sync` = `i_rst_n_dm` and `o_rst_n_tck_sync` = `i_rst_n_tck` AND `i_rst_n_dm`, without synchronizer delay | 0 | REQ-DFT-001 |
+| MFN-04 | DMI reset | `i_rst_n_dm` falls, or rises | `o_rst_n_dmi_sync` falls at once; it rises on the 2nd `i_clk_tck` rising edge after `i_rst_n_dm` rises; `i_rst_n_tck` has no effect | 0 (assert), 2 (release) | REQ-RESET-001 |
 
 ## 4. Architecture
 
@@ -44,8 +46,9 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 |---|---|---|---|---|---|
 | TCK reset combine | function | AND of `i_rst_n_tck` and `i_rst_n_dm`: one `VLSIT_CELL_AND2` instance (`u_dont_touch_rst_and_tck`, R-032), no flop | None | `i_rst_n_tck`, `i_rst_n_dm` | `u_rst_sync_tck`, Scan bypass |
 | u_rst_sync_tck | instance (`m_vlsit_rst_sync`) | Reset synchronizer of CLK-TCK, `PARA_RST_SYNC_TYPE` = 2 | 2 synchronizer flops (see 000_Common) | TCK reset combine, `i_clk_tck` | Scan bypass |
+| u_rst_sync_dmi | instance (`m_vlsit_rst_sync`) | Reset synchronizer of `i_rst_n_dm` in CLK-TCK (DMI reset, DEC-035), `PARA_RST_SYNC_TYPE` = 2 | 2 synchronizer flops | `i_rst_n_dm`, `i_clk_tck` | Scan bypass |
 | u_rst_sync_dm | instance (`m_vlsit_rst_sync`) | Reset synchronizer of CLK-DM, `PARA_RST_SYNC_TYPE` = 2 | 2 synchronizer flops | `i_rst_n_dm`, `i_clk_dm` | Scan bypass |
-| Scan bypass | function | Two `VLSIT_CELL_MUX2` instances (`u_dont_touch_rst_mux_tck`, `u_dont_touch_rst_mux_dm`, R-032) selecting the unsynchronized reset when `i_dft_scan_mode` = 1 | None | Both synchronizers, TCK reset combine, `i_rst_n_dm`, `i_dft_scan_mode` | `o_rst_n_tck_sync`, `o_rst_n_dm_sync` |
+| Scan bypass | function | Three `VLSIT_CELL_MUX2` instances (`u_dont_touch_rst_mux_tck`, `u_dont_touch_rst_mux_dmi`, `u_dont_touch_rst_mux_dm`, R-032) selecting the unsynchronized reset when `i_dft_scan_mode` = 1 | None | The three synchronizers, TCK reset combine, `i_rst_n_dm`, `i_dft_scan_mode` | `o_rst_n_tck_sync`, `o_rst_n_dmi_sync`, `o_rst_n_dm_sync` |
 
 ### 4.2 Block diagram
 
@@ -289,22 +292,23 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_rst_n_tck` | input | 1 | reset | Asynchronous | N/A: a reset has no qualifier | JTAG test reset TRST*, active low. Tie to 1 if the board has no TRST*; power-on reset still comes from `i_rst_n_dm` | TOP port of the same name |
 | `i_rst_n_dm` | input | 1 | reset | Asynchronous | N/A: a reset has no qualifier | DM reset, active low: debug power-on or always-on reset of the SoC; never driven by `o_ctrl_ndmreset` | TOP port of the same name |
 | `i_dft_scan_mode` | input | 1 | static | Asynchronous | N/A: an input has no reset value | Scan test mode: bypasses the reset synchronizers and forces the debug gate to 0 | TOP port of the same name |
-| `o_rst_n_tck_sync` | output | 1 | reset | CLK-TCK | 0 while a reset input is 0 | RST-TCK: TCK-domain reset, active low | `u_dtm`, source half of `u_dmi_req_cdc`, destination half of `u_dmi_resp_cdc` |
+| `o_rst_n_tck_sync` | output | 1 | reset | CLK-TCK | 0 while a reset input is 0 | RST-TCK: TCK-domain reset of the TAP, active low | `u_dtm` (`i_rst_n_tck`: TAP, IR, scan registers, TDO) |
+| `o_rst_n_dmi_sync` | output | 1 | reset | CLK-TCK | 0 while `i_rst_n_dm` = 0 | RST-DMI: DM reset released in CLK-TCK, active low; not asserted by TRST* (DEC-035) | `u_dtm` (`i_rst_n_dmi`), source half of `u_dmi_req_cdc`, destination half of `u_dmi_resp_cdc` |
 | `o_rst_n_dm_sync` | output | 1 | reset | CLK-DM | 0 while `i_rst_n_dm` = 0 | RST-DM: DM-domain reset, active low | All CLK-DM blocks and the CSR |
 
 ### 5.2 Interface groups and protocol
 
 - **Reset inputs** (`i_rst_n_tck`, `i_rst_n_dm`): asynchronous, active low, any width (TOP section 7.3).
-- **Synchronized resets** (`o_rst_n_tck_sync`, `o_rst_n_dm_sync`): asynchronous assertion, release on the 2nd rising edge of the domain clock; they drive only reset pins.
+- **Synchronized resets** (`o_rst_n_tck_sync`, `o_rst_n_dmi_sync`, `o_rst_n_dm_sync`): asynchronous assertion, release on the 2nd rising edge of the domain clock; they drive only reset pins.
 - **DFT** (`i_dft_scan_mode`): static during a test; 0 in function (EXC-006).
 
 ## 6. Parameters
 
-The module has no parameter. The localparam `LPARA_RST_SYNC_TYPE` = 2 sets `PARA_RST_SYNC_TYPE` of both synchronizers (2 flops).
+The module has no parameter. The localparam `LPARA_RST_SYNC_TYPE` = 2 sets `PARA_RST_SYNC_TYPE` of the three synchronizers (2 flops).
 
 ## 7. FSMs
 
-None: the module has no state machine; it is two reset synchronizers and combinational logic.
+None: the module has no state machine; it is three reset synchronizers and combinational logic.
 
 ## 8. Waveforms
 

@@ -1,7 +1,7 @@
 ---
 module: "m_rvdbg_sec"
 top_specification: "../VLSIT_RISCV_DEBUG_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M05. m_rvdbg_sec module specification
@@ -33,7 +33,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
 | MFN-01 | Input synchronization | Any change of an asynchronous input | Synchronized value 2 cycles later; trigger rising edge as a 1-cycle pulse | 2 (the trigger pulse is in the cycle in which the synchronized level rises) | REQ-CLK-003 |
-| MFN-02 | Debug gate | `i_ctrl_debug_en`, lock, alarm, scan mode | `o_sec_gate` = (synchronized enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT scan mode | 2 from the APB write | REQ-SEC-001, REQ-SEC-007 |
+| MFN-02 | Debug gate | `i_ctrl_debug_en`, lock, alarm, scan mode | `o_sec_gate` = (synchronized enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT scan mode; with `PARA_GATE_HARDEN` = 1 the enable must be the open code in two consecutive cycles (BUG-028) and the output is `reg_gate` AND NOT `reg_gate_n` AND NOT alarm (BUG-027) | 2 from the APB write; opening from the enable 1 cycle longer with `PARA_GATE_HARDEN` = 1 | REQ-SEC-001, REQ-SEC-007 |
 | MFN-03 | Software lock | `i_lock_set` = 1 | Lock latch = 1 until RST-DM | 1 | REQ-SEC-003 |
 | MFN-04 | Failure count | `i_auth_fail` pulse | `o_auth_fail_cnt` + 1, saturating at 0xFFFF | 1 | REQ-SEC-006 |
 | MFN-06 | Authentication decode | `i_auth_ok` | `o_sec_auth_dec` = (`i_auth_ok` = `LPARA_GATE_OPEN`), combinational | 0 | REQ-SEC-004, REQ-SEC-007 |
@@ -50,7 +50,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 |---|---|---|---|---|---|
 | u_sync_* | instance (`m_vlsit_afifo_cell_sync`): `gen_sync_en[*].u_sync`, `gen_sync_hart[*].u_sync_rst`, `gen_sync_hart[*].u_sync_unavail`, `u_sync_ndmrst`, `gen_trigger.gen_sync_trig[*].u_sync` | One 2-flop synchronizer per asynchronous input bit: debug enable, hart status, ndmreset pending, triggers | 2 flops per bit | Asynchronous input pins | Trigger edge detect, Debug gate, `o_sec_*` |
 | Trigger edge detect | function | Rising-edge detector of each synchronized trigger | 1 flop per trigger | u_sync_* | `o_sec_ext_trigger` |
-| Debug gate and checker | function | Lock latch set by `i_lock_set`; gate = (enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT `i_dft_scan_mode`; decode of `i_auth_ok`. With `PARA_GATE_HARDEN` = 1: lock code `reg_sw_lock` (4 bits, unlocked 4'b0101, locked 4'b0000), `reg_gate` and `reg_gate_n` each fed by its own comparator, and the sticky `reg_gate_alarm` (DEC-022) | 1-bit lock and gate register; with hardening 4-bit lock code, 2 gate registers, 1 alarm register | u_sync_*, `i_lock_set`, `i_dft_scan_mode`, `i_auth_ok` | `o_sec_gate`, `o_sec_auth_dec`, `o_sec_alarm`, status assembly |
+| Debug gate and checker | function | Lock latch set by `i_lock_set`; gate = (enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT `i_dft_scan_mode`; decode of `i_auth_ok`. With `PARA_GATE_HARDEN` = 1: lock code `reg_sw_lock` (4 bits, unlocked 4'b0101, locked 4'b0000), `reg_gate` and `reg_gate_n` each fed by its own comparator, the delayed enable sample `reg_debug_en_d` read by both comparators (BUG-028), the sticky `reg_gate_alarm` (DEC-022), and the gate output AND of the pair and NOT alarm (BUG-027) | 1-bit lock and gate register; with hardening 4-bit lock code, 2 gate registers, 1 alarm register | u_sync_*, `i_lock_set`, `i_dft_scan_mode`, `i_auth_ok` | `o_sec_gate`, `o_sec_auth_dec`, `o_sec_alarm`, status assembly |
 | Failure counter | function | Saturating 16-bit counter of `i_auth_fail` | 16-bit counter | `i_auth_fail` | `o_auth_fail_cnt`, event logic |
 | Event and interrupt logic | function | Edge detectors of `dmactive` and injections; raw loads; status = raw AND enable; registered OR | Edge flops, 1-bit interrupt register | `i_sec_*`, `i_irq_*`, `i_auth_fail` | `o_irq_we_*`, `o_irq_sts_*`, `o_int_rvdbg` |
 | Status assembly | function | Drives the seven `o_sts_*` fields | None | Debug gate and lock, `i_sec_*` | `o_sts_*` |
@@ -423,7 +423,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_ctrl_ext_trigger` | input | `LPARA_EXT_TRIGGER_W` | level (the rising edge is the event) | Asynchronous | N/A: an asynchronous level has no qualifier | External trigger inputs (REF-001 §3.6), for example from another DM | TOP port of the same name |
 | `i_auth_fail` | input | 1 | pulse (1 cycle) | CLK-DM | N/A: an input has no reset value | TOP port `i_auth_fail`; counted and turned into the `auerr` event only when `PARA_AUTH_EN` = 1 | TOP port |
 | `o_int_rvdbg` | output | 1 | level | CLK-DM | 0 | Debug event interrupt, active high, level | TOP port of the same name |
-| `o_sec_gate` | output | 1 | level | CLK-DM | 0 | Debug gate | `u_dm_ctrl` |
+| `o_sec_gate` | output | 1 | level | CLK-DM | 0 | Debug gate; with `PARA_GATE_HARDEN` = 1, `reg_gate` AND NOT `reg_gate_n` AND NOT alarm (BUG-027) | `u_dm_ctrl` |
 | `o_sec_auth_dec` | output | 1 | level | CLK-DM | 0 | Decoded `i_auth_ok` (combinational) | `u_dm_ctrl` (`i_sec_auth_dec`) |
 | `o_sec_alarm` | output | 1 | level | CLK-DM | 0 | Gate fault alarm `reg_gate_alarm`; 0 when `PARA_GATE_HARDEN` = 0 | TOP port of the same name |
 | `o_sec_hart_in_rst` | output | `PARA_HART_NUM` | level | CLK-DM | 0 | Synchronized hart reset status | `u_dm_ctrl` |
@@ -496,7 +496,7 @@ None: the module has no state machine; the lock is a set-only latch (a 4-bit cod
 | WF-023 | MFN-05 | Success: event, interrupt, clear | `irq_raw`, `o_int_rvdbg` | ![WF-023](../figures/wf_023_apb_irq.svg) |
 | WF-013 | MFN-05 | Error path: `sberr` event | `irq_raw.sberr` | ![WF-013](../figures/wf_013_sba_axi_err.svg) |
 | MWF-05-01 | MFN-01 | Corner: trigger input synchronization and edge | `i_ctrl_ext_trigger`, `o_sec_ext_trigger` | ![MWF-05-01](figures/mwf_05_01_sync.svg) |
-| MWF-05-02 | MFN-02, MFN-07 | Error: fault on the hardened gate (`PARA_GATE_HARDEN` = 1) | enable code, lock code, `reg_gate`, `reg_gate_n`, alarm, `o_sec_gate`, `o_sec_alarm` | ![MWF-05-02](figures/mwf_05_02_harden.svg) |
+| MWF-05-02 | MFN-02, MFN-07 | Error: fault on the hardened gate (`PARA_GATE_HARDEN` = 1) | enable code, delayed enable sample, lock code, `reg_gate`, `reg_gate_n`, alarm, `o_sec_gate`, `o_sec_alarm` | ![MWF-05-02](figures/mwf_05_02_harden.svg) |
 
 WF-xxx figures are the TOP waveforms of section 10.3; MWF figures are drawn for this module only.
 
@@ -555,15 +555,16 @@ Figure 8-1. Trigger input: 2-flop synchronizer and rising-edge pulse. Source: [W
  "signal": [
   {"name": "i_clk_dm", "wave": "p.........."},
   {"name": "debug_en_sync[3:0]", "wave": "=.=........", "data": ["0101", "1010"]},
+  {"name": "reg_debug_en_d[3:0]", "wave": "=..=.......", "data": ["0101", "1010"]},
   {"name": "lock code[3:0]", "wave": "=..........", "data": ["0101 unlocked"]},
-  {"name": "reg_gate", "wave": "0..1......."},
-  {"name": "reg_gate_n", "wave": "1..0..10..."},
+  {"name": "reg_gate", "wave": "0...1...0.."},
+  {"name": "reg_gate_n", "wave": "1...0.101.."},
   {"name": "reg_gate_alarm", "wave": "0......1..."},
-  {"name": "o_sec_gate", "wave": "0..1...0..."},
+  {"name": "o_sec_gate", "wave": "0...1.0...."},
   {"name": "o_sec_alarm", "wave": "0......1..."}
  ],
  "head": {"text": "Hardened gate (PARA_GATE_HARDEN = 1): open code, then a fault on reg_gate_n"},
- "foot": {"text": "Only 4'b1010 opens the gate; the forced flip of reg_gate_n makes the pair equal, the alarm is set one cycle later and stays until RST-DM"},
+ "foot": {"text": "4'b1010 opens the gate only after two samples (BUG-028); o_sec_gate needs a complementary pair and no alarm, so it closes in the cycle of the fault (BUG-027); the alarm is set one cycle later and stays until RST-DM"},
  "config": {"hscale": 2}
 }
 ```
