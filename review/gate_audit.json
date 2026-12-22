@@ -1,0 +1,34 @@
+{
+  "schema": "vlsit-gate-audit/1",
+  "ratio": 0.1,
+  "sample": [
+    {
+      "id": "PB-13",
+      "severity": "Low",
+      "root_cause": "PB-13",
+      "verdict": "",
+      "result": ""
+    },
+    {
+      "id": "PB-11",
+      "severity": "Medium",
+      "root_cause": "PB-11",
+      "verdict": "",
+      "result": ""
+    },
+    {
+      "id": "PB-07",
+      "severity": "Medium",
+      "root_cause": "RC-3 DM control corner cases not specified",
+      "verdict": "",
+      "result": ""
+    },
+    {
+      "id": "PB-18",
+      "severity": "Low",
+      "root_cause": "PB-18",
+      "verdict": "",
+      "result": ""
+    }
+  ]
+}

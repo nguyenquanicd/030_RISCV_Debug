@@ -1,0 +1,26 @@
+%Error-MODMISSING: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:70:7: Cannot find file containing module: 'VLSIT_CELL_SYNC_2FF_RN'
+   70 |       VLSIT_CELL_SYNC_2FF_RN u_dont_touch_sync2ff (.CK (i_clk_dst), .RN (i_rst_n_dst),  .D (i_d), .Q (o_q));
+      |       ^~~~~~~~~~~~~~~~~~~~~~
+                   ... For error description see https://verilator.org/warn/MODMISSING?v=5.055
+                   ... This may be because there's no search path specified with -I<dir>.
+                   ... Looked in:
+                        VLSIT_CELL_SYNC_2FF_RN
+                        VLSIT_CELL_SYNC_2FF_RN.v
+                        VLSIT_CELL_SYNC_2FF_RN.sv
+                        obj_dir\VLSIT_CELL_SYNC_2FF_RN
+                        obj_dir\VLSIT_CELL_SYNC_2FF_RN.v
+                        obj_dir\VLSIT_CELL_SYNC_2FF_RN.sv
+                   ... With current working directory 'C:\AIUsage\sessions\2026-12-22_rvdbg-impl-review\work\VLSIT\030_RISCV_Debug\rtl'
+%Error-MODMISSING: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:47:3: Cannot find file containing module: 'VLSIT_CELL_TIEH'
+   47 |   VLSIT_CELL_TIEH u_dont_touch_tieh (.Z (w_tie_hi));
+      |   ^~~~~~~~~~~~~~~
+%Error-MODMISSING: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:56:5: Cannot find file containing module: 'VLSIT_CELL_SYNC_2FF_RN'
+   56 |     VLSIT_CELL_SYNC_2FF_RN u_dont_touch_sync2ff (.CK (i_clk_dst), .RN (i_rst_n_src),  .D (w_tie_hi), .Q (o_rst_n_dst));
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+%Error-MODMISSING: ../../000_Common/rtl_lib\m_vlsit_tie.sv:36:7: Cannot find file containing module: 'VLSIT_CELL_TIEH'
+   36 |       VLSIT_CELL_TIEH u_dont_touch_tieh (.Z (o_tie[gv_bit]));
+      |       ^~~~~~~~~~~~~~~
+%Error-MODMISSING: ../../000_Common/rtl_lib\m_vlsit_tie.sv:38:7: Cannot find file containing module: 'VLSIT_CELL_TIEL'
+   38 |       VLSIT_CELL_TIEL u_dont_touch_tiel (.Z (o_tie[gv_bit]));
+      |       ^~~~~~~~~~~~~~~
+%Error: Exiting due to 5 error(s)

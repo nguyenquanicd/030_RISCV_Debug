@@ -1,0 +1,295 @@
+{
+  "report": "C:/HQuan/012_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/review/REVIEW_RVDBG_IMPL.md",
+  "findings": [
+    {
+      "id": "F-07",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 3 REQ-FUNC-016, section 12 ERR-003/ERR-019, section 10.1 FSM cmd GO row, section 7.3 RST-SOFT-DM, section 10.2 dmstatus and haltsum0 rows",
+      "cells": [
+        "F-07",
+        "Minor",
+        "section 3 REQ-FUNC-016, section 12 ERR-003/ERR-019, section 10.1 FSM cmd GO row, section 7.3 RST-SOFT-DM, section 10.2 dmstatus and haltsum0 rows",
+        "FACT: Specification gaps behind PB-04 to PB-07",
+        "Khoảng trống đặc tả đứng sau PB-04 đến PB-07.",
+        "Update the four specification rows together with the RTL fixes."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-09",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 6.3 IF-002 (line 1085) versus M03 MFN-01, OP-018, MEM-001 and FSM mem",
+      "cells": [
+        "F-09",
+        "Minor",
+        "section 6.3 IF-002 (line 1085) versus M03 MFN-01, OP-018, MEM-001 and FSM mem",
+        "FACT: IF-002 still states a 1-cycle read latency; the BUG-003 fix is incomplete",
+        "IF-002 vẫn ghi latency đọc 1 chu kỳ; sửa BUG-003 chưa trọn.",
+        "Reword IF-002 like WF-019."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-01",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "section 7.2 CDC-001/CDC-002 (lines 1171-1172), section 20 DEC-005, M01 section 5.2",
+      "cells": [
+        "F-01",
+        "Major",
+        "section 7.2 CDC-001/CDC-002 (lines 1171-1172), section 20 DEC-005, M01 section 5.2",
+        "FACT: The TRST-only reset claims of DEC-005 and CDC-001/002 are false",
+        "Khẳng định của DEC-005 và CDC-001/002 về reset chỉ bằng TRST là sai.",
+        "Correct DEC-005, CDC-001/002 and REQ-RESET-001 together with the PB-01 fix; re-open the BUG-017/018 analysis."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-05",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 8 / REQ-PARAM-001; rtl/param_elab/*.log (0 bytes, commit c72275b); verification/sim/cdc_logs (commit 3ce6ee9) versus RTL commit 4f5a5fe",
+      "cells": [
+        "F-05",
+        "Minor",
+        "section 8 / REQ-PARAM-001; rtl/param_elab/*.log (0 bytes, commit c72275b); verification/sim/cdc_logs (commit 3ce6ee9) versus RTL commit 4f5a5fe",
+        "FACT: The parameter-elaboration logs are empty and predate the last RTL change",
+        "Log elaboration rỗng và cũ hơn lần sửa RTL cuối.",
+        "Re-run the elaboration matrix (default, all on, all off, each flag, every illegal set) and the CDC statistics on the current RTL and keep the tool output."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-10",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 8, PARA_HARTID_BASE row",
+      "cells": [
+        "F-10",
+        "Minor",
+        "section 8, PARA_HARTID_BASE row",
+        "FACT: The PARA_HARTID_BASE range contradicts its dependency",
+        "Range PARA_HARTID_BASE mâu thuẫn với ràng buộc phụ thuộc.",
+        "Choose one rule and implement it (PB-08)."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-08",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 13.1 FREQ-001 (line 5475), section 13.2 DP-006, DP-012, DP-013; rtl/logic_depth/CLK-DM.json",
+      "cells": [
+        "F-08",
+        "Minor",
+        "section 13.1 FREQ-001 (line 5475), section 13.2 DP-006, DP-012, DP-013; rtl/logic_depth/CLK-DM.json",
+        "FACT: The timing rules of FREQ-001 are not met as written and the CLK-DM depth has no margin",
+        "Quy tắc timing FREQ-001 không được đáp ứng như viết; độ sâu CLK-DM không còn margin.",
+        "Relax or qualify FREQ-001 for the documented paths and add the I/O budgets to the SDC; confirm the 800 MHz target by synthesis and STA (F-02)."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-02",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "folders sdc/, cdc/, rdc/, lint/, syn/ (empty); section 15.4; section 17.1; REQ-PD-001",
+      "cells": [
+        "F-02",
+        "Major",
+        "folders sdc/, cdc/, rdc/, lint/, syn/ (empty); section 15.4; section 17.1; REQ-PD-001",
+        "FACT: No SDC, CDC, RDC, formal, synthesis or netlist evidence exists",
+        "Không có SDC, CDC, RDC, formal, synthesis hay netlist.",
+        "Deliver the SDC of section 17.1, run a CDC and an RDC tool and at least one synthesis with STA at the 800 MHz target before integration sign-off."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-12",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 7.2 CDC-003, M05 section 5.2 and section 5.1, M05 MWF-05-02, FEAT-013 (line 129), WF-022, REQ-SEC-007",
+      "cells": [
+        "F-12",
+        "Minor",
+        "section 7.2 CDC-003, M05 section 5.2 and section 5.1, M05 MWF-05-02, FEAT-013 (line 129), WF-022, REQ-SEC-007",
+        "FACT: Security wording is wrong or incomplete around the hardened gate and the lock",
+        "Phát biểu bảo mật về hardened gate và lock sai hoặc thiếu.",
+        "Correct the five statements together with PB-02 and PB-03."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-03",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "verification/dv_spec.md section 2.6 and section 12.2 G3; verification/tb/tb_rvdbg_top.sv:648-660; tb_rvdbg_tests.svh:578-649",
+      "cells": [
+        "F-03",
+        "Major",
+        "verification/dv_spec.md section 2.6 and section 12.2 G3; verification/tb/tb_rvdbg_top.sv:648-660; tb_rvdbg_tests.svh:578-649",
+        "FACT: The hardened-gate requirements REQ-SEC-007 and REQ-SEC-008 are not or only weakly verified",
+        "REQ-SEC-007/008 của hardened gate chưa được kiểm chứng đầy đủ.",
+        "Add TEST-036 and a full TEST-037 (both rails, closure check, code sweep, metastability model at 100 %)."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-04",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "rtl/lint_verilator.log line 1-3 and last lines (exit code 1)",
+      "cells": [
+        "F-04",
+        "Minor",
+        "rtl/lint_verilator.log line 1-3 and last lines (exit code 1)",
+        "FACT: The lint log ends with an error exit and covers only the default configuration",
+        "Log lint kết thúc với exit code 1 và chỉ cho cấu hình mặc định.",
+        "Lint every configuration of section 8 and record the expected warnings in a waiver file so that a clean run exits 0."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-06",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 15.2 TEST-032; verification/tb/tb_rvdbg_tests.svh:888-985 (TC15); verification/bug_report.md BUG-017, BUG-018",
+      "cells": [
+        "F-06",
+        "Minor",
+        "section 15.2 TEST-032; verification/tb/tb_rvdbg_tests.svh:888-985 (TC15); verification/bug_report.md BUG-017, BUG-018",
+        "FACT: TC15 cannot detect PB-01, and the closures of BUG-017/018 rely on the false DEC-005 claim",
+        "TC15 không phát hiện được PB-01; việc đóng BUG-017/018 dựa trên khẳng định sai.",
+        "Add a read-first check and a slow-CLK-DM round to TC15 and re-open the BUG-018 analysis."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-16",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "verification/dv_spec.md section 12.2 G1, G5, G6, G7, G8, G9 and section 13 R2",
+      "cells": [
+        "F-16",
+        "Observation",
+        "verification/dv_spec.md section 12.2 G1, G5, G6, G7, G8, G9 and section 13 R2",
+        "FACT: Known verification method gaps remain open",
+        "Các khoảng trống phương pháp kiểm chứng đã biết vẫn còn mở.",
+        "Plan the OpenOCD VPI run and a formal pass on the FSMs before tape-out."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-11",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "M01 section 3 MFN-05, M01 section 5.1, M01 section 7.2 state table, HDS section 5.3 steps 3 and 5, HDS section 10.1 FSM dmi, DEC-006",
+      "cells": [
+        "F-11",
+        "Minor",
+        "M01 section 3 MFN-05, M01 section 5.1, M01 section 7.2 state table, HDS section 5.3 steps 3 and 5, HDS section 10.1 FSM dmi, DEC-006",
+        "FACT: The DTM module specification M01 is internally inconsistent",
+        "Đặc tả module DTM M01 không nhất quán.",
+        "Correct M01 and record the dtmhardreset deviation in DEC-006."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-13",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "REQ-ERR-003, REQ-ERR-004 (line 213), REQ-FUNC-002, REQ-FUNC-016, REQ-FUNC-023 (line 207), section 9 (line 1311), section 10.4 (line 4956), DEC-028",
+      "cells": [
+        "F-13",
+        "Observation",
+        "REQ-ERR-003, REQ-ERR-004 (line 213), REQ-FUNC-002, REQ-FUNC-016, REQ-FUNC-023 (line 207), section 9 (line 1311), section 10.4 (line 4956), DEC-028",
+        "FACT: Wording of several DM and SBA requirements is imprecise or stricter than REF-001",
+        "Cách diễn đạt một số requirement DM và SBA chưa chính xác.",
+        "Tighten the wording in the next specification revision."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-14",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "M03 section 1 line 18 and section 13 line 402, M04 section 10 line 357, README.md line 7",
+      "cells": [
+        "F-14",
+        "Observation",
+        "M03 section 1 line 18 and section 13 line 402, M04 section 10 line 357, README.md line 7",
+        "FACT: Module traceability, an area note and the README are out of date",
+        "Truy vết module, ghi chú diện tích và README đã cũ.",
+        "Update M03, M04 and README."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-15",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "rtl/filelist.f lines 5-12; section 16 last row",
+      "cells": [
+        "F-15",
+        "Observation",
+        "rtl/filelist.f lines 5-12; section 16 last row",
+        "FACT: filelist.f is incomplete for a synthesis read and the DFT deliverables of section 16 are missing",
+        "filelist.f thiếu cell cho synthesis; thiếu deliverable DFT ở mục 16.",
+        "Complete filelist.f and deliver the DFT notes."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    }
+  ],
+  "matrix_rows": 61,
+  "matrix_non_match": 13
+}

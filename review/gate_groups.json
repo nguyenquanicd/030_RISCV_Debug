@@ -1,0 +1,254 @@
+{
+  "schema": "vlsit-gate-groups/1",
+  "groups": [
+    {
+      "id": "G-01",
+      "root_cause": "F-09",
+      "members": [
+        "F-09"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-02",
+      "root_cause": "F-11",
+      "members": [
+        "F-11"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-03",
+      "root_cause": "F-13",
+      "members": [
+        "F-13"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-04",
+      "root_cause": "F-14",
+      "members": [
+        "F-14"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-05",
+      "root_cause": "F-15",
+      "members": [
+        "F-15"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-06",
+      "root_cause": "F-16",
+      "members": [
+        "F-16"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-07",
+      "root_cause": "PB-11",
+      "members": [
+        "PB-11"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-08",
+      "root_cause": "PB-12",
+      "members": [
+        "PB-12"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-09",
+      "root_cause": "PB-13",
+      "members": [
+        "PB-13"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-10",
+      "root_cause": "PB-14",
+      "members": [
+        "PB-14"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-11",
+      "root_cause": "PB-15",
+      "members": [
+        "PB-15"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-12",
+      "root_cause": "PB-16",
+      "members": [
+        "PB-16"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-13",
+      "root_cause": "PB-18",
+      "members": [
+        "PB-18"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-14",
+      "root_cause": "PB-19",
+      "members": [
+        "PB-19"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-15",
+      "root_cause": "RC-1 TRST resets only the TCK halves of the DMI crossings",
+      "members": [
+        "PB-01",
+        "PB-09",
+        "PB-10",
+        "F-01",
+        "F-06"
+      ],
+      "severities": [
+        "High",
+        "Medium"
+      ],
+      "count": 5,
+      "merged": true
+    },
+    {
+      "id": "G-16",
+      "root_cause": "RC-2 hardened gate output and enable filtering",
+      "members": [
+        "PB-02",
+        "PB-03",
+        "PB-17",
+        "F-03",
+        "F-12"
+      ],
+      "severities": [
+        "High",
+        "Low",
+        "Medium"
+      ],
+      "count": 5,
+      "merged": true
+    },
+    {
+      "id": "G-17",
+      "root_cause": "RC-3 DM control corner cases not specified",
+      "members": [
+        "PB-04",
+        "PB-05",
+        "PB-06",
+        "PB-07",
+        "F-07"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 5,
+      "merged": true
+    },
+    {
+      "id": "G-18",
+      "root_cause": "RC-4 PARA_HARTID_BASE range and elaboration evidence",
+      "members": [
+        "PB-08",
+        "F-05",
+        "F-10"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 3,
+      "merged": true
+    },
+    {
+      "id": "G-19",
+      "root_cause": "RC-5 implementation sign-off evidence missing",
+      "members": [
+        "F-02",
+        "F-04",
+        "F-08"
+      ],
+      "severities": [
+        "High",
+        "Medium"
+      ],
+      "count": 3,
+      "merged": true
+    }
+  ],
+  "count": 19
+}

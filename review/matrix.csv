@@ -1,0 +1,62 @@
+requirement,rql_module,rtl_location,test_or_property,status,comment
+REQ-IF-001,m_rvdbg_dtm,rtl/m_rvdbg_dtm.sv:129,TEST-001 (TC01); J01-J22,match,
+REQ-IF-002,m_rvdbg_dtm;m_rvdbg_rst_ctrl,rtl/m_rvdbg_dtm.sv:170,TEST-001 (TC01); TC15,match,
+REQ-IF-003,m_rvdbg_dtm,rtl/m_rvdbg_dtm.sv:179,TEST-001 (TC01),match,
+REQ-IF-004,m_rvdbg_dtm;m_rvdbg_top,rtl/m_rvdbg_dtm.sv:201,TEST-001 (TC01); elaboration check,match,
+REQ-IF-005,m_rvdbg_dtm,rtl/m_rvdbg_dtm.sv:305,"TEST-002, TEST-025 (TC01)",mismatch,PB-12 (dtmhardreset keeps address/data); PB-10
+REQ-IF-006,m_rvdbg_dtm,rtl/m_rvdbg_dtm.sv:262,TEST-004 (TC01),match,
+REQ-IF-007,m_rvdbg_dtm;m_vlsit_ahs2_top;m_rvdbg_dm_ctrl,rtl/m_rvdbg_top.sv:402,TC01; TC14; TC15; review TR01A FAIL; no CDC tool,mismatch,"PB-01, PB-09, F-01"
+REQ-IF-008,m_rvdbg_dm_mem,rtl/m_rvdbg_dm_mem.sv:223,"TEST-019 sampled (TC11, all)",match,F-16 sampling
+REQ-IF-009,m_rvdbg_dm_mem,rtl/m_rvdbg_dm_mem.sv:404,TEST-020 (TC11),match,
+REQ-IF-010,m_rvdbg_dm_mem,rtl/m_rvdbg_dm_mem.sv:407,TEST-005 (TC02); SYS01-SYS03,match,
+REQ-IF-011,m_rvdbg_sba,rtl/m_rvdbg_sba.sv:339,TEST-011..014 (TC06); S01-S22,match,
+REQ-FUNC-001,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:503,TEST-005 (TC02),match,
+REQ-FUNC-002,m_rvdbg_dm_mem;m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_mem.sv:486,"TEST-005, TEST-006 (TC02)",mismatch,PB-11 (PARA_DMEM_WR_SPLIT = 1 only)
+REQ-FUNC-003,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:456,"TEST-006, TEST-026 (TC02)",match,
+REQ-FUNC-004,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:542,register test (TC02),mismatch,PB-07
+REQ-FUNC-005,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:486,"TEST-016, TEST-017 (TC10)",match,
+REQ-FUNC-006,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:823,SYS01-SYS03 (CVA6),match,
+REQ-FUNC-007,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:427,TEST-016 (TC10),match,PB-06 one-cycle pulse on a dmactive = 0 write
+REQ-FUNC-008,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:528,TEST-017 (TC10),match,
+REQ-FUNC-009,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:497,TEST-016 (TC10),match,
+REQ-FUNC-010,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:384,TEST-027 (TC02),match,
+REQ-FUNC-011,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:571,register test (TC02),mismatch,PB-07
+REQ-FUNC-012,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:823,TEST-007 (TC03),match,
+REQ-FUNC-013,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:797,TEST-009 (TC04),match,
+REQ-FUNC-014,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:812,TEST-009 (TC04),match,
+REQ-FUNC-015,m_rvdbg_dm_ctrl;m_rvdbg_dm_mem,rtl/m_rvdbg_dm_ctrl.sv:911,TEST-008 (TC04); review TR03 FAIL,match,PB-04 reset in GO not covered by spec (F-07)
+REQ-FUNC-016,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:776,"TEST-009 (TC04, TC16); review TR04 vs REF-001 FAIL",match,"matches TOP; REF-001 deviation PB-05, F-07"
+REQ-FUNC-017,m_rvdbg_dm_mem,rtl/m_rvdbg_dm_mem.sv:366,"TEST-010 (TC05, TC11)",match,
+REQ-FUNC-018,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:779,"TEST-010, TEST-029 (TC05)",match,
+REQ-FUNC-019,m_rvdbg_dm_ctrl;m_rvdbg_dm_mem,rtl/m_rvdbg_dm_ctrl.sv:874,TEST-031 (TC12),match,
+REQ-FUNC-020,m_rvdbg_sba;m_rvdbg_dm_ctrl,rtl/m_rvdbg_sba.sv:229,"TEST-011, -012, -028 (TC06)",match,PB-16 (sbcs write during busy)
+REQ-FUNC-021,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:1237,TEST-013 (TC06),match,
+REQ-FUNC-022,m_rvdbg_sba,rtl/m_rvdbg_sba.sv:317,TEST-013 (TC06),match,
+REQ-FUNC-023,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:1293,TEST-012 (TC06),match,F-13 stricter than REF-001
+REQ-FUNC-024,m_rvdbg_dm_ctrl;m_rvdbg_sec,rtl/m_rvdbg_dm_ctrl.sv:674,TEST-018 (TC07),match,
+REQ-FUNC-025,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:713,TEST-018 (TC07),match,PB-13 dmcs2 without triggers
+REQ-ERR-001,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:1406,register test (TC01-TC02),match,
+REQ-ERR-002,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:962,TC04; TC06,match,
+REQ-ERR-003,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:916,TEST-015 (TC08),match,
+REQ-ERR-004,m_rvdbg_sba,rtl/m_rvdbg_sba.sv:286,TEST-014 (TC06),match,F-13 reference cycle
+REQ-SEC-001,m_rvdbg_sec;m_rvdbg_dm_ctrl,rtl/m_rvdbg_sec.sv:157,TEST-022 (TC09),match,
+REQ-SEC-002,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:508,TEST-022 (TC09),match,
+REQ-SEC-003,m_rvdbg_sec;m_vlsit_csr_rvdbg,rtl/m_rvdbg_sec.sv:162,TEST-022 (TC09),match,PB-18 scan preload
+REQ-SEC-004,m_rvdbg_dm_ctrl;m_rvdbg_sec,rtl/m_rvdbg_dm_ctrl.sv:350,TEST-021 (TC13),match,
+REQ-SEC-005,m_rvdbg_dm_ctrl,rtl/m_rvdbg_dm_ctrl.sv:350,TC09 (CFG-BASE),match,
+REQ-SEC-006,m_rvdbg_sec,rtl/m_rvdbg_sec.sv:312,TEST-021 (TC13),match,
+REQ-SEC-007,m_rvdbg_sec,rtl/m_rvdbg_sec.sv:146,none in regression; review TR02B FAIL,mismatch,"PB-03, F-03"
+REQ-SEC-008,m_rvdbg_sec,rtl/m_rvdbg_sec.sv:369,TEST-037 partial (TC09); review TR02 FAIL,mismatch,"PB-02, PB-17, F-03"
+REQ-REG-001,m_vlsit_csr_rvdbg,rtl/csr/m_vlsit_csr_rvdbg.sv:173,generator run; lint,match,F-04 lint exit 1
+REQ-REG-002,m_rvdbg_sec,rtl/m_rvdbg_sec.sv:348,TEST-023 (TC09),match,
+REQ-REG-003,m_rvdbg_sec,rtl/m_rvdbg_sec.sv:361,TEST-023 (TC09),match,
+REQ-REG-004,m_rvdbg_top,rtl/m_rvdbg_top.sv:738,register test (TC09),match,
+REQ-CLK-001,m_rvdbg_top,rtl/m_rvdbg_top.sv:371,structural review; no CDC tool,match,
+REQ-CLK-002,m_rvdbg_top;m_vlsit_ahs2_top,rtl/m_rvdbg_top.sv:402,no CDC tool run,not verified,F-02
+REQ-CLK-003,m_rvdbg_sec,rtl/m_rvdbg_sec.sv:226,no CDC tool run,not verified,F-02
+REQ-RESET-001,m_rvdbg_rst_ctrl;m_rvdbg_top,rtl/m_rvdbg_rst_ctrl.sv:44,TEST-032 (TC15); review TR01A FAIL; no RDC tool,mismatch,"PB-01, PB-09 (TRST-only reset of the TCK halves)"
+REQ-RESET-002,m_rvdbg_dm_ctrl;m_rvdbg_sba,rtl/m_rvdbg_dm_ctrl.sv:411,TEST-030 (TC10); review TR04 FAIL,mismatch,PB-06
+REQ-PARAM-001,m_rvdbg_top,rtl/m_rvdbg_top.sv:349,TEST-033 (logs empty); review T5 FAIL,mismatch,"PB-08, F-05"
+REQ-PERF-001,m_rvdbg_dtm;m_rvdbg_dm_ctrl,rtl/m_rvdbg_dtm.sv:265,TEST-002 (TC14 ratios 1-16),match,
+REQ-DFT-001,m_rvdbg_rst_ctrl;m_rvdbg_sec,rtl/m_rvdbg_rst_ctrl.sv:44,TC09; DFT rule check not run,match,
+REQ-PD-001,sdc (not delivered),rtl/m_rvdbg_top.sv:402,SDC review: file absent,not implemented,F-02

@@ -1,0 +1,325 @@
+{
+  "ip": "m_rvdbg_top (030_RISCV_Debug)",
+  "reviewed_spec": "030_RISCV_Debug/spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md",
+  "date": "2026-12-22",
+  "areas": [
+    {
+      "id": "application_fit",
+      "weight": 1.0,
+      "score": 4,
+      "justification": "The deployment table, the 14 features and their real-world applications are clear and sourced from the research study; the IP fits an OpenOCD/GDB debug subsystem for RISC-V SoCs."
+    },
+    {
+      "id": "features",
+      "weight": 1.0,
+      "score": 4,
+      "justification": "Every feature has requirements and a configuration condition; excluded features (Sdtrig, trace, cJTAG, Quick Access) are explicit. Minor: several REF-001 deviations are not recorded in section 2.3."
+    },
+    {
+      "id": "functions",
+      "weight": 1.5,
+      "score": 4,
+      "justification": "All DM functions are implemented and pass the regression; only Minor potential bugs remain (PB-04 to PB-07, PB-11, PB-13, PB-14)."
+    },
+    {
+      "id": "interfaces",
+      "weight": 1.5,
+      "score": 3,
+      "justification": "115/115 ports and the AXI/APB behaviour match, but the DMI interface can return stale data after a TRST-only reset (PB-01, Major)."
+    },
+    {
+      "id": "clock_reset_cdc",
+      "weight": 1.5,
+      "score": 2,
+      "justification": "The CDC structure is sound in normal operation, but the TRST-only reset breaks exactly-once delivery (PB-01), an RDC hazard exists (PB-09), the specification claim is false (F-01) and there is no CDC or RDC tool evidence (F-02)."
+    },
+    {
+      "id": "parameters",
+      "weight": 1.0,
+      "score": 4,
+      "justification": "Parameters and defaults match; the elaboration check misses one range (PB-08) and the elaboration logs are empty (F-05)."
+    },
+    {
+      "id": "data_representation",
+      "weight": 0.5,
+      "score": 4,
+      "justification": "Debug memory map, ROM encodings, lane placement and SBA data extraction were re-derived and match; partial-strobe event writes are undefined (PB-14)."
+    },
+    {
+      "id": "asic_feasibility",
+      "weight": 1.5,
+      "score": 3,
+      "justification": "Synthesizable RTL with a yosys logic-depth run at exactly the 20-level limit; no mapped synthesis, no STA and FREQ-001 is contradicted by documented combinational paths (F-08, F-02)."
+    },
+    {
+      "id": "sdc_timing",
+      "weight": 1.5,
+      "score": 1,
+      "justification": "The SDC file is not delivered and no STA exists; only the section 17.1 text could be reviewed (F-02)."
+    },
+    {
+      "id": "area_power",
+      "weight": 1.0,
+      "score": 2,
+      "justification": "Area (about 1 300 flops / 20 kGE) and power are estimates without any synthesis run (PPA-003/004 goals only)."
+    },
+    {
+      "id": "performance",
+      "weight": 1.5,
+      "score": 4,
+      "justification": "DMI latency meets REQ-PERF-001 with margin (busy appears only below about 5.6x) and is regressed at ratios 1-16; halt-group latency and SBA throughput are quantified."
+    },
+    {
+      "id": "software_ease",
+      "weight": 1.0,
+      "score": 4,
+      "justification": "Standard REF-001 register model usable by OpenOCD, a clear APB CSR block and software sequences for nine modes; small deviations (PB-05, PB-16) and no OpenOCD run yet."
+    },
+    {
+      "id": "dft",
+      "weight": 1.0,
+      "score": 3,
+      "justification": "Scan bypass and debug force are implemented, but the falling-edge flop list and scan constraint are missing (F-15) and security state can be preloaded by scan (PB-18)."
+    },
+    {
+      "id": "security_ras",
+      "weight": 1.0,
+      "score": 2,
+      "justification": "Lock, gate and authentication work in the default build, but the optional hardened gate has two Major defects (PB-02, PB-03) and wrong security claims (F-12)."
+    },
+    {
+      "id": "verification_quality",
+      "weight": 1.5,
+      "score": 3,
+      "justification": "Strong directed regression (170/170 pass, 15/15 faults detected, 99 % line coverage, CVA6 system tests), but no formal, CDC, RDC or OpenOCD evidence, the hardened gate is untested and all three Major bugs escape the regression (F-03, F-06, F-16)."
+    },
+    {
+      "id": "documentation",
+      "weight": 0.5,
+      "score": 3,
+      "justification": "Very detailed specification with traceability and waveforms, but M01/M03/M04 inconsistencies, imprecise wording and a stale README (F-09, F-11, F-13, F-14)."
+    },
+    {
+      "id": "integration_effort",
+      "weight": 1.0,
+      "score": 4,
+      "justification": "Port list, parameters, integration contract with the CPU (DEP-001) and software sequences are complete; filelist.f and DFT deliverables are incomplete (F-15)."
+    },
+    {
+      "id": "market_position",
+      "weight": 1.0,
+      "score": 3,
+      "justification": "INFERENCE (no external source re-read in this review): feature set comparable to the PULP riscv-dbg and vendor DMs of the research study (execution-based DM, SBA, halt groups, authentication hook), without trace or Sdtrig in the IP."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "area": "clock_reset_cdc",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "section 7.2 CDC-001/CDC-002 (lines 1171-1172), section 20 DEC-005, M01 section 5.2",
+      "title": "The TRST-only reset claims of DEC-005 and CDC-001/002 are false",
+      "detail": "The specification states that after a TRST-only reset any spurious word is a harmless nop and a spurious response is discarded by its sequence bit. PB-01 shows that the nop's response is dropped by a not-ready source and the stale response is delivered with a sequence bit that matches the next request. BUG-017 and BUG-018 were closed on the basis of this claim.",
+      "action": "Correct DEC-005, CDC-001/002 and REQ-RESET-001 together with the PB-01 fix; re-open the BUG-017/018 analysis.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-02",
+      "area": "sdc_timing",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "folders sdc/, cdc/, rdc/, lint/, syn/ (empty); section 15.4; section 17.1; REQ-PD-001",
+      "title": "No SDC, CDC, RDC, formal, synthesis or netlist evidence exists",
+      "detail": "REQ-PD-001 requires `sdc/m_rvdbg_top.sdc`; the file is not delivered (section 17.1 admits it). REQ-IF-007, REQ-CLK-002/003 and RDC-001 name CDC and RDC analysis, section 15.4 names formal proofs of SVA-001..011, and PPA-001/002 require STA with the IP SDC; none of these runs exists. The only structural evidence is a yosys generic-gate logic-depth run.",
+      "action": "Deliver the SDC of section 17.1, run a CDC and an RDC tool and at least one synthesis with STA at the 800 MHz target before integration sign-off.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-03",
+      "area": "verification_quality",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "verification/dv_spec.md section 2.6 and section 12.2 G3; verification/tb/tb_rvdbg_top.sv:648-660; tb_rvdbg_tests.svh:578-649",
+      "title": "The hardened-gate requirements REQ-SEC-007 and REQ-SEC-008 are not or only weakly verified",
+      "detail": "dv_spec section 2.6 lists REQ-SEC-007/008 (TEST-036/037) as requirements without a test. TC09 forces only `reg_gate_n` and an illegal lock code and checks that the alarm rises; it never injects on `reg_gate`, never checks that the gate or `authenticated` is closed after the alarm, never sweeps the 15 non-open enable and `i_auth_ok` codes and never applies a closed-to-closed enable transition. PB-02 and PB-03 therefore escape the regression; the review tests TR02 and TR02B fail on today's RTL.",
+      "action": "Add TEST-036 and a full TEST-037 (both rails, closure check, code sweep, metastability model at 100 %).",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-04",
+      "area": "verification_quality",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "rtl/lint_verilator.log line 1-3 and last lines (exit code 1)",
+      "title": "The lint log ends with an error exit and covers only the default configuration",
+      "detail": "`verilator --lint-only -Wall` (5.050, run on another machine, path C:\\Users\\PC\\Tools) ends with `%Error: Exiting due to 42 warning(s)`, exit code 1: 12 BLKSEQ and 5 UNUSEDPARAM in the 000_Common library and 25 UNUSEDSIGNAL, most of them in this IP and expected for the default parameters (for example `i_auth_fail` unused with PARA_AUTH_EN = 0, `w_need_split` and `w_split_first` unused with PARA_DMEM_WR_SPLIT = 0). No waiver file exists. Review test T6 linted CFG-BASE, CFG-ALT, CFG-RV32 and CFG-MIN with Verilator 5.055 -Wall: every configuration exits 1 (42, 39, 50 and 65 warnings, 17 of them from the 000_Common library in each); the IP-owned warnings are UNUSEDSIGNAL of configuration-dependent ports and signals plus 5 UNSIGNED constant comparisons in CFG-RV32 (dm_ctrl.sv:626, 635, 652, 692, 742 with PARA_EXT_TRIGGER_NUM = 0); none indicates a functional defect.",
+      "action": "Lint every configuration of section 8 and record the expected warnings in a waiver file so that a clean run exits 0.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-05",
+      "area": "parameters",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 8 / REQ-PARAM-001; rtl/param_elab/*.log (0 bytes, commit c72275b); verification/sim/cdc_logs (commit 3ce6ee9) versus RTL commit 4f5a5fe",
+      "title": "The parameter-elaboration logs are empty and predate the last RTL change",
+      "detail": "All nine rtl/param_elab logs are 0 bytes, so REQ-PARAM-001 (TEST-033, the $fatal checks) has no evidence; they were committed in c72275b, before the dm_ctrl and sba change of 4f5a5fe. The metastability statistics in verification/sim/cdc_logs date from 3ce6ee9 and are also older than 4f5a5fe (the meta regression logs themselves are current).",
+      "action": "Re-run the elaboration matrix (default, all on, all off, each flag, every illegal set) and the CDC statistics on the current RTL and keep the tool output.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-06",
+      "area": "verification_quality",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 15.2 TEST-032; verification/tb/tb_rvdbg_tests.svh:888-985 (TC15); verification/bug_report.md BUG-017, BUG-018",
+      "title": "TC15 cannot detect PB-01, and the closures of BUG-017/018 rely on the false DEC-005 claim",
+      "detail": "TC15 recovers after a TCK reset with writes (`dtmcs_wr`, `activate()`) and reads dmstatus only later, so the stale first response is never observed and with a fast CLK-DM the early acknowledge of the first write is harmless. BUG-018 even recorded writes that read status 0 but were not on the bus and attributed it to the TAP being out of step. The review test TR01A, which makes the first access after TRST a read, fails on today's RTL.",
+      "action": "Add a read-first check and a slow-CLK-DM round to TC15 and re-open the BUG-018 analysis.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-07",
+      "area": "functions",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 3 REQ-FUNC-016, section 12 ERR-003/ERR-019, section 10.1 FSM cmd GO row, section 7.3 RST-SOFT-DM, section 10.2 dmstatus and haltsum0 rows",
+      "title": "Specification gaps behind PB-04 to PB-07",
+      "detail": "REQ-FUNC-016 and ERR-003 omit the abstractcs write required by REF-001 section 3.14.6 (PB-05); the hart reset end condition is defined only for EXEC, not for GO and not for the GO flag (PB-04); the other dmcontrol fields of a dmactive = 0 write are undefined (PB-06); the halted/unavailable exclusivity is not stated (PB-07).",
+      "action": "Update the four specification rows together with the RTL fixes.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-08",
+      "area": "asic_feasibility",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 13.1 FREQ-001 (line 5475), section 13.2 DP-006, DP-012, DP-013; rtl/logic_depth/CLK-DM.json",
+      "title": "The timing rules of FREQ-001 are not met as written and the CLK-DM depth has no margin",
+      "detail": "FREQ-001 requires all outputs driven directly by flops and at most 6 FO4 of input logic, but AXI ARREADY/AWREADY of the debug memory are combinational from the other channel's VALID, WREADY depends on WSTRB in split mode, SBA done/rdata go combinationally from the AXI inputs into dm_ctrl flops, and the event decode runs from WDATA/WSTRB. DP-006 cites an SBA R data register that does not exist (M04 section 4.1). The measured CLK-DM depth is 20 generic gate levels (yosys ltp) against a 20 FO4 limit: no margin, and generic levels are not FO4.",
+      "action": "Relax or qualify FREQ-001 for the documented paths and add the I/O budgets to the SDC; confirm the 800 MHz target by synthesis and STA (F-02).",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-09",
+      "area": "interfaces",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 6.3 IF-002 (line 1085) versus M03 MFN-01, OP-018, MEM-001 and FSM mem",
+      "title": "IF-002 still states a 1-cycle read latency; the BUG-003 fix is incomplete",
+      "detail": "IF-002 says read data comes 1 cycle after the address handshake; MFN-01, OP-018 (line 2610), MEM-001 (line 4962), FSM mem (line 2422) and the RTL give RVALID in the second cycle after the AR handshake. BUG-003 reworded only the WF-019 caption.",
+      "action": "Reword IF-002 like WF-019.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-10",
+      "area": "parameters",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 8, PARA_HARTID_BASE row",
+      "title": "The PARA_HARTID_BASE range contradicts its dependency",
+      "detail": "The legal range is 0 to 2^20 - 32, while the dependency BASE + NUM <= 2^20 allows up to 2^20 - 1; the RTL implements only the sum, with an overflow (PB-08).",
+      "action": "Choose one rule and implement it (PB-08).",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-11",
+      "area": "documentation",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "M01 section 3 MFN-05, M01 section 5.1, M01 section 7.2 state table, HDS section 5.3 steps 3 and 5, HDS section 10.1 FSM dmi, DEC-006",
+      "title": "The DTM module specification M01 is internally inconsistent",
+      "detail": "M01 says the captured op is 0 or 2, while REQ-IF-006, DEC-006 and section 10.1 say op 2 is never returned; four rows of the M01 section 7.2 state table list transitions as states; the latency wording of M01 section 5.1 and HDS section 5.3 is off by one edge; section 10.1 says the response sequence bit changes while the RTL uses a level compare (the difference that PB-01 exploits); the DROP semantics deviate from REF-001 dtmhardreset without a recorded deviation.",
+      "action": "Correct M01 and record the dtmhardreset deviation in DEC-006.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-12",
+      "area": "security_ras",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "section 7.2 CDC-003, M05 section 5.2 and section 5.1, M05 MWF-05-02, FEAT-013 (line 129), WF-022, REQ-SEC-007",
+      "title": "Security wording is wrong or incomplete around the hardened gate and the lock",
+      "detail": "CDC-003 and M05 section 5.2 claim that a value seen while the enable bits change never equals 1010 (false, PB-03); REQ-SEC-007 also covers `i_auth_ok`, which is decoded combinationally, but no integration rule requires the engine to drive it from CLK-DM flops; MWF-05-02 draws `o_sec_gate` falling in the alarm cycle (the RTL falls one cycle later, PB-02); the reference point of 'lock effective 2 cycles after the APB write' is not defined (the RTL is +1/+2 cycles after the PREADY cycle); M05 gives the combinational `o_sec_auth_dec` a reset value of 0.",
+      "action": "Correct the five statements together with PB-02 and PB-03.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-13",
+      "area": "documentation",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "REQ-ERR-003, REQ-ERR-004 (line 213), REQ-FUNC-002, REQ-FUNC-016, REQ-FUNC-023 (line 207), section 9 (line 1311), section 10.4 (line 4956), DEC-028",
+      "title": "Wording of several DM and SBA requirements is imprecise or stricter than REF-001",
+      "detail": "REQ-ERR-004 names no reference cycle for 'custom1 + 1 cycles after the transaction starts' (sberror is visible custom1 + 2 cycles after the start pulse); dv_spec section 12.1 item 6 notes the same for OP-020; REQ-FUNC-023 makes reads of sbaddress during busy an error, stricter than REF-001; section 10.4 says events of different harts in one cycle are all applied, false for PARA_DMEM_EVENT_DUAL = 0; section 9 does not define partial-strobe event writes (PB-14); REQ-FUNC-016 ignores haltreq = 0 writes while busy, stricter than REF-001 section 3.7; REQ-FUNC-002 does not say which signal (internal halted or the registered summaries, which lag by one cycle) it refers to; DEC-028 does not document that an abstract write of dscratch0/1 replaces the ROM copy of s1/s0. The REF-001 comparison for REQ-FUNC-023 was not re-read in this review.",
+      "action": "Tighten the wording in the next specification revision.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-14",
+      "area": "documentation",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "M03 section 1 line 18 and section 13 line 402, M04 section 10 line 357, README.md line 7",
+      "title": "Module traceability, an area note and the README are out of date",
+      "detail": "M03 traceability omits REQ-FUNC-002, REQ-FUNC-015, REQ-FUNC-019 and REQ-RESET-002, and MOI-03-01 (ROM listing) is still Open although DEC-024 and section 9 settle it; M04 section 10 counts 64 read-data flops that M04 section 4.1 correctly says do not exist; README.md still says 'Research stage ... No specification or RTL yet'.",
+      "action": "Update M03, M04 and README.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-15",
+      "area": "integration_effort",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "rtl/filelist.f lines 5-12; section 16 last row",
+      "title": "filelist.f is incomplete for a synthesis read and the DFT deliverables of section 16 are missing",
+      "detail": "filelist.f lists only VLSIT_CELL_AND2 and VLSIT_CELL_MUX2, while the VLSIT_SYNTHESIS branches of m_vlsit_rst_sync, m_vlsit_afifo_cell_sync and m_vlsit_tie instantiate VLSIT_CELL_TIEH, VLSIT_CELL_TIEL and VLSIT_CELL_SYNC_2FF_RN (run_sim.py adds them itself); review test T6 linted the -DVLSIT_SYNTHESIS branch with filelist.f alone and Verilator stops with MODMISSING for these three cells. Section 16 promises a scan-mode constraint and a list of the falling-edge TCK flops; neither exists.",
+      "action": "Complete filelist.f and deliver the DFT notes.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    },
+    {
+      "id": "F-16",
+      "area": "verification_quality",
+      "severity": "Observation",
+      "label": "FACT",
+      "locator": "verification/dv_spec.md section 12.2 G1, G5, G6, G7, G8, G9 and section 13 R2",
+      "title": "Known verification method gaps remain open",
+      "detail": "No OpenOCD interoperability run (TEST-034), no functional, branch or toggle coverage (line coverage 99.07 % only), two-state simulation only, no netlist simulation, no formal proof of the SVA of section 15.3, and TEST-003 (every DMI address), TEST-019 (all burst lengths and sizes) and TEST-028 (every byte offset) only sampled.",
+      "action": "Plan the OpenOCD VPI run and a formal pass on the FSMs before tape-out.",
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": ""
+    }
+  ]
+}

@@ -1,0 +1,2075 @@
+{
+  "spec": "spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md",
+  "front_matter": {
+    "document_type": "asic_ip_design_specification",
+    "document_id": "RISC-V-DEBUG-SYSTEM-SPEC",
+    "title": "RISC-V Debug System Design Specification",
+    "ip_name": "RISC-V Debug System",
+    "version": "0.2",
+    "status": "RTL implemented and verified (regression 2026-12-15); engineer review pending",
+    "language": "SystemVerilog IEEE 1800-2017",
+    "rtl_rules": "VLSIT_RTL_Design_Rule.md",
+    "csr_spec": "VLSIT_CSR_Specification_Template.xlsx"
+  },
+  "sections": [
+    {
+      "level": 2,
+      "title": "Document map",
+      "chars": 1573,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "1. Purpose, scope, and product context",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "1.1 Purpose and scope",
+      "chars": 3712,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "1.2 Deployment assumptions",
+      "chars": 1426,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "1.3 Feature summary",
+      "chars": 2120,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-002",
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-006",
+        "REQ-FUNC-007",
+        "REQ-FUNC-009",
+        "REQ-FUNC-010",
+        "REQ-FUNC-011",
+        "REQ-FUNC-012",
+        "REQ-FUNC-016",
+        "REQ-FUNC-017",
+        "REQ-FUNC-018",
+        "REQ-FUNC-019",
+        "REQ-FUNC-020",
+        "REQ-FUNC-023",
+        "REQ-FUNC-024",
+        "REQ-FUNC-025",
+        "REQ-IF-001",
+        "REQ-IF-006",
+        "REQ-IF-007",
+        "REQ-IF-008",
+        "REQ-IF-010",
+        "REQ-REG-001",
+        "REQ-REG-004",
+        "REQ-SEC-001",
+        "REQ-SEC-008"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "1.4 Real-world applications of the features",
+      "chars": 6752,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-002",
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-006",
+        "REQ-FUNC-007",
+        "REQ-FUNC-009",
+        "REQ-FUNC-010",
+        "REQ-FUNC-011",
+        "REQ-FUNC-012",
+        "REQ-FUNC-016",
+        "REQ-FUNC-017",
+        "REQ-FUNC-018",
+        "REQ-FUNC-019",
+        "REQ-FUNC-020",
+        "REQ-FUNC-023",
+        "REQ-FUNC-024",
+        "REQ-FUNC-025",
+        "REQ-IF-001",
+        "REQ-IF-006",
+        "REQ-IF-008",
+        "REQ-IF-010",
+        "REQ-REG-001",
+        "REQ-REG-004",
+        "REQ-SEC-001",
+        "REQ-SEC-006"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "25 MHz",
+        "4 KiB",
+        "5 bits",
+        "50 MHz",
+        "50 ns",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "2. Normative references and precedence",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "2.1 Normative references",
+      "chars": 2592,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "2.2 Source-of-truth and conflict handling",
+      "chars": 1494,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "2.3 Compliance declaration",
+      "chars": 1226,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "3. Requirements and traceability",
+      "chars": 15570,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CLK-003",
+        "REQ-DFT-001",
+        "REQ-ERR-001",
+        "REQ-ERR-002",
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-002",
+        "REQ-FUNC-003",
+        "REQ-FUNC-004",
+        "REQ-FUNC-005",
+        "REQ-FUNC-006",
+        "REQ-FUNC-007",
+        "REQ-FUNC-008",
+        "REQ-FUNC-009",
+        "REQ-FUNC-010",
+        "REQ-FUNC-011",
+        "REQ-FUNC-012",
+        "REQ-FUNC-013",
+        "REQ-FUNC-014",
+        "REQ-FUNC-015",
+        "REQ-FUNC-016",
+        "REQ-FUNC-017",
+        "REQ-FUNC-018",
+        "REQ-FUNC-019",
+        "REQ-FUNC-020",
+        "REQ-FUNC-021",
+        "REQ-FUNC-022",
+        "REQ-FUNC-023",
+        "REQ-FUNC-024",
+        "REQ-FUNC-025",
+        "REQ-IF-001",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-IF-004",
+        "REQ-IF-005",
+        "REQ-IF-006",
+        "REQ-IF-007",
+        "REQ-IF-008",
+        "REQ-IF-009",
+        "REQ-IF-010",
+        "REQ-IF-011",
+        "REQ-PARAM-001",
+        "REQ-PD-001",
+        "REQ-PERF-001",
+        "REQ-REG-001",
+        "REQ-REG-002",
+        "REQ-REG-003",
+        "REQ-REG-004",
+        "REQ-RESET-001",
+        "REQ-RESET-002",
+        "REQ-SEC-001",
+        "REQ-SEC-002",
+        "REQ-SEC-003",
+        "REQ-SEC-004",
+        "REQ-SEC-005",
+        "REQ-SEC-006",
+        "REQ-SEC-007",
+        "REQ-SEC-008"
+      ],
+      "tests": [
+        "TEST-001",
+        "TEST-002",
+        "TEST-004",
+        "TEST-005",
+        "TEST-006",
+        "TEST-007",
+        "TEST-008",
+        "TEST-009",
+        "TEST-010",
+        "TEST-011",
+        "TEST-012",
+        "TEST-013",
+        "TEST-014",
+        "TEST-015",
+        "TEST-016",
+        "TEST-017",
+        "TEST-018",
+        "TEST-019",
+        "TEST-020",
+        "TEST-021",
+        "TEST-022",
+        "TEST-023",
+        "TEST-025",
+        "TEST-026",
+        "TEST-027",
+        "TEST-028",
+        "TEST-029",
+        "TEST-030",
+        "TEST-031",
+        "TEST-036",
+        "TEST-037"
+      ],
+      "properties": [
+        "SVA-001"
+      ],
+      "quantified": [
+        "1 cycles",
+        "3 cycles",
+        "32 bits",
+        "4 KiB",
+        "41 bits",
+        "5 bits"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "4. Features and configurations",
+      "chars": 2741,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 bit"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "5. Architecture",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "5.1 Overview and block responsibilities",
+      "chars": 5128,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "7 bits"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "5.2 Block diagram",
+      "chars": 15478,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "4 KiB"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "5.3 Transaction and dataflow",
+      "chars": 3765,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "5.4 Invariants",
+      "chars": 1116,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "6. External interfaces and ports",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "6.1 Interface inventory",
+      "chars": 1613,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "6.2 Complete port list",
+      "chars": 26544,
+      "tables": 1,
+      "req_ids": [
+        "REQ-SEC-008"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "50 MHz",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "6.3 Protocol behavior",
+      "chars": 7527,
+      "tables": 4,
+      "req_ids": [
+        "REQ-ERR-004",
+        "REQ-FUNC-020",
+        "REQ-FUNC-021",
+        "REQ-FUNC-022",
+        "REQ-IF-001",
+        "REQ-IF-003",
+        "REQ-IF-006",
+        "REQ-IF-008",
+        "REQ-IF-009"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "128 bits",
+        "4 KiB",
+        "5 bits",
+        "64 bits"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "6.4 Interrupts and events",
+      "chars": 1639,
+      "tables": 1,
+      "req_ids": [
+        "REQ-SEC-008"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "2 cycles"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "6.5 Integration of optional interfaces",
+      "chars": 2313,
+      "tables": 1,
+      "req_ids": [
+        "REQ-SEC-003"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "7. Clock, reset, and power",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "7.1 Clock domains",
+      "chars": 676,
+      "tables": 1,
+      "req_ids": [
+        "REQ-PERF-001"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "50 MHz",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "7.2 CDC and RDC",
+      "chars": 2348,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [
+        "TEST-030"
+      ],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "7.3 Reset domains and sequencing",
+      "chars": 2567,
+      "tables": 1,
+      "req_ids": [
+        "REQ-DFT-001",
+        "REQ-FUNC-005"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "7.4 Power intent (if applicable)",
+      "chars": 351,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "8. Parameters and elaboration configurations",
+      "chars": 5398,
+      "tables": 3,
+      "req_ids": [
+        "REQ-PARAM-001"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "9. Data representation and arithmetic",
+      "chars": 6578,
+      "tables": 3,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "10 bits",
+        "128 bit",
+        "16 bit",
+        "32 bit",
+        "32 bits",
+        "4 KiB",
+        "64 bit",
+        "8 bit"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "10. Detailed functional behavior",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "10.1 Modes and state transitions",
+      "chars": 38338,
+      "tables": 11,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "4 bits"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "10.2 Operations",
+      "chars": 9903,
+      "tables": 3,
+      "req_ids": [
+        "REQ-FUNC-003",
+        "REQ-FUNC-013",
+        "REQ-FUNC-016",
+        "REQ-SEC-001",
+        "REQ-SEC-002"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "2 cycles"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "10.3 Cycle-level behavior",
+      "chars": 57517,
+      "tables": 3,
+      "req_ids": [
+        "REQ-FUNC-010",
+        "REQ-FUNC-020",
+        "REQ-FUNC-024"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "2 cycles",
+        "3 cycles",
+        "4 cycles",
+        "5 cycles",
+        "50 MHz",
+        "6 cycles",
+        "8 bits",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "10.4 Arbitration, buffering, and throughput",
+      "chars": 1440,
+      "tables": 0,
+      "req_ids": [
+        "REQ-FUNC-016"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "50 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "10.5 Memories and storage",
+      "chars": 1408,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "2 bits",
+        "2 cycles",
+        "32 bits"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "11. Register and programming model",
+      "chars": 279,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "11.1 CSR specification source",
+      "chars": 1879,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "11.2 Software sequences",
+      "chars": 26199,
+      "tables": 12,
+      "req_ids": [
+        "REQ-SEC-002"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "32 bits",
+        "64 bits"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "11.3 CSR connection to the design",
+      "chars": 2944,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "2 cycles"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "11.4 APB access behavior of the CSR",
+      "chars": 889,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "12. Error handling and recovery",
+      "chars": 3883,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "13. Performance, power, and area",
+      "chars": 1659,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [
+        "TEST-018"
+      ],
+      "properties": [],
+      "quantified": [
+        "3 cycles",
+        "4 cycles",
+        "50 MHz",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "13.1 Frequency and combinational logic depth targets",
+      "chars": 1007,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "0.9 ns",
+        "1.25 ns",
+        "10 ns",
+        "20 ns",
+        "40 ps",
+        "50 MHz",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "13.2 Deep combinational paths and architecture decisions",
+      "chars": 5017,
+      "tables": 1,
+      "req_ids": [
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-004",
+        "REQ-FUNC-012",
+        "REQ-FUNC-020",
+        "REQ-FUNC-024",
+        "REQ-FUNC-025",
+        "REQ-IF-001",
+        "REQ-IF-007",
+        "REQ-IF-008"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 cycle",
+        "3 cycles",
+        "5 cycles"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "14. RTL implementation contract",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "14.1 Required coding baseline",
+      "chars": 1564,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "14.2 RTL hierarchy",
+      "chars": 3861,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "14.3 Synthesis assumptions",
+      "chars": 1391,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "15. Verification specification",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "15.1 Scope and strategy",
+      "chars": 1394,
+      "tables": 1,
+      "req_ids": [
+        "REQ-FUNC-006",
+        "REQ-IF-010",
+        "REQ-PARAM-001",
+        "REQ-REG-001"
+      ],
+      "tests": [],
+      "properties": [
+        "SVA-001",
+        "SVA-012"
+      ],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "15.2 Requirement-based test plan",
+      "chars": 6800,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-003",
+        "REQ-DFT-001",
+        "REQ-ERR-001",
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-002",
+        "REQ-FUNC-003",
+        "REQ-FUNC-005",
+        "REQ-FUNC-007",
+        "REQ-FUNC-008",
+        "REQ-FUNC-009",
+        "REQ-FUNC-010",
+        "REQ-FUNC-012",
+        "REQ-FUNC-013",
+        "REQ-FUNC-014",
+        "REQ-FUNC-015",
+        "REQ-FUNC-016",
+        "REQ-FUNC-017",
+        "REQ-FUNC-018",
+        "REQ-FUNC-019",
+        "REQ-FUNC-020",
+        "REQ-FUNC-021",
+        "REQ-FUNC-022",
+        "REQ-FUNC-023",
+        "REQ-FUNC-024",
+        "REQ-FUNC-025",
+        "REQ-IF-001",
+        "REQ-IF-004",
+        "REQ-IF-005",
+        "REQ-IF-006",
+        "REQ-IF-007",
+        "REQ-IF-008",
+        "REQ-IF-009",
+        "REQ-IF-010",
+        "REQ-IF-011",
+        "REQ-PARAM-001",
+        "REQ-PERF-001",
+        "REQ-REG-001",
+        "REQ-REG-002",
+        "REQ-REG-003",
+        "REQ-REG-004",
+        "REQ-RESET-001",
+        "REQ-RESET-002",
+        "REQ-SEC-001",
+        "REQ-SEC-003",
+        "REQ-SEC-004",
+        "REQ-SEC-006",
+        "REQ-SEC-007",
+        "REQ-SEC-008"
+      ],
+      "tests": [
+        "TEST-001",
+        "TEST-002",
+        "TEST-003",
+        "TEST-004",
+        "TEST-005",
+        "TEST-006",
+        "TEST-007",
+        "TEST-008",
+        "TEST-009",
+        "TEST-010",
+        "TEST-011",
+        "TEST-012",
+        "TEST-013",
+        "TEST-014",
+        "TEST-015",
+        "TEST-016",
+        "TEST-017",
+        "TEST-018",
+        "TEST-019",
+        "TEST-020",
+        "TEST-021",
+        "TEST-022",
+        "TEST-023",
+        "TEST-024",
+        "TEST-025",
+        "TEST-026",
+        "TEST-027",
+        "TEST-028",
+        "TEST-029",
+        "TEST-030",
+        "TEST-031",
+        "TEST-032",
+        "TEST-033",
+        "TEST-034",
+        "TEST-035",
+        "TEST-036",
+        "TEST-037"
+      ],
+      "properties": [],
+      "quantified": [
+        "100 cycles",
+        "2 cycles",
+        "3 cycles"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "15.3 Assertions and coverage",
+      "chars": 3043,
+      "tables": 1,
+      "req_ids": [
+        "REQ-ERR-002",
+        "REQ-FUNC-001",
+        "REQ-FUNC-012",
+        "REQ-IF-001",
+        "REQ-IF-006",
+        "REQ-IF-007",
+        "REQ-IF-008",
+        "REQ-IF-011",
+        "REQ-PERF-001",
+        "REQ-REG-001",
+        "REQ-SEC-001",
+        "REQ-SEC-003",
+        "REQ-SEC-007",
+        "REQ-SEC-008"
+      ],
+      "tests": [],
+      "properties": [
+        "COV-001",
+        "COV-002",
+        "COV-003",
+        "COV-004",
+        "COV-005",
+        "COV-006",
+        "COV-007",
+        "SVA-001",
+        "SVA-002",
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-006",
+        "SVA-007",
+        "SVA-008",
+        "SVA-009",
+        "SVA-010",
+        "SVA-011",
+        "SVA-012",
+        "SVA-013"
+      ],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "15.4 Formal, CDC, and RDC",
+      "chars": 830,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [
+        "SVA-001",
+        "SVA-005",
+        "SVA-008",
+        "SVA-011"
+      ],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "16. DFT and testability",
+      "chars": 1455,
+      "tables": 1,
+      "req_ids": [
+        "REQ-DFT-001"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "17. Physical design and timing integration",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "17.1 Timing constraints and budgets",
+      "chars": 5624,
+      "tables": 3,
+      "req_ids": [
+        "REQ-PD-001"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "0.05 ns",
+        "0.1 ns",
+        "0.5 ns",
+        "1 ns",
+        "1.25 ns",
+        "10 ns",
+        "2 ns",
+        "20 ns",
+        "8 ns"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "17.2 Physical assumptions",
+      "chars": 850,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "18. Security, safety, and reliability",
+      "chars": 2353,
+      "tables": 1,
+      "req_ids": [
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-SEC-001",
+        "REQ-SEC-006"
+      ],
+      "tests": [
+        "TEST-003",
+        "TEST-005",
+        "TEST-014",
+        "TEST-015",
+        "TEST-021",
+        "TEST-022",
+        "TEST-030",
+        "TEST-036",
+        "TEST-037"
+      ],
+      "properties": [
+        "SVA-008",
+        "SVA-011"
+      ],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "19. Requirement-to-verification traceability",
+      "chars": 5384,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CLK-003",
+        "REQ-DFT-001",
+        "REQ-ERR-001",
+        "REQ-ERR-002",
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-002",
+        "REQ-FUNC-003",
+        "REQ-FUNC-004",
+        "REQ-FUNC-005",
+        "REQ-FUNC-006",
+        "REQ-FUNC-007",
+        "REQ-FUNC-008",
+        "REQ-FUNC-009",
+        "REQ-FUNC-010",
+        "REQ-FUNC-011",
+        "REQ-FUNC-012",
+        "REQ-FUNC-013",
+        "REQ-FUNC-014",
+        "REQ-FUNC-015",
+        "REQ-FUNC-016",
+        "REQ-FUNC-017",
+        "REQ-FUNC-018",
+        "REQ-FUNC-019",
+        "REQ-FUNC-020",
+        "REQ-FUNC-021",
+        "REQ-FUNC-022",
+        "REQ-FUNC-023",
+        "REQ-FUNC-024",
+        "REQ-FUNC-025",
+        "REQ-IF-001",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-IF-004",
+        "REQ-IF-005",
+        "REQ-IF-006",
+        "REQ-IF-007",
+        "REQ-IF-008",
+        "REQ-IF-009",
+        "REQ-IF-010",
+        "REQ-IF-011",
+        "REQ-PARAM-001",
+        "REQ-PD-001",
+        "REQ-PERF-001",
+        "REQ-REG-001",
+        "REQ-REG-002",
+        "REQ-REG-003",
+        "REQ-REG-004",
+        "REQ-RESET-001",
+        "REQ-RESET-002",
+        "REQ-SEC-001",
+        "REQ-SEC-002",
+        "REQ-SEC-003",
+        "REQ-SEC-004",
+        "REQ-SEC-005",
+        "REQ-SEC-006",
+        "REQ-SEC-007",
+        "REQ-SEC-008"
+      ],
+      "tests": [
+        "TEST-001",
+        "TEST-002",
+        "TEST-003",
+        "TEST-004",
+        "TEST-005",
+        "TEST-006",
+        "TEST-007",
+        "TEST-008",
+        "TEST-009",
+        "TEST-010",
+        "TEST-011",
+        "TEST-012",
+        "TEST-013",
+        "TEST-014",
+        "TEST-015",
+        "TEST-016",
+        "TEST-017",
+        "TEST-018",
+        "TEST-019",
+        "TEST-020",
+        "TEST-021",
+        "TEST-022",
+        "TEST-023",
+        "TEST-024",
+        "TEST-025",
+        "TEST-026",
+        "TEST-027",
+        "TEST-028",
+        "TEST-029",
+        "TEST-030",
+        "TEST-031",
+        "TEST-032",
+        "TEST-033",
+        "TEST-034",
+        "TEST-035",
+        "TEST-036",
+        "TEST-037"
+      ],
+      "properties": [
+        "COV-001",
+        "COV-002",
+        "COV-003",
+        "COV-004",
+        "COV-005",
+        "COV-006",
+        "SVA-001",
+        "SVA-002",
+        "SVA-003",
+        "SVA-004",
+        "SVA-006",
+        "SVA-007",
+        "SVA-008",
+        "SVA-009",
+        "SVA-010",
+        "SVA-011",
+        "SVA-012",
+        "SVA-013"
+      ],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "20. Assumptions, dependencies, and decisions",
+      "chars": 18808,
+      "tables": 1,
+      "req_ids": [
+        "REQ-ERR-003",
+        "REQ-ERR-004",
+        "REQ-FUNC-001",
+        "REQ-FUNC-006",
+        "REQ-FUNC-007",
+        "REQ-FUNC-008",
+        "REQ-FUNC-019",
+        "REQ-IF-005",
+        "REQ-IF-006",
+        "REQ-IF-008",
+        "REQ-IF-010",
+        "REQ-PARAM-001",
+        "REQ-PERF-001",
+        "REQ-SEC-001",
+        "REQ-SEC-002",
+        "REQ-SEC-003",
+        "REQ-SEC-006",
+        "REQ-SEC-007",
+        "REQ-SEC-008"
+      ],
+      "tests": [
+        "TEST-004"
+      ],
+      "properties": [],
+      "quantified": [
+        "2 cycles",
+        "32 bits",
+        "4 KiB",
+        "4 bits",
+        "40 ps",
+        "800 MHz"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "21. Glossary",
+      "chars": 1581,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "4 KiB"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "22. References used to shape this template",
+      "chars": 1983,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    }
+  ],
+  "requirements": {
+    "REQ-IF-001": {
+      "statement": "The TAP controller shall implement the 16-state controller of REF-006 Figure 5-1; every transition shall use TMS sampled at the rising edge of TCK, and TDO shall change only on the falling edge of TCK.",
+      "source": "REF-006 §3.3.1, §3.5.1, §5.1.1",
+      "verification": "Simulation (TEST-001), SVA-001"
+    },
+    "REQ-IF-002": {
+      "statement": "The TAP shall enter Test-Logic-Reset asynchronously when `i_rst_n_tck` is 0, at power-on through `i_rst_n_dm`, and after five TCK rising edges with TMS = 1; no system reset other than these shall initialize it.",
+      "source": "REF-006 §3.6.1, §5.3.1",
+      "verification": "Simulation (TEST-001)"
+    },
+    "REQ-IF-003": {
+      "statement": "The instruction register shall be 5 bits, shall load the binary 00001 (IDCODE) in Test-Logic-Reset, shall capture 00001 in Capture-IR, and shall select BYPASS for every unimplemented code.",
+      "source": "REF-001 §6.1.2; REF-006 §6.1.1",
+      "verification": "Simulation (TEST-001)"
+    },
+    "REQ-IF-004": {
+      "statement": "The IDCODE register shall be 32 bits with the value `PARA_IDCODE`, whose bit 0 shall be 1.",
+      "source": "REF-006 §7.12.1; REF-001 §6.1.3",
+      "verification": "Elaboration check, simulation"
+    },
+    "REQ-IF-005": {
+      "statement": "`dtmcs` shall report `version` = 1, `abits` = 7, `idle` = 2 and `errinfo` = 0; `dmireset` shall clear the sticky `dmistat`; `dtmhardreset` shall clear the DTM state and discard a response still in flight.",
+      "source": "REF-001 §6.1.4",
+      "verification": "Simulation (TEST-002, TEST-025)"
+    },
+    "REQ-IF-006": {
+      "statement": "`dmi` shall be 41 bits (7-bit address, 32-bit data, 2-bit op). A scan that starts an operation (op 1 or 2) while a previous one is outstanding shall be ignored and shall set the sticky busy status 3 at Update-DR; a nop scan shall not set it; the DTM shall never return status 2.",
+      "source": "REF-001 §6.1.5; DEC-023",
+      "verification": "Simulation (TEST-004)"
+    },
+    "REQ-IF-007": {
+      "statement": "Every DMI request shall reach the DM exactly once and every response shall reach the DTM exactly once, through the two-phase crossing of section 7.2.",
+      "source": "REF-001 §3.1, A.3",
+      "verification": "Simulation, CDC analysis"
+    },
+    "REQ-IF-008": {
+      "statement": "The AXI4 debug memory subordinate shall serve the 4 KiB debug window of section 9 with bursts of type FIXED, INCR and WRAP of 1 to 256 beats and any AxSIZE up to the data width, return OKAY for every access, and ignore AxLOCK, AxCACHE, AxPROT, AxQOS and AxREGION.",
+      "source": "REF-007 A3.4, A7.2",
+      "verification": "Protocol checker, simulation (TEST-019, TEST-020)"
+    },
+    "REQ-IF-009": {
+      "statement": "Writes to the debug ROM, the abstract-command words, the program buffer and unmapped offsets shall be ignored; reads of unmapped offsets shall return 0.",
+      "source": "DEC-004",
+      "verification": "Simulation (TEST-020)"
+    },
+    "REQ-IF-010": {
+      "statement": "The debug ROM shall start at offset 0x800 (halt entry) with the exception entry at 0x808 and shall implement the park loop of REF-001 A.2.",
+      "source": "REF-001 A.2; DEP-001",
+      "verification": "Simulation with the hart model and with the VLSIT CPU (TEST-005)"
+    },
+    "REQ-IF-011": {
+      "statement": "The SBA manager shall issue single-beat INCR transactions with ID 0, AxSIZE equal to the access size, the byte strobes of the addressed bytes, AxCACHE = 0000 and AxPROT = `PARA_SBA_AXPROT`, and shall have at most one transaction outstanding.",
+      "source": "REF-001 §3.10; REF-007 A3.4",
+      "verification": "Protocol checker, simulation (TEST-011 to TEST-014)"
+    },
+    "REQ-FUNC-001": {
+      "statement": "Writing `haltreq` = 1 shall assert `o_ctrl_hart_debug_req` of every selected hart that exists and is available, and the request shall stay asserted until the hart is halted or the debugger writes `haltreq` = 0.",
+      "source": "REF-001 §3.5, §3.14.2",
+      "verification": "Simulation (TEST-005)"
+    },
+    "REQ-FUNC-002": {
+      "statement": "A hart shall be reported halted from the second CLK-DM cycle after the W handshake of its HALTED write until the second cycle after the W handshake of its RESUMING write (DEC-027).",
+      "source": "REF-001 A.2",
+      "verification": "Simulation (TEST-005, TEST-006)"
+    },
+    "REQ-FUNC-003": {
+      "statement": "Writing `resumereq` = 1 while `haltreq` = 0 shall clear `resumeack` of every selected halted hart and set its RESUME flag; `resumeack` shall be set when the hart writes the RESUMING word. `resumereq` shall be ignored while `haltreq` = 1 is written in the same access.",
+      "source": "REF-001 §3.5, §3.14.2",
+      "verification": "Simulation (TEST-006, TEST-026)"
+    },
+    "REQ-FUNC-004": {
+      "statement": "`dmstatus` shall report the all/any summaries of `halted`, `running`, `unavail`, `nonexistent`, `resumeack` and `havereset` over the selected harts, with `version` = 3, `authenticated`, `authbusy`, `hasresethaltreq` = 1, `impebreak` = 1 and `ndmresetpending`.",
+      "source": "REF-001 §3.14.1",
+      "verification": "Simulation, register test"
+    },
+    "REQ-FUNC-005": {
+      "statement": "`havereset` of a hart shall be set when the hart is in reset for any cause and shall be cleared only by `ackhavereset`.",
+      "source": "REF-001 §3.2, §3.4",
+      "verification": "Simulation (TEST-016, TEST-017)"
+    },
+    "REQ-FUNC-006": {
+      "statement": "Single step shall be supported by `dcsr.step` of the hart, written through Access Register, followed by a resume.",
+      "source": "REF-001 §4.5",
+      "verification": "Simulation with the VLSIT CPU"
+    },
+    "REQ-FUNC-007": {
+      "statement": "`ndmreset` shall drive `o_ctrl_ndmreset` as a level, and `ndmresetpending` shall follow `i_sts_ndmreset_pending`; neither shall reset the DM, the DTM or the DMI.",
+      "source": "REF-001 §3.2",
+      "verification": "Simulation (TEST-016)"
+    },
+    "REQ-FUNC-008": {
+      "statement": "`hartreset` shall drive `o_ctrl_hart_rst_req` of every selected hart as a level.",
+      "source": "REF-001 §3.2, §3.14.2",
+      "verification": "Simulation (TEST-017)"
+    },
+    "REQ-FUNC-009": {
+      "statement": "A hart with `resethaltreq` set shall have `o_ctrl_hart_debug_req` asserted while it is in reset and until it halts, so that it halts before executing its first instruction.",
+      "source": "REF-001 §3.14.2",
+      "verification": "Simulation (TEST-016)"
+    },
+    "REQ-FUNC-010": {
+      "statement": "Hart selection shall decode `hartsello` (`hartselhi` reads 0) and the hart array mask (`hasel`, `hawindowsel`, `hawindow`); harts at or above `PARA_HART_NUM` shall be nonexistent.",
+      "source": "REF-001 §3.3, §3.14.2, §3.14.4, §3.14.5",
+      "verification": "Simulation (TEST-027)"
+    },
+    "REQ-FUNC-011": {
+      "statement": "`haltsum0` shall report the halted state of harts 0 to 31; `haltsum1` to `haltsum3` shall read 0.",
+      "source": "REF-001 §3.14.18 to §3.14.21",
+      "verification": "Register test"
+    },
+    "REQ-FUNC-012": {
+      "statement": "Access Register shall support GPR (`regno` 0x1000 to 0x101F), CSR (0x0000 to 0x0FFF) and FPR (0x1020 to 0x103F), with `transfer`, `write`, `postexec` and `aarpostincrement`.",
+      "source": "REF-001 §3.7.1.1",
+      "verification": "Simulation (TEST-007)"
+    },
+    "REQ-FUNC-013": {
+      "statement": "`aarsize` 2 shall be accepted; `aarsize` 3 shall be accepted when `PARA_XLEN` = 64; with `transfer` = 1, other `aarsize` values and other `regno` ranges shall end with `cmderr` = 2 without hart activity (with `transfer` = 0 neither `aarsize` nor `regno` is checked); other `cmdtype` values shall end with `cmderr` = 2.",
+      "source": "REF-001 §3.7.1.1",
+      "verification": "Simulation (TEST-009)"
+    },
+    "REQ-FUNC-014": {
+      "statement": "A command for a hart that is not halted shall end with `cmderr` = 4 without hart activity.",
+      "source": "REF-001 §3.14.6",
+      "verification": "Simulation (TEST-009)"
+    },
+    "REQ-FUNC-015": {
+      "statement": "An exception in the hart while it runs a command shall end the command with `cmderr` = 3.",
+      "source": "REF-001 §3.7, A.2",
+      "verification": "Simulation (TEST-008)"
+    },
+    "REQ-FUNC-016": {
+      "statement": "A write to `command`, `abstractauto`, `data` or `progbuf`, or a read of `data` or `progbuf`, while `busy` = 1 shall set `cmderr` = 1 if `cmderr` was 0 and shall not change the register; writes of `hartsel`, `haltreq`, `resumereq`, `ackhavereset`, `setresethaltreq` and `clrresethaltreq` while `busy` = 1 shall be ignored.",
+      "source": "REF-001 §3.14.2, §3.14.6",
+      "verification": "Simulation (TEST-009)"
+    },
+    "REQ-FUNC-017": {
+      "statement": "The program buffer shall have `PARA_PROGBUF_SIZE` words followed by an implicit `ebreak`.",
+      "source": "REF-001 §3.8",
+      "verification": "Simulation (TEST-010)"
+    },
+    "REQ-FUNC-018": {
+      "statement": "`abstractauto` shall re-execute the last command after a DMI access to an enabled `data` or `progbuf` word while `cmderr` = 0.",
+      "source": "REF-001 §3.14.8",
+      "verification": "Simulation (TEST-010, TEST-029)"
+    },
+    "REQ-FUNC-019": {
+      "statement": "When `PARA_ABS_MEM_EN` = 1, Access Memory shall support `aamsize` up to `PARA_XLEN`, `write` and `aampostincrement`; `aamvirtual` = 1 shall end with `cmderr` = 2.",
+      "source": "REF-001 §3.7.1.3",
+      "verification": "Simulation (TEST-031)"
+    },
+    "REQ-FUNC-020": {
+      "statement": "SBA shall support 8, 16 and 32-bit accesses, 64-bit accesses when `PARA_AXI_DATA_W` = 64, `sbreadonaddr`, `sbreadondata` and `sbautoincrement`.",
+      "source": "REF-001 §3.10, §3.14.22",
+      "verification": "Simulation (TEST-011, TEST-012, TEST-028)"
+    },
+    "REQ-FUNC-021": {
+      "statement": "A misaligned SBA address shall end with `sberror` = 3 and an unsupported size with `sberror` = 4, without a bus transaction.",
+      "source": "REF-001 §3.14.22",
+      "verification": "Simulation (TEST-013)"
+    },
+    "REQ-FUNC-022": {
+      "statement": "An AXI DECERR shall set `sberror` = 2 and an AXI SLVERR shall set `sberror` = 7.",
+      "source": "REF-001 §3.14.22; REF-007 A3.4",
+      "verification": "Simulation (TEST-013)"
+    },
+    "REQ-FUNC-023": {
+      "statement": "A DMI access to `sbaddress` or `sbdata` while `sbbusy` = 1 shall set `sbbusyerror` and shall not start an access.",
+      "source": "REF-001 §3.14.22",
+      "verification": "Simulation (TEST-012)"
+    },
+    "REQ-FUNC-024": {
+      "statement": "When any hart of halt group g > 0 halts, or when an external trigger input of group g fires, every hart of group g shall receive a halt request within 3 cycles of `i_clk_dm`, and every external trigger output of group g shall pulse.",
+      "source": "REF-001 §3.6, §3.14.17",
+      "verification": "Simulation (TEST-018)"
+    },
+    "REQ-FUNC-025": {
+      "statement": "When a resume request resumes a hart of resume group g > 0, every halted hart of group g shall be resumed.",
+      "source": "REF-001 §3.6, §3.14.17",
+      "verification": "Simulation (TEST-018)"
+    },
+    "REQ-ERR-001": {
+      "statement": "An unimplemented DMI address shall read 0 and ignore writes, with op status 0.",
+      "source": "REF-001 §3.14",
+      "verification": "Register test"
+    },
+    "REQ-ERR-002": {
+      "statement": "Abstract and SBA errors shall stay set until the debugger clears them by writing 1 to `cmderr` or `sberror`; no new command or SBA access shall start while the error is set.",
+      "source": "REF-001 §3.14.6, §3.14.22",
+      "verification": "Simulation"
+    },
+    "REQ-ERR-003": {
+      "statement": "When an abstract command has been busy for `custom0` CLK-DM cycles without completing (0 disables), it shall end with `cmderr` = 3; `busy` lasts exactly `custom0` cycles.",
+      "source": "DEC-007; user answer 2026-12-12",
+      "verification": "Simulation (TEST-015)"
+    },
+    "REQ-ERR-004": {
+      "statement": "When an SBA transaction exceeds the value of DMI `custom1` (in `i_clk_dm` cycles, 0 disables), `sberror` = 1 shall be set `custom1` + 1 cycles after the transaction starts and the manager shall wait for and discard the late response while `sbbusy` stays 1.",
+      "source": "DEC-007",
+      "verification": "Simulation (TEST-014)"
+    },
+    "REQ-SEC-001": {
+      "statement": "While `i_ctrl_debug_en` is not asserted (0, or any value other than the open code 4'b1010 when `PARA_GATE_HARDEN` = 1), the software lock is set or the gate alarm is set, `authenticated` shall be 0, every DM register except those of REF-001 §3.12 shall read 0 and ignore writes, `o_ctrl_hart_debug_req`, `o_ctrl_hart_rst_req`, `o_ctrl_ndmreset` and `o_ctrl_ext_trigger` shall be 0, and no SBA access shall start.",
+      "source": "REF-001 §3.12; DEC-009",
+      "verification": "Simulation (TEST-022)"
+    },
+    "REQ-SEC-002": {
+      "statement": "When debug becomes disabled or locked while harts are halted, the DM shall set the RESUME flag of every halted hart so that they leave Debug Mode, and shall end any running command.",
+      "source": "DEC-009",
+      "verification": "Simulation (TEST-022)"
+    },
+    "REQ-SEC-003": {
+      "statement": "Writing 1 to `rvdbg_lock.lock_set` shall set the software lock, which only `i_rst_n_dm` clears.",
+      "source": "User answer 2026-12-12; DEC-008",
+      "verification": "Simulation (TEST-022)"
+    },
+    "REQ-SEC-004": {
+      "statement": "When `PARA_AUTH_EN` = 1, `authenticated` shall equal the decoded `i_auth_ok` (1, or the code 4'b1010 when `PARA_GATE_HARDEN` = 1) gated by the debug gate; a DMI write of `authdata` shall pulse `o_auth_wr_valid` with the data, and a DMI read of `authdata` shall return `i_auth_rd_data` and pulse `o_auth_rd_valid`.",
+      "source": "REF-001 §3.12, §3.14.16",
+      "verification": "Simulation (TEST-021)"
+    },
+    "REQ-SEC-005": {
+      "statement": "When `PARA_AUTH_EN` = 0, `authenticated` shall equal the enable gated by the lock, and `authdata` shall read 0.",
+      "source": "REF-001 §3.12",
+      "verification": "Simulation"
+    },
+    "REQ-SEC-006": {
+      "statement": "`i_auth_fail` shall increment the saturating counter `rvdbg_auth_cnt.fail_cnt` and set `rvdbg_irq_raw.auerr`.",
+      "source": "User answer 2026-12-12",
+      "verification": "Simulation (TEST-021)"
+    },
+    "REQ-SEC-007": {
+      "statement": "When `PARA_GATE_HARDEN` = 1, `i_ctrl_debug_en` and `i_auth_ok` shall be 4-bit codes: only 4'b1010 shall permit debug or authenticate, and every other value, including a value seen while the bits change, shall act as 0.",
+      "source": "DEC-022",
+      "verification": "Simulation (TEST-036)"
+    },
+    "REQ-SEC-008": {
+      "statement": "When `PARA_GATE_HARDEN` = 1, the software lock shall be held as a 4-bit code and the debug gate as a pair of complementary registers; a lock code other than unlocked (4'b0101) or locked (4'b0000), or a pair that is not complementary, shall set a sticky alarm within 2 CLK-DM cycles that closes the gate until RST-DM and drives `o_sec_alarm` and `rvdbg_sts.gate_alarm`. When `PARA_GATE_HARDEN` = 0 both shall be 0.",
+      "source": "DEC-022",
+      "verification": "Simulation with fault forcing (TEST-037)"
+    },
+    "REQ-REG-001": {
+      "statement": "The APB CSR block shall be generated by APB-CSR-Generator from REF-005 and shall be synchronous to `i_clk_dm`.",
+      "source": "REF-005; R-030",
+      "verification": "Generator run, lint"
+    },
+    "REQ-REG-002": {
+      "statement": "`rvdbg_irq_raw` events shall be set on: `dmactive` 0 to 1 (`conn`), `dmactive` 1 to 0 (`disc`), an authentication failure (`auerr`), and `sberror` becoming non-zero (`sberr`), and on the rising edge of the matching `rvdbg_irq_inj` bit.",
+      "source": "User answer 2026-12-12",
+      "verification": "Simulation (TEST-023)"
+    },
+    "REQ-REG-003": {
+      "statement": "`o_int_rvdbg` shall be the registered OR (1 CLK-DM cycle) of `rvdbg_irq_sts`, which is `rvdbg_irq_raw` AND `rvdbg_irq_en`.",
+      "source": "R-040",
+      "verification": "Simulation (TEST-023)"
+    },
+    "REQ-REG-004": {
+      "statement": "`rvdbg_version` shall be driven by tie cells through `m_vlsit_tie` with version 1.0.",
+      "source": "R-067",
+      "verification": "Lint, register test"
+    },
+    "REQ-CLK-001": {
+      "statement": "The IP shall have two asynchronous clock domains, CLK-TCK (`i_clk_tck`) and CLK-DM (`i_clk_dm`); the DM, both AXI4 ports, the APB port and all hart signals shall be synchronous to CLK-DM.",
+      "source": "User answer 2026-12-12",
+      "verification": "CDC analysis"
+    },
+    "REQ-CLK-002": {
+      "statement": "The DMI shall cross between CLK-TCK and CLK-DM only through two instances of `m_vlsit_ahs2_top` with 2-stage synchronizers.",
+      "source": "User answer 2026-12-12; DEC-005",
+      "verification": "CDC analysis (CDC-001, CDC-002)"
+    },
+    "REQ-CLK-003": {
+      "statement": "Every asynchronous input bit (`i_ctrl_debug_en`, `i_sts_hart_in_rst`, `i_sts_hart_unavailable`, `i_sts_ndmreset_pending`, `i_ctrl_ext_trigger`) shall be synchronized by a 2-stage library synchronizer in CLK-DM.",
+      "source": "REF-003",
+      "verification": "CDC analysis"
+    },
+    "REQ-RESET-001": {
+      "statement": "`i_rst_n_dm` shall reset all CLK-DM state, including the software lock and the failed-attempt counter; `i_rst_n_tck` AND `i_rst_n_dm` shall reset all CLK-TCK state. Each reset shall assert asynchronously and release synchronously to its clock through `m_vlsit_rst_sync`.",
+      "source": "REF-003; user answer 2026-12-12",
+      "verification": "Reset test, RDC analysis"
+    },
+    "REQ-RESET-002": {
+      "statement": "`dmactive` = 0 shall return every DM register and the abstract and SBA state to reset, except the state listed in section 7.3, while the AXI handshakes in flight complete.",
+      "source": "REF-001 §3.14.2",
+      "verification": "Simulation (TEST-030)"
+    },
+    "REQ-PARAM-001": {
+      "statement": "Illegal parameter values shall stop elaboration with a message.",
+      "source": "REF-003",
+      "verification": "Elaboration test"
+    },
+    "REQ-PERF-001": {
+      "statement": "A DMI register access shall return its response to CLK-TCK in time for a Capture-DR that follows 2 Run-Test/Idle cycles (`dtmcs.idle` = 2) when f(CLK-DM) is at least 8 times f(CLK-TCK).",
+      "source": "DEC-006",
+      "verification": "Simulation (TEST-002)"
+    },
+    "REQ-DFT-001": {
+      "statement": "When `i_dft_scan_mode` = 1, the reset synchronizers shall be bypassed and the debug enable shall be forced to 0.",
+      "source": "User answer 2026-12-12",
+      "verification": "DFT rule check"
+    },
+    "REQ-PD-001": {
+      "statement": "The IP shall deliver an SDC file with the clocks, the asynchronous clock groups, the `set_max_delay` constraints of the DMI bundled data and the JTAG I/O delays of section 17 (`sdc/m_rvdbg_top.sdc` is not delivered yet; the constraints are in section 17.1).",
+      "source": "User answer 2026-12-12",
+      "verification": "SDC review"
+    }
+  },
+  "traceability": {
+    "REQ-IF-001": {
+      "module": "`m_rvdbg_dtm` FSM `tap`",
+      "test": "TEST-001, SVA-001, SVA-002, COV-001",
+      "method": "Simulation, formal"
+    },
+    "REQ-IF-002": {
+      "module": "`m_rvdbg_dtm`, `m_rvdbg_rst_ctrl`",
+      "test": "TEST-001, TEST-032",
+      "method": "Simulation"
+    },
+    "REQ-IF-003": {
+      "module": "`m_rvdbg_dtm` IR",
+      "test": "TEST-001",
+      "method": "Simulation"
+    },
+    "REQ-IF-004": {
+      "module": "`m_rvdbg_dtm` IDCODE, top parameter check",
+      "test": "TEST-001, TEST-033",
+      "method": "Simulation, elaboration"
+    },
+    "REQ-IF-005": {
+      "module": "`m_rvdbg_dtm` `dtmcs`, FSM `dmi`",
+      "test": "TEST-002, TEST-025",
+      "method": "Simulation"
+    },
+    "REQ-IF-006": {
+      "module": "`m_rvdbg_dtm` `dmi`",
+      "test": "TEST-004, COV-002",
+      "method": "Simulation"
+    },
+    "REQ-IF-007": {
+      "module": "`m_rvdbg_dtm`, `u_dmi_req_cdc`, `u_dmi_resp_cdc`, `m_rvdbg_dm_ctrl`",
+      "test": "TEST-002, TEST-032, SVA-003",
+      "method": "Simulation, formal, CDC"
+    },
+    "REQ-IF-008": {
+      "module": "`m_rvdbg_dm_mem`",
+      "test": "TEST-019, SVA-006, COV-005",
+      "method": "Simulation, protocol checker"
+    },
+    "REQ-IF-009": {
+      "module": "`m_rvdbg_dm_mem`",
+      "test": "TEST-020",
+      "method": "Simulation"
+    },
+    "REQ-IF-010": {
+      "module": "`m_rvdbg_dm_mem` ROM",
+      "test": "TEST-005, TEST-034",
+      "method": "Simulation with CVA6"
+    },
+    "REQ-IF-011": {
+      "module": "`m_rvdbg_sba`",
+      "test": "TEST-011 to TEST-014, SVA-007",
+      "method": "Simulation, protocol checker"
+    },
+    "REQ-FUNC-001": {
+      "module": "`m_rvdbg_dm_ctrl` hart control",
+      "test": "TEST-005, SVA-010",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-002": {
+      "module": "`m_rvdbg_dm_ctrl` hart status",
+      "test": "TEST-005, TEST-006",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-003": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-006, TEST-026",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-004": {
+      "module": "`m_rvdbg_dm_ctrl` summaries",
+      "test": "TEST-027",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-005": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-016, TEST-017",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-006": {
+      "module": "Hart (`dcsr.step`) with `m_rvdbg_dm_ctrl`",
+      "test": "TEST-034",
+      "method": "Integration"
+    },
+    "REQ-FUNC-007": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-016",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-008": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-017",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-009": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-016",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-010": {
+      "module": "`m_rvdbg_dm_ctrl` selection",
+      "test": "TEST-027",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-011": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-003",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-012": {
+      "module": "`m_rvdbg_dm_ctrl` FSM `cmd`, `m_rvdbg_dm_mem`",
+      "test": "TEST-007, COV-004",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-013": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-009",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-014": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-009",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-015": {
+      "module": "`m_rvdbg_dm_ctrl`, `m_rvdbg_dm_mem`",
+      "test": "TEST-008",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-016": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-009, SVA-004",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-017": {
+      "module": "`m_rvdbg_dm_mem`",
+      "test": "TEST-010",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-018": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-010, TEST-029",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-019": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-031",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-020": {
+      "module": "`m_rvdbg_sba`, `m_rvdbg_dm_ctrl`",
+      "test": "TEST-011, TEST-012, TEST-028",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-021": {
+      "module": "`m_rvdbg_sba`",
+      "test": "TEST-013",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-022": {
+      "module": "`m_rvdbg_sba`",
+      "test": "TEST-013",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-023": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-012",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-024": {
+      "module": "`m_rvdbg_dm_ctrl` groups",
+      "test": "TEST-018",
+      "method": "Simulation"
+    },
+    "REQ-FUNC-025": {
+      "module": "`m_rvdbg_dm_ctrl` groups",
+      "test": "TEST-018",
+      "method": "Simulation"
+    },
+    "REQ-ERR-001": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-003",
+      "method": "Simulation"
+    },
+    "REQ-ERR-002": {
+      "module": "`m_rvdbg_dm_ctrl`, `m_rvdbg_sba`",
+      "test": "SVA-009, COV-003",
+      "method": "Simulation"
+    },
+    "REQ-ERR-003": {
+      "module": "`m_rvdbg_dm_ctrl` timeout",
+      "test": "TEST-015",
+      "method": "Simulation"
+    },
+    "REQ-ERR-004": {
+      "module": "`m_rvdbg_sba` timeout",
+      "test": "TEST-014",
+      "method": "Simulation"
+    },
+    "REQ-SEC-001": {
+      "module": "`m_rvdbg_sec` gate, `m_rvdbg_dm_ctrl`",
+      "test": "TEST-022, SVA-008",
+      "method": "Simulation, formal"
+    },
+    "REQ-SEC-002": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-022",
+      "method": "Simulation"
+    },
+    "REQ-SEC-003": {
+      "module": "`m_rvdbg_sec` lock",
+      "test": "TEST-022, SVA-011",
+      "method": "Simulation, formal"
+    },
+    "REQ-SEC-004": {
+      "module": "`m_rvdbg_dm_ctrl` authentication port",
+      "test": "TEST-021",
+      "method": "Simulation"
+    },
+    "REQ-SEC-005": {
+      "module": "`m_rvdbg_dm_ctrl`",
+      "test": "TEST-022",
+      "method": "Simulation"
+    },
+    "REQ-SEC-006": {
+      "module": "`m_rvdbg_sec` counter",
+      "test": "TEST-021",
+      "method": "Simulation"
+    },
+    "REQ-SEC-007": {
+      "module": "`m_rvdbg_sec` enable and authentication decode",
+      "test": "TEST-036, SVA-013",
+      "method": "Simulation, formal"
+    },
+    "REQ-SEC-008": {
+      "module": "`m_rvdbg_sec` hardened gate checker",
+      "test": "TEST-037, SVA-013",
+      "method": "Simulation with fault forcing, formal"
+    },
+    "REQ-REG-001": {
+      "module": "`m_vlsit_csr_rvdbg`",
+      "test": "TEST-024, SVA-012",
+      "method": "Generator run, simulation"
+    },
+    "REQ-REG-002": {
+      "module": "`m_rvdbg_sec` events",
+      "test": "TEST-023",
+      "method": "Simulation"
+    },
+    "REQ-REG-003": {
+      "module": "`m_rvdbg_sec`",
+      "test": "TEST-023",
+      "method": "Simulation"
+    },
+    "REQ-REG-004": {
+      "module": "`m_rvdbg_top` `u_tie_version`",
+      "test": "TEST-024",
+      "method": "Simulation, lint"
+    },
+    "REQ-CLK-001": {
+      "module": "`m_rvdbg_top`",
+      "test": "TEST-032",
+      "method": "CDC analysis"
+    },
+    "REQ-CLK-002": {
+      "module": "`u_dmi_req_cdc`, `u_dmi_resp_cdc`",
+      "test": "TEST-002, TEST-032",
+      "method": "CDC analysis, simulation"
+    },
+    "REQ-CLK-003": {
+      "module": "`m_rvdbg_sec` synchronizers",
+      "test": "TEST-032",
+      "method": "CDC analysis"
+    },
+    "REQ-RESET-001": {
+      "module": "`m_rvdbg_rst_ctrl`",
+      "test": "TEST-032",
+      "method": "Simulation, RDC"
+    },
+    "REQ-RESET-002": {
+      "module": "`m_rvdbg_dm_ctrl`, `m_rvdbg_sba`",
+      "test": "TEST-030",
+      "method": "Simulation"
+    },
+    "REQ-PARAM-001": {
+      "module": "`m_rvdbg_top`",
+      "test": "TEST-033",
+      "method": "Elaboration"
+    },
+    "REQ-PERF-001": {
+      "module": "`m_rvdbg_dtm`, `m_rvdbg_dm_ctrl`",
+      "test": "TEST-002, COV-006",
+      "method": "Simulation"
+    },
+    "REQ-DFT-001": {
+      "module": "`m_rvdbg_rst_ctrl`, `m_rvdbg_sec`",
+      "test": "TEST-035, DFT rule check",
+      "method": "Simulation, DFT tool"
+    },
+    "REQ-PD-001": {
+      "module": "`sdc/m_rvdbg_top.sdc` (not delivered yet; the constraints are in section 17.1)",
+      "test": "SDC review",
+      "method": "Inspection"
+    }
+  },
+  "requirement_areas": {
+    "IF": 11,
+    "FUNC": 25,
+    "ERR": 4,
+    "SEC": 8,
+    "REG": 4,
+    "CLK": 3,
+    "RESET": 2,
+    "PARAM": 1,
+    "PERF": 1,
+    "DFT": 1,
+    "PD": 1
+  },
+  "open_items": [
+    "ASM-001",
+    "ASM-002",
+    "ASM-003",
+    "ASM-004",
+    "ASM-005",
+    "ASM-006",
+    "ASM-007",
+    "ASM-008",
+    "ASM-009",
+    "ASM-010",
+    "ASM-011",
+    "ASM-012",
+    "DEP-001",
+    "DEP-002",
+    "DEP-003",
+    "DEP-004",
+    "DEP-005",
+    "DEP-006",
+    "DEP-007",
+    "TBD-001",
+    "TBD-002",
+    "TBD-003",
+    "TBD-004",
+    "TBD-005",
+    "TBD-006"
+  ],
+  "decisions": [
+    "DEC-001",
+    "DEC-002",
+    "DEC-003",
+    "DEC-004",
+    "DEC-005",
+    "DEC-006",
+    "DEC-007",
+    "DEC-008",
+    "DEC-009",
+    "DEC-010",
+    "DEC-011",
+    "DEC-012",
+    "DEC-013",
+    "DEC-014",
+    "DEC-015",
+    "DEC-016",
+    "DEC-017",
+    "DEC-018",
+    "DEC-019",
+    "DEC-020",
+    "DEC-021",
+    "DEC-022",
+    "DEC-023",
+    "DEC-024",
+    "DEC-025",
+    "DEC-026",
+    "DEC-027",
+    "DEC-028",
+    "DEC-029",
+    "DEC-030",
+    "DEC-031",
+    "DEC-032",
+    "DEC-033",
+    "DEC-034"
+  ],
+  "tests": [
+    "TEST-001",
+    "TEST-002",
+    "TEST-003",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-007",
+    "TEST-008",
+    "TEST-009",
+    "TEST-010",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015",
+    "TEST-016",
+    "TEST-017",
+    "TEST-018",
+    "TEST-019",
+    "TEST-020",
+    "TEST-021",
+    "TEST-022",
+    "TEST-023",
+    "TEST-024",
+    "TEST-025",
+    "TEST-026",
+    "TEST-027",
+    "TEST-028",
+    "TEST-029",
+    "TEST-030",
+    "TEST-031",
+    "TEST-032",
+    "TEST-033",
+    "TEST-034",
+    "TEST-035",
+    "TEST-036",
+    "TEST-037"
+  ],
+  "properties": [
+    "COV-001",
+    "COV-002",
+    "COV-003",
+    "COV-004",
+    "COV-005",
+    "COV-006",
+    "COV-007",
+    "SVA-001",
+    "SVA-002",
+    "SVA-003",
+    "SVA-004",
+    "SVA-005",
+    "SVA-006",
+    "SVA-007",
+    "SVA-008",
+    "SVA-009",
+    "SVA-010",
+    "SVA-011",
+    "SVA-012",
+    "SVA-013"
+  ],
+  "quantified_claims": [
+    "0.05 ns",
+    "0.1 ns",
+    "0.5 ns",
+    "0.9 ns",
+    "1 bit",
+    "1 cycle",
+    "1 cycles",
+    "1 ns",
+    "1.25 ns",
+    "10 bits",
+    "10 ns",
+    "10.3 Cycle",
+    "100 cycles",
+    "128 bit",
+    "128 bits",
+    "16 bit",
+    "2 bits",
+    "2 cycles",
+    "2 ns",
+    "20 ns",
+    "25 MHz",
+    "3 cycles",
+    "32 bit",
+    "32 bits",
+    "4 KiB",
+    "4 bits",
+    "4 cycles",
+    "40 ps",
+    "41 bits",
+    "5 bits",
+    "5 cycles",
+    "50 MHz",
+    "50 ns",
+    "6 cycles",
+    "64 bit",
+    "64 bits",
+    "7 bits",
+    "8 bit",
+    "8 bits",
+    "8 ns",
+    "800 MHz"
+  ],
+  "coverage": {
+    "requirements": 61,
+    "tests": 37,
+    "properties": 20,
+    "requirements_without_test": [],
+    "requirements_without_verification": []
+  },
+  "counts": {
+    "sections": 63,
+    "tables": 77,
+    "open_items": 25,
+    "decisions": 34
+  }
+}

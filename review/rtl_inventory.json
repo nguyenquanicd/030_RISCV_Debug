@@ -1,0 +1,4133 @@
+{
+  "folder": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl",
+  "files": [
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_tie.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_afifo_cell_sync.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_rst_sync.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_src.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_dst.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_top.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_AND2.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_MUX2.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_ctrl.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_mem.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dtm.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_rst_ctrl.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sba.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sec.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_sync.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_rvdbg.sv",
+    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_top.sv"
+  ],
+  "modules": [
+    {
+      "name": "m_vlsit_tie",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_tie.sv",
+      "line": 17,
+      "ports": [
+        {
+          "name": "o_tie",
+          "direction": "output",
+          "width": "PARA_TIE_WIDTH-1 - 0 + 1",
+          "line": 29
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_TIE_WIDTH",
+          "default": "1",
+          "line": 21
+        },
+        {
+          "name": "PARA_TIE_VALUE",
+          "default": "0",
+          "line": 26
+        }
+      ],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_afifo_cell_sync",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_afifo_cell_sync.sv",
+      "line": 25,
+      "ports": [
+        {
+          "name": "i_clk_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 42
+        },
+        {
+          "name": "i_rst_n_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 43
+        },
+        {
+          "name": "i_d",
+          "direction": "input",
+          "width": "1",
+          "line": 46
+        },
+        {
+          "name": "o_q",
+          "direction": "output",
+          "width": "1",
+          "line": 47
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_AFIFO_CELL_RST_VAL",
+          "default": "0",
+          "line": 30
+        },
+        {
+          "name": "PARA_AFIFO_CELL_TYPE",
+          "default": "2",
+          "line": 35
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_TYPE_BYPASS",
+          "value": "32'd0",
+          "line": 36
+        },
+        {
+          "name": "LPARA_TYPE_DFF2",
+          "value": "32'd1",
+          "line": 37
+        },
+        {
+          "name": "LPARA_TYPE_SYNC2",
+          "value": "32'd2",
+          "line": 38
+        },
+        {
+          "name": "LPARA_TYPE_SYNC3",
+          "value": "32'd3",
+          "line": 39
+        }
+      ],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_rst_sync",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_rst_sync.sv",
+      "line": 23,
+      "ports": [
+        {
+          "name": "i_clk_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 34
+        },
+        {
+          "name": "i_rst_n_src",
+          "direction": "input",
+          "width": "1",
+          "line": 35
+        },
+        {
+          "name": "o_rst_n_dst",
+          "direction": "output",
+          "width": "1",
+          "line": 38
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_RST_SYNC_TYPE",
+          "default": "2",
+          "line": 28
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_TYPE_DFF2",
+          "value": "32'd1",
+          "line": 29
+        },
+        {
+          "name": "LPARA_TYPE_SYNC2",
+          "value": "32'd2",
+          "line": 30
+        },
+        {
+          "name": "LPARA_TYPE_SYNC3",
+          "value": "32'd3",
+          "line": 31
+        }
+      ],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_ahs2_src",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_src.sv",
+      "line": 17,
+      "ports": [
+        {
+          "name": "i_clk_src",
+          "direction": "input",
+          "width": "1",
+          "line": 36
+        },
+        {
+          "name": "i_rst_n_src",
+          "direction": "input",
+          "width": "1",
+          "line": 37
+        },
+        {
+          "name": "i_req",
+          "direction": "input",
+          "width": "1",
+          "line": 40
+        },
+        {
+          "name": "i_data",
+          "direction": "input",
+          "width": "PARA_AHS2_DATA_W-1 - 0 + 1",
+          "line": 41
+        },
+        {
+          "name": "i_ack",
+          "direction": "input",
+          "width": "1",
+          "line": 44
+        },
+        {
+          "name": "i_ack_data",
+          "direction": "input",
+          "width": "PARA_AHS2_ACK_DATA_W-1 - 0 + 1",
+          "line": 45
+        },
+        {
+          "name": "o_req",
+          "direction": "output",
+          "width": "1",
+          "line": 48
+        },
+        {
+          "name": "o_data",
+          "direction": "output",
+          "width": "PARA_AHS2_DATA_W-1 - 0 + 1",
+          "line": 49
+        },
+        {
+          "name": "o_ack_data",
+          "direction": "output",
+          "width": "PARA_AHS2_ACK_DATA_W-1 - 0 + 1",
+          "line": 52
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_AHS2_DATA_W",
+          "default": "32",
+          "line": 23
+        },
+        {
+          "name": "PARA_AHS2_ACK_DATA_W",
+          "default": "PARA_AHS2_DATA_W",
+          "line": 29
+        },
+        {
+          "name": "PARA_AHS2_SYNC_TYPE",
+          "default": "2",
+          "line": 33
+        }
+      ],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_src, negedge i_rst_n_src",
+          "line": 75
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_ahs2_dst",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_dst.sv",
+      "line": 17,
+      "ports": [
+        {
+          "name": "i_clk_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 44
+        },
+        {
+          "name": "i_rst_n_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 45
+        },
+        {
+          "name": "i_req",
+          "direction": "input",
+          "width": "1",
+          "line": 48
+        },
+        {
+          "name": "i_data",
+          "direction": "input",
+          "width": "PARA_AHS2_DATA_W-1 - 0 + 1",
+          "line": 49
+        },
+        {
+          "name": "i_ack",
+          "direction": "input",
+          "width": "1",
+          "line": 52
+        },
+        {
+          "name": "i_ack_data",
+          "direction": "input",
+          "width": "PARA_AHS2_ACK_DATA_W-1 - 0 + 1",
+          "line": 53
+        },
+        {
+          "name": "o_data",
+          "direction": "output",
+          "width": "PARA_AHS2_DATA_W-1 - 0 + 1",
+          "line": 56
+        },
+        {
+          "name": "o_ack",
+          "direction": "output",
+          "width": "1",
+          "line": 59
+        },
+        {
+          "name": "o_ack_data",
+          "direction": "output",
+          "width": "PARA_AHS2_ACK_DATA_W-1 - 0 + 1",
+          "line": 62
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_AHS2_DATA_W",
+          "default": "32",
+          "line": 23
+        },
+        {
+          "name": "PARA_AHS2_ACK_DATA_W",
+          "default": "PARA_AHS2_DATA_W",
+          "line": 29
+        },
+        {
+          "name": "PARA_AHS2_SYNC_TYPE",
+          "default": "2",
+          "line": 33
+        },
+        {
+          "name": "PARA_AHS2_DST_MODE",
+          "default": "0",
+          "line": 37
+        },
+        {
+          "name": "PARA_AHS2_ACK_DATA_MODE",
+          "default": "0",
+          "line": 41
+        }
+      ],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_dst, negedge i_rst_n_dst",
+          "line": 85
+        },
+        {
+          "sensitivity": "posedge i_clk_dst, negedge i_rst_n_dst",
+          "line": 104
+        },
+        {
+          "sensitivity": "posedge i_clk_dst, negedge i_rst_n_dst",
+          "line": 134
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_ahs2_top",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_top.sv",
+      "line": 17,
+      "ports": [
+        {
+          "name": "i_clk_src",
+          "direction": "input",
+          "width": "1",
+          "line": 44
+        },
+        {
+          "name": "i_rst_n_src",
+          "direction": "input",
+          "width": "1",
+          "line": 45
+        },
+        {
+          "name": "i_req",
+          "direction": "input",
+          "width": "1",
+          "line": 48
+        },
+        {
+          "name": "i_data",
+          "direction": "input",
+          "width": "PARA_AHS2_DATA_W-1 - 0 + 1",
+          "line": 49
+        },
+        {
+          "name": "o_ack_data",
+          "direction": "output",
+          "width": "PARA_AHS2_ACK_DATA_W-1 - 0 + 1",
+          "line": 52
+        },
+        {
+          "name": "i_clk_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 55
+        },
+        {
+          "name": "i_rst_n_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 56
+        },
+        {
+          "name": "o_data",
+          "direction": "output",
+          "width": "PARA_AHS2_DATA_W-1 - 0 + 1",
+          "line": 59
+        },
+        {
+          "name": "i_ack",
+          "direction": "input",
+          "width": "1",
+          "line": 62
+        },
+        {
+          "name": "i_ack_data",
+          "direction": "input",
+          "width": "PARA_AHS2_ACK_DATA_W-1 - 0 + 1",
+          "line": 63
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_AHS2_DATA_W",
+          "default": "32",
+          "line": 23
+        },
+        {
+          "name": "PARA_AHS2_ACK_DATA_W",
+          "default": "PARA_AHS2_DATA_W",
+          "line": 29
+        },
+        {
+          "name": "PARA_AHS2_SYNC_TYPE",
+          "default": "2",
+          "line": 33
+        },
+        {
+          "name": "PARA_AHS2_DST_MODE",
+          "default": "0",
+          "line": 37
+        },
+        {
+          "name": "PARA_AHS2_ACK_DATA_MODE",
+          "default": "0",
+          "line": 41
+        }
+      ],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "VLSIT_CELL_AND2",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_AND2.sv",
+      "line": 16,
+      "ports": [
+        {
+          "name": "A",
+          "direction": "input",
+          "width": "1",
+          "line": 18
+        },
+        {
+          "name": "B",
+          "direction": "input",
+          "width": "1",
+          "line": 19
+        },
+        {
+          "name": "Z",
+          "direction": "output",
+          "width": "1",
+          "line": 20
+        }
+      ],
+      "parameters": [],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "VLSIT_CELL_MUX2",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_MUX2.sv",
+      "line": 16,
+      "ports": [
+        {
+          "name": "I0",
+          "direction": "input",
+          "width": "1",
+          "line": 18
+        },
+        {
+          "name": "I1",
+          "direction": "input",
+          "width": "1",
+          "line": 19
+        },
+        {
+          "name": "S",
+          "direction": "input",
+          "width": "1",
+          "line": 20
+        },
+        {
+          "name": "Z",
+          "direction": "output",
+          "width": "1",
+          "line": 21
+        }
+      ],
+      "parameters": [],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "m_rvdbg_dm_ctrl",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_ctrl.sv",
+      "line": 41,
+      "ports": [
+        {
+          "name": "i_clk_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 128
+        },
+        {
+          "name": "i_rst_n_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 129
+        },
+        {
+          "name": "i_dmi_req_data",
+          "direction": "input",
+          "width": "42",
+          "line": 132
+        },
+        {
+          "name": "o_dmi_resp_req",
+          "direction": "output",
+          "width": "1",
+          "line": 133
+        },
+        {
+          "name": "o_dmi_resp_data",
+          "direction": "output",
+          "width": "35",
+          "line": 134
+        },
+        {
+          "name": "o_ctrl_hart_debug_req",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 137
+        },
+        {
+          "name": "o_ctrl_hart_rst_req",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 138
+        },
+        {
+          "name": "o_ctrl_ndmreset",
+          "direction": "output",
+          "width": "1",
+          "line": 139
+        },
+        {
+          "name": "o_ctrl_ext_trigger",
+          "direction": "output",
+          "width": "LPARA_EXT_TRIGGER_W-1 - 0 + 1",
+          "line": 140
+        },
+        {
+          "name": "o_auth_wr_valid",
+          "direction": "output",
+          "width": "1",
+          "line": 143
+        },
+        {
+          "name": "o_auth_wr_data",
+          "direction": "output",
+          "width": "32",
+          "line": 144
+        },
+        {
+          "name": "o_auth_rd_valid",
+          "direction": "output",
+          "width": "1",
+          "line": 145
+        },
+        {
+          "name": "i_auth_rd_data",
+          "direction": "input",
+          "width": "32",
+          "line": 146
+        },
+        {
+          "name": "i_auth_busy",
+          "direction": "input",
+          "width": "1",
+          "line": 147
+        },
+        {
+          "name": "i_sec_auth_dec",
+          "direction": "input",
+          "width": "1",
+          "line": 148
+        },
+        {
+          "name": "i_sec_gate",
+          "direction": "input",
+          "width": "1",
+          "line": 151
+        },
+        {
+          "name": "i_sec_hart_in_rst",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 152
+        },
+        {
+          "name": "i_sec_hart_unavail",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 153
+        },
+        {
+          "name": "i_sec_ndmrst_pending",
+          "direction": "input",
+          "width": "1",
+          "line": 154
+        },
+        {
+          "name": "i_sec_ext_trigger",
+          "direction": "input",
+          "width": "LPARA_EXT_TRIGGER_W-1 - 0 + 1",
+          "line": 155
+        },
+        {
+          "name": "o_sec_dmactive",
+          "direction": "output",
+          "width": "1",
+          "line": 156
+        },
+        {
+          "name": "o_sec_auth_ok",
+          "direction": "output",
+          "width": "1",
+          "line": 157
+        },
+        {
+          "name": "o_sec_any_halt",
+          "direction": "output",
+          "width": "1",
+          "line": 158
+        },
+        {
+          "name": "o_sec_sba_busy",
+          "direction": "output",
+          "width": "1",
+          "line": 159
+        },
+        {
+          "name": "o_sec_sberr_evt",
+          "direction": "output",
+          "width": "1",
+          "line": 160
+        },
+        {
+          "name": "o_mem_flag_go",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 163
+        },
+        {
+          "name": "o_mem_flag_resume",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 164
+        },
+        {
+          "name": "o_mem_whereto",
+          "direction": "output",
+          "width": "32",
+          "line": 165
+        },
+        {
+          "name": "o_mem_abscmd",
+          "direction": "output",
+          "width": "256",
+          "line": 166
+        },
+        {
+          "name": "o_mem_progbuf",
+          "direction": "output",
+          "width": "32*PARA_PROGBUF_SIZE-1 - 0 + 1",
+          "line": 167
+        },
+        {
+          "name": "o_mem_data",
+          "direction": "output",
+          "width": "32*LPARA_DATACOUNT-1 - 0 + 1",
+          "line": 168
+        },
+        {
+          "name": "i_mem_halted",
+          "direction": "input",
+          "width": "1",
+          "line": 171
+        },
+        {
+          "name": "i_mem_going",
+          "direction": "input",
+          "width": "1",
+          "line": 172
+        },
+        {
+          "name": "i_mem_resuming",
+          "direction": "input",
+          "width": "1",
+          "line": 173
+        },
+        {
+          "name": "i_mem_exception",
+          "direction": "input",
+          "width": "1",
+          "line": 174
+        },
+        {
+          "name": "i_mem_hart_idx",
+          "direction": "input",
+          "width": "LPARA_HART_IDX_W-1 - 0 + 1",
+          "line": 175
+        },
+        {
+          "name": "i_mem_hart_idx_hi",
+          "direction": "input",
+          "width": "LPARA_HART_IDX_W-1 - 0 + 1",
+          "line": 176
+        },
+        {
+          "name": "i_mem_data_we",
+          "direction": "input",
+          "width": "LPARA_DATACOUNT-1 - 0 + 1",
+          "line": 177
+        },
+        {
+          "name": "i_mem_data_wdata",
+          "direction": "input",
+          "width": "LPARA_MEM_WDATA_W-1 - 0 + 1",
+          "line": 178
+        },
+        {
+          "name": "i_mem_data_wstrb",
+          "direction": "input",
+          "width": "LPARA_MEM_WSTRB_W-1 - 0 + 1",
+          "line": 179
+        },
+        {
+          "name": "o_sba_start",
+          "direction": "output",
+          "width": "1",
+          "line": 182
+        },
+        {
+          "name": "o_sba_wr",
+          "direction": "output",
+          "width": "1",
+          "line": 183
+        },
+        {
+          "name": "o_sba_size",
+          "direction": "output",
+          "width": "3",
+          "line": 184
+        },
+        {
+          "name": "o_sba_addr",
+          "direction": "output",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 185
+        },
+        {
+          "name": "o_sba_wdata",
+          "direction": "output",
+          "width": "64",
+          "line": 186
+        },
+        {
+          "name": "o_sba_timeout",
+          "direction": "output",
+          "width": "32",
+          "line": 187
+        },
+        {
+          "name": "o_sba_abort",
+          "direction": "output",
+          "width": "1",
+          "line": 188
+        },
+        {
+          "name": "i_sba_done",
+          "direction": "input",
+          "width": "1",
+          "line": 191
+        },
+        {
+          "name": "i_sba_rdata",
+          "direction": "input",
+          "width": "64",
+          "line": 192
+        },
+        {
+          "name": "i_sba_err",
+          "direction": "input",
+          "width": "3",
+          "line": 193
+        },
+        {
+          "name": "i_sba_busy",
+          "direction": "input",
+          "width": "1",
+          "line": 194
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_HART_NUM",
+          "default": "32'd4",
+          "line": 45
+        },
+        {
+          "name": "PARA_XLEN",
+          "default": "32'd64",
+          "line": 49
+        },
+        {
+          "name": "PARA_PROGBUF_SIZE",
+          "default": "32'd2",
+          "line": 53
+        },
+        {
+          "name": "PARA_ABS_MEM_EN",
+          "default": "32'd0",
+          "line": 57
+        },
+        {
+          "name": "PARA_SBA_EN",
+          "default": "32'd1",
+          "line": 61
+        },
+        {
+          "name": "PARA_AUTH_EN",
+          "default": "32'd0",
+          "line": 65
+        },
+        {
+          "name": "PARA_HALT_GROUP_NUM",
+          "default": "32'd4",
+          "line": 69
+        },
+        {
+          "name": "PARA_EXT_TRIGGER_NUM",
+          "default": "32'd2",
+          "line": 73
+        },
+        {
+          "name": "PARA_AXI_ADDR_W",
+          "default": "32'd64",
+          "line": 77
+        },
+        {
+          "name": "PARA_AXI_DATA_W",
+          "default": "32'd64",
+          "line": 81
+        },
+        {
+          "name": "PARA_DMEM_WR_SPLIT",
+          "default": "32'd0",
+          "line": 86
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_DATACOUNT",
+          "value": "(PARA_XLEN / 32",
+          "line": 87
+        },
+        {
+          "name": "LPARA_EXT_TRIGGER_W",
+          "value": "(PARA_EXT_TRIGGER_NUM > 0",
+          "line": 88
+        },
+        {
+          "name": "LPARA_MEM_WDATA_W",
+          "value": "(PARA_DMEM_WR_SPLIT != 0",
+          "line": 90
+        },
+        {
+          "name": "LPARA_MEM_WSTRB_W",
+          "value": "LPARA_MEM_WDATA_W / 8",
+          "line": 91
+        },
+        {
+          "name": "LPARA_HART_IDX_W",
+          "value": "32'd5",
+          "line": 92
+        },
+        {
+          "name": "LPARA_EBREAK",
+          "value": "32'h0010_0073",
+          "line": 93
+        },
+        {
+          "name": "LPARA_JAL_0X320",
+          "value": "32'h0200_006F",
+          "line": 94
+        },
+        {
+          "name": "LPARA_JAL_0X340",
+          "value": "32'h0400_006F",
+          "line": 95
+        },
+        {
+          "name": "LPARA_JAL_W1_PB",
+          "value": "32'h01C0_006F",
+          "line": 96
+        },
+        {
+          "name": "LPARA_JAL_W3_PB",
+          "value": "32'h0140_006F",
+          "line": 97
+        },
+        {
+          "name": "LPARA_TIMEOUT_RST",
+          "value": "32'hFFFF_FFFF",
+          "line": 98
+        },
+        {
+          "name": "LPARA_DM_VERSION",
+          "value": "32'd3",
+          "line": 99
+        },
+        {
+          "name": "LPARA_DATA_ADDR",
+          "value": "32'h3C0",
+          "line": 100
+        },
+        {
+          "name": "LPARA_A_DATA0",
+          "value": "32'h04",
+          "line": 101
+        },
+        {
+          "name": "LPARA_A_DMCONTROL",
+          "value": "32'h10",
+          "line": 102
+        },
+        {
+          "name": "LPARA_A_DMSTATUS",
+          "value": "32'h11",
+          "line": 103
+        },
+        {
+          "name": "LPARA_A_HARTINFO",
+          "value": "32'h12",
+          "line": 104
+        },
+        {
+          "name": "LPARA_A_HAWINDOW",
+          "value": "32'h15",
+          "line": 105
+        },
+        {
+          "name": "LPARA_A_ABSTRACTCS",
+          "value": "32'h16",
+          "line": 106
+        },
+        {
+          "name": "LPARA_A_CMD",
+          "value": "32'h17",
+          "line": 107
+        },
+        {
+          "name": "LPARA_A_ABSTRACTAUTO",
+          "value": "32'h18",
+          "line": 108
+        },
+        {
+          "name": "LPARA_A_PROGBUF0",
+          "value": "32'h20",
+          "line": 109
+        },
+        {
+          "name": "LPARA_A_AUTHDATA",
+          "value": "32'h30",
+          "line": 110
+        },
+        {
+          "name": "LPARA_A_DMCS2",
+          "value": "32'h32",
+          "line": 111
+        },
+        {
+          "name": "LPARA_A_SBCS",
+          "value": "32'h38",
+          "line": 112
+        },
+        {
+          "name": "LPARA_A_SBADDRESS0",
+          "value": "32'h39",
+          "line": 113
+        },
+        {
+          "name": "LPARA_A_SBADDRESS1",
+          "value": "32'h3A",
+          "line": 114
+        },
+        {
+          "name": "LPARA_A_SBDATA0",
+          "value": "32'h3C",
+          "line": 115
+        },
+        {
+          "name": "LPARA_A_SBDATA1",
+          "value": "32'h3D",
+          "line": 116
+        },
+        {
+          "name": "LPARA_A_HALTSUM0",
+          "value": "32'h40",
+          "line": 117
+        },
+        {
+          "name": "LPARA_A_CUSTOM0",
+          "value": "32'h70",
+          "line": 118
+        },
+        {
+          "name": "LPARA_A_CUSTOM1",
+          "value": "32'h71",
+          "line": 119
+        },
+        {
+          "name": "LPARA_CMDERR_BUSY",
+          "value": "32'd1",
+          "line": 120
+        },
+        {
+          "name": "LPARA_CMDERR_UNSUP",
+          "value": "32'd2",
+          "line": 121
+        },
+        {
+          "name": "LPARA_CMDERR_EXC",
+          "value": "32'd3",
+          "line": 122
+        },
+        {
+          "name": "LPARA_CMDERR_HALT",
+          "value": "32'd4",
+          "line": 123
+        },
+        {
+          "name": "LPARA_SBERR_ALIGN",
+          "value": "32'd3",
+          "line": 124
+        },
+        {
+          "name": "LPARA_SBERR_SIZE",
+          "value": "32'd4",
+          "line": 125
+        }
+      ],
+      "fsm_states": [
+        "ENUM_ST_CMD_IDLE",
+        "ENUM_ST_CMD_GO",
+        "ENUM_ST_CMD_EXEC"
+      ],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 359
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 402
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 411
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 466
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 565
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 607
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 669
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 720
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 949
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 977
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 1039
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 1073
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 1100
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 1136
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 1157
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 1261
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_rvdbg_dm_mem",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_mem.sv",
+      "line": 26,
+      "ports": [
+        {
+          "name": "i_clk_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 82
+        },
+        {
+          "name": "i_rst_n_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 83
+        },
+        {
+          "name": "i_axi_dmem_awid",
+          "direction": "input",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 86
+        },
+        {
+          "name": "i_axi_dmem_awaddr",
+          "direction": "input",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 87
+        },
+        {
+          "name": "i_axi_dmem_awlen",
+          "direction": "input",
+          "width": "8",
+          "line": 88
+        },
+        {
+          "name": "i_axi_dmem_awsize",
+          "direction": "input",
+          "width": "3",
+          "line": 89
+        },
+        {
+          "name": "i_axi_dmem_awburst",
+          "direction": "input",
+          "width": "2",
+          "line": 90
+        },
+        {
+          "name": "i_axi_dmem_awlock",
+          "direction": "input",
+          "width": "1",
+          "line": 91
+        },
+        {
+          "name": "i_axi_dmem_awcache",
+          "direction": "input",
+          "width": "4",
+          "line": 92
+        },
+        {
+          "name": "i_axi_dmem_awprot",
+          "direction": "input",
+          "width": "3",
+          "line": 93
+        },
+        {
+          "name": "i_axi_dmem_awqos",
+          "direction": "input",
+          "width": "4",
+          "line": 94
+        },
+        {
+          "name": "i_axi_dmem_awregion",
+          "direction": "input",
+          "width": "4",
+          "line": 95
+        },
+        {
+          "name": "i_axi_dmem_awvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 96
+        },
+        {
+          "name": "o_axi_dmem_awready",
+          "direction": "output",
+          "width": "1",
+          "line": 97
+        },
+        {
+          "name": "i_axi_dmem_wdata",
+          "direction": "input",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 100
+        },
+        {
+          "name": "i_axi_dmem_wstrb",
+          "direction": "input",
+          "width": "PARA_AXI_DATA_W/8-1 - 0 + 1",
+          "line": 101
+        },
+        {
+          "name": "i_axi_dmem_wlast",
+          "direction": "input",
+          "width": "1",
+          "line": 102
+        },
+        {
+          "name": "i_axi_dmem_wvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 103
+        },
+        {
+          "name": "o_axi_dmem_wready",
+          "direction": "output",
+          "width": "1",
+          "line": 104
+        },
+        {
+          "name": "o_axi_dmem_bid",
+          "direction": "output",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 107
+        },
+        {
+          "name": "o_axi_dmem_bresp",
+          "direction": "output",
+          "width": "2",
+          "line": 108
+        },
+        {
+          "name": "o_axi_dmem_bvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 109
+        },
+        {
+          "name": "i_axi_dmem_bready",
+          "direction": "input",
+          "width": "1",
+          "line": 110
+        },
+        {
+          "name": "i_axi_dmem_arid",
+          "direction": "input",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 113
+        },
+        {
+          "name": "i_axi_dmem_araddr",
+          "direction": "input",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 114
+        },
+        {
+          "name": "i_axi_dmem_arlen",
+          "direction": "input",
+          "width": "8",
+          "line": 115
+        },
+        {
+          "name": "i_axi_dmem_arsize",
+          "direction": "input",
+          "width": "3",
+          "line": 116
+        },
+        {
+          "name": "i_axi_dmem_arburst",
+          "direction": "input",
+          "width": "2",
+          "line": 117
+        },
+        {
+          "name": "i_axi_dmem_arlock",
+          "direction": "input",
+          "width": "1",
+          "line": 118
+        },
+        {
+          "name": "i_axi_dmem_arcache",
+          "direction": "input",
+          "width": "4",
+          "line": 119
+        },
+        {
+          "name": "i_axi_dmem_arprot",
+          "direction": "input",
+          "width": "3",
+          "line": 120
+        },
+        {
+          "name": "i_axi_dmem_arqos",
+          "direction": "input",
+          "width": "4",
+          "line": 121
+        },
+        {
+          "name": "i_axi_dmem_arregion",
+          "direction": "input",
+          "width": "4",
+          "line": 122
+        },
+        {
+          "name": "i_axi_dmem_arvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 123
+        },
+        {
+          "name": "o_axi_dmem_arready",
+          "direction": "output",
+          "width": "1",
+          "line": 124
+        },
+        {
+          "name": "o_axi_dmem_rid",
+          "direction": "output",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 127
+        },
+        {
+          "name": "o_axi_dmem_rdata",
+          "direction": "output",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 128
+        },
+        {
+          "name": "o_axi_dmem_rresp",
+          "direction": "output",
+          "width": "2",
+          "line": 129
+        },
+        {
+          "name": "o_axi_dmem_rlast",
+          "direction": "output",
+          "width": "1",
+          "line": 130
+        },
+        {
+          "name": "o_axi_dmem_rvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 131
+        },
+        {
+          "name": "i_axi_dmem_rready",
+          "direction": "input",
+          "width": "1",
+          "line": 132
+        },
+        {
+          "name": "i_mem_flag_go",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 135
+        },
+        {
+          "name": "i_mem_flag_resume",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 136
+        },
+        {
+          "name": "i_mem_whereto",
+          "direction": "input",
+          "width": "32",
+          "line": 137
+        },
+        {
+          "name": "i_mem_abscmd",
+          "direction": "input",
+          "width": "256",
+          "line": 138
+        },
+        {
+          "name": "i_mem_progbuf",
+          "direction": "input",
+          "width": "32*PARA_PROGBUF_SIZE-1 - 0 + 1",
+          "line": 139
+        },
+        {
+          "name": "i_mem_data",
+          "direction": "input",
+          "width": "32*LPARA_DATACOUNT-1 - 0 + 1",
+          "line": 140
+        },
+        {
+          "name": "o_mem_halted",
+          "direction": "output",
+          "width": "1",
+          "line": 143
+        },
+        {
+          "name": "o_mem_going",
+          "direction": "output",
+          "width": "1",
+          "line": 144
+        },
+        {
+          "name": "o_mem_resuming",
+          "direction": "output",
+          "width": "1",
+          "line": 145
+        },
+        {
+          "name": "o_mem_exception",
+          "direction": "output",
+          "width": "1",
+          "line": 146
+        },
+        {
+          "name": "o_mem_hart_idx",
+          "direction": "output",
+          "width": "LPARA_HART_IDX_W-1 - 0 + 1",
+          "line": 147
+        },
+        {
+          "name": "o_mem_hart_idx_hi",
+          "direction": "output",
+          "width": "LPARA_HART_IDX_W-1 - 0 + 1",
+          "line": 148
+        },
+        {
+          "name": "o_mem_data_we",
+          "direction": "output",
+          "width": "LPARA_DATACOUNT-1 - 0 + 1",
+          "line": 149
+        },
+        {
+          "name": "o_mem_data_wdata",
+          "direction": "output",
+          "width": "LPARA_MEM_WDATA_W-1 - 0 + 1",
+          "line": 150
+        },
+        {
+          "name": "o_mem_data_wstrb",
+          "direction": "output",
+          "width": "LPARA_MEM_WSTRB_W-1 - 0 + 1",
+          "line": 151
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_HART_NUM",
+          "default": "32'd4",
+          "line": 30
+        },
+        {
+          "name": "PARA_HARTID_BASE",
+          "default": "32'd0",
+          "line": 35
+        },
+        {
+          "name": "PARA_XLEN",
+          "default": "32'd64",
+          "line": 39
+        },
+        {
+          "name": "PARA_PROGBUF_SIZE",
+          "default": "32'd2",
+          "line": 43
+        },
+        {
+          "name": "PARA_ABS_MEM_EN",
+          "default": "32'd0",
+          "line": 47
+        },
+        {
+          "name": "PARA_AXI_ADDR_W",
+          "default": "32'd64",
+          "line": 51
+        },
+        {
+          "name": "PARA_AXI_DATA_W",
+          "default": "32'd64",
+          "line": 55
+        },
+        {
+          "name": "PARA_DMEM_ID_W",
+          "default": "32'd4",
+          "line": 59
+        },
+        {
+          "name": "PARA_DMEM_WR_SPLIT",
+          "default": "32'd0",
+          "line": 65
+        },
+        {
+          "name": "PARA_DMEM_EVENT_DUAL",
+          "default": "32'd0",
+          "line": 71
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_DATACOUNT",
+          "value": "(PARA_XLEN / 32",
+          "line": 72
+        },
+        {
+          "name": "LPARA_LANES",
+          "value": "PARA_AXI_DATA_W / 32",
+          "line": 73
+        },
+        {
+          "name": "LPARA_MEM_WDATA_W",
+          "value": "(PARA_DMEM_WR_SPLIT != 0",
+          "line": 74
+        },
+        {
+          "name": "LPARA_MEM_WSTRB_W",
+          "value": "LPARA_MEM_WDATA_W / 8",
+          "line": 75
+        },
+        {
+          "name": "LPARA_HART_IDX_W",
+          "value": "32'd5",
+          "line": 76
+        },
+        {
+          "name": "LPARA_EBREAK",
+          "value": "32'h0010_0073",
+          "line": 77
+        },
+        {
+          "name": "LPARA_ROM_ADDI",
+          "value": "{12'(12'd0 - {7'd0",
+          "line": 78
+        }
+      ],
+      "fsm_states": [
+        "ENUM_ST_MEM_IDLE",
+        "ENUM_ST_MEM_RD",
+        "ENUM_ST_MEM_WR",
+        "ENUM_ST_MEM_BRESP"
+      ],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 270
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 305
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 455
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 495
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 580
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 618
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 633
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_rvdbg_dtm",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dtm.sv",
+      "line": 21,
+      "ports": [
+        {
+          "name": "i_clk_tck",
+          "direction": "input",
+          "width": "1",
+          "line": 43
+        },
+        {
+          "name": "i_rst_n_tck",
+          "direction": "input",
+          "width": "1",
+          "line": 44
+        },
+        {
+          "name": "i_jtag_tms",
+          "direction": "input",
+          "width": "1",
+          "line": 47
+        },
+        {
+          "name": "i_jtag_tdi",
+          "direction": "input",
+          "width": "1",
+          "line": 48
+        },
+        {
+          "name": "o_jtag_tdo",
+          "direction": "output",
+          "width": "1",
+          "line": 49
+        },
+        {
+          "name": "o_jtag_tdo_oe",
+          "direction": "output",
+          "width": "1",
+          "line": 50
+        },
+        {
+          "name": "o_dmi_req",
+          "direction": "output",
+          "width": "1",
+          "line": 53
+        },
+        {
+          "name": "o_dmi_req_data",
+          "direction": "output",
+          "width": "LPARA_REQ_W-1 - 0 + 1",
+          "line": 54
+        },
+        {
+          "name": "i_dmi_resp_data",
+          "direction": "input",
+          "width": "LPARA_RESP_W-1 - 0 + 1",
+          "line": 57
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_IDCODE",
+          "default": "32'h0000_0001",
+          "line": 26
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_IR_W",
+          "value": "32'd5",
+          "line": 27
+        },
+        {
+          "name": "LPARA_DMI_ABITS",
+          "value": "32'd7",
+          "line": 28
+        },
+        {
+          "name": "LPARA_DMI_W",
+          "value": "32'd41",
+          "line": 29
+        },
+        {
+          "name": "LPARA_REQ_W",
+          "value": "32'd42",
+          "line": 30
+        },
+        {
+          "name": "LPARA_RESP_W",
+          "value": "32'd35",
+          "line": 31
+        },
+        {
+          "name": "LPARA_DTM_VERSION",
+          "value": "32'd1",
+          "line": 32
+        },
+        {
+          "name": "LPARA_DTM_IDLE",
+          "value": "32'd2",
+          "line": 33
+        },
+        {
+          "name": "LPARA_IR_IDCODE",
+          "value": "32'h01",
+          "line": 34
+        },
+        {
+          "name": "LPARA_IR_DTMCS",
+          "value": "32'h10",
+          "line": 35
+        },
+        {
+          "name": "LPARA_IR_DMI",
+          "value": "32'h11",
+          "line": 36
+        },
+        {
+          "name": "LPARA_DMI_OP_NOP",
+          "value": "32'd0",
+          "line": 37
+        },
+        {
+          "name": "LPARA_DMI_OP_RD",
+          "value": "32'd1",
+          "line": 38
+        },
+        {
+          "name": "LPARA_DMI_OP_WR",
+          "value": "32'd2",
+          "line": 39
+        },
+        {
+          "name": "LPARA_DMI_OP_BUSY",
+          "value": "32'd3",
+          "line": 40
+        }
+      ],
+      "fsm_states": [
+        "ENUM_ST_EXIT2_DR",
+        "ENUM_ST_EXIT1_DR",
+        "ENUM_ST_SHIFT_DR",
+        "ENUM_ST_PAUSE_DR",
+        "ENUM_ST_SELECT_IR_SCAN",
+        "ENUM_ST_UPDATE_DR",
+        "ENUM_ST_CAPTURE_DR",
+        "ENUM_ST_SELECT_DR_SCAN",
+        "ENUM_ST_EXIT2_IR",
+        "ENUM_ST_EXIT1_IR",
+        "ENUM_ST_SHIFT_IR",
+        "ENUM_ST_PAUSE_IR",
+        "ENUM_ST_RUN_TEST_IDLE",
+        "ENUM_ST_UPDATE_IR",
+        "ENUM_ST_CAPTURE_IR",
+        "ENUM_ST_TEST_LOGIC_RESET",
+        "ENUM_ST_DMI_IDLE",
+        "ENUM_ST_DMI_WAIT",
+        "ENUM_ST_DMI_DROP"
+      ],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 170
+        },
+        {
+          "sensitivity": "posedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 179
+        },
+        {
+          "sensitivity": "negedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 190
+        },
+        {
+          "sensitivity": "posedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 201
+        },
+        {
+          "sensitivity": "posedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 223
+        },
+        {
+          "sensitivity": "posedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 247
+        },
+        {
+          "sensitivity": "negedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 298
+        },
+        {
+          "sensitivity": "negedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 319
+        },
+        {
+          "sensitivity": "negedge i_clk_tck, negedge i_rst_n_tck",
+          "line": 358
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_rvdbg_rst_ctrl",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_rst_ctrl.sv",
+      "line": 17,
+      "ports": [
+        {
+          "name": "i_clk_tck",
+          "direction": "input",
+          "width": "1",
+          "line": 22
+        },
+        {
+          "name": "i_clk_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 23
+        },
+        {
+          "name": "i_rst_n_tck",
+          "direction": "input",
+          "width": "1",
+          "line": 26
+        },
+        {
+          "name": "i_rst_n_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 27
+        },
+        {
+          "name": "i_dft_scan_mode",
+          "direction": "input",
+          "width": "1",
+          "line": 30
+        },
+        {
+          "name": "o_rst_n_tck_sync",
+          "direction": "output",
+          "width": "1",
+          "line": 33
+        },
+        {
+          "name": "o_rst_n_dm_sync",
+          "direction": "output",
+          "width": "1",
+          "line": 34
+        }
+      ],
+      "parameters": [],
+      "localparams": [
+        {
+          "name": "LPARA_RST_SYNC_TYPE",
+          "value": "32'd2",
+          "line": 19
+        }
+      ],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": [
+        {
+          "type": "VLSIT_CELL_AND2",
+          "name": "u_dont_touch_rst_and_tck",
+          "line": 44
+        },
+        {
+          "type": "VLSIT_CELL_MUX2",
+          "name": "u_dont_touch_rst_mux_tck",
+          "line": 70
+        },
+        {
+          "type": "VLSIT_CELL_MUX2",
+          "name": "u_dont_touch_rst_mux_dm",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "name": "m_rvdbg_sba",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sba.sv",
+      "line": 18,
+      "ports": [
+        {
+          "name": "i_clk_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 44
+        },
+        {
+          "name": "i_rst_n_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 45
+        },
+        {
+          "name": "o_axi_sba_awid",
+          "direction": "output",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 48
+        },
+        {
+          "name": "o_axi_sba_awaddr",
+          "direction": "output",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 49
+        },
+        {
+          "name": "o_axi_sba_awlen",
+          "direction": "output",
+          "width": "8",
+          "line": 50
+        },
+        {
+          "name": "o_axi_sba_awsize",
+          "direction": "output",
+          "width": "3",
+          "line": 51
+        },
+        {
+          "name": "o_axi_sba_awburst",
+          "direction": "output",
+          "width": "2",
+          "line": 52
+        },
+        {
+          "name": "o_axi_sba_awlock",
+          "direction": "output",
+          "width": "1",
+          "line": 53
+        },
+        {
+          "name": "o_axi_sba_awcache",
+          "direction": "output",
+          "width": "4",
+          "line": 54
+        },
+        {
+          "name": "o_axi_sba_awprot",
+          "direction": "output",
+          "width": "3",
+          "line": 55
+        },
+        {
+          "name": "o_axi_sba_awqos",
+          "direction": "output",
+          "width": "4",
+          "line": 56
+        },
+        {
+          "name": "o_axi_sba_awregion",
+          "direction": "output",
+          "width": "4",
+          "line": 57
+        },
+        {
+          "name": "o_axi_sba_awvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 58
+        },
+        {
+          "name": "i_axi_sba_awready",
+          "direction": "input",
+          "width": "1",
+          "line": 59
+        },
+        {
+          "name": "o_axi_sba_wdata",
+          "direction": "output",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 62
+        },
+        {
+          "name": "o_axi_sba_wstrb",
+          "direction": "output",
+          "width": "LPARA_STRB_W-1 - 0 + 1",
+          "line": 63
+        },
+        {
+          "name": "o_axi_sba_wlast",
+          "direction": "output",
+          "width": "1",
+          "line": 64
+        },
+        {
+          "name": "o_axi_sba_wvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 65
+        },
+        {
+          "name": "i_axi_sba_wready",
+          "direction": "input",
+          "width": "1",
+          "line": 66
+        },
+        {
+          "name": "i_axi_sba_bid",
+          "direction": "input",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 69
+        },
+        {
+          "name": "i_axi_sba_bresp",
+          "direction": "input",
+          "width": "2",
+          "line": 70
+        },
+        {
+          "name": "i_axi_sba_bvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 71
+        },
+        {
+          "name": "o_axi_sba_bready",
+          "direction": "output",
+          "width": "1",
+          "line": 72
+        },
+        {
+          "name": "o_axi_sba_arid",
+          "direction": "output",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 75
+        },
+        {
+          "name": "o_axi_sba_araddr",
+          "direction": "output",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 76
+        },
+        {
+          "name": "o_axi_sba_arlen",
+          "direction": "output",
+          "width": "8",
+          "line": 77
+        },
+        {
+          "name": "o_axi_sba_arsize",
+          "direction": "output",
+          "width": "3",
+          "line": 78
+        },
+        {
+          "name": "o_axi_sba_arburst",
+          "direction": "output",
+          "width": "2",
+          "line": 79
+        },
+        {
+          "name": "o_axi_sba_arlock",
+          "direction": "output",
+          "width": "1",
+          "line": 80
+        },
+        {
+          "name": "o_axi_sba_arcache",
+          "direction": "output",
+          "width": "4",
+          "line": 81
+        },
+        {
+          "name": "o_axi_sba_arprot",
+          "direction": "output",
+          "width": "3",
+          "line": 82
+        },
+        {
+          "name": "o_axi_sba_arqos",
+          "direction": "output",
+          "width": "4",
+          "line": 83
+        },
+        {
+          "name": "o_axi_sba_arregion",
+          "direction": "output",
+          "width": "4",
+          "line": 84
+        },
+        {
+          "name": "o_axi_sba_arvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 85
+        },
+        {
+          "name": "i_axi_sba_arready",
+          "direction": "input",
+          "width": "1",
+          "line": 86
+        },
+        {
+          "name": "i_axi_sba_rid",
+          "direction": "input",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 89
+        },
+        {
+          "name": "i_axi_sba_rdata",
+          "direction": "input",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 90
+        },
+        {
+          "name": "i_axi_sba_rresp",
+          "direction": "input",
+          "width": "2",
+          "line": 91
+        },
+        {
+          "name": "i_axi_sba_rlast",
+          "direction": "input",
+          "width": "1",
+          "line": 92
+        },
+        {
+          "name": "i_axi_sba_rvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 93
+        },
+        {
+          "name": "o_axi_sba_rready",
+          "direction": "output",
+          "width": "1",
+          "line": 94
+        },
+        {
+          "name": "i_sba_start",
+          "direction": "input",
+          "width": "1",
+          "line": 97
+        },
+        {
+          "name": "i_sba_wr",
+          "direction": "input",
+          "width": "1",
+          "line": 98
+        },
+        {
+          "name": "i_sba_size",
+          "direction": "input",
+          "width": "3",
+          "line": 99
+        },
+        {
+          "name": "i_sba_addr",
+          "direction": "input",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 100
+        },
+        {
+          "name": "i_sba_wdata",
+          "direction": "input",
+          "width": "64",
+          "line": 101
+        },
+        {
+          "name": "i_sba_timeout",
+          "direction": "input",
+          "width": "32",
+          "line": 102
+        },
+        {
+          "name": "i_sba_abort",
+          "direction": "input",
+          "width": "1",
+          "line": 103
+        },
+        {
+          "name": "o_sba_done",
+          "direction": "output",
+          "width": "1",
+          "line": 106
+        },
+        {
+          "name": "o_sba_rdata",
+          "direction": "output",
+          "width": "64",
+          "line": 107
+        },
+        {
+          "name": "o_sba_err",
+          "direction": "output",
+          "width": "3",
+          "line": 108
+        },
+        {
+          "name": "o_sba_busy",
+          "direction": "output",
+          "width": "1",
+          "line": 109
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_SBA_AXPROT",
+          "default": "32'd1",
+          "line": 22
+        },
+        {
+          "name": "PARA_AXI_ADDR_W",
+          "default": "32'd64",
+          "line": 26
+        },
+        {
+          "name": "PARA_AXI_DATA_W",
+          "default": "32'd64",
+          "line": 30
+        },
+        {
+          "name": "PARA_SBA_ID_W",
+          "default": "32'd1",
+          "line": 34
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_STRB_W",
+          "value": "PARA_AXI_DATA_W / 8",
+          "line": 35
+        },
+        {
+          "name": "LPARA_OFS_W",
+          "value": "(PARA_AXI_DATA_W == 64",
+          "line": 36
+        },
+        {
+          "name": "LPARA_RESP_SLVERR",
+          "value": "32'd2",
+          "line": 37
+        },
+        {
+          "name": "LPARA_RESP_DECERR",
+          "value": "32'd3",
+          "line": 38
+        },
+        {
+          "name": "LPARA_ERR_TIMEOUT",
+          "value": "32'd1",
+          "line": 39
+        },
+        {
+          "name": "LPARA_ERR_DECERR",
+          "value": "32'd2",
+          "line": 40
+        },
+        {
+          "name": "LPARA_ERR_SLVERR",
+          "value": "32'd7",
+          "line": 41
+        }
+      ],
+      "fsm_states": [
+        "ENUM_ST_SBA_IDLE",
+        "ENUM_ST_SBA_RD_ADDR",
+        "ENUM_ST_SBA_RD_DATA",
+        "ENUM_ST_SBA_WR_REQ",
+        "ENUM_ST_SBA_WR_RESP",
+        "ENUM_ST_SBA_DRAIN"
+      ],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 220
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 244
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 263
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 286
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_rvdbg_sec",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sec.sv",
+      "line": 21,
+      "ports": [
+        {
+          "name": "i_clk_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 53
+        },
+        {
+          "name": "i_rst_n_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 54
+        },
+        {
+          "name": "i_ctrl_debug_en",
+          "direction": "input",
+          "width": "LPARA_GATE_W-1 - 0 + 1",
+          "line": 57
+        },
+        {
+          "name": "i_auth_ok",
+          "direction": "input",
+          "width": "LPARA_GATE_W-1 - 0 + 1",
+          "line": 58
+        },
+        {
+          "name": "i_auth_fail",
+          "direction": "input",
+          "width": "1",
+          "line": 59
+        },
+        {
+          "name": "i_dft_scan_mode",
+          "direction": "input",
+          "width": "1",
+          "line": 60
+        },
+        {
+          "name": "i_sts_hart_in_rst",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 63
+        },
+        {
+          "name": "i_sts_hart_unavailable",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 64
+        },
+        {
+          "name": "i_sts_ndmreset_pending",
+          "direction": "input",
+          "width": "1",
+          "line": 65
+        },
+        {
+          "name": "i_ctrl_ext_trigger",
+          "direction": "input",
+          "width": "LPARA_EXT_TRIGGER_W-1 - 0 + 1",
+          "line": 66
+        },
+        {
+          "name": "o_int_rvdbg",
+          "direction": "output",
+          "width": "1",
+          "line": 69
+        },
+        {
+          "name": "o_sec_alarm",
+          "direction": "output",
+          "width": "1",
+          "line": 70
+        },
+        {
+          "name": "o_sec_gate",
+          "direction": "output",
+          "width": "1",
+          "line": 73
+        },
+        {
+          "name": "o_sec_auth_dec",
+          "direction": "output",
+          "width": "1",
+          "line": 74
+        },
+        {
+          "name": "o_sec_hart_in_rst",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 75
+        },
+        {
+          "name": "o_sec_hart_unavail",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 76
+        },
+        {
+          "name": "o_sec_ndmrst_pending",
+          "direction": "output",
+          "width": "1",
+          "line": 77
+        },
+        {
+          "name": "o_sec_ext_trigger",
+          "direction": "output",
+          "width": "LPARA_EXT_TRIGGER_W-1 - 0 + 1",
+          "line": 78
+        },
+        {
+          "name": "i_sec_dmactive",
+          "direction": "input",
+          "width": "1",
+          "line": 81
+        },
+        {
+          "name": "i_sec_auth_ok",
+          "direction": "input",
+          "width": "1",
+          "line": 82
+        },
+        {
+          "name": "i_sec_any_halt",
+          "direction": "input",
+          "width": "1",
+          "line": 83
+        },
+        {
+          "name": "i_sec_sba_busy",
+          "direction": "input",
+          "width": "1",
+          "line": 84
+        },
+        {
+          "name": "i_sec_sberr_evt",
+          "direction": "input",
+          "width": "1",
+          "line": 85
+        },
+        {
+          "name": "i_lock_set",
+          "direction": "input",
+          "width": "1",
+          "line": 88
+        },
+        {
+          "name": "i_irq_raw_conn",
+          "direction": "input",
+          "width": "1",
+          "line": 89
+        },
+        {
+          "name": "i_irq_raw_disc",
+          "direction": "input",
+          "width": "1",
+          "line": 90
+        },
+        {
+          "name": "i_irq_raw_auerr",
+          "direction": "input",
+          "width": "1",
+          "line": 91
+        },
+        {
+          "name": "i_irq_raw_sberr",
+          "direction": "input",
+          "width": "1",
+          "line": 92
+        },
+        {
+          "name": "i_irq_en_conn",
+          "direction": "input",
+          "width": "1",
+          "line": 93
+        },
+        {
+          "name": "i_irq_en_disc",
+          "direction": "input",
+          "width": "1",
+          "line": 94
+        },
+        {
+          "name": "i_irq_en_auerr",
+          "direction": "input",
+          "width": "1",
+          "line": 95
+        },
+        {
+          "name": "i_irq_en_sberr",
+          "direction": "input",
+          "width": "1",
+          "line": 96
+        },
+        {
+          "name": "i_irq_inj_conn",
+          "direction": "input",
+          "width": "1",
+          "line": 97
+        },
+        {
+          "name": "i_irq_inj_disc",
+          "direction": "input",
+          "width": "1",
+          "line": 98
+        },
+        {
+          "name": "i_irq_inj_auerr",
+          "direction": "input",
+          "width": "1",
+          "line": 99
+        },
+        {
+          "name": "i_irq_inj_sberr",
+          "direction": "input",
+          "width": "1",
+          "line": 100
+        },
+        {
+          "name": "o_irq_we_conn",
+          "direction": "output",
+          "width": "1",
+          "line": 103
+        },
+        {
+          "name": "o_irq_we_disc",
+          "direction": "output",
+          "width": "1",
+          "line": 104
+        },
+        {
+          "name": "o_irq_we_auerr",
+          "direction": "output",
+          "width": "1",
+          "line": 105
+        },
+        {
+          "name": "o_irq_we_sberr",
+          "direction": "output",
+          "width": "1",
+          "line": 106
+        },
+        {
+          "name": "o_irq_sts_conn",
+          "direction": "output",
+          "width": "1",
+          "line": 107
+        },
+        {
+          "name": "o_irq_sts_disc",
+          "direction": "output",
+          "width": "1",
+          "line": 108
+        },
+        {
+          "name": "o_irq_sts_auerr",
+          "direction": "output",
+          "width": "1",
+          "line": 109
+        },
+        {
+          "name": "o_irq_sts_sberr",
+          "direction": "output",
+          "width": "1",
+          "line": 110
+        },
+        {
+          "name": "o_sts_dbg_en",
+          "direction": "output",
+          "width": "1",
+          "line": 113
+        },
+        {
+          "name": "o_sts_sw_lock",
+          "direction": "output",
+          "width": "1",
+          "line": 114
+        },
+        {
+          "name": "o_sts_dm_active",
+          "direction": "output",
+          "width": "1",
+          "line": 115
+        },
+        {
+          "name": "o_sts_auth_ok",
+          "direction": "output",
+          "width": "1",
+          "line": 116
+        },
+        {
+          "name": "o_sts_any_halt",
+          "direction": "output",
+          "width": "1",
+          "line": 117
+        },
+        {
+          "name": "o_sts_sba_busy",
+          "direction": "output",
+          "width": "1",
+          "line": 118
+        },
+        {
+          "name": "o_sts_gate_alarm",
+          "direction": "output",
+          "width": "1",
+          "line": 119
+        },
+        {
+          "name": "o_auth_fail_cnt",
+          "direction": "output",
+          "width": "16",
+          "line": 120
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_HART_NUM",
+          "default": "32'd4",
+          "line": 26
+        },
+        {
+          "name": "PARA_EXT_TRIGGER_NUM",
+          "default": "32'd2",
+          "line": 31
+        },
+        {
+          "name": "PARA_AUTH_EN",
+          "default": "32'd0",
+          "line": 36
+        },
+        {
+          "name": "PARA_GATE_HARDEN",
+          "default": "32'd0",
+          "line": 41
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_EXT_TRIGGER_W",
+          "value": "(PARA_EXT_TRIGGER_NUM > 32'd0",
+          "line": 42
+        },
+        {
+          "name": "LPARA_GATE_W",
+          "value": "(PARA_GATE_HARDEN == 32'd1",
+          "line": 44
+        },
+        {
+          "name": "LPARA_GATE_OPEN",
+          "value": "(PARA_GATE_HARDEN == 32'd1",
+          "line": 45
+        },
+        {
+          "name": "LPARA_LOCK_FREE",
+          "value": "(PARA_GATE_HARDEN == 32'd1",
+          "line": 46
+        },
+        {
+          "name": "LPARA_LOCK_SET",
+          "value": "(PARA_GATE_HARDEN == 32'd1",
+          "line": 47
+        },
+        {
+          "name": "LPARA_SYNC_TYPE",
+          "value": "32'd2",
+          "line": 48
+        },
+        {
+          "name": "LPARA_SYNC_RST_VAL",
+          "value": "32'd0",
+          "line": 49
+        },
+        {
+          "name": "LPARA_FAIL_CNT_MAX",
+          "value": "32'h0000_FFFF",
+          "line": 50
+        }
+      ],
+      "fsm_states": [],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 162
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 171
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 202
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 210
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 292
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 312
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 329
+        },
+        {
+          "sensitivity": "posedge i_clk_dm, negedge i_rst_n_dm",
+          "line": 361
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_csr_sync",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_sync.sv",
+      "line": 17,
+      "ports": [
+        {
+          "name": "i_clk_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 24
+        },
+        {
+          "name": "i_rst_n_dst",
+          "direction": "input",
+          "width": "1",
+          "line": 25
+        },
+        {
+          "name": "i_d",
+          "direction": "input",
+          "width": "1",
+          "line": 28
+        },
+        {
+          "name": "o_q",
+          "direction": "output",
+          "width": "1",
+          "line": 29
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_LEVELS",
+          "default": "2",
+          "line": 21
+        }
+      ],
+      "localparams": [],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": []
+    },
+    {
+      "name": "m_vlsit_csr_rvdbg",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_rvdbg.sv",
+      "line": 15,
+      "ports": [
+        {
+          "name": "i_clk_apb",
+          "direction": "input",
+          "width": "1",
+          "line": 34
+        },
+        {
+          "name": "i_rst_n_apb",
+          "direction": "input",
+          "width": "1",
+          "line": 35
+        },
+        {
+          "name": "i_clk_reg",
+          "direction": "input",
+          "width": "1",
+          "line": 38
+        },
+        {
+          "name": "i_rst_n_reg",
+          "direction": "input",
+          "width": "1",
+          "line": 39
+        },
+        {
+          "name": "i_apb_psel",
+          "direction": "input",
+          "width": "1",
+          "line": 42
+        },
+        {
+          "name": "i_apb_penable",
+          "direction": "input",
+          "width": "1",
+          "line": 43
+        },
+        {
+          "name": "i_apb_pwrite",
+          "direction": "input",
+          "width": "1",
+          "line": 44
+        },
+        {
+          "name": "i_apb_paddr",
+          "direction": "input",
+          "width": "LPARA_ADDR_W-1 - 0 + 1",
+          "line": 45
+        },
+        {
+          "name": "i_apb_pwdata",
+          "direction": "input",
+          "width": "LPARA_DATA_W-1 - 0 + 1",
+          "line": 46
+        },
+        {
+          "name": "i_apb_pstrb",
+          "direction": "input",
+          "width": "LPARA_STRB_W-1 - 0 + 1",
+          "line": 47
+        },
+        {
+          "name": "i_apb_pprot",
+          "direction": "input",
+          "width": "3",
+          "line": 48
+        },
+        {
+          "name": "o_apb_pready",
+          "direction": "output",
+          "width": "1",
+          "line": 49
+        },
+        {
+          "name": "o_apb_pslverr",
+          "direction": "output",
+          "width": "1",
+          "line": 50
+        },
+        {
+          "name": "o_apb_prdata",
+          "direction": "output",
+          "width": "LPARA_DATA_W-1 - 0 + 1",
+          "line": 51
+        },
+        {
+          "name": "i_protect_en",
+          "direction": "input",
+          "width": "1",
+          "line": 54
+        },
+        {
+          "name": "i_slverr_en",
+          "direction": "input",
+          "width": "1",
+          "line": 55
+        },
+        {
+          "name": "i_rvdbg_version_ver_major",
+          "direction": "input",
+          "width": "16",
+          "line": 58
+        },
+        {
+          "name": "i_rvdbg_version_ver_minor",
+          "direction": "input",
+          "width": "16",
+          "line": 59
+        },
+        {
+          "name": "i_rvdbg_sts_gate_alarm",
+          "direction": "input",
+          "width": "1",
+          "line": 62
+        },
+        {
+          "name": "i_rvdbg_sts_sba_busy",
+          "direction": "input",
+          "width": "1",
+          "line": 63
+        },
+        {
+          "name": "i_rvdbg_sts_any_halt",
+          "direction": "input",
+          "width": "1",
+          "line": 64
+        },
+        {
+          "name": "i_rvdbg_sts_auth_ok",
+          "direction": "input",
+          "width": "1",
+          "line": 65
+        },
+        {
+          "name": "i_rvdbg_sts_dm_active",
+          "direction": "input",
+          "width": "1",
+          "line": 66
+        },
+        {
+          "name": "i_rvdbg_sts_sw_lock",
+          "direction": "input",
+          "width": "1",
+          "line": 67
+        },
+        {
+          "name": "i_rvdbg_sts_dbg_en",
+          "direction": "input",
+          "width": "1",
+          "line": 68
+        },
+        {
+          "name": "o_rvdbg_lock_lock_set",
+          "direction": "output",
+          "width": "1",
+          "line": 71
+        },
+        {
+          "name": "i_hw_clr_rvdbg_lock_lock_set",
+          "direction": "input",
+          "width": "1",
+          "line": 72
+        },
+        {
+          "name": "i_rvdbg_auth_cnt_fail_cnt",
+          "direction": "input",
+          "width": "16",
+          "line": 75
+        },
+        {
+          "name": "o_rvdbg_irq_raw_sberr",
+          "direction": "output",
+          "width": "1",
+          "line": 78
+        },
+        {
+          "name": "i_hw_wdata_rvdbg_irq_raw_sberr",
+          "direction": "input",
+          "width": "1",
+          "line": 79
+        },
+        {
+          "name": "i_hw_we_rvdbg_irq_raw_sberr",
+          "direction": "input",
+          "width": "1",
+          "line": 80
+        },
+        {
+          "name": "o_rvdbg_irq_raw_auerr",
+          "direction": "output",
+          "width": "1",
+          "line": 81
+        },
+        {
+          "name": "i_hw_wdata_rvdbg_irq_raw_auerr",
+          "direction": "input",
+          "width": "1",
+          "line": 82
+        },
+        {
+          "name": "i_hw_we_rvdbg_irq_raw_auerr",
+          "direction": "input",
+          "width": "1",
+          "line": 83
+        },
+        {
+          "name": "o_rvdbg_irq_raw_disc",
+          "direction": "output",
+          "width": "1",
+          "line": 84
+        },
+        {
+          "name": "i_hw_wdata_rvdbg_irq_raw_disc",
+          "direction": "input",
+          "width": "1",
+          "line": 85
+        },
+        {
+          "name": "i_hw_we_rvdbg_irq_raw_disc",
+          "direction": "input",
+          "width": "1",
+          "line": 86
+        },
+        {
+          "name": "o_rvdbg_irq_raw_conn",
+          "direction": "output",
+          "width": "1",
+          "line": 87
+        },
+        {
+          "name": "i_hw_wdata_rvdbg_irq_raw_conn",
+          "direction": "input",
+          "width": "1",
+          "line": 88
+        },
+        {
+          "name": "i_hw_we_rvdbg_irq_raw_conn",
+          "direction": "input",
+          "width": "1",
+          "line": 89
+        },
+        {
+          "name": "o_rvdbg_irq_en_sberr",
+          "direction": "output",
+          "width": "1",
+          "line": 92
+        },
+        {
+          "name": "o_rvdbg_irq_en_auerr",
+          "direction": "output",
+          "width": "1",
+          "line": 93
+        },
+        {
+          "name": "o_rvdbg_irq_en_disc",
+          "direction": "output",
+          "width": "1",
+          "line": 94
+        },
+        {
+          "name": "o_rvdbg_irq_en_conn",
+          "direction": "output",
+          "width": "1",
+          "line": 95
+        },
+        {
+          "name": "o_rvdbg_irq_inj_sberr",
+          "direction": "output",
+          "width": "1",
+          "line": 98
+        },
+        {
+          "name": "o_rvdbg_irq_inj_auerr",
+          "direction": "output",
+          "width": "1",
+          "line": 99
+        },
+        {
+          "name": "o_rvdbg_irq_inj_disc",
+          "direction": "output",
+          "width": "1",
+          "line": 100
+        },
+        {
+          "name": "o_rvdbg_irq_inj_conn",
+          "direction": "output",
+          "width": "1",
+          "line": 101
+        },
+        {
+          "name": "i_rvdbg_irq_sts_sberr",
+          "direction": "input",
+          "width": "1",
+          "line": 104
+        },
+        {
+          "name": "i_rvdbg_irq_sts_auerr",
+          "direction": "input",
+          "width": "1",
+          "line": 105
+        },
+        {
+          "name": "i_rvdbg_irq_sts_disc",
+          "direction": "input",
+          "width": "1",
+          "line": 106
+        },
+        {
+          "name": "i_rvdbg_irq_sts_conn",
+          "direction": "input",
+          "width": "1",
+          "line": 107
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_ASYNCHRONOUS",
+          "default": "32'd0",
+          "line": 19
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_ADDR_W",
+          "value": "32'd16",
+          "line": 20
+        },
+        {
+          "name": "LPARA_DATA_W",
+          "value": "32'd32",
+          "line": 21
+        },
+        {
+          "name": "LPARA_STRB_W",
+          "value": "32'd4",
+          "line": 22
+        },
+        {
+          "name": "LPARA_SYNC_STAGES",
+          "value": "32'd2",
+          "line": 23
+        },
+        {
+          "name": "LPARA_RVDBG_VERSION_OFFSET",
+          "value": "32'h0000",
+          "line": 24
+        },
+        {
+          "name": "LPARA_RVDBG_STS_OFFSET",
+          "value": "32'h0004",
+          "line": 25
+        },
+        {
+          "name": "LPARA_RVDBG_LOCK_OFFSET",
+          "value": "32'h0008",
+          "line": 26
+        },
+        {
+          "name": "LPARA_RVDBG_AUTH_CNT_OFFSET",
+          "value": "32'h000c",
+          "line": 27
+        },
+        {
+          "name": "LPARA_RVDBG_IRQ_RAW_OFFSET",
+          "value": "32'h0010",
+          "line": 28
+        },
+        {
+          "name": "LPARA_RVDBG_IRQ_EN_OFFSET",
+          "value": "32'h0014",
+          "line": 29
+        },
+        {
+          "name": "LPARA_RVDBG_IRQ_INJ_OFFSET",
+          "value": "32'h0018",
+          "line": 30
+        },
+        {
+          "name": "LPARA_RVDBG_IRQ_STS_OFFSET",
+          "value": "32'h001c",
+          "line": 31
+        }
+      ],
+      "fsm_states": [],
+      "always_ff": [
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 187
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 195
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 203
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 216
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 268
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 289
+        },
+        {
+          "sensitivity": "posedge i_clk_reg, negedge i_rst_n_reg",
+          "line": 308
+        },
+        {
+          "sensitivity": "posedge i_clk_reg, negedge i_rst_n_reg",
+          "line": 326
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 337
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 354
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 369
+        },
+        {
+          "sensitivity": "posedge w_clk_reg, negedge w_rst_n_reg",
+          "line": 405
+        },
+        {
+          "sensitivity": "posedge w_clk_reg, negedge w_rst_n_reg",
+          "line": 445
+        },
+        {
+          "sensitivity": "posedge w_clk_reg, negedge w_rst_n_reg",
+          "line": 487
+        },
+        {
+          "sensitivity": "posedge w_clk_reg, negedge w_rst_n_reg",
+          "line": 529
+        },
+        {
+          "sensitivity": "posedge i_clk_reg, negedge i_rst_n_reg",
+          "line": 589
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 597
+        },
+        {
+          "sensitivity": "posedge i_clk_apb, negedge i_rst_n_apb",
+          "line": 606
+        }
+      ],
+      "instances": []
+    },
+    {
+      "name": "m_rvdbg_top",
+      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_top.sv",
+      "line": 21,
+      "ports": [
+        {
+          "name": "i_clk_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 113
+        },
+        {
+          "name": "i_rst_n_dm",
+          "direction": "input",
+          "width": "1",
+          "line": 114
+        },
+        {
+          "name": "i_clk_tck",
+          "direction": "input",
+          "width": "1",
+          "line": 115
+        },
+        {
+          "name": "i_rst_n_tck",
+          "direction": "input",
+          "width": "1",
+          "line": 116
+        },
+        {
+          "name": "i_jtag_tms",
+          "direction": "input",
+          "width": "1",
+          "line": 119
+        },
+        {
+          "name": "i_jtag_tdi",
+          "direction": "input",
+          "width": "1",
+          "line": 120
+        },
+        {
+          "name": "o_jtag_tdo",
+          "direction": "output",
+          "width": "1",
+          "line": 121
+        },
+        {
+          "name": "o_jtag_tdo_oe",
+          "direction": "output",
+          "width": "1",
+          "line": 122
+        },
+        {
+          "name": "o_ctrl_hart_debug_req",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 125
+        },
+        {
+          "name": "o_ctrl_hart_rst_req",
+          "direction": "output",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 126
+        },
+        {
+          "name": "i_sts_hart_in_rst",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 127
+        },
+        {
+          "name": "i_sts_hart_unavailable",
+          "direction": "input",
+          "width": "PARA_HART_NUM-1 - 0 + 1",
+          "line": 128
+        },
+        {
+          "name": "o_ctrl_ndmreset",
+          "direction": "output",
+          "width": "1",
+          "line": 129
+        },
+        {
+          "name": "i_sts_ndmreset_pending",
+          "direction": "input",
+          "width": "1",
+          "line": 130
+        },
+        {
+          "name": "i_ctrl_ext_trigger",
+          "direction": "input",
+          "width": "LPARA_EXT_TRIGGER_W-1 - 0 + 1",
+          "line": 131
+        },
+        {
+          "name": "o_ctrl_ext_trigger",
+          "direction": "output",
+          "width": "LPARA_EXT_TRIGGER_W-1 - 0 + 1",
+          "line": 132
+        },
+        {
+          "name": "o_auth_wr_valid",
+          "direction": "output",
+          "width": "1",
+          "line": 135
+        },
+        {
+          "name": "o_auth_wr_data",
+          "direction": "output",
+          "width": "32",
+          "line": 136
+        },
+        {
+          "name": "o_auth_rd_valid",
+          "direction": "output",
+          "width": "1",
+          "line": 137
+        },
+        {
+          "name": "i_auth_rd_data",
+          "direction": "input",
+          "width": "32",
+          "line": 138
+        },
+        {
+          "name": "i_auth_busy",
+          "direction": "input",
+          "width": "1",
+          "line": 139
+        },
+        {
+          "name": "i_auth_ok",
+          "direction": "input",
+          "width": "LPARA_GATE_W-1 - 0 + 1",
+          "line": 140
+        },
+        {
+          "name": "i_auth_fail",
+          "direction": "input",
+          "width": "1",
+          "line": 141
+        },
+        {
+          "name": "i_ctrl_debug_en",
+          "direction": "input",
+          "width": "LPARA_GATE_W-1 - 0 + 1",
+          "line": 144
+        },
+        {
+          "name": "o_sec_alarm",
+          "direction": "output",
+          "width": "1",
+          "line": 145
+        },
+        {
+          "name": "i_dft_scan_mode",
+          "direction": "input",
+          "width": "1",
+          "line": 146
+        },
+        {
+          "name": "i_apb_paddr",
+          "direction": "input",
+          "width": "16",
+          "line": 149
+        },
+        {
+          "name": "i_apb_psel",
+          "direction": "input",
+          "width": "1",
+          "line": 150
+        },
+        {
+          "name": "i_apb_penable",
+          "direction": "input",
+          "width": "1",
+          "line": 151
+        },
+        {
+          "name": "i_apb_pwrite",
+          "direction": "input",
+          "width": "1",
+          "line": 152
+        },
+        {
+          "name": "i_apb_pwdata",
+          "direction": "input",
+          "width": "32",
+          "line": 153
+        },
+        {
+          "name": "i_apb_pstrb",
+          "direction": "input",
+          "width": "4",
+          "line": 154
+        },
+        {
+          "name": "i_apb_pprot",
+          "direction": "input",
+          "width": "3",
+          "line": 155
+        },
+        {
+          "name": "o_apb_prdata",
+          "direction": "output",
+          "width": "32",
+          "line": 156
+        },
+        {
+          "name": "o_apb_pready",
+          "direction": "output",
+          "width": "1",
+          "line": 157
+        },
+        {
+          "name": "o_apb_pslverr",
+          "direction": "output",
+          "width": "1",
+          "line": 158
+        },
+        {
+          "name": "o_int_rvdbg",
+          "direction": "output",
+          "width": "1",
+          "line": 161
+        },
+        {
+          "name": "i_axi_dmem_awid",
+          "direction": "input",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 164
+        },
+        {
+          "name": "i_axi_dmem_awaddr",
+          "direction": "input",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 165
+        },
+        {
+          "name": "i_axi_dmem_awlen",
+          "direction": "input",
+          "width": "8",
+          "line": 166
+        },
+        {
+          "name": "i_axi_dmem_awsize",
+          "direction": "input",
+          "width": "3",
+          "line": 167
+        },
+        {
+          "name": "i_axi_dmem_awburst",
+          "direction": "input",
+          "width": "2",
+          "line": 168
+        },
+        {
+          "name": "i_axi_dmem_awlock",
+          "direction": "input",
+          "width": "1",
+          "line": 169
+        },
+        {
+          "name": "i_axi_dmem_awcache",
+          "direction": "input",
+          "width": "4",
+          "line": 170
+        },
+        {
+          "name": "i_axi_dmem_awprot",
+          "direction": "input",
+          "width": "3",
+          "line": 171
+        },
+        {
+          "name": "i_axi_dmem_awqos",
+          "direction": "input",
+          "width": "4",
+          "line": 172
+        },
+        {
+          "name": "i_axi_dmem_awregion",
+          "direction": "input",
+          "width": "4",
+          "line": 173
+        },
+        {
+          "name": "i_axi_dmem_awvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 174
+        },
+        {
+          "name": "o_axi_dmem_awready",
+          "direction": "output",
+          "width": "1",
+          "line": 175
+        },
+        {
+          "name": "i_axi_dmem_wdata",
+          "direction": "input",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 176
+        },
+        {
+          "name": "i_axi_dmem_wstrb",
+          "direction": "input",
+          "width": "PARA_AXI_DATA_W/8-1 - 0 + 1",
+          "line": 177
+        },
+        {
+          "name": "i_axi_dmem_wlast",
+          "direction": "input",
+          "width": "1",
+          "line": 178
+        },
+        {
+          "name": "i_axi_dmem_wvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 179
+        },
+        {
+          "name": "o_axi_dmem_wready",
+          "direction": "output",
+          "width": "1",
+          "line": 180
+        },
+        {
+          "name": "o_axi_dmem_bid",
+          "direction": "output",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 181
+        },
+        {
+          "name": "o_axi_dmem_bresp",
+          "direction": "output",
+          "width": "2",
+          "line": 182
+        },
+        {
+          "name": "o_axi_dmem_bvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 183
+        },
+        {
+          "name": "i_axi_dmem_bready",
+          "direction": "input",
+          "width": "1",
+          "line": 184
+        },
+        {
+          "name": "i_axi_dmem_arid",
+          "direction": "input",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 185
+        },
+        {
+          "name": "i_axi_dmem_araddr",
+          "direction": "input",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 186
+        },
+        {
+          "name": "i_axi_dmem_arlen",
+          "direction": "input",
+          "width": "8",
+          "line": 187
+        },
+        {
+          "name": "i_axi_dmem_arsize",
+          "direction": "input",
+          "width": "3",
+          "line": 188
+        },
+        {
+          "name": "i_axi_dmem_arburst",
+          "direction": "input",
+          "width": "2",
+          "line": 189
+        },
+        {
+          "name": "i_axi_dmem_arlock",
+          "direction": "input",
+          "width": "1",
+          "line": 190
+        },
+        {
+          "name": "i_axi_dmem_arcache",
+          "direction": "input",
+          "width": "4",
+          "line": 191
+        },
+        {
+          "name": "i_axi_dmem_arprot",
+          "direction": "input",
+          "width": "3",
+          "line": 192
+        },
+        {
+          "name": "i_axi_dmem_arqos",
+          "direction": "input",
+          "width": "4",
+          "line": 193
+        },
+        {
+          "name": "i_axi_dmem_arregion",
+          "direction": "input",
+          "width": "4",
+          "line": 194
+        },
+        {
+          "name": "i_axi_dmem_arvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 195
+        },
+        {
+          "name": "o_axi_dmem_arready",
+          "direction": "output",
+          "width": "1",
+          "line": 196
+        },
+        {
+          "name": "o_axi_dmem_rid",
+          "direction": "output",
+          "width": "PARA_DMEM_ID_W-1 - 0 + 1",
+          "line": 197
+        },
+        {
+          "name": "o_axi_dmem_rdata",
+          "direction": "output",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 198
+        },
+        {
+          "name": "o_axi_dmem_rresp",
+          "direction": "output",
+          "width": "2",
+          "line": 199
+        },
+        {
+          "name": "o_axi_dmem_rlast",
+          "direction": "output",
+          "width": "1",
+          "line": 200
+        },
+        {
+          "name": "o_axi_dmem_rvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 201
+        },
+        {
+          "name": "i_axi_dmem_rready",
+          "direction": "input",
+          "width": "1",
+          "line": 202
+        },
+        {
+          "name": "o_axi_sba_awid",
+          "direction": "output",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 205
+        },
+        {
+          "name": "o_axi_sba_awaddr",
+          "direction": "output",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 206
+        },
+        {
+          "name": "o_axi_sba_awlen",
+          "direction": "output",
+          "width": "8",
+          "line": 207
+        },
+        {
+          "name": "o_axi_sba_awsize",
+          "direction": "output",
+          "width": "3",
+          "line": 208
+        },
+        {
+          "name": "o_axi_sba_awburst",
+          "direction": "output",
+          "width": "2",
+          "line": 209
+        },
+        {
+          "name": "o_axi_sba_awlock",
+          "direction": "output",
+          "width": "1",
+          "line": 210
+        },
+        {
+          "name": "o_axi_sba_awcache",
+          "direction": "output",
+          "width": "4",
+          "line": 211
+        },
+        {
+          "name": "o_axi_sba_awprot",
+          "direction": "output",
+          "width": "3",
+          "line": 212
+        },
+        {
+          "name": "o_axi_sba_awqos",
+          "direction": "output",
+          "width": "4",
+          "line": 213
+        },
+        {
+          "name": "o_axi_sba_awregion",
+          "direction": "output",
+          "width": "4",
+          "line": 214
+        },
+        {
+          "name": "o_axi_sba_awvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 215
+        },
+        {
+          "name": "i_axi_sba_awready",
+          "direction": "input",
+          "width": "1",
+          "line": 216
+        },
+        {
+          "name": "o_axi_sba_wdata",
+          "direction": "output",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 217
+        },
+        {
+          "name": "o_axi_sba_wstrb",
+          "direction": "output",
+          "width": "PARA_AXI_DATA_W/8-1 - 0 + 1",
+          "line": 218
+        },
+        {
+          "name": "o_axi_sba_wlast",
+          "direction": "output",
+          "width": "1",
+          "line": 219
+        },
+        {
+          "name": "o_axi_sba_wvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 220
+        },
+        {
+          "name": "i_axi_sba_wready",
+          "direction": "input",
+          "width": "1",
+          "line": 221
+        },
+        {
+          "name": "i_axi_sba_bid",
+          "direction": "input",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 222
+        },
+        {
+          "name": "i_axi_sba_bresp",
+          "direction": "input",
+          "width": "2",
+          "line": 223
+        },
+        {
+          "name": "i_axi_sba_bvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 224
+        },
+        {
+          "name": "o_axi_sba_bready",
+          "direction": "output",
+          "width": "1",
+          "line": 225
+        },
+        {
+          "name": "o_axi_sba_arid",
+          "direction": "output",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 226
+        },
+        {
+          "name": "o_axi_sba_araddr",
+          "direction": "output",
+          "width": "PARA_AXI_ADDR_W-1 - 0 + 1",
+          "line": 227
+        },
+        {
+          "name": "o_axi_sba_arlen",
+          "direction": "output",
+          "width": "8",
+          "line": 228
+        },
+        {
+          "name": "o_axi_sba_arsize",
+          "direction": "output",
+          "width": "3",
+          "line": 229
+        },
+        {
+          "name": "o_axi_sba_arburst",
+          "direction": "output",
+          "width": "2",
+          "line": 230
+        },
+        {
+          "name": "o_axi_sba_arlock",
+          "direction": "output",
+          "width": "1",
+          "line": 231
+        },
+        {
+          "name": "o_axi_sba_arcache",
+          "direction": "output",
+          "width": "4",
+          "line": 232
+        },
+        {
+          "name": "o_axi_sba_arprot",
+          "direction": "output",
+          "width": "3",
+          "line": 233
+        },
+        {
+          "name": "o_axi_sba_arqos",
+          "direction": "output",
+          "width": "4",
+          "line": 234
+        },
+        {
+          "name": "o_axi_sba_arregion",
+          "direction": "output",
+          "width": "4",
+          "line": 235
+        },
+        {
+          "name": "o_axi_sba_arvalid",
+          "direction": "output",
+          "width": "1",
+          "line": 236
+        },
+        {
+          "name": "i_axi_sba_arready",
+          "direction": "input",
+          "width": "1",
+          "line": 237
+        },
+        {
+          "name": "i_axi_sba_rid",
+          "direction": "input",
+          "width": "PARA_SBA_ID_W-1 - 0 + 1",
+          "line": 238
+        },
+        {
+          "name": "i_axi_sba_rdata",
+          "direction": "input",
+          "width": "PARA_AXI_DATA_W-1 - 0 + 1",
+          "line": 239
+        },
+        {
+          "name": "i_axi_sba_rresp",
+          "direction": "input",
+          "width": "2",
+          "line": 240
+        },
+        {
+          "name": "i_axi_sba_rlast",
+          "direction": "input",
+          "width": "1",
+          "line": 241
+        },
+        {
+          "name": "i_axi_sba_rvalid",
+          "direction": "input",
+          "width": "1",
+          "line": 242
+        },
+        {
+          "name": "o_axi_sba_rready",
+          "direction": "output",
+          "width": "1",
+          "line": 243
+        }
+      ],
+      "parameters": [
+        {
+          "name": "PARA_HART_NUM",
+          "default": "32'd4",
+          "line": 25
+        },
+        {
+          "name": "PARA_HARTID_BASE",
+          "default": "32'd0",
+          "line": 29
+        },
+        {
+          "name": "PARA_XLEN",
+          "default": "32'd64",
+          "line": 33
+        },
+        {
+          "name": "PARA_PROGBUF_SIZE",
+          "default": "32'd2",
+          "line": 37
+        },
+        {
+          "name": "PARA_ABS_MEM_EN",
+          "default": "32'd0",
+          "line": 41
+        },
+        {
+          "name": "PARA_SBA_EN",
+          "default": "32'd1",
+          "line": 45
+        },
+        {
+          "name": "PARA_SBA_AXPROT",
+          "default": "32'd1",
+          "line": 49
+        },
+        {
+          "name": "PARA_AUTH_EN",
+          "default": "32'd0",
+          "line": 53
+        },
+        {
+          "name": "PARA_GATE_HARDEN",
+          "default": "32'd0",
+          "line": 57
+        },
+        {
+          "name": "PARA_HALT_GROUP_NUM",
+          "default": "32'd4",
+          "line": 61
+        },
+        {
+          "name": "PARA_EXT_TRIGGER_NUM",
+          "default": "32'd2",
+          "line": 65
+        },
+        {
+          "name": "PARA_AXI_ADDR_W",
+          "default": "32'd64",
+          "line": 69
+        },
+        {
+          "name": "PARA_AXI_DATA_W",
+          "default": "32'd64",
+          "line": 73
+        },
+        {
+          "name": "PARA_DMEM_ID_W",
+          "default": "32'd4",
+          "line": 77
+        },
+        {
+          "name": "PARA_SBA_ID_W",
+          "default": "32'd1",
+          "line": 81
+        },
+        {
+          "name": "PARA_IDCODE",
+          "default": "32'h0000_0001",
+          "line": 85
+        },
+        {
+          "name": "PARA_DMEM_WR_SPLIT",
+          "default": "32'd0",
+          "line": 90
+        },
+        {
+          "name": "PARA_DMEM_EVENT_DUAL",
+          "default": "32'd0",
+          "line": 95
+        }
+      ],
+      "localparams": [
+        {
+          "name": "LPARA_DATACOUNT",
+          "value": "(PARA_XLEN / 32",
+          "line": 96
+        },
+        {
+          "name": "LPARA_EXT_TRIGGER_W",
+          "value": "(PARA_EXT_TRIGGER_NUM > 0",
+          "line": 97
+        },
+        {
+          "name": "LPARA_GATE_W",
+          "value": "(PARA_GATE_HARDEN == 32'd1",
+          "line": 99
+        },
+        {
+          "name": "LPARA_HART_IDX_W",
+          "value": "32'd5",
+          "line": 100
+        },
+        {
+          "name": "LPARA_MEM_WDATA_W",
+          "value": "(PARA_DMEM_WR_SPLIT != 0",
+          "line": 101
+        },
+        {
+          "name": "LPARA_MEM_WSTRB_W",
+          "value": "LPARA_MEM_WDATA_W / 8",
+          "line": 102
+        },
+        {
+          "name": "LPARA_DMI_REQ_W",
+          "value": "32'd42",
+          "line": 103
+        },
+        {
+          "name": "LPARA_DMI_RESP_W",
+          "value": "32'd35",
+          "line": 104
+        },
+        {
+          "name": "LPARA_CDC_SYNC_TYPE",
+          "value": "32'd2",
+          "line": 105
+        },
+        {
+          "name": "LPARA_VERSION",
+          "value": "32'h0001_0000",
+          "line": 106
+        },
+        {
+          "name": "LPARA_CSR_TIE_W",
+          "value": "32'd7",
+          "line": 107
+        },
+        {
+          "name": "LPARA_CSR_TIE",
+          "value": "32'h0000_002F",
+          "line": 108
+        },
+        {
+          "name": "LPARA_SBA_AX_W",
+          "value": "PARA_SBA_ID_W + PARA_AXI_ADDR_W + 32'd30",
+          "line": 109
+        },
+        {
+          "name": "LPARA_SBA_RES_W",
+          "value": "32'd69",
+          "line": 110
+        }
+      ],
+      "fsm_states": [],
+      "always_ff": [],
+      "instances": [
+        {
+          "type": "m_rvdbg_rst_ctrl",
+          "name": "u_rst_ctrl",
+          "line": 358
+        }
+      ]
+    }
+  ],
+  "module_names": [
+    "VLSIT_CELL_AND2",
+    "VLSIT_CELL_MUX2",
+    "m_rvdbg_dm_ctrl",
+    "m_rvdbg_dm_mem",
+    "m_rvdbg_dtm",
+    "m_rvdbg_rst_ctrl",
+    "m_rvdbg_sba",
+    "m_rvdbg_sec",
+    "m_rvdbg_top",
+    "m_vlsit_afifo_cell_sync",
+    "m_vlsit_ahs2_dst",
+    "m_vlsit_ahs2_src",
+    "m_vlsit_ahs2_top",
+    "m_vlsit_csr_rvdbg",
+    "m_vlsit_csr_sync",
+    "m_vlsit_rst_sync",
+    "m_vlsit_tie"
+  ],
+  "counts": {
+    "files": 17,
+    "modules": 17,
+    "ports": 441,
+    "parameters": 68
+  }
+}
