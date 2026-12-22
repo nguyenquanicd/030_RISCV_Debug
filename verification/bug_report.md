@@ -51,14 +51,14 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-023 | Last `authdata` word is kept in a register | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-024 | `sbaddress1` keeps the bits above `PARA_AXI_ADDR_W` | Low | Specification ambiguity | Update document | Update document | Closed |
 | BUG-025 | Authentication model read `o_auth_wr_data` 3 cycles after the strobe | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
-| BUG-026 | Stale DMI response accepted after a TRST-only reset | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-027 | Hardened gate output ignores the complement register and the alarm | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-028 | Hardened gate opens for one cycle on a closed-to-closed enable change | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-029 | Hart reset of the command hart in state GO runs the stale command | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-030 | abstractcs write while busy does not set cmderr 1 | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-031 | dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-032 | Halted and unavailable hart reported halted in dmstatus and haltsum0 | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
-| BUG-033 | Elaboration check misses the PARA_HARTID_BASE range and overflows | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting commit |
+| BUG-026 | Stale DMI response accepted after a TRST-only reset | High | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-027 | Hardened gate output ignores the complement register and the alarm | High | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-028 | Hardened gate opens for one cycle on a closed-to-closed enable change | High | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-029 | Hart reset of the command hart in state GO runs the stale command | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-030 | abstractcs write while busy does not set cmderr 1 | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-031 | dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-032 | Halted and unavailable hart reported halted in dmstatus and haltsum0 | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-033 | Elaboration check misses the PARA_HARTID_BASE range and overflows | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -71,11 +71,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 18 |
 | Pending confirmation | 2 |
 | Engineer confirmed | 31 |
-| Closed | 23 |
+| Closed | 31 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
-Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-12-23: 72 of 72 runs pass (TC01-TC24, CFG-BASE and CFG-ALT synthesis branch, CFG-ALT metastability branch, seed 1) with 0 assertion failures; TC20 also passes with seeds 2 and 3 at window 100 %. CFG-RV32 and CFG-MIN were linted and elaborated, not simulated. The rows marked `Fixed - awaiting commit` close when the change is committed.
+Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-12-23: 72 of 72 runs pass (TC01-TC24, CFG-BASE and CFG-ALT synthesis branch, CFG-ALT metastability branch, seed 1) with 0 assertion failures; TC20 also passes with seeds 2 and 3 at window 100 %. CFG-RV32 and CFG-MIN were linted and elaborated, not simulated. BUG-026 to BUG-033 are closed by commit 340fb22.
 
 ---
 
@@ -788,8 +788,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_rst_ctrl.sv` (new `u_rst_sync_dmi`, `u_dont_touch_rst_mux_dmi`, port `o_rst_n_dmi_sync`), `rtl/m_rvdbg_dtm.sv` (port `i_rst_n_dmi` for `p_ff_fsm_dmi` and `p_ff_dmi_ctrl`), `rtl/m_rvdbg_top.sv` (DMI reset to the TCK halves of both crossings). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_rst_ctrl.sv` (new `u_rst_sync_dmi`, `u_dont_touch_rst_mux_dmi`, port `o_rst_n_dmi_sync`), `rtl/m_rvdbg_dtm.sv` (port `i_rst_n_dmi` for `p_ff_fsm_dmi` and `p_ff_dmi_ctrl`), `rtl/m_rvdbg_top.sv` (DMI reset to the TCK halves of both crossings). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-027 Hardened gate output ignores the complement register and the alarm
 
@@ -815,8 +815,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_sec.sv` (`o_sec_gate` assigned in `gen_harden` and `gen_no_harden`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_sec.sv` (`o_sec_gate` assigned in `gen_harden` and `gen_no_harden`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-028 Hardened gate opens for one cycle on a closed-to-closed enable change
 
@@ -842,8 +842,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_sec.sv` (`reg_debug_en_d`, `w_en_open` per generate branch). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_sec.sv` (`reg_debug_en_d`, `w_en_open` per generate branch). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-029 Hart reset of the command hart in state GO runs the stale command
 
@@ -869,8 +869,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_cmd_inrst`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_cmd_inrst`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-030 abstractcs write while busy does not set cmderr 1
 
@@ -896,8 +896,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_busy_err`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_busy_err`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-031 dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq
 
@@ -923,8 +923,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (ndmreset, hartreset, haltreq, resumereq, ackhavereset, set/clrresethaltreq). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (ndmreset, hartreset, haltreq, resumereq, ackhavereset, set/clrresethaltreq). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-032 Halted and unavailable hart reported halted in dmstatus and haltsum0
 
@@ -950,8 +950,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_sum[1:0]`, `w_halted_pad`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_dm_ctrl.sv` (`w_sum[1:0]`, `w_halted_pad`). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ### BUG-033 Elaboration check misses the PARA_HARTID_BASE range and overflows
 
@@ -977,8 +977,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: "Fix PB-01 to PB-08 in the RTL", with option choices for PB-01 and PB-03, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Fixed in `rtl/m_rvdbg_top.sv` (`gen_cfg_err` condition). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit: pending (engineer approval) |
-| Status | Fixed - awaiting commit |
+| Resolution | Fixed in `rtl/m_rvdbg_top.sv` (`gen_cfg_err` condition). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
+| Status | Closed |
 
 ---
 
