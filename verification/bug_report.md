@@ -59,12 +59,12 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-031 | dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-032 | Halted and unavailable hart reported halted in dmstatus and haltsum0 | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-033 | Elaboration check misses the PARA_HARTID_BASE range and overflows | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-034 | Data-word latency of the split write port is not documented | Medium | Specification defect | Update document | Update document | Fixed - awaiting regression |
-| BUG-035 | dtmhardreset keeps the last DMI address and data | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-036 | hgwrite is lost when hgselect = 1 is written without external triggers | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-037 | Hart event raised by a write that does not strobe the hart index | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-034 | Data-word latency of the split write port is not documented | Medium | Specification defect | Update document | Update document | Closed |
+| BUG-035 | dtmhardreset keeps the last DMI address and data | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-036 | hgwrite is lost when hgselect = 1 is written without external triggers | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-037 | Hart event raised by a write that does not strobe the hart index | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -77,13 +77,13 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 23 |
 | Pending confirmation | 2 |
 | Engineer confirmed | 37 |
-| Closed | 31 |
+| Closed | 37 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
 Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-12-23: 72 of 72 runs pass (TC01-TC24, CFG-BASE and CFG-ALT synthesis branch, CFG-ALT metastability branch, seed 1) with 0 assertion failures; TC20 also passes with seeds 2 and 3 at window 100 %. CFG-RV32 and CFG-MIN were linted and elaborated, not simulated. BUG-026 to BUG-033 are closed by commit 340fb22.
 
-Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026-12-23: 581 of 581 runs pass with 0 assertion failures (10 builds: CFG-BASE, ALT, RV32, MIN synthesis branch; CFG-BASE and CFG-ALT metastability branch, seeds 1 to 3; the four configurations behind the asynchronous wrapper, seeds 1 and 2, CFG-BASE also at three CLK-NOC periods). TC29 forces FSM states; it does not model a real upset. BUG-034 to BUG-039 stay `Fixed - awaiting regression` until the change is committed (section 4). Review item PB-09 is covered by BUG-026 and PB-10 by DEC-006; neither has a bug ID.
+Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026-12-23: 581 of 581 runs pass with 0 assertion failures (10 builds: CFG-BASE, ALT, RV32, MIN synthesis branch; CFG-BASE and CFG-ALT metastability branch, seeds 1 to 3; the four configurations behind the asynchronous wrapper, seeds 1 and 2, CFG-BASE also at three CLK-NOC periods). TC29 forces FSM states; it does not model a real upset. BUG-034 to BUG-039 are closed by commit 497b8f0. Review item PB-09 is covered by BUG-026 and PB-10 by DEC-006; neither has a bug ID.
 
 ---
 
@@ -1003,7 +1003,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Symptom | With `PARA_DMEM_WR_SPLIT` = 1 data0 changes 1 cycle after the W handshake and data1 2 cycles after it |
 | Expected | DEC-027 stated 2 cycles for every data word, without an exception for the split port |
 | Root-cause analysis | `rtl/m_rvdbg_dm_mem.sv` `gen_split`: the write port carries one 32-bit lane per cycle, so lane 0 is decoded in the stall cycle and lane 1 at the handshake |
-| Evidence | before/TC25_alt_syn_s1 FAIL (the former expectation (2 cycles for both lanes) fails: hs = 3, data0 = 4, data1 = 5) -> reg11/TC25_alt_syn_s1 PASS (data0 1 cycle and data1 2 cycles after the handshake, as documented); neighbours reg11/TC25_base_syn_s1, reg11/TC11_alt_syn_s1 PASS |
+| Evidence | b2before/TC25_alt_syn_s1 FAIL (the former expectation (2 cycles for both lanes) fails: hs = 3, data0 = 4, data1 = 5) -> reg11/TC25_alt_syn_s1 PASS (data0 1 cycle and data1 2 cycles after the handshake, as documented); neighbours reg11/TC25_base_syn_s1, reg11/TC11_alt_syn_s1 PASS |
 | Classification | Specification defect |
 | Confidence | FACT (shown by a failing run on the unmodified RTL) |
 | Severity | Medium |
@@ -1012,8 +1012,8 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Changed: HDS REQ-FUNC-002, DEC-025, DEC-027 and M03 (MFN-03, MFN-04); no RTL change. No RTL change. Branch `fix/bug-034-039`, not committed yet |
-| Status | Fixed - awaiting regression |
+| Resolution | Changed: HDS REQ-FUNC-002, DEC-025, DEC-027 and M03 (MFN-03, MFN-04); no RTL change. No RTL change. Branch `fix/bug-034-039`, commit 497b8f0 |
+| Status | Closed |
 
 ### BUG-035 dtmhardreset keeps the last DMI address and data
 
@@ -1030,7 +1030,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Symptom | The nop scan still returns the address and data of the access before the hard reset |
 | Expected | REF-001 6.1.4: dtmhardreset resets the DTM; REQ-IF-005 |
 | Root-cause analysis | `rtl/m_rvdbg_dtm.sv` process `p_ff_dmi_ctrl` had no `dtmhardreset` branch for the request and response copies |
-| Evidence | before/TC26_base_syn_s1 FAIL (2 checks fail) -> reg11/TC26_base_syn_s1 PASS (5 checks pass); neighbours reg11/TC01_base_syn_s1 PASS |
+| Evidence | b2before/TC26_base_syn_s1 FAIL (2 checks fail) -> reg11/TC26_base_syn_s1 PASS (5 checks pass); neighbours reg11/TC01_base_syn_s1 PASS |
 | Classification | RTL defect |
 | Confidence | FACT (shown by a failing run on the unmodified RTL) |
 | Severity | Low |
@@ -1039,8 +1039,8 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Changed: `rtl/m_rvdbg_dtm.sv`; HDS REQ-IF-005, RST-SOFT-DTM, DEC-037, M01. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
-| Status | Fixed - awaiting regression |
+| Resolution | Changed: `rtl/m_rvdbg_dtm.sv`; HDS REQ-IF-005, RST-SOFT-DTM, DEC-037, M01. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, commit 497b8f0 |
+| Status | Closed |
 
 ### BUG-036 hgwrite is lost when hgselect = 1 is written without external triggers
 
@@ -1057,7 +1057,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Symptom | hgselect reads 0, but the selected hart stays in group 0 |
 | Expected | REF-001 3.14.17: hgselect is 0 when there are no external triggers, so the write addresses the harts |
 | Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv`: the stored bit was masked (BUG-022), the target of `hgwrite` used the raw write data |
-| Evidence | before/TC27_rv32_syn_s1 FAIL (1 check fails) -> reg11/TC27_rv32_syn_s1 PASS (4 checks pass); neighbours reg11/TC17_rv32_syn_s1, reg11/TC04_base_syn_s1 PASS |
+| Evidence | b2before/TC27_rv32_syn_s1 FAIL (1 check fails) -> reg11/TC27_rv32_syn_s1 PASS (4 checks pass); neighbours reg11/TC17_rv32_syn_s1, reg11/TC04_base_syn_s1 PASS |
 | Classification | RTL defect |
 | Confidence | FACT (shown by a failing run on the unmodified RTL) |
 | Severity | Low |
@@ -1066,8 +1066,8 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `dmcs2`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
-| Status | Fixed - awaiting regression |
+| Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `dmcs2`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, commit 497b8f0 |
+| Status | Closed |
 
 ### BUG-037 Hart event raised by a write that does not strobe the hart index
 
@@ -1084,7 +1084,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Symptom | Hart 0 is reported halted |
 | Expected | The index is in byte 0; without it there is no valid event (HDS section 9) |
 | Root-cause analysis | `rtl/m_rvdbg_dm_mem.sv` `w_lane_ev` accepted any strobe of the lane; the masked index then reads 0 |
-| Evidence | before/TC28_base_syn_s1 FAIL (2 checks fail) -> reg11/TC28_base_syn_s1 PASS (4 checks pass); neighbours reg11/TC11_base_syn_s1, reg11/TC05_base_syn_s1 PASS |
+| Evidence | b2before/TC28_base_syn_s1 FAIL (2 checks fail) -> reg11/TC28_base_syn_s1 PASS (4 checks pass); neighbours reg11/TC11_base_syn_s1, reg11/TC05_base_syn_s1 PASS |
 | Classification | RTL defect |
 | Confidence | FACT (shown by a failing run on the unmodified RTL) |
 | Severity | Low |
@@ -1093,8 +1093,8 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Changed: `rtl/m_rvdbg_dm_mem.sv`; HDS 6.6, section 9, DEC-037, M03. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
-| Status | Fixed - awaiting regression |
+| Resolution | Changed: `rtl/m_rvdbg_dm_mem.sv`; HDS 6.6, section 9, DEC-037, M03. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, commit 497b8f0 |
+| Status | Closed |
 
 ### BUG-038 Outputs of the unused FSM codes do not behave as IDLE
 
@@ -1111,7 +1111,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Symptom | The unused sba code raises a second timeout and sberror; the unused cmd and dmi codes report busy |
 | Expected | HDS 10.1: the unused codes decode to IDLE |
 | Root-cause analysis | `w_in_txn`, `o_sba_busy` (`rtl/m_rvdbg_sba.sv`), `w_busy` (`rtl/m_rvdbg_dm_ctrl.sv`) and `w_dmi_outstanding` (`rtl/m_rvdbg_dtm.sv`) were written as "not IDLE" |
-| Evidence | before/TC29_base_syn_s1 FAIL (3 checks fail) -> reg11/TC29_base_syn_s1 PASS (9 checks pass); neighbours reg11/TC06_base_syn_s1, reg11/TC03_base_syn_s1 PASS |
+| Evidence | b2before/TC29_base_syn_s1 FAIL (3 checks fail) -> reg11/TC29_base_syn_s1 PASS (9 checks pass); neighbours reg11/TC06_base_syn_s1, reg11/TC03_base_syn_s1 PASS |
 | Classification | RTL defect |
 | Confidence | FACT (shown by a failing run on the unmodified RTL) |
 | Severity | Low |
@@ -1120,8 +1120,8 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Changed: `rtl/m_rvdbg_sba.sv`, `rtl/m_rvdbg_dm_ctrl.sv`, `rtl/m_rvdbg_dtm.sv`; HDS 10.1, DEC-037, M01, M04. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. The first version of the batch measured 22 levels in CFG-BASE; the resume request now uses the written selection directly (`w_sel_wr`, logically equal because it is gated by the accepted `dmcontrol` write), which restores 20. Branch `fix/bug-034-039`, not committed yet |
-| Status | Fixed - awaiting regression |
+| Resolution | Changed: `rtl/m_rvdbg_sba.sv`, `rtl/m_rvdbg_dm_ctrl.sv`, `rtl/m_rvdbg_dtm.sv`; HDS 10.1, DEC-037, M01, M04. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. The first version of the batch measured 22 levels in CFG-BASE; the resume request now uses the written selection directly (`w_sel_wr`, logically equal because it is gated by the accepted `dmcontrol` write), which restores 20. Branch `fix/bug-034-039`, commit 497b8f0 |
+| Status | Closed |
 
 ### BUG-039 sbcs write during an SBA access changes the completion of that access
 
@@ -1138,7 +1138,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Symptom | sbaddress advances by 8 instead of 4 and sbdata1 is overwritten |
 | Expected | The access completes with the size it was started with |
 | Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv` used the live `reg_sbaccess` and `reg_sbautoinc` at completion |
-| Evidence | before/TC30_base_syn_s1 FAIL (2 checks fail) -> reg11/TC30_base_syn_s1 PASS (6 checks pass); neighbours reg11/TC06_base_syn_s1 PASS |
+| Evidence | b2before/TC30_base_syn_s1 FAIL (2 checks fail) -> reg11/TC30_base_syn_s1 PASS (6 checks pass); neighbours reg11/TC06_base_syn_s1 PASS |
 | Classification | RTL defect |
 | Confidence | FACT (shown by a failing run on the unmodified RTL) |
 | Severity | Low |
@@ -1147,8 +1147,8 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
 | Date | 2026-12-23 |
-| Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `sbcs`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
-| Status | Fixed - awaiting regression |
+| Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `sbcs`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, commit 497b8f0 |
+| Status | Closed |
 
 ---
 
