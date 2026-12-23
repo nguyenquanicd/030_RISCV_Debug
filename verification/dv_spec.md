@@ -69,7 +69,7 @@ Out of scope (each with the reason and where the gap is recorded):
 | Top module and parameters | `m_rvdbg_top`; the four configurations of section 4.4 set `PARA_HART_NUM`, `PARA_XLEN`, `PARA_PROGBUF_SIZE`, `PARA_ABS_MEM_EN`, `PARA_SBA_EN`, `PARA_AUTH_EN`, `PARA_GATE_HARDEN`, `PARA_HALT_GROUP_NUM`, `PARA_EXT_TRIGGER_NUM`, `PARA_AXI_ADDR_W`, `PARA_AXI_DATA_W`, `PARA_DMEM_WR_SPLIT`, `PARA_DMEM_EVENT_DUAL`; fixed `PARA_IDCODE` = 0x1234_5A1F, `PARA_DMEM_ID_W` = 4, `PARA_SBA_ID_W` = 1, `PARA_SBA_AXPROT` = 1 | `tb/tb_rvdbg_top.sv:105` (instance) |
 | Inside the DUT | `u_rst_ctrl`, `u_dtm`, `u_dmi_req_cdc`, `u_dmi_resp_cdc` (011 two-phase handshake), `u_sec`, `u_dm_ctrl`, `u_dm_mem`, `u_sba`, `u_csr` (generated), library tie and cell instances | `rtl/filelist.f` |
 | Modelled by the environment | JTAG debugger, harts (CPU cores), AXI4 manager of the harts' debug memory accesses, system memory and AXI4 SBA subordinate, hart reset controller, authentication engine, APB host | section 5 |
-| Clocks and resets at the boundary | `i_clk_dm` 800 MHz (1.25 ns), `i_clk_tck` 49.3 MHz (20.3 ns), asynchronous; `i_rst_n_dm`, `i_rst_n_tck` active low, asserted together for 20 DM cycles and released together; `i_dft_scan_mode` = 0 except in TC09 | `tb/tb_rvdbg_top.sv:64`, task `reset_all` |
+| Clocks and resets at the boundary | `i_clk_dm` 800 MHz (1.25 ns), `i_clk_tck` 49.3 MHz (20.3 ns), asynchronous; `i_rst_n_dm`, `i_rst_n_tck` active low, asserted together for 62 DM cycles and released together; the harts are reset with them and leave reset first (HDS ASM-014); `i_dft_scan_mode` = 0 except in TC09 | `tb/tb_rvdbg_top.sv:64`, task `reset_all` |
 
 ### 1.6 Superseded documents (R-297)
 
@@ -254,12 +254,13 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 
 | File | Lines | Role |
 |---|---|---|
-| `tb/tb_rvdbg_top.sv` | 713 | Testbench top: clocks, DUT, models, JTAG server, APB driver, API tasks, checkers, waveform windows, fault injection, main |
-| `tb/tb_rvdbg_tests.svh` | 1422 | Testcases TC01-TC24, runner, end-of-test report |
+| `tb/tb_rvdbg_top.sv` | 919 | Testbench top: clocks, DUT, models, JTAG server, APB driver, API tasks, checkers, waveform windows, fault injection, main |
+| `tb/tb_rvdbg_tests.svh` | 1521 | Testcases TC01-TC24 and TC31, runner, end-of-test report |
 | `tb/tb_rvdbg_hart.sv` | 282 | Behavioral hart |
-| `tb/tb_rvdbg_dmem_mgr.sv` | 198 | AXI4 manager for the harts' debug memory accesses |
-| `tb/tb_rvdbg_checkers.sv` | 389 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
-| `scripts/run_sim.py` | 209 | Build, run, regression, clock-ratio and negative-run driver |
+| `tb/tb_rvdbg_dmem_mgr.sv` | 200 | AXI4 manager for the harts' debug memory accesses |
+| `tb/tb_rvdbg_checkers.sv` | 395 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
+| `tb/tb_rvdbg_async.sv` | 418 | Unit testbench of the two halves of the asynchronous wrapper back to back: random traffic on all channels, random NoC resets, scoreboards |
+| `scripts/run_sim.py` | 218 | Build, run, regression, clock-ratio and negative-run driver |
 | `scripts/wf_extract.py` | 225 | Cuts waveform windows into VCD, WaveJSON and SVG |
 | `scripts/rom_asm.py` | 40 | Assembler that produced the ROM words of DEC-024 |
 
@@ -269,6 +270,8 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 |---|---|---|---|---|
 | `CFG_HART_NUM`, `CFG_XLEN`, `CFG_PROGBUF`, `CFG_ABS_MEM`, `CFG_SBA_EN`, `CFG_AUTH_EN`, `CFG_GATE_HARDEN`, `CFG_HALT_GROUP`, `CFG_EXT_TRIG`, `CFG_AXI_ADDR_W`, `CFG_AXI_DATA_W`, `CFG_WR_SPLIT`, `CFG_EVENT_DUAL` | macros mapped to the DUT parameters | 4, 64, 2, 0, 1, 0, 0, 4, 2, 64, 64, 0, 0 | `scripts/run_sim.py` `CONFIGS` | DUT parameters and the testbench widths |
 | `VLSIT_SYNTHESIS` | define | set in branch `syn` | `run_sim.py --branch` | Library cell models instead of the simulation models |
+| `CFG_ASYNC` | define | unset | `run_sim.py`, configurations `<cfg>_async` | Builds the DUT behind `m_rvdbg_async_dbg` and `m_rvdbg_async_noc` (HDS 6.6). The harts, the SBA subordinate and the APB driver then run on `clk_noc`. The protocol checkers are instantiated twice: at the ports of `m_rvdbg_top` (all assertions) and at the NoC ports (without D17, D19, D20, S19, S20, S22 and A5, which fix a cycle count of `m_rvdbg_top`) |
+| `+NOCPS=` | plusarg | 1000 | command line | Half period of `clk_noc` in ps (`CFG_ASYNC` builds) |
 | `TB_FAULT` | define 1-13 | unset | `run_sim.py faults` | Compiles one deliberate fault (section 8.2) |
 | `+TEST=` | plusarg | ALL | command line | Testcase |
 | `+SEED=` | plusarg | 1 | command line | Seed of `$urandom` and of the metastability model |
@@ -475,6 +478,7 @@ Directed, self-checking system tests with random bus delays. Each testcase is an
 | Full | TC01-TC24 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
 | Negative | 15 fault builds | 1 | about 20 minutes | after a testbench change |
 | Clock ratios | TC14 and TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 (`python scripts/run_sim.py ratios`) | 1 | about 5 minutes | every change of a crossing or a reset |
+| Asynchronous wrapper | TC01-TC24 and TC31 in `base_async`, `alt_async`, `rv32_async`, `min_async` (metastability branch); TC02, 03, 06, 08, 10, 11, 31 at `+NOCPS` = 313, 625, 2500 | 1 to 3 | about 2 minutes after the builds | every change of a wrapper file or of a bus port |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -565,7 +569,7 @@ python scripts/run_sim.py run base TC04 --branch meta --seed 2 --wave
 
 ### 7.8 Testcase structure, randomization and self-checking (R-300)
 
-- Structure: `run_one` calls `reset_all` (resets, gate open, TAP reset), prints `TEST-START`, runs the task, prints `TEST-END {PASS|FAIL} checks={n} failures={m}`; `finish_report` prints the assertion table and `RESULT`.
+- Structure: `run_one` calls `reset_all` (system reset of DM, TAP and harts, gate open, TAP reset), prints `TEST-START`, runs the task, prints `TEST-END {PASS|FAIL} checks={n} failures={m}`; `finish_report` prints the assertion table and `RESULT`.
 - Reusable sequences and tasks: section 7.3.
 - Randomization and seeds: `+SEED={n}` seeds `$urandom` (AXI delays of `u_mgr`, SBA latency) and the metastability model; the log prints `SIM-BRANCH: metastable seed={n}` in the metastability branch.
 - Replay a seed: `python scripts/run_sim.py run {cfg} {TEST} --branch meta --seed {n}`.
@@ -656,7 +660,7 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC12 (`PARA_ABS_MEM_EN` = 1) | TEST-031 | Access Memory sizes, `aampostincrement`, `aamvirtual`, s0/s1 preservation | C1-C10 | REQ-FUNC-019 | harts, system memory | none | WF-031 | pass, 10 checks (CFG-ALT, CFG-RV32); SKIP elsewhere |
 | TC13 (`PARA_AUTH_EN` = 1) | TEST-021 | Challenge, failure, success, access before and after | C1-C8 | REQ-SEC-004..006 | authentication model | wrong key | WF-021 | pass, 8 checks (CFG-ALT); SKIP elsewhere |
 | TC14 (all; `+DMRATIO`) | TEST-002 | `dtmcs` fields, every data and program-buffer word, `custom0/1`, `sbaddress0`, read-only fields, 16 accesses with 2 idle cycles; busy counted by the JTAG server | C1-C10 | REQ-IF-005, REQ-PERF-001, REQ-CLK-002 | JTAG server (`n_dmi_busy`), `u_chk_dmi` | CLK-DM / TCK ratio 1, 2, 4, 8, 16 | none planned | pass, 10 checks, ratios 1-16 (CFG-BASE) and default ratio in all configurations, 2026-12-15 |
-| TC15 (all; `+DMRATIO`) | TEST-032 | 6 rounds: `i_rst_n_tck` or `i_rst_n_dm` for 2-6 TCK cycles at a random time during 12 DMI writes (SBA auto-increment, or `data0` without SBA); recovery; exactly-once, order and `sbaddress0` checks; 4 writes after recovery | C1-C45 (6 rounds) | REQ-CLK-001..003, REQ-RESET-001 | reset injection `inj_reset`, SBA subordinate, `u_chk_jtag`, `u_chk_dmi` | asynchronous resets at random phase | none planned | pass, 45 checks (CFG-BASE), ratios 1-16, 2026-12-15 |
+| TC15 (all; `+DMRATIO`) | TEST-032 | 6 rounds: `i_rst_n_tck` or `i_rst_n_dm` for 2-6 TCK cycles at a random time during 12 DMI writes (SBA auto-increment, or `data0` without SBA); recovery; exactly-once, order and `sbaddress0` checks (the write that a TAP reset interrupts may appear once more for each repeat that the JTAG server sends after a false busy read with IR = IDCODE); 4 writes after recovery | C1-C45 (6 rounds) | REQ-CLK-001..003, REQ-RESET-001 | reset injection `inj_reset`, SBA subordinate, `u_chk_jtag`, `u_chk_dmi` | asynchronous resets at random phase | none planned | pass, 45 checks (CFG-BASE), ratios 1-16, 2026-12-15 |
 | TC16 (all) | REQ-FUNC-013, REQ-FUNC-018, TOP 5.4 invariant 4 | `command` write while `cmderr` = 2 is ignored, auto-execute re-runs the last accepted command, a0 untouched; RESUME flag of a held hart cleared by a hart reset, next halt stays halted | C1-C14 | BUG-019, BUG-021, DEC-032 | harts (`hold`), `u_dm_ctrl.reg_flag_resume` probe | RTL before the fix (4 checks fail, `sim/bug_evidence/`) | none | pass, 14 checks, 2026-12-15 |
 | TC17 (all; parts by configuration) | REQ-FUNC-009, REQ-SEC-001, TOP section 18 | `setresethaltreq`, `dmactive` = 0, hart reset from outside the DM: no debug request, no late halt, `resethaltreq` kept, positive control with `dmactive` = 1; `hgselect` reads 0 without external triggers (CFG-RV32) and 1 with them (CFG-BASE); `authdata` word only with the strobe (CFG-ALT) | C1-C15 | BUG-020, BUG-022, BUG-023, DEC-034 | harts, `ext_hart_rst`, authentication model | RTL before the fix (4-5 checks fail per configuration, `sim/bug_evidence/`) | none | pass, 12 (CFG-BASE), 15 (CFG-ALT), 12 (CFG-RV32), 11 (CFG-MIN) checks, 2026-12-15 |
 | TC18 (all) | REQ-IF-006, REQ-IF-007, REQ-RESET-001, DEC-005 | TRST*-only reset after an odd number of DMI accesses (A), and with CLK-DM 20 times slower than TCK (B): the first read returns `dmcontrol`, a write acknowledged after TRST* is performed | A, B (7 checks) | BUG-026, DEC-035 | JTAG server, `rst_n_tck` | RTL before the fix (check A fails, `sim/bug_evidence/`) | none | pass, CFG-BASE and CFG-ALT, 2026-12-23 |
@@ -666,6 +670,7 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC22 (all) | REQ-FUNC-016, ERR-003 | `abstractcs` write while busy sets cmderr 1; W1C while idle clears it | 6 checks | BUG-030, DEC-035 | harts, `hold` | RTL before the fix (1 check fails) | none | pass, 2026-12-23 |
 | TC23 (all) | REF-001 3.14.2, TOP 7.3 | `dmcontrol` writes with `dmactive` = 0 and `ndmreset`, `hartreset`, `setresethaltreq`: no pulse, no state | 7 checks | BUG-031, DEC-035 | reset monitors | RTL before the fix (3 checks fail) | none | pass, 2026-12-23 |
 | TC24 (all) | REQ-FUNC-004, REQ-FUNC-011 | Halted hart made unavailable: not halted in `dmstatus` and `haltsum0`; halted again once available | 7 checks | BUG-032, DEC-035 | `sts_unavail` | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
+| TC31 (`CFG_ASYNC` builds) | REQ-RESET-003, TEST-039 | NoC reset during an SBA access in 4 phases, 12 `ndmreset` pulses with halt on reset while the hart polls the debug memory, 10 NoC resets during APB accesses; normal access after each | 72 checks (60 in CFG-MIN) | HDS 6.6, RDC-004, DEC-036 | `noc_rst_req`, checkers on both sides | NoC reset at random times | none | pass, 4 configurations, 2026-12-23 |
 
 ---
 

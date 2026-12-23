@@ -894,7 +894,7 @@
   // Method: an access is acknowledged when its status is 0, no reset fell inside it and it ended
   //       before the reset (after a TAP reset the server is out of step until recovery). Bus
   //       writes are counted at the SBA subordinate. Every acknowledged write is performed
-  //       exactly once, no value is written twice or out of order, sbaddress0 advanced once per
+  //       exactly once, no value is written out of order or more often than it was sent, sbaddress0 advanced once per
   //       bus write (TCK reset); after recovery every access is performed once.
   // =============================================================================================
   int rst_inj_cnt = 0;
@@ -916,6 +916,7 @@
     logic        ack [12];
     logic        pre [12];
     int          seen [12];
+    int          rep [12];
     int          inj0, nw0, nbus, last, j, bad, lost, kind;
     for (int it = 0; it < 6; it++) begin
       kind = it % 2;
@@ -931,13 +932,16 @@
         inj_reset(kind, $urandom_range(1200, 100), $urandom_range(6, 2));
         begin
           for (int k = 0; k < 12; k++) begin
-            int r0;
-            r0 = rst_inj_cnt;
+            int r0, b0;
+            r0 = rst_inj_cnt; b0 = n_dmi_busy;
             d = 32'hC0DE_0000 | (32'(it) << 8) | 32'(k);
             vals[k] = d;
             if (SBA != 0) dmi_wr(A_SBD0, d); else dmi_wr(A_DATA0, d);
             ack[k] = (rst_inj_cnt == r0) && (q_stat == 2'd0);
             pre[k] = (rst_inj_cnt == inj0);
+            // A TAP reset between the two scans of an access returns the IR to IDCODE, so the
+            // server can read a false busy and repeat a write that the DM has performed.
+            rep[k] = (rst_inj_cnt != r0) ? n_dmi_busy - b0 : 0;
           end
         end
       join
@@ -959,7 +963,7 @@
           v = 32'(smem_rd(64'(base) + 64'(4 * m), 4));
           j = -1;
           for (int k = 0; k < 12; k++) if (vals[k] == v) j = k;
-          if (j < 0 || j <= last) bad++;
+          if (j < 0 || j < last || (j == last && seen[j] > rep[j])) bad++;
           else begin seen[j]++; last = j; end
         end
         lost = 0;
@@ -967,8 +971,8 @@
           if (ack[k] && pre[k] && seen[k] != 1) lost++;
         if (bad != 0 || lost != 0) begin
           for (int k = 0; k < 12; k++)
-            $display("TC15 round %0d write %0d value %h ack %0d before-reset %0d performed %0d", it, k,
-                     vals[k], ack[k], pre[k], seen[k]);
+            $display("TC15 round %0d write %0d value %h ack %0d before-reset %0d performed %0d repeats %0d",
+                     it, k, vals[k], ack[k], pre[k], seen[k], rep[k]);
           for (int m = 0; m < nbus; m++)
             $display("TC15 round %0d bus word %0d = %h", it, m, 32'(smem_rd(64'(base) + 64'(4 * m), 4)));
         end
@@ -1365,12 +1369,93 @@
     resume_hart(h);
   endtask
 
+`ifdef CFG_ASYNC
+  // =============================================================================================
+  // TC31 NoC reset during accesses through the asynchronous wrapper (HDS 6.6, CFG_ASYNC builds)
+  // =============================================================================================
+  task automatic noc_reset_pulse();
+    @(posedge clk_noc) noc_rst_req <= 1; repeat (3) @(posedge clk_noc); noc_rst_req <= 0;
+    wait (!rst_n_noc); wait (rst_n_noc);
+  endtask
+  task automatic tc31();
+    logic [31:0] v, cs, idv; logic [2:0] e; logic [63:0] x; int h, n0;
+    logic [31:0] ad;
+    activate();
+    apb_rd(16'h0000, idv);
+    // SBA cut in each phase: address held off (0xC) and response pending (0xD), read and write. The
+    // DM time-out is off, so only the SLVERR of the wrapper (sberror 7) can end the access.
+    if (SBA != 0) begin
+      dmi_wr(A_CUST1, 32'd0);
+      sba_hang_cycles = 1000000; sba_addr_hold = 1000000;
+      for (int k = 0; k < 4; k++) begin
+        ad = {k[1] ? 4'hC : 4'hD, 28'h000_0040};
+        dmi_wr(A_SBCS, {9'd0, 1'b1, 1'b0, ~k[0], 3'd2, 2'b00, 3'd7, 12'd0});
+        dmi_wr(A_SBA0, ad);
+        if (k[0]) dmi_wr(A_SBD0, 32'h1357_2468);
+        repeat (300) @(posedge clk_dm);
+        dmi_rd(A_SBCS, cs);
+        chk(cs[21] == 1'b1 && cs[14:12] == 3'd0, $sformatf("SBA case %0d open before the NoC reset", k));
+        noc_reset_pulse();
+        repeat (200) @(posedge clk_dm);
+        dmi_rd(A_SBCS, cs);
+        chk(cs[21] == 1'b0 && cs[14:12] == 3'd7, $sformatf("SBA case %0d ends with sberror 7", k));
+        dmi_wr(A_SBCS, {9'd0, 1'b1, 1'b0, 1'b0, 3'd2, 2'b00, 3'd7, 12'd0});
+        dmi_wr(A_SBA0, 32'h8000_6000 + 32'(4 * k));
+        dmi_wr(A_SBD0, 32'hC0DE_0000 + 32'(k));
+        dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0});
+        dmi_wr(A_SBA0, 32'h8000_6000 + 32'(4 * k));
+        dmi_rd(A_SBCS, cs); dmi_wr(A_SBCS, 32'h0); dmi_rd(A_SBD0, v);
+        chk(cs[14:12] == 3'd0 && v == 32'hC0DE_0000 + 32'(k), "SBA works after the NoC reset");
+      end
+      sba_hang_cycles = 400; sba_addr_hold = 0;
+      dmi_wr(A_CUST1, 32'hFFFF_FFFF);
+    end
+    // ndmreset at random points while the halted hart polls the debug memory: the hart halts again
+    // when it leaves reset, and register access works.
+    h = hsel1();
+    halt_hart(h);
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0008);
+    for (int k = 0; k < 12; k++) begin
+      n0 = n_noc_rst;
+      repeat ($urandom_range(60, 0)) @(posedge clk_noc);
+      dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0002);
+      repeat ($urandom_range(40, 1)) @(posedge clk_dm);
+      dmi_wr(A_DMCTL, dmctl(h, 0, 0));
+      wait_sts(9, 1, "hart halts after ndmreset");
+      chk(n_noc_rst > n0, "ndmreset reset the NoC");
+      reg_wr(16'h1009, XSZ, 64'hA5A5_0000_1234_0000 + 64'(k), e);
+      chk(e == 3'd0, "register write after ndmreset");
+      reg_rd(16'h1009, XSZ, x, e);
+      chk(e == 3'd0 && (x & XM) == ((64'hA5A5_0000_1234_0000 + 64'(k)) & XM), "register read after ndmreset");
+    end
+    dmi_wr(A_DMCTL, dmctl(h, 0, 0) | 32'h0000_0004);
+    // APB read cut by a NoC reset: the next read returns its own data.
+    for (int k = 0; k < 10; k++) begin
+      fork
+        apb_rd(16'h0004, v);
+        begin repeat (k) @(posedge clk_noc); noc_reset_pulse(); end
+      join
+      apb_rd(16'h0000, v);
+      chk(v == idv, "APB read after a cut read");
+    end
+  endtask
+`endif
+
   // ---------------------------------------------------------------------------------------------
   // Test runner and final report
   // ---------------------------------------------------------------------------------------------
-  string tests [24] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
+`ifdef CFG_ASYNC
+  localparam int NTEST = 25;
+`else
+  localparam int NTEST = 24;
+`endif
+  string tests [NTEST] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
                         "TC10", "TC11", "TC12", "TC13", "TC14", "TC15", "TC16", "TC17", "TC18",
-                        "TC19", "TC20", "TC21", "TC22", "TC23", "TC24"};
+                        "TC19", "TC20", "TC21", "TC22", "TC23", "TC24"
+`ifdef CFG_ASYNC
+                        , "TC31"
+`endif
+                        };
   task automatic run_one(input string t);
     cur_test = t; t_chk = 0; t_err = 0;
     reset_all();
@@ -1381,6 +1466,9 @@
       "TC11": tc11(); "TC12": tc12(); "TC13": tc13(); "TC14": tc14(); "TC15": tc15(); "TC16": tc16(); "TC17": tc17();
       "TC18": tc18(); "TC19": tc19(); "TC20": tc20(); "TC21": tc21(); "TC22": tc22(); "TC23": tc23();
       "TC24": tc24();
+`ifdef CFG_ASYNC
+      "TC31": tc31();
+`endif
       default: begin $display("CHECK-FAIL unknown test %s", t); n_err++; end
     endcase
     $display("TEST-END %s %s checks=%0d failures=%0d", t, (t_err == 0) ? "PASS" : "FAIL", t_chk, t_err);
@@ -1415,6 +1503,17 @@
       $display("ASSERT M%0d hits=%0d fails=%0d", i, u_chk_dmi.hit[i], u_chk_dmi.fail[i]);
       af += u_chk_dmi.fail[i]; tot++; if (u_chk_dmi.hit[i] == 0) ne++;
     end
+`ifdef CFG_ASYNC
+    for (int i = 1; i <= 22; i++) begin
+      $display("ASSERT ND%0d hits=%0d fails=%0d", i, u_chk_dmem_noc.hit[i], u_chk_dmem_noc.fail[i]);
+      $display("ASSERT NS%0d hits=%0d fails=%0d", i, u_chk_sba_noc.hit[i], u_chk_sba_noc.fail[i]);
+      af += u_chk_dmem_noc.fail[i] + u_chk_sba_noc.fail[i]; tot += 2;
+      if (i <= 20) begin
+        $display("ASSERT NA%0d hits=%0d fails=%0d", i, u_chk_apb_noc.hit[i], u_chk_apb_noc.fail[i]);
+        af += u_chk_apb_noc.fail[i]; tot++;
+      end
+    end
+`endif
     if (test_name != "ALL") ne = 0;
     $display("SUMMARY test=%s checks=%0d check_failures=%0d assertions=%0d", test_name, n_chk, n_err, tot);
     $display("assertion failures: %0d, assertions never exercised: %0d", af, ne);

@@ -107,6 +107,7 @@ The DM is execution-based (REF-001 appendix A.2). The harts run abstract command
 | FEAT-012 | Abstract-command and SBA timeouts set through DMI `custom0` and `custom1` | Required | Always present | REQ-ERR-003, REQ-ERR-004 |
 | FEAT-013 | Debug security: life-cycle enable, software lock, authentication hook, failed-attempt counter, optional fault-injection hardened gate | Required (authentication and hardening optional) | `PARA_AUTH_EN` selects authentication; `PARA_GATE_HARDEN` selects the hardened gate | REQ-SEC-001 to REQ-SEC-008 |
 | FEAT-014 | APB CSR block and debug-event interrupt | Required | Always present | REQ-REG-001 to REQ-REG-004 |
+| FEAT-015 | Asynchronous wrapper halves between the DM bus ports and the NoC (section 6.6) | Optional | Integration choice: instantiate `m_rvdbg_async_dbg` and `m_rvdbg_async_noc` around `m_rvdbg_top` | REQ-CLK-004, REQ-RESET-003 |
 
 ### 1.4 Real-world applications of the features
 
@@ -226,8 +227,10 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-CLK-001 | The IP shall have two asynchronous clock domains, CLK-TCK (`i_clk_tck`) and CLK-DM (`i_clk_dm`); the DM, both AXI4 ports, the APB port and all hart signals shall be synchronous to CLK-DM. | User answer 2026-12-12 | All | CDC analysis |
 | REQ-CLK-002 | The DMI shall cross between CLK-TCK and CLK-DM only through two instances of `m_vlsit_ahs2_top` with 2-stage synchronizers. | User answer 2026-12-12; DEC-005 | All | CDC analysis (CDC-001, CDC-002) |
 | REQ-CLK-003 | Every asynchronous input bit (`i_ctrl_debug_en`, `i_sts_hart_in_rst`, `i_sts_hart_unavailable`, `i_sts_ndmreset_pending`, `i_ctrl_ext_trigger`) shall be synchronized by a 2-stage library synchronizer in CLK-DM. | REF-003 | All | CDC analysis |
+| REQ-CLK-004 | When the asynchronous wrapper is used, every signal between `m_rvdbg_async_dbg` (CLK-DM) and `m_rvdbg_async_noc` (CLK-NOC) shall belong to a 2-phase bundled-data channel; the two halves shall work with any ratio of the two clocks. | Designer request 2026-12-23; DEC-036 | FEAT-015 | CDC analysis (CDC-005, CDC-006); simulation (TEST-038) |
 | REQ-RESET-001 | `i_rst_n_dm` shall reset all CLK-DM state, including the software lock and the failed-attempt counter; `i_rst_n_tck` AND `i_rst_n_dm` shall reset the CLK-TCK state of the TAP (TAP controller, IR, scan registers, TDO), and `i_rst_n_dm` alone shall reset the CLK-TCK state of the DMI path (FSM dmi, sequence bit, request and response registers and `dmistat` of the DTM, and the CLK-TCK halves of both DMI crossings), so that a TRST*-only reset neither loses nor duplicates a DMI access (DEC-035, BUG-026). Each reset shall assert asynchronously and release synchronously to its clock through `m_vlsit_rst_sync`. | REF-003; user answer 2026-12-12 | All | Reset test, RDC analysis |
 | REQ-RESET-002 | `dmactive` = 0 shall return every DM register and the abstract and SBA state to reset, except the state listed in section 7.3, while the AXI handshakes in flight complete. | REF-001 §3.14.2 | All | Simulation (TEST-030) |
+| REQ-RESET-003 | A NoC reset (`i_rst_n_noc` = 0) shall not reset any state of the asynchronous wrapper or of the DM. It shall leave no AXI or APB access of the DM pending: an access of the NoC in flight is completed in the DM and its response is discarded, and an SBA access in flight ends with SLVERR (`sberror` = 7). | Designer request 2026-12-23; DEC-036 | FEAT-015 | Simulation (TEST-039), RDC analysis (RDC-003, RDC-004) |
 | REQ-PARAM-001 | Illegal parameter values shall stop elaboration with a message. | REF-003 | All | Elaboration test |
 | REQ-PERF-001 | A DMI register access shall return its response to CLK-TCK in time for a Capture-DR that follows 2 Run-Test/Idle cycles (`dtmcs.idle` = 2) when f(CLK-DM) is at least 8 times f(CLK-TCK). | DEC-006 | All | Simulation (TEST-002) |
 | REQ-DFT-001 | When `i_dft_scan_mode` = 1, the reset synchronizers shall be bypassed and the debug enable shall be forced to 0. | User answer 2026-12-12 | All | DFT rule check |
@@ -1155,6 +1158,67 @@ Every port of section 6.2 is present in every configuration (DEC-033). Which int
 | IF-008 Authentication port | `PARA_AUTH_EN` = 0 | `i_auth_rd_data`, `i_auth_busy`, `i_auth_fail` = 0; `i_auth_ok` to any value (not used when `PARA_AUTH_EN` = 0) | `o_auth_*` open | `authenticated` reads 1 while the debug gate is open (section 18) |
 | IF-010 Interrupt | No CPU handles debug events | — | `o_int_rvdbg` open | No interrupt; the events stay visible in `rvdbg_irq_raw` if IF-004 is connected |
 
+### 6.6 Asynchronous wrapper of the bus ports (FEAT-015)
+
+`m_rvdbg_top` has synchronous AXI4 and APB4 ports on CLK-DM. When the Debug block and the NoC are separate physical blocks, the clock tree of CLK-DM would have to be balanced over the whole TOP. The wrapper removes that need: two halves are placed in the two blocks and only 2-phase bundled-data channels run between them. `m_rvdbg_top` is not changed.
+
+| Half | Placement | Clock | Connects to |
+|---|---|---|---|
+| `m_rvdbg_async_dbg` | Debug block, next to `m_rvdbg_top` | CLK-DM | IF-002, IF-003 and IF-004 of `m_rvdbg_top` |
+| `m_rvdbg_async_noc` | NoC side | CLK-NOC | NoC manager port (debug memory), NoC subordinate port (SBA), APB bus |
+
+All CPUs and clusters reach the debug memory through the NoC, so one pair of halves serves every hart; the number of CPUs does not change the wrapper.
+
+#### 6.6.1 Channels
+
+Each channel has the wires `cdc_<channel>_req` (toggle), `cdc_<channel>_data` (payload, held from the request toggle to the acknowledge) and `cdc_<channel>_ack` (toggle). Every request and acknowledge bit passes one library synchronizer of `PARA_ASYNC_SYNC_TYPE` flops (2 to 4, default 2; the same value in both halves).
+
+| Channel | Direction | Payload | Width (bits) |
+|---|---|---|---|
+| `dmem_aw`, `dmem_ar` | NoC to DM | ID, address [11:0], length, size, burst | `PARA_DMEM_ID_W` + 25 |
+| `dmem_w` | NoC to DM | data, strobe, last | `PARA_AXI_DATA_W` × 9 / 8 + 1 |
+| `dmem_b` | DM to NoC | ID, response | `PARA_DMEM_ID_W` + 2 |
+| `dmem_r` | DM to NoC | ID, data, response, last | `PARA_DMEM_ID_W` + `PARA_AXI_DATA_W` + 3 |
+| `sba_aw`, `sba_ar` | DM to NoC | address, size, protection | `PARA_AXI_ADDR_W` + 6 |
+| `sba_w` | DM to NoC | data, strobe | `PARA_AXI_DATA_W` × 9 / 8 |
+| `sba_b` | NoC to DM | response | 2 |
+| `sba_r` | NoC to DM | data, response | `PARA_AXI_DATA_W` + 2 |
+| `apb` | NoC to DM, response back | request (IP 005 format); response: error, read data | 56; 33 |
+
+A channel carries one beat per round trip, that is 2 to 3 cycles of the receiving clock for the request plus the same in the sending clock for the acknowledge (with 2-flop synchronizers). The throughput is lower than that of the synchronous ports; the debug traffic does not need more (one instruction or data word at a time).
+
+#### 6.6.2 Behavior
+
+- One read and one write are outstanding per AXI port of the NoC half.
+- The debug memory write address is sent to the DM only after the first data beat has been sent, so a NoC reset between the two leaves nothing pending in the DM.
+- AXI attributes that the DM does not use (lock, cache, protection, QoS, region) do not cross. The NoC half drives the constant SBA attributes again.
+- The APB port has no `penable` input in the NoC half: IP 005 starts on `psel`, and the Debug half creates setup and access phases again.
+
+#### 6.6.3 NoC reset
+
+`ndmreset` resets the NoC but not the DM (REF-001 §3.2). `i_rst_n_noc` is therefore a synchronized status in the NoC half and resets no flop (RDC-004).
+
+| Access in flight when the NoC reset is asserted | Action |
+|---|---|
+| Debug memory write, not sent to the DM | Cancelled |
+| Debug memory write, first beat sent | The missing beats are sent with strobe 0; the response is discarded |
+| Debug memory read | The remaining beats up to RLAST are discarded |
+| SBA read or write | Answered with SLVERR, `sbcs.sberror` = 7; the debugger clears it and repeats the access |
+| APB access | Completed in the CSR block (a write takes effect); the response is discarded |
+
+While the NoC is in reset, the NoC ports drive no valid and no PREADY and accept no new access, and a new SBA access is answered with SLVERR.
+
+#### 6.6.4 Integration rules
+
+1. Connect the `cdc_*` ports of the two halves directly, without logic, and constrain them with `sdc/m_rvdbg_async.sdc` (EXC-007 to EXC-009).
+2. Connect the same `i_rst_n_dm` to both halves and to `m_rvdbg_top`. Do not connect the NoC reset or `ndmreset` to it.
+3. At `m_rvdbg_top`, tie the inputs that do not cross: `i_axi_dmem_*` lock, cache, prot, qos and region = 0, `i_axi_sba_bid` and `i_axi_sba_rid` = 0, `i_axi_sba_rlast` = 1.
+4. Route the 4 KiB window 0x0000_0000 to 0x0000_0FFF of every CPU to the debug memory port of the NoC half (ASM-002, ASM-012), and keep CLK-NOC running while a debugger is connected (ASM-013).
+5. The hart signals (IF-005) and reset signals (IF-006) do not pass the wrapper. The receiver of `o_ctrl_hart_debug_req`, `o_ctrl_hart_rst_req` and `o_ctrl_ndmreset` synchronizes each bit with 2 flops in its own clock. The inputs from the harts are already synchronized in `u_sec` (CDC-003).
+6. With `PARA_SBA_EN` = 0 the SBA channels remain in the wrapper and stay idle.
+
+**Limitation.** The strobe-0 padding beats of a cut burst are safe only if the DM takes a hart event from the strobe. The present `u_dm_mem` decodes the event address without the strobe (PB-14 of the review of 2026-12-22, open), so a multi-beat write burst over the event words that a NoC reset cuts can raise a false event. The debug ROM uses only single-beat writes, which never need padding.
+
 ## 7. Clock, reset, and power
 
 ### 7.1 Clock domains
@@ -1163,6 +1227,7 @@ Every port of section 6.2 is present in every configuration (DEC-033). Which int
 |---|---|---|---|---|---|---|
 | CLK-DM | `i_clk_dm` | Rising | 8 × f(CLK-TCK) to 800 MHz for the response latency of REQ-PERF-001; any lower frequency works, but the DMI then reports busy | SoC clock of the CPU cluster and the AXI interconnect | Asynchronous to CLK-TCK | Shall run whenever a debugger is connected; the SoC shall not gate it while `rvdbg_sts.dm_active` = 1 (ASM-009) |
 | CLK-TCK | `i_clk_tck` | Rising and falling | 0 to 50 MHz, duty cycle 40 to 60 % | JTAG probe, through the pad | Asynchronous to CLK-DM | Stops between scans (normal JTAG behavior) |
+| CLK-NOC | `i_clk_noc` of `m_rvdbg_async_noc` (FEAT-015 only) | Rising | Any; set by the SoC | NoC clock | Asynchronous to CLK-DM and CLK-TCK | Shall run while a debugger is connected and during the NoC reset (ASM-013) |
 
 ### 7.2 CDC and RDC
 
@@ -1172,8 +1237,12 @@ Every port of section 6.2 is present in every configuration (DEC-033). Which int
 | CDC-002 | CLK-DM → CLK-TCK | DMI response: 1 sequence bit, 32-bit data, 2-bit op | `u_dmi_resp_cdc`: `m_vlsit_ahs2_top` with `PARA_AHS2_DATA_W` = 35, other parameters as in CDC-001 | As CDC-001 (the destination half is reset by the DMI reset). The DTM discards a response whose sequence bit does not match its outstanding request | As CDC-001 (EXC-003) |
 | CDC-003 | Asynchronous → CLK-DM | `i_ctrl_debug_en`, `i_sts_hart_in_rst`, `i_sts_hart_unavailable`, `i_sts_ndmreset_pending`, `i_ctrl_ext_trigger` | One `m_vlsit_afifo_cell_sync` (`PARA_AFIFO_CELL_TYPE` = 2, one 2-flop synchronizer cell) per bit in `u_sec`. All are levels; the bits of a vector are independent. The 4-bit enable code of `PARA_GATE_HARDEN` = 1 is not a multi-bit value crossing: any value seen while its bits change differs from 4'b1010 and closes the gate, which is the safe state | DM reset; reset value 0 (debug disabled, hart not in reset) | False path to the first flop (EXC-004); CDC analysis |
 | CDC-004 | Asynchronous → CLK-TCK, CLK-DM | Release of `i_rst_n_tck` and `i_rst_n_dm` | `m_vlsit_rst_sync` per domain | — | Recovery and removal checked after synchronization; RDC analysis |
+| CDC-005 | CLK-NOC → CLK-DM | FEAT-015: channels `dmem_aw`, `dmem_w`, `dmem_ar`, `sba_b`, `sba_r`, `apb` request | `m_rvdbg_async_src` and `m_rvdbg_async_dst` (IP 011 `m_vlsit_ahs2_src`, `m_vlsit_ahs2_dst`); for `apb` the IP 005 halves `m_vlsit_apbcdc_mst` (CLK-NOC) and `m_vlsit_apbcdc_slv` (CLK-DM). Toggle request and acknowledge through `PARA_ASYNC_SYNC_TYPE`-flop synchronizers; payload held stable until the acknowledge | Both halves are reset by the DM reset only (RDC-003) | EXC-007; simulation with the metastability model (TEST-038) |
+| CDC-006 | CLK-DM → CLK-NOC | FEAT-015: channels `dmem_b`, `dmem_r`, `sba_aw`, `sba_w`, `sba_ar`, `apb` response | As CDC-005 | As CDC-005 | As CDC-005 |
 | RDC-001 | DM reset → TCK domain | TAP and DMI path of the DTM, CLK-TCK halves of the DMI crossings | The TCK reset includes `i_rst_n_dm`; the DMI reset is `i_rst_n_dm` alone released by its own `m_vlsit_rst_sync` in CLK-TCK, so a DM reset resets the whole TCK domain and TRST* resets only the TAP (DEC-035) | — | RDC analysis |
 | RDC-002 | `dmactive` soft reset → AXI ports | AXI handshake state | `dmactive` = 0 resets neither `u_dm_mem` nor the AXI state of `u_sba`; beats in flight complete | — | Simulation (TEST-030) |
+| RDC-003 | DM reset → both halves of every wrapper channel | Request and acknowledge toggles | `i_rst_n_dm` resets both halves; each half releases it with its own `m_vlsit_rst_sync`, with the scan bypass of REQ-DFT-001. The toggles of both sides restart at 0 | A half that leaves reset first can launch a request at once: it is held as a level until the other half samples it | RDC analysis; simulation |
+| RDC-004 | NoC reset → wrapper | `i_rst_n_noc` | Not used as an asynchronous reset. One `m_vlsit_afifo_cell_sync` in CLK-NOC makes the status that quiets the NoC ports and starts the actions of section 6.6.3 | ASM-013 | RDC analysis; simulation (TEST-039) |
 
 ### 7.3 Reset domains and sequencing
 
@@ -5529,6 +5598,9 @@ Specific to this IP:
 | `m_rvdbg_sba` | SBA AXI4 manager | `m_rvdbg_top/u_sba` (generate block `gen_sba` when `PARA_SBA_EN` = 1) | CLK-DM | `o_axi_sba_*`, `i_axi_sba_*`; SBA command and result | new | [M04](modules/M04_m_rvdbg_sba.md) |
 | `m_rvdbg_sec` | Input synchronizers, debug gate, software lock, failed-attempt counter, interrupt events and output, CSR status | `m_rvdbg_top/u_sec` | CLK-DM | Security pins, CSR field ports, gate | new | [M05](modules/M05_m_rvdbg_sec.md) |
 | `m_rvdbg_rst_ctrl` | Reset controller: TCK reset combination, reset synchronizers, scan bypass | `m_rvdbg_top/u_rst_ctrl` | CLK-TCK, CLK-DM | Reset pins, `i_dft_scan_mode`; synchronized resets | new | [M06](modules/M06_m_rvdbg_rst_ctrl.md) |
+| `m_rvdbg_async_dbg` | Debug-block half of the asynchronous wrapper (section 6.6) | Not in `m_rvdbg_top`; instantiated by the SoC | CLK-DM | Bus ports of `m_rvdbg_top`; `cdc_*` channels | new | Section 6.6 |
+| `m_rvdbg_async_noc` | NoC-side half: outstanding control and NoC reset handling | Not in `m_rvdbg_top`; instantiated by the SoC | CLK-NOC | AXI4 and APB ports of the NoC; `cdc_*` channels | new | Section 6.6 |
+| `m_rvdbg_async_src`, `m_rvdbg_async_dst` | Valid/ready adapters of the IP 011 source and destination halves | Children of both wrapper halves | CLK-DM, CLK-NOC | One channel | new | Section 6.6 |
 | `m_vlsit_ahs2_top` | Two-phase handshake crossing (IP 011) | `m_rvdbg_top/u_dmi_req_cdc`, `m_rvdbg_top/u_dmi_resp_cdc` | CLK-TCK, CLK-DM | Section 7.2 | reused | [IP 011 specification](../../../011_Async2PhaseHandshake/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) |
 | `m_vlsit_csr_rvdbg` | APB CSR block | `m_rvdbg_top/u_csr` | CLK-DM | APB; field ports | generated | [Workbook](VLSIT_RISCV_DEBUG_CSR.xlsx) |
 | `m_vlsit_rst_sync` | Reset synchronizer | `m_rvdbg_rst_ctrl/u_rst_sync_tck`, `u_rst_sync_dm` | CLK-TCK, CLK-DM | — | reused | [000_Common README](../../../000_Common/README.md) |
@@ -5544,7 +5616,7 @@ The structural top holds no logic. The tie-offs of unused optional outputs, for 
 
 | Item | Value / source |
 |---|---|
-| Top / source file list | `rtl/filelist.f` (compile order, top `m_rvdbg_top`): 000_Common `m_vlsit_tie`, `m_vlsit_afifo_cell_sync`, `m_vlsit_rst_sync`, `VLSIT_CELL_AND2`, `VLSIT_CELL_MUX2`; IP 011 `m_vlsit_ahs2_src`, `m_vlsit_ahs2_dst`, `m_vlsit_ahs2_top`; `m_rvdbg_*.sv`; the generated `csr/m_vlsit_csr_sync.sv` (not elaborated with `PARA_ASYNCHRONOUS` = 0) and `csr/m_vlsit_csr_rvdbg.sv` |
+| Top / source file list | `rtl/filelist.f` (compile order, top `m_rvdbg_top`): 000_Common `m_vlsit_tie`, `m_vlsit_afifo_cell_sync`, `m_vlsit_rst_sync`, `VLSIT_CELL_AND2`, `VLSIT_CELL_MUX2`; IP 011 `m_vlsit_ahs2_src`, `m_vlsit_ahs2_dst`, `m_vlsit_ahs2_top`; `m_rvdbg_*.sv`; the generated `csr/m_vlsit_csr_sync.sv` (not elaborated with `PARA_ASYNCHRONOUS` = 0) and `csr/m_vlsit_csr_rvdbg.sv` The wrapper halves have their own list `rtl/filelist_async.f`, read after `filelist.f` |
 | Frontend version and options | IEEE 1800-2017; Synopsys Design Compiler or Yosys with the slang frontend for open checks; flow macro `VLSIT_SYNTHESIS` selects the library cells in the cell wrappers |
 | Parameters/configuration | CFG-BASE for timing sign-off; CFG-MAX for the worst case |
 | Libraries/corners | SoC library; reference 40 nm low-power (ASM-003) |
@@ -5607,6 +5679,8 @@ Every random test logs its seed. A regression runs each test with 10 seeds and t
 | TEST-035 | REQ-DFT-001 | `i_dft_scan_mode` = 1 with `i_ctrl_debug_en` = 1 and a DMI halt request; reset pins toggled in scan mode | Debug gate 0, no hart request; flops reset directly by the pins | Directed | CFG-BASE |
 | TEST-036 | REQ-SEC-007 | `PARA_GATE_HARDEN` = 1: every 4-bit value of `i_ctrl_debug_en` and of `i_auth_ok`, and a change from 4'b1010 to 4'b0101 bit by bit | Only 4'b1010 permits debug and authenticates; every intermediate value closes the gate | Directed and random | CFG-MAX |
 | TEST-037 | REQ-SEC-008 | `PARA_GATE_HARDEN` = 1: force one gate register, force each lock-code bit, while halted and idle | Alarm within 2 cycles, gate closed, forced resume, `o_sec_alarm` = `rvdbg_sts.gate_alarm` = 1 until RST-DM; with `PARA_GATE_HARDEN` = 0 both stay 0 | Directed with `force` | CFG-MAX, CFG-BASE |
+| TEST-038 | REQ-CLK-004 | All directed tests of the DM run through the wrapper, with several CLK-NOC to CLK-DM ratios; random traffic on all channels in a unit testbench of the two halves | Same results as with the synchronous ports; no protocol violation at the NoC ports or at the ports of `m_rvdbg_top` | Directed and random | All |
+| TEST-039 | REQ-RESET-003 | NoC reset at random times during debug memory, SBA and APB accesses, and `ndmreset` with halt on reset while a hart polls the debug memory | SBA accesses end with `sberror` = 7 or complete; no stale response; the next access is correct | Directed and random | All |
 | TEST-034 | All host-visible requirements | OpenOCD `examine`, `halt`, `resume`, `step`, `reset halt`, `load_image`, `verify_image`, `mdw` with SBA, GDB `gdbserver.py` suite | All pass | Integration | CFG-BASE with the CVA6 cluster |
 
 Implementation status 2026-12-15: TEST-034 and TEST-036 are not implemented in the testbench (`verification/dv_spec.md` section 12.2); the other tests are merged into TC01 to TC15 and the system tests SYS01 to SYS03.
@@ -5645,8 +5719,8 @@ X policy: no X reaches an output after reset. The data words and the program buf
 | Analysis | Scope | Assumptions / constraints | Evaluation method |
 |---|---|---|---|
 | Formal | `m_rvdbg_dtm` TAP and FSM `dmi`; `m_rvdbg_dm_ctrl` FSM `cmd` with an abstract hart; `m_rvdbg_dm_mem` and `m_rvdbg_sba` AXI4 properties; `m_rvdbg_sec` lock | Hart and AXI environments constrained by REF-001 A.2 and REF-007 | Full proof of SVA-001 to SVA-005, SVA-008, SVA-011; bounded proof (depth 40) of the AXI properties |
-| CDC | CDC-001 to CDC-004 | Clock groups of EXC-001; bundled-data constraints EXC-002 and EXC-003 | Structural CDC tool: no unsynchronized crossing, no reconvergence, the bundled data stable when the toggle is sampled |
-| RDC | RDC-001, RDC-002; soft resets | Reset relationships of section 7.3 | RDC tool: no asynchronous reset crossing into a domain that is not reset at the same time without a guard |
+| CDC | CDC-001 to CDC-006 | Clock groups of EXC-001; bundled-data constraints EXC-002, EXC-003 and EXC-007 | Structural CDC tool: no unsynchronized crossing, no reconvergence, the bundled data stable when the toggle is sampled |
+| RDC | RDC-001 to RDC-004; soft resets | Reset relationships of section 7.3 | RDC tool: no asynchronous reset crossing into a domain that is not reset at the same time without a guard |
 
 ## 16. DFT and testability
 
@@ -5697,6 +5771,9 @@ Max transition, max capacitance and max fanout follow the SoC library defaults. 
 | EXC-004 | `set_false_path` | Ports `i_ctrl_debug_en`, `i_sts_hart_in_rst*`, `i_sts_hart_unavailable*`, `i_sts_ndmreset_pending`, `i_ctrl_ext_trigger*` | — | First flop of each `m_vlsit_afifo_cell_sync` in `u_sec` | No timing | All | Asynchronous levels with 2-flop synchronizers (CDC-003) |
 | EXC-005 | `set_false_path` | Ports `i_rst_n_dm`, `i_rst_n_tck` | — | Asynchronous reset pins of the synchronizer flops in `u_rst_ctrl` | No timing on assertion; recovery and removal of the synchronized resets are checked normally | Functional | Asynchronous assertion, synchronized release (section 7.3) |
 | EXC-006 | `set_case_analysis 0` | Port `i_dft_scan_mode` | — | — | Constant 0 | Functional mode only | The scan bypass multiplexers in `u_rst_ctrl` and the gate force are inactive in function |
+| EXC-007 | `set_max_delay -ignore_clock_latency` and `set_false_path -hold` | Clock CLK_NOC or CLK_DM | `o_cdc_*` pins of the sending half | Clock of the other half | The smaller of the two clock periods, setup only | All (FEAT-015) | CDC-005 and CDC-006: the payload shall arrive before the toggle has passed 2 synchronizer stages. No `set_clock_groups -asynchronous` between the two clocks, because it has priority over the maximum delay |
+| EXC-008 | `set_false_path` | — | `i_rst_n_dm` pins of both wrapper halves | — | No timing on assertion; the synchronized release is checked normally | All (FEAT-015) | RDC-003 |
+| EXC-009 | `set_case_analysis 0` | `i_dft_scan_mode` pins of both wrapper halves | — | — | Constant 0 | Functional mode only (FEAT-015) | As EXC-006 |
 
 ```tcl
 create_clock -name CLK_DM  -period 1.25 [get_ports i_clk_dm]
@@ -5717,6 +5794,8 @@ set_case_analysis 0 [get_ports i_dft_scan_mode]
 ```
 
 The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL step replaces them with the exact names after synthesis, without wildcards that match other flops.
+
+The constraints of the asynchronous wrapper (EXC-007 to EXC-009) are in `sdc/m_rvdbg_async.sdc`. The file is read at the level that contains both halves; it has not been run in a timing tool yet.
 
 ### 17.2 Physical assumptions
 
@@ -5802,8 +5881,10 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | REQ-CLK-001 | `m_rvdbg_top` | TEST-032 | CDC analysis | All |
 | REQ-CLK-002 | `u_dmi_req_cdc`, `u_dmi_resp_cdc` | TEST-002, TEST-032 | CDC analysis, simulation | All |
 | REQ-CLK-003 | `m_rvdbg_sec` synchronizers | TEST-032 | CDC analysis | All |
+| REQ-CLK-004 | `m_rvdbg_async_dbg`, `m_rvdbg_async_noc` | TEST-038 | Simulation, CDC analysis | FEAT-015 |
 | REQ-RESET-001 | `m_rvdbg_rst_ctrl` | TEST-032 | Simulation, RDC | All |
 | REQ-RESET-002 | `m_rvdbg_dm_ctrl`, `m_rvdbg_sba` | TEST-030 | Simulation | All |
+| REQ-RESET-003 | `m_rvdbg_async_noc` | TEST-039 | Simulation, RDC | FEAT-015 |
 | REQ-PARAM-001 | `m_rvdbg_top` | TEST-033 | Elaboration | — |
 | REQ-PERF-001 | `m_rvdbg_dtm`, `m_rvdbg_dm_ctrl` | TEST-002, COV-006 | Simulation | CFG-BASE |
 | REQ-DFT-001 | `m_rvdbg_rst_ctrl`, `m_rvdbg_sec` | TEST-035, DFT rule check | Simulation, DFT tool | All |
@@ -5866,8 +5947,11 @@ The cell names in the `set_max_delay` commands follow the RTL of IP 011. The RTL
 | DEC-033 | Decision | Interfaces kept as they are (designer answer 2026-12-15): every port stays on the TOP in every configuration, and whether the SBA manager (IF-003), the CSR port (IF-004), the external triggers (IF-007) and the authentication port (IF-008) are connected is the decision of the system integration engineer. Section 6.5 gives the tie-off of each unused interface and its effect; IF-002 (debug memory) stays mandatory | Sections 6.1, 6.5 | Recorded 2026-12-15 (designer request) |
 | DEC-034 | Decision | RTL corrections of 2026-12-15 (designer accepted the recommendation for BUG-020, BUG-022, BUG-023, BUG-024): (1) no hart debug request while `dmactive` = 0, and the pending halt on reset is cleared and not armed while `dmactive` = 0; `resethaltreq` itself is still kept (REF-001 §3.14.2); (2) `dmcs2.hgselect` reads 0 when `PARA_EXT_TRIGGER_NUM` = 0 (REF-001 §3.14.17); (3) `o_auth_wr_data` is 0 outside the strobe cycle, so the key is not kept in the IP (section 18); (4) BUG-024: the RTL is kept, section 9 describes the `sbaddress1` bits above `PARA_AXI_ADDR_W`. No port, latency or CSR change. Test TC17 | `m_rvdbg_dm_ctrl.sv`; sections 6.2, 7.3, 9, 18 | Recorded 2026-12-15 (designer request) |
 | DEC-035 | Decision | RTL corrections of 2026-12-23 (designer request "Fix PB-01 to PB-08 in the RTL" after the implementation review of 2026-12-22, with option choices for BUG-026, BUG-028 and BUG-030): (1) BUG-026: a DMI reset (`i_rst_n_dm` released in CLK-TCK, new `u_rst_ctrl` output `o_rst_n_dmi_sync`, new `u_dtm` input `i_rst_n_dmi`) resets the DMI path of the DTM and the CLK-TCK halves of both DMI crossings; TRST* resets only the TAP; a sticky `dmistat` survives TRST* and is cleared by `dmireset` or `dtmhardreset`; (2) BUG-027: with `PARA_GATE_HARDEN` = 1 the gate output is `reg_gate` AND NOT `reg_gate_n` AND NOT alarm; (3) BUG-028: with `PARA_GATE_HARDEN` = 1 the synchronized enable must be 4'b1010 in two consecutive cycles (`reg_debug_en_d`), one more CLK-DM cycle of opening latency; (4) BUG-029: a reset of the command hart ends the command in GO as in EXEC (cmderr 3); (5) BUG-030: a write of `abstractcs` while busy sets cmderr 1; its write-1-to-clear is not blocked, which keeps the CLK-DM logic depth at 20 levels (designer choice); (6) BUG-031: the fields of a `dmcontrol` write with `dmactive` = 0 other than `dmactive`, `hartsel` and `hasel` are ignored; (7) BUG-032: an unavailable hart is not reported halted; (8) BUG-033: the elaboration check covers the `PARA_HARTID_BASE` range and computes the sum in 33 bits. New port of `m_rvdbg_rst_ctrl` and `m_rvdbg_dtm` only; no top-level port or CSR change. Tests TC18 to TC24 | `m_rvdbg_rst_ctrl.sv`, `m_rvdbg_dtm.sv`, `m_rvdbg_sec.sv`, `m_rvdbg_dm_ctrl.sv`, `m_rvdbg_top.sv`; sections 3, 7, 8, 10, 12, 14, 20; M01, M02, M05, M06 | Recorded 2026-12-23 (designer request) |
+| DEC-036 | Decision | Asynchronous wrapper (designer choice 2026-12-23: connection through the NoC): two halves around the unchanged `m_rvdbg_top`; one 2-phase channel per AXI channel (IP 011) and the split APB bridge (IP 005) instead of asynchronous FIFOs, because the debug traffic is low and a 2-phase channel has the fewest wires with a timing relation; both halves reset by the DM reset only, and the NoC reset used as a status | `m_rvdbg_async_*.sv`, `filelist_async.f`, `sdc/m_rvdbg_async.sdc`; sections 3, 4, 6.6, 7, 14, 15, 17, 19 | Recorded 2026-12-23 (designer request) |
 | TBD-006 | Closed 2026-12-15 | Redraw WF-005, WF-006 (2-cycle event latency, DEC-027) and WF-020 (WREADY in the cycle after AW, BVALID one cycle later) from simulation: done, WaveJSON and SVG updated; the inline WaveDrom blocks of section 10.3 (WF-001, WF-005, WF-006, WF-019, WF-020) were also replaced by the content of their WaveJSON files on 2026-12-15 | Waveforms of section 10.3 | RTL author |
 | ASM-012 | Assumption | The SoC address-region table of the VLSIT CPU (`PARA_ADDR_REGION_*`, type 0 = cached) does not mark the debug window 0x0 to 0xFFF as cached | A cached window would make the hart read stale flags | Integration check (DEC-020) |
+| ASM-013 | Assumption | FEAT-015: `i_rst_n_noc` comes from a CLK-NOC flop, stays low for at least 4 CLK-NOC cycles, and CLK-NOC runs during the NoC reset and while a debugger is connected | A shorter reset can be missed by the wrapper; without CLK-NOC no hart can enter or leave Debug Mode | Integration check |
+| ASM-014 | Assumption | All configurations: `i_rst_n_dm` is asserted only together with the CPUs and the NoC (power-on or system reset) | A DM reset alone drops the accesses in flight, and their managers wait for a response that does not come. A hart that was halted stays in the park loop; it writes HALTED only when it enters the loop, so the DM reports it as running and cannot halt or resume it until the hart is reset | Integration check |
 | TBD-005 | Open item | The VLSIT CPU configuration enables Sdtrig (`Sdtrig` = 1 with `mcontrol6`) so that GDB hardware breakpoints and watchpoints work (DEP-002). Status 2026-12-15: the VLSIT_RISCV_CPU RV32 profile is being extended with an Sdtrig trigger module (uncommitted); execute triggers work with this DM in the system test SYS03; load watchpoints are blocked by CPU bug BUG-014 | Debug feature set of the SoC, not this IP | CPU owner |
 
 ## 21. Glossary

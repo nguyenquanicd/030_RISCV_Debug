@@ -20,6 +20,7 @@ module tb_rvdbg_dmem_mgr #(
   input  logic                clk,
   input  logic                rst_n,
   input  logic                lock,
+  input  logic                bus_rst_n,   // 0: the bus is in reset, a transfer ends with an error
   input  int                  delay_max,
   // clients
   input  logic [N-1:0]        c_req,
@@ -86,12 +87,13 @@ module tb_rvdbg_dmem_mgr #(
                         output logic [DW-1:0] beats [16], output logic [1:0] resp, output int nb);
     rnd_wait();
     arid <= id; araddr <= a[AW-1:0]; arlen <= 8'(len); arsize <= sz; arburst <= bt; arvalid <= 1;
-    do @(posedge clk); while (!arready);
+    do @(posedge clk); while (!arready && bus_rst_n);
     arvalid <= 0;
     resp = 0; nb = 0;
     forever begin
       rready <= ($urandom_range(3, 0) != 0) || (delay_max == 0);
       @(posedge clk);
+      if (!bus_rst_n) begin resp = 2'b10; break; end
       if (rvalid && rready) begin
         beats[nb] = rdata; resp |= rresp; nb++;
         if (rlast) break;
@@ -108,18 +110,18 @@ module tb_rvdbg_dmem_mgr #(
                         output logic [1:0] resp);
     rnd_wait();
     awid <= id; awaddr <= a[AW-1:0]; awlen <= 8'(len); awsize <= sz; awburst <= bt; awvalid <= 1;
-    do @(posedge clk); while (!awready);
+    do @(posedge clk); while (!awready && bus_rst_n);
     awvalid <= 0;
     for (int b = 0; b <= len; b++) begin
       rnd_wait();
       wdata <= beats[b]; wstrb <= strb[b]; wlast <= (b == len); wvalid <= 1;
-      do @(posedge clk); while (!wready);
+      do @(posedge clk); while (!wready && bus_rst_n);
       wvalid <= 0; wlast <= 0;
     end
     rnd_wait();
     bready <= 1;
-    do @(posedge clk); while (!bvalid);
-    resp = bresp;
+    do @(posedge clk); while (!bvalid && bus_rst_n);
+    resp = bus_rst_n ? bresp : 2'b10;
     bready <= 0;
     n_wr++;
   endtask
@@ -163,7 +165,7 @@ module tb_rvdbg_dmem_mgr #(
   initial begin : p_arb
     forever begin
       @(posedge clk);
-      if (rst_n && !lock && (c_req != 0)) begin
+      if (rst_n && bus_rst_n && !lock && (c_req != 0)) begin
         for (int k = 0; k < N; k++) begin
           int c;
           c = (rr + k) % N;

@@ -1,3 +1,5 @@
 # Third-party documents kept locally for research only (not redistributed, rule R-018).
 # The manifest records each file's URL and SHA-256 so the set can be re-acquired.
 /research/vlsit_sources/
+# Simulation build trees (run_sim.py).
+/verification/build/

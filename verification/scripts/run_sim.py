@@ -44,7 +44,14 @@ CONFIGS = {
     "min": ["CFG_HART_NUM=1", "CFG_XLEN=32", "CFG_PROGBUF=1", "CFG_SBA_EN=0", "CFG_HALT_GROUP=0",
             "CFG_EXT_TRIG=0", "CFG_AXI_ADDR_W=32", "CFG_AXI_DATA_W=32", 'CFG_NAME="CFG-MIN"'],
 }
+# Configurations with the asynchronous wrapper (HDS 6.6): the same parameters, the bus models on
+# CLK-NOC. They also run TC31. +NOCPS=<ps> sets the CLK-NOC half period.
+CONFIGS.update({c + "_async": d + ["CFG_ASYNC=1"] for c, d in list(CONFIGS.items())})
 TESTS = ["TC%02d" % i for i in range(1, 25)]
+
+
+def tests_of(cfg):
+    return TESTS + (["TC31"] if cfg.endswith("_async") else [])
 
 
 def env():
@@ -61,12 +68,13 @@ def sh(args, cwd, log):
     return r.returncode
 
 
-def rtl_files(branch):
+def rtl_files(branch, wrapper=False):
     files = []
-    for line in (RTL / "filelist.f").read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("//"):
-            files.append((RTL / line).resolve())
+    for flist in ["filelist.f"] + (["filelist_async.f"] if wrapper else []):
+        for line in (RTL / flist).read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("//"):
+                files.append((RTL / line).resolve())
     if branch == "syn":
         have = {f.name for f in files}
         files = [c for c in sorted(CELLS.glob("VLSIT_CELL_*.sv")) if c.name not in have] + files
@@ -88,7 +96,7 @@ def build(cfg, branch, coverage=False, fault=0):
             "-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-TIMESCALEMOD", "-Wno-MULTIDRIVEN",
             "--top-module", "tb_rvdbg_top", "-I" + str(TB), *defs,
             *(["--coverage-line"] if coverage else []),
-            *rtl_files(branch), TB / "tb_rvdbg_hart.sv", TB / "tb_rvdbg_dmem_mgr.sv",
+            *rtl_files(branch, cfg.endswith("_async")), TB / "tb_rvdbg_hart.sv", TB / "tb_rvdbg_dmem_mgr.sv",
             TB / "tb_rvdbg_checkers.sv", TB / "tb_rvdbg_top.sv", "--Mdir", out]
     if sh(args, out, log):
         print("BUILD-FAIL %s (verilator), see %s" % (out.name, log))
@@ -141,8 +149,8 @@ def fault_one(n):
 
 
 def regress(configs, seeds, jobs, meta_cfgs):
-    jobs_list = [(c, "syn", t, 1) for c in configs for t in TESTS]
-    jobs_list += [(c, "meta", t, s) for c in meta_cfgs for s in seeds for t in TESTS]
+    jobs_list = [(c, "syn", t, 1) for c in configs for t in tests_of(c)]
+    jobs_list += [(c, "meta", t, s) for c in meta_cfgs for s in seeds for t in tests_of(c)]
     res = []
     with ThreadPoolExecutor(max_workers=jobs) as ex:
         futs = [ex.submit(run, c, t, b, s) for c, b, t, s in jobs_list]

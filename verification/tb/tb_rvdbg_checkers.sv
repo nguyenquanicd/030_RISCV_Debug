@@ -13,8 +13,10 @@
 // -----------------------------------------------------------------------------------------------
 `timescale 1ns/1ps
 
+// SKIP[ID] = 1 disables assertion ID: the instances at the NoC ports of the asynchronous wrapper
+// skip the assertions that fix a cycle count of m_rvdbg_top (they stay on at its own ports).
 `define TB_CHK(ID, ANTE, CONS, MSG) \
-  if (ANTE) begin \
+  if ((ANTE) && !SKIP[ID]) begin \
     hit[ID] = hit[ID] + 1; \
     if (!(CONS)) begin fail[ID] = fail[ID] + 1; \
       if (fail[ID] < 5) $display("ASSERT-FAIL %s%0d at %0t: %s", PFX, ID, $time, MSG); end \
@@ -34,6 +36,7 @@ module tb_chk_jtag #(parameter logic [31:0] IDCODE = 32'h1) (
   input logic [4:0] dut_ir
 );
   localparam string PFX = "J";
+  localparam logic [31:0] SKIP = 0;
   int hit [1:22];
   int fail [1:22];
   logic [3:0] st, st_q;
@@ -122,7 +125,8 @@ endmodule
 // -----------------------------------------------------------------------------------------------
 // AXI4 subordinate checker on the debug memory port (REF-007 A3; section 6.3 of the TOP spec).
 // -----------------------------------------------------------------------------------------------
-module tb_chk_axi_sub #(parameter int DW = 64, parameter int AW = 64, parameter int IDW = 4) (
+module tb_chk_axi_sub #(parameter int DW = 64, parameter int AW = 64, parameter int IDW = 4,
+                        parameter logic [31:0] SKIP = 0) (
   input logic           clk,
   input logic           rst_n,
   input logic [IDW-1:0] awid,
@@ -211,7 +215,8 @@ endmodule
 // -----------------------------------------------------------------------------------------------
 // AXI4 manager checker on the SBA port (REF-007 A3; M04 spec).
 // -----------------------------------------------------------------------------------------------
-module tb_chk_axi_mgr #(parameter int DW = 64, parameter int AW = 64, parameter logic [2:0] PROT = 3'd1) (
+module tb_chk_axi_mgr #(parameter int DW = 64, parameter int AW = 64, parameter logic [2:0] PROT = 3'd1,
+                        parameter logic [31:0] SKIP = 0) (
   input logic          clk,
   input logic          rst_n,
   input logic [AW-1:0] awaddr,
@@ -295,7 +300,7 @@ endmodule
 // -----------------------------------------------------------------------------------------------
 // APB4 completer checker on the CSR port (REF APB4; section 11.4 of the TOP spec).
 // -----------------------------------------------------------------------------------------------
-module tb_chk_apb (
+module tb_chk_apb #(parameter logic [31:0] SKIP = 0) (
   input logic        clk,
   input logic        rst_n,
   input logic        psel,
@@ -357,6 +362,7 @@ module tb_chk_dmi (
   input logic [34:0] resp_data
 );
   localparam string PFX = "M";
+  localparam logic [31:0] SKIP = 0;
   int hit [1:8];
   int fail [1:8];
   logic        seq_q;
