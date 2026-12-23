@@ -32,8 +32,8 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 |---|---|---|---|---|---|
 | MFN-01 | Read burst | AR handshake | AxLEN + 1 beats from the decoded word; RLAST on the last | First beat 2 cycles after the AR handshake (one cycle loads the R register) | REQ-IF-008 |
 | MFN-02 | Write burst | AW handshake | One write per beat; B after the last beat; OKAY | B 1 cycle after the last beat | REQ-IF-008 |
-| MFN-03 | Hart events | Write beat to 0x100 to 0x10C | One `o_mem_*` event pulse with the hart index | 1 | REQ-IF-010 |
-| MFN-04 | Data write | Write beat to DATA | `o_mem_data_we` with lane and strobes | 1 | REQ-FUNC-012 |
+| MFN-03 | Hart events | Write beat to 0x100 to 0x10C with byte 0 of the word strobed (BUG-037) | One `o_mem_*` event pulse with the hart index | 1 after the W handshake; 0 for lane 0 of a split beat (`PARA_DMEM_WR_SPLIT` = 1, strobes in both lanes, DEC-025) | REQ-IF-010 |
+| MFN-04 | Data write | Write beat to DATA | `o_mem_data_we` with lane and strobes | 1 after the W handshake; 0 for lane 0 of a split beat (`PARA_DMEM_WR_SPLIT` = 1, strobes in both lanes, DEC-025) | REQ-FUNC-012 |
 | MFN-05 | Ignored write | Write beat to ROM, abstract words, progbuf or an unmapped offset | No change; BRESP OKAY | — | REQ-IF-009 |
 
 ## 4. Architecture

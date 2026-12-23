@@ -232,8 +232,10 @@ module m_rvdbg_dtm #(
   end
 
   // Captured dmi op (REQ-IF-006): the sticky dmistat when it is non-zero, otherwise 3 while a
-  // request is outstanding, otherwise 0; the DTM never returns op 2 (DEC-006).
-  assign w_dmi_outstanding = (reg_fsm_dmi_current_state != ENUM_ST_DMI_IDLE);
+  // request is outstanding, otherwise 0; the DTM never returns op 2 (DEC-006). The unused state
+  // code counts as idle (BUG-038).
+  assign w_dmi_outstanding = (reg_fsm_dmi_current_state == ENUM_ST_DMI_WAIT) |
+                             (reg_fsm_dmi_current_state == ENUM_ST_DMI_DROP);
 
   // Captured op selection: sticky status first, then busy, then success.
   always_comb begin : p_com_capture_op
@@ -291,8 +293,9 @@ module m_rvdbg_dtm #(
         if (w_resp_match)
           w_fsm_dmi_nxt_state = ENUM_ST_DMI_IDLE;
       end
+      // The unused code acts as IDLE, so a launch in that cycle is not lost (BUG-038).
       default:
-        w_fsm_dmi_nxt_state = ENUM_ST_DMI_IDLE;
+        w_fsm_dmi_nxt_state = w_launch ? ENUM_ST_DMI_WAIT : ENUM_ST_DMI_IDLE;
     endcase
   end
 
@@ -318,8 +321,9 @@ module m_rvdbg_dtm #(
 
   // DMI control registers (MFN-04, MFN-05), falling edge: dmistat; the request payload and its
   // toggled sequence bit at each launch; the one-cycle launch flag; the response data stored when
-  // the matching response arrives in WAIT (a dropped response is not stored). Reset by the DMI
-  // reset, not by TRST* (BUG-026).
+  // the matching response arrives in WAIT (a dropped response is not stored). dtmhardreset clears
+  // the payload and response copies and keeps the sequence bit, which DROP still compares
+  // (BUG-035). Reset by the DMI reset, not by TRST* (BUG-026).
   always_ff @(negedge i_clk_tck, negedge i_rst_n_dmi) begin : p_ff_dmi_ctrl
     if (!i_rst_n_dmi) begin
       reg_dmistat <= LPARA_DMI_OP_NOP[1:0];
@@ -337,9 +341,14 @@ module m_rvdbg_dtm #(
         reg_req_addr <= reg_dmi_shift[LPARA_DMI_W-1:34];
         reg_req_wdata <= reg_dmi_shift[33:2];
         reg_req_op <= reg_dmi_shift[1:0];
+      end else if (w_upd_dtmcs && reg_dtmcs_shift[17]) begin
+        reg_req_addr <= '0;
+        reg_req_wdata <= '0;
+        reg_req_op <= LPARA_DMI_OP_NOP[1:0];
       end
-      if ((reg_fsm_dmi_current_state == ENUM_ST_DMI_WAIT) && w_resp_match &&
-          !(w_upd_dtmcs && reg_dtmcs_shift[17]))
+      if (w_upd_dtmcs && reg_dtmcs_shift[17])
+        reg_resp_data <= '0;
+      else if ((reg_fsm_dmi_current_state == ENUM_ST_DMI_WAIT) && w_resp_match)
         reg_resp_data <= i_dmi_resp_data[33:2];
     end
   end

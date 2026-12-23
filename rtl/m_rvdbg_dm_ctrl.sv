@@ -246,6 +246,7 @@ module m_rvdbg_dm_ctrl #(
   logic [9:0]                        w_hartsel_new;
   logic                              w_hasel_new;
   logic [PARA_HART_NUM-1:0]          w_sel_new;
+  logic [PARA_HART_NUM-1:0]          w_sel_wr;
   logic [PARA_HART_NUM-1:0]          w_sel_cur;
   logic                              w_sel_nonexist;
   // Internal signal declarations: harts
@@ -353,8 +354,9 @@ module m_rvdbg_dm_ctrl #(
   assign w_acc = w_auth & reg_dmactive;
   assign w_soft = ~reg_dmactive;
 
-  // Busy: the abstract command engine is not idle.
-  assign w_busy = (reg_fsm_cmd_current_state != ENUM_ST_CMD_IDLE);
+  // Busy: the abstract command engine is in GO or EXEC; the unused code counts as idle (BUG-038).
+  assign w_busy = (reg_fsm_cmd_current_state == ENUM_ST_CMD_GO) |
+                  (reg_fsm_cmd_current_state == ENUM_ST_CMD_EXEC);
 
   // DMI response registers (MFN-01): the sequence bit of the executed request, the registered
   // read data and op 0, launched with a one-cycle pulse in the same edge.
@@ -392,12 +394,15 @@ module m_rvdbg_dm_ctrl #(
   assign w_hartsel_new = w_dmctl_nb ? w_req_wdata[25:16] : reg_hartsel;
   assign w_hasel_new = w_dmctl_wr ? w_req_wdata[26] : reg_hasel;
 
-  // Selected harts: hartsel, plus the hart array window 0 when hasel = 1.
+  // Selected harts: hartsel, plus the hart array window 0 when hasel = 1. w_sel_wr is w_sel_new
+  // for a dmcontrol write that is taken; only logic gated by w_dmctl_nb may use it (shorter path).
   always_comb begin : p_com_sel
     w_sel_new = '0;
+    w_sel_wr = '0;
     w_sel_cur = '0;
     for (int i = 0; i < PARA_HART_NUM; i++) begin
       w_sel_new[i] = (w_hartsel_new == 10'(i)) | (w_hasel_new & reg_hawindow[i]);
+      w_sel_wr[i] = (w_req_wdata[25:16] == 10'(i)) | (w_req_wdata[26] & reg_hawindow[i]);
       w_sel_cur[i] = (reg_hartsel == 10'(i)) | (reg_hasel & reg_hawindow[i]);
     end
   end
@@ -462,7 +467,7 @@ module m_rvdbg_dm_ctrl #(
 
   // Resume request of this write (REQ-FUNC-003): selected halted harts when haltreq = 0.
   assign w_resume_dmi = {PARA_HART_NUM{w_dmctl_act_nb & w_req_wdata[30] & ~w_req_wdata[31]}} &
-                        w_sel_new & reg_halted;
+                        w_sel_wr & reg_halted;
 
   // Hart state registers (OP-004 to OP-008, REQ-SEC-002):
   // - halted: set by HALTED, cleared by RESUMING or hart reset;
@@ -604,11 +609,15 @@ module m_rvdbg_dm_ctrl #(
       logic [31:0]                         w_rfire;
       logic                                w_dmcs2_wr;
       logic                                w_grp_legal;
+      logic                                w_hgsel_eff;
       logic [4:0]                          w_grp_rd;
 
       // dmcs2 write with full access; a group number is legal up to PARA_HALT_GROUP_NUM.
       assign w_dmcs2_wr = w_dmi_wr & (w_req_addr == LPARA_A_DMCS2[6:0]) & w_acc;
       assign w_grp_legal = ({27'd0, w_req_wdata[6:2]} <= PARA_HALT_GROUP_NUM);
+      // hgselect is 0 when the DM has no external triggers (REF-001 3.14.17, BUG-022); the stored
+      // bit and the hgwrite target of the same write both use this value (BUG-036).
+      assign w_hgsel_eff = w_req_wdata[0] & (PARA_EXT_TRIGGER_NUM != 32'd0);
 
       // dmcs2 registers (REF-001 3.14.17): hgselect, grouptype, dmexttrigger (legal triggers
       // only) and, with hgwrite = 1, the group of the selected harts or of the selected trigger.
@@ -628,20 +637,19 @@ module m_rvdbg_dm_ctrl #(
           reg_grouptype <= 1'b0;
           reg_exttrig <= '0;
         end else if (w_dmcs2_wr) begin
-          // hgselect is 0 when the DM has no external triggers (REF-001 3.14.17, BUG-022).
-          reg_hgselect <= w_req_wdata[0] & (PARA_EXT_TRIGGER_NUM != 32'd0);
+          reg_hgselect <= w_hgsel_eff;
           reg_grouptype <= w_req_wdata[11];
           if ({28'd0, w_req_wdata[10:7]} < PARA_EXT_TRIGGER_NUM)
             reg_exttrig <= w_req_wdata[10:7];
           if (w_req_wdata[1] && w_grp_legal) begin
             for (int i = 0; i < PARA_HART_NUM; i++) begin
-              if (!w_req_wdata[0] && w_sel_cur[i] && !w_req_wdata[11])
+              if (!w_hgsel_eff && w_sel_cur[i] && !w_req_wdata[11])
                 reg_hgrp[i] <= w_req_wdata[6:2];
-              if (!w_req_wdata[0] && w_sel_cur[i] && w_req_wdata[11])
+              if (!w_hgsel_eff && w_sel_cur[i] && w_req_wdata[11])
                 reg_rgrp[i] <= w_req_wdata[6:2];
             end
             for (int k = 0; k < PARA_EXT_TRIGGER_NUM; k++) begin
-              if (w_req_wdata[0] && !w_req_wdata[11] && (w_req_wdata[10:7] == 4'(k)))
+              if (w_hgsel_eff && !w_req_wdata[11] && (w_req_wdata[10:7] == 4'(k)))
                 reg_tgrp[k] <= w_req_wdata[6:2];
             end
           end
@@ -950,8 +958,9 @@ module m_rvdbg_dm_ctrl #(
         if (w_cmd_exc || w_cmd_done || w_cmd_abort_err)
           w_fsm_cmd_nxt_state = ENUM_ST_CMD_IDLE;
       end
+      // The unused code acts as IDLE, so a command in that cycle is not lost (BUG-038).
       default:
-        w_fsm_cmd_nxt_state = ENUM_ST_CMD_IDLE;
+        w_fsm_cmd_nxt_state = w_cmd_go ? ENUM_ST_CMD_GO : ENUM_ST_CMD_IDLE;
     endcase
   end
 
@@ -1213,6 +1222,9 @@ module m_rvdbg_dm_ctrl #(
       logic [62:0]                w_sb_ones;
       logic [6:0][63:0]           w_sb_pfx;
       logic [63:0]                w_sb_addr_inc;
+      logic [2:0]                 w_sb_run_mask;
+      logic [2:0]                 reg_sb_size;
+      logic                       reg_sb_inc;
 
       // SBA register accesses with full access; an access while sbbusy sets sbbusyerror.
       assign w_sb_acc = w_dmi_acc & w_acc &
@@ -1255,15 +1267,17 @@ module m_rvdbg_dm_ctrl #(
       // so that the path stays within FREQ-001 (a generic '+' maps to a ripple carry chain).
       // Bit i toggles when every bit from sbaccess to i-1 is 1; the bits below sbaccess are forced
       // to 1 in w_sb_ones (bit 63 has no carry-out use) and never toggle (the access is
-      // aligned, REQ-FUNC-021).
-      assign w_sb_ones = reg_sbaddr[62:0] | {60'd0, w_sb_lowmask};
+      // aligned, REQ-FUNC-021). The size is the one the access started with (BUG-039).
+      assign w_sb_run_mask = {reg_sb_size[2] | (&reg_sb_size[1:0]), |reg_sb_size[2:1], |reg_sb_size};
+      // Address with the bits below the access size set.
+      assign w_sb_ones = reg_sbaddr[62:0] | {60'd0, w_sb_run_mask};
       assign w_sb_pfx[0] = {w_sb_ones, 1'b1};
       for (genvar lv = 0; lv < 6; lv++) begin : gen_sb_pfx
         // Prefix level lv: AND with the value 2^lv bits lower (Kogge-Stone).
         assign w_sb_pfx[lv+1] = w_sb_pfx[lv] & {w_sb_pfx[lv][63-(2**lv):0], {(2**lv){1'b1}}};
       end
       // Incremented address: toggle the bits whose carry-in is 1, at or above sbaccess.
-      assign w_sb_addr_inc = reg_sbaddr ^ (w_sb_pfx[6] & ~{61'd0, w_sb_lowmask});
+      assign w_sb_addr_inc = reg_sbaddr ^ (w_sb_pfx[6] & ~{61'd0, w_sb_run_mask});
 
       // SBA registers (REF-001 3.14.22 to 3.14.28): sbcs fields with write-1-to-clear errors,
       // sbaddress and sbdata; the result of an access updates sbdata (read), sberror and the
@@ -1279,6 +1293,8 @@ module m_rvdbg_dm_ctrl #(
           reg_sbaddr <= '0;
           reg_sbdata <= '0;
           reg_sb_wr <= 1'b0;
+          reg_sb_size <= 3'd2;
+          reg_sb_inc <= 1'b0;
           reg_sberr_nz_d <= 1'b0;
         end else if (w_soft) begin
           reg_sbbusyerror <= 1'b0;
@@ -1290,6 +1306,8 @@ module m_rvdbg_dm_ctrl #(
           reg_sbaddr <= '0;
           reg_sbdata <= '0;
           reg_sb_wr <= 1'b0;
+          reg_sb_size <= 3'd2;
+          reg_sb_inc <= 1'b0;
           reg_sberr_nz_d <= 1'b0;
         end else begin
           reg_sberr_nz_d <= (reg_sberror != 3'd0);
@@ -1318,7 +1336,7 @@ module m_rvdbg_dm_ctrl #(
             reg_sbaddr[31:0] <= w_req_wdata;
           if (w_wr_addr1)
             reg_sbaddr[63:32] <= w_req_wdata;
-          if (i_sba_done && (i_sba_err == 3'd0) && reg_sbautoinc)
+          if (i_sba_done && (i_sba_err == 3'd0) && reg_sb_inc)
             reg_sbaddr <= w_sb_addr_inc;
           // Data: DMI writes, then the read result (sbdata1 only for a 64-bit read).
           if (w_wr_data0)
@@ -1327,11 +1345,16 @@ module m_rvdbg_dm_ctrl #(
             reg_sbdata[63:32] <= w_req_wdata;
           if (i_sba_done && (i_sba_err == 3'd0) && !reg_sb_wr) begin
             reg_sbdata[31:0] <= i_sba_rdata[31:0];
-            if (reg_sbaccess == 3'd3)
+            if (reg_sb_size == 3'd3)
               reg_sbdata[63:32] <= i_sba_rdata[63:32];
           end
-          if (w_sb_start)
+          // Direction, size and auto-increment of the running access: a later sbcs write must not
+          // change its completion (BUG-039).
+          if (w_sb_start) begin
             reg_sb_wr <= w_sb_req_wr;
+            reg_sb_size <= reg_sbaccess;
+            reg_sb_inc <= reg_sbautoinc;
+          end
         end
       end
 

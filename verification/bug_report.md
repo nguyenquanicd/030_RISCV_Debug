@@ -4,7 +4,7 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 4 |
+| Version | 5 |
 | Date | 2026-12-23 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
@@ -59,23 +59,31 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-031 | dmcontrol write with dmactive = 0 pulses ndmreset / hartreset and sets resethaltreq | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-032 | Halted and unavailable hart reported halted in dmstatus and haltsum0 | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-033 | Elaboration check misses the PARA_HARTID_BASE range and overflows | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-034 | Data-word latency of the split write port is not documented | Medium | Specification defect | Update document | Update document | Fixed - awaiting regression |
+| BUG-035 | dtmhardreset keeps the last DMI address and data | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-036 | hgwrite is lost when hgselect = 1 is written without external triggers | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-037 | Hart event raised by a write that does not strobe the hart index | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 33 |
+| Bugs | 39 |
 | Critical | 1 |
 | High | 5 |
-| Medium | 9 |
-| Low | 18 |
+| Medium | 10 |
+| Low | 23 |
 | Pending confirmation | 2 |
-| Engineer confirmed | 31 |
+| Engineer confirmed | 37 |
 | Closed | 31 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
 Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-12-23: 72 of 72 runs pass (TC01-TC24, CFG-BASE and CFG-ALT synthesis branch, CFG-ALT metastability branch, seed 1) with 0 assertion failures; TC20 also passes with seeds 2 and 3 at window 100 %. CFG-RV32 and CFG-MIN were linted and elaborated, not simulated. BUG-026 to BUG-033 are closed by commit 340fb22.
+
+Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026-12-23: 581 of 581 runs pass with 0 assertion failures (10 builds: CFG-BASE, ALT, RV32, MIN synthesis branch; CFG-BASE and CFG-ALT metastability branch, seeds 1 to 3; the four configurations behind the asynchronous wrapper, seeds 1 and 2, CFG-BASE also at three CLK-NOC periods). TC29 forces FSM states; it does not model a real upset. BUG-034 to BUG-039 stay `Fixed - awaiting regression` until the change is committed (section 4). Review item PB-09 is covered by BUG-026 and PB-10 by DEC-006; neither has a bug ID.
 
 ---
 
@@ -979,6 +987,168 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 | Date | 2026-12-23 |
 | Resolution | Fixed in `rtl/m_rvdbg_top.sv` (`gen_cfg_err` condition). Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang, CFG-BASE): 21 before, 20 after. Branch `fix/bug-026-033`, commit 340fb22 |
 | Status | Closed |
+
+### BUG-034 Data-word latency of the split write port is not documented
+
+| Field | Value |
+|---|---|
+| ID | BUG-034 |
+| Title | Data-word latency of the split write port is not documented |
+| Level | block (u_dm_mem write decode) |
+| Found by | Implementation review 2026-12-22 (PB-11, `review/vlsit_impl_2026-12-22.md`), confirmed by a directed test |
+| Testcase | TC25 (CFG-ALT) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC25_before_fix_BUG034.log`. Pass after: `verification/sim/bug_evidence/TC25_after_fix_BUG034.log` |
+| Reproduction | `sim +TEST=TC25 +SEED=1` (CFG-ALT syn branch). Sequence: one 64-bit W beat to data0 and data1 with strobes in both lanes; the cycles of the W handshake and of both updates are recorded |
+| Symptom | With `PARA_DMEM_WR_SPLIT` = 1 data0 changes 1 cycle after the W handshake and data1 2 cycles after it |
+| Expected | DEC-027 stated 2 cycles for every data word, without an exception for the split port |
+| Root-cause analysis | `rtl/m_rvdbg_dm_mem.sv` `gen_split`: the write port carries one 32-bit lane per cycle, so lane 0 is decoded in the stall cycle and lane 1 at the handshake |
+| Evidence | before/TC25_alt_syn_s1 FAIL (the former expectation (2 cycles for both lanes) fails: hs = 3, data0 = 4, data1 = 5) -> reg11/TC25_alt_syn_s1 PASS (data0 1 cycle and data1 2 cycles after the handshake, as documented); neighbours reg11/TC25_base_syn_s1, reg11/TC11_alt_syn_s1 PASS |
+| Classification | Specification defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Medium |
+| Proposed action | Update document: State the two latencies in REQ-FUNC-002, DEC-025, DEC-027 and M03; TC25 expects them |
+| Conclusion | The order of the two words is harmless and the behaviour stays. A beat with strobes in one lane keeps 2 cycles |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Changed: HDS REQ-FUNC-002, DEC-025, DEC-027 and M03 (MFN-03, MFN-04); no RTL change. No RTL change. Branch `fix/bug-034-039`, not committed yet |
+| Status | Fixed - awaiting regression |
+
+### BUG-035 dtmhardreset keeps the last DMI address and data
+
+| Field | Value |
+|---|---|
+| ID | BUG-035 |
+| Title | dtmhardreset keeps the last DMI address and data |
+| Level | block (u_dtm) |
+| Found by | Implementation review 2026-12-22 (PB-12, `review/vlsit_impl_2026-12-22.md`), confirmed by a directed test |
+| Testcase | TC26 (CFG-BASE) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC26_before_fix_BUG035.log`. Pass after: `verification/sim/bug_evidence/TC26_after_fix_BUG035.log` |
+| Reproduction | `sim +TEST=TC26 +SEED=1` (CFG-BASE syn branch). Sequence: read dmstatus, write `dtmcs.dtmhardreset` = 1, scan a nop and look at the captured word |
+| Symptom | The nop scan still returns the address and data of the access before the hard reset |
+| Expected | REF-001 6.1.4: dtmhardreset resets the DTM; REQ-IF-005 |
+| Root-cause analysis | `rtl/m_rvdbg_dtm.sv` process `p_ff_dmi_ctrl` had no `dtmhardreset` branch for the request and response copies |
+| Evidence | before/TC26_base_syn_s1 FAIL (2 checks fail) -> reg11/TC26_base_syn_s1 PASS (5 checks pass); neighbours reg11/TC01_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Low |
+| Proposed action | Fix RTL: Clear address, write data, op and response data on `dtmhardreset`; keep the sequence bit, which DROP compares |
+| Conclusion | The launched payload is held in `u_dmi_req_cdc`, so a request in flight is not changed |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Changed: `rtl/m_rvdbg_dtm.sv`; HDS REQ-IF-005, RST-SOFT-DTM, DEC-037, M01. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
+| Status | Fixed - awaiting regression |
+
+### BUG-036 hgwrite is lost when hgselect = 1 is written without external triggers
+
+| Field | Value |
+|---|---|
+| ID | BUG-036 |
+| Title | hgwrite is lost when hgselect = 1 is written without external triggers |
+| Level | block (u_dm_ctrl, halt groups) |
+| Found by | Implementation review 2026-12-22 (PB-13, `review/vlsit_impl_2026-12-22.md`), confirmed by a directed test |
+| Testcase | TC27 (CFG-RV32) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC27_before_fix_BUG036.log`. Pass after: `verification/sim/bug_evidence/TC27_after_fix_BUG036.log` |
+| Reproduction | `sim +TEST=TC27 +SEED=1` (CFG-RV32 syn branch). Sequence: write dmcs2 with group 1, hgwrite 1 and hgselect 1 in a configuration without triggers, read dmcs2 |
+| Symptom | hgselect reads 0, but the selected hart stays in group 0 |
+| Expected | REF-001 3.14.17: hgselect is 0 when there are no external triggers, so the write addresses the harts |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv`: the stored bit was masked (BUG-022), the target of `hgwrite` used the raw write data |
+| Evidence | before/TC27_rv32_syn_s1 FAIL (1 check fails) -> reg11/TC27_rv32_syn_s1 PASS (4 checks pass); neighbours reg11/TC17_rv32_syn_s1, reg11/TC04_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Low |
+| Proposed action | Fix RTL: One effective value `w_hgsel_eff` for the stored bit and the three targets |
+| Conclusion | Incomplete correction of BUG-022, now consistent |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `dmcs2`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
+| Status | Fixed - awaiting regression |
+
+### BUG-037 Hart event raised by a write that does not strobe the hart index
+
+| Field | Value |
+|---|---|
+| ID | BUG-037 |
+| Title | Hart event raised by a write that does not strobe the hart index |
+| Level | block (u_dm_mem) |
+| Found by | Implementation review 2026-12-22 (PB-14, `review/vlsit_impl_2026-12-22.md`), confirmed by a directed test |
+| Testcase | TC28 (CFG-BASE) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC28_before_fix_BUG037.log`. Pass after: `verification/sim/bug_evidence/TC28_after_fix_BUG037.log` |
+| Reproduction | `sim +TEST=TC28 +SEED=1` (CFG-BASE syn branch). Sequence: with the harts running, write byte 0x101 only (HALTED word, byte 1) |
+| Symptom | Hart 0 is reported halted |
+| Expected | The index is in byte 0; without it there is no valid event (HDS section 9) |
+| Root-cause analysis | `rtl/m_rvdbg_dm_mem.sv` `w_lane_ev` accepted any strobe of the lane; the masked index then reads 0 |
+| Evidence | before/TC28_base_syn_s1 FAIL (2 checks fail) -> reg11/TC28_base_syn_s1 PASS (4 checks pass); neighbours reg11/TC11_base_syn_s1, reg11/TC05_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Low |
+| Proposed action | Fix RTL: Require the strobe of byte 0 |
+| Conclusion | Also removes the limitation of HDS 6.6 for padded write bursts of the asynchronous wrapper |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Changed: `rtl/m_rvdbg_dm_mem.sv`; HDS 6.6, section 9, DEC-037, M03. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
+| Status | Fixed - awaiting regression |
+
+### BUG-038 Outputs of the unused FSM codes do not behave as IDLE
+
+| Field | Value |
+|---|---|
+| ID | BUG-038 |
+| Title | Outputs of the unused FSM codes do not behave as IDLE |
+| Level | block (u_sba, u_dm_ctrl, u_dtm) |
+| Found by | Implementation review 2026-12-22 (PB-15, `review/vlsit_impl_2026-12-22.md`), confirmed by a directed test |
+| Testcase | TC29 (CFG-BASE) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC29_before_fix_BUG038.log`. Pass after: `verification/sim/bug_evidence/TC29_after_fix_BUG038.log` |
+| Reproduction | `sim +TEST=TC29 +SEED=1` (CFG-BASE syn branch). Sequence: force the unused code of FSM sba for one cycle during a drain with the timeout counter at 0, then the unused codes of FSM cmd and FSM dmi |
+| Symptom | The unused sba code raises a second timeout and sberror; the unused cmd and dmi codes report busy |
+| Expected | HDS 10.1: the unused codes decode to IDLE |
+| Root-cause analysis | `w_in_txn`, `o_sba_busy` (`rtl/m_rvdbg_sba.sv`), `w_busy` (`rtl/m_rvdbg_dm_ctrl.sv`) and `w_dmi_outstanding` (`rtl/m_rvdbg_dtm.sv`) were written as "not IDLE" |
+| Evidence | before/TC29_base_syn_s1 FAIL (3 checks fail) -> reg11/TC29_base_syn_s1 PASS (9 checks pass); neighbours reg11/TC06_base_syn_s1, reg11/TC03_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Low |
+| Proposed action | Fix RTL: Decode the used states; the unused codes also accept a new access, so that one starting in that cycle is not lost |
+| Conclusion | The codes are reachable only by an upset; the used states are unchanged |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Changed: `rtl/m_rvdbg_sba.sv`, `rtl/m_rvdbg_dm_ctrl.sv`, `rtl/m_rvdbg_dtm.sv`; HDS 10.1, DEC-037, M01, M04. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. The first version of the batch measured 22 levels in CFG-BASE; the resume request now uses the written selection directly (`w_sel_wr`, logically equal because it is gated by the accepted `dmcontrol` write), which restores 20. Branch `fix/bug-034-039`, not committed yet |
+| Status | Fixed - awaiting regression |
+
+### BUG-039 sbcs write during an SBA access changes the completion of that access
+
+| Field | Value |
+|---|---|
+| ID | BUG-039 |
+| Title | sbcs write during an SBA access changes the completion of that access |
+| Level | block (u_dm_ctrl, SBA front end) |
+| Found by | Implementation review 2026-12-22 (PB-16, `review/vlsit_impl_2026-12-22.md`), confirmed by a directed test |
+| Testcase | TC30 (CFG-BASE) |
+| Seed | 1 (the path is not random) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/TC30_before_fix_BUG039.log`. Pass after: `verification/sim/bug_evidence/TC30_after_fix_BUG039.log` |
+| Reproduction | `sim +TEST=TC30 +SEED=1` (CFG-BASE syn branch). Sequence: hold a 32-bit auto-increment read in the address phase, write `sbaccess` = 3, release the read |
+| Symptom | sbaddress advances by 8 instead of 4 and sbdata1 is overwritten |
+| Expected | The access completes with the size it was started with |
+| Root-cause analysis | `rtl/m_rvdbg_dm_ctrl.sv` used the live `reg_sbaccess` and `reg_sbautoinc` at completion |
+| Evidence | before/TC30_base_syn_s1 FAIL (2 checks fail) -> reg11/TC30_base_syn_s1 PASS (6 checks pass); neighbours reg11/TC06_base_syn_s1 PASS |
+| Classification | RTL defect |
+| Confidence | FACT (shown by a failing run on the unmodified RTL) |
+| Severity | Low |
+| Proposed action | Fix RTL: Capture both when the access starts (4 flops) and use the captured values at completion |
+| Conclusion | A write of sbcs during an access applies to the next access |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-23: approval of the fix plan of batch 2, PB-09 to PB-16, recorded by the author) |
+| Date | 2026-12-23 |
+| Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `sbcs`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, not committed yet |
+| Status | Fixed - awaiting regression |
 
 ---
 

@@ -32,7 +32,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 |---|---|---|---|---|---|
 | MFN-01 | TAP state and IR | TCK rising edge with TMS | State of TOP FSM `tap`; IR updated on the Update-IR falling edge | 1 | REQ-IF-001 |
 | MFN-02 | IDCODE and BYPASS scan | Shift-DR with IR = 0x01 or BYPASS | `o_jtag_tdo` shifts `PARA_IDCODE` LSB first, or one bypass bit | 1 per bit | REQ-IF-004 |
-| MFN-03 | `dtmcs` read and write | Capture-DR and Update-DR with IR = 0x10 | Constant fields captured; `dmireset` clears `dmistat`; `dtmhardreset` moves FSM `dmi` to DROP | 1 | REQ-IF-005 |
+| MFN-03 | `dtmcs` read and write | Capture-DR and Update-DR with IR = 0x10 | Constant fields captured; `dmireset` clears `dmistat`; `dtmhardreset` moves FSM `dmi` to DROP when a request is outstanding, clears `dmistat` and clears the copies of address, data, op and response, but keeps the sequence bit (BUG-035) | 1 | REQ-IF-005 |
 | MFN-04 | DMI request | Update-DR with IR = 0x11, op 1 or 2, FSM `dmi` IDLE, `dmistat` = 0 | `o_dmi_req` pulse with the payload and a toggled sequence bit | 1 | REQ-IF-007 |
 | MFN-05 | DMI response and busy | Change of `i_dmi_resp_data[34]` to the request sequence bit; Capture-DR while waiting | Response stored; op 0 or 2 captured; op 3 and sticky `dmistat` = 3 while waiting | 1 | REQ-IF-006 |
 
@@ -453,7 +453,7 @@ Area and power estimate: About 160 flops (shift registers 33 + 32 + 41 + 5, IR 5
 
 ## 11. Reset, errors and corner cases
 
-RST-TCK puts FSM `tap` in Test-Logic-Reset and the IR to IDCODE. RST-DMI (the DM reset only) puts FSM `dmi` to IDLE, `dmistat` to 0 and the sequence bit to 0, so a TRST*-only reset keeps the DMI path in step with the DM and a DMI access in flight completes; a sticky `dmistat` is then cleared by `dmireset` or `dtmhardreset` (BUG-026). Five TCK cycles with TMS = 1 also reach Test-Logic-Reset. A response whose sequence bit does not match is discarded. Errors: busy (ERR-001); a scan with op 3 is treated as a nop.
+RST-TCK puts FSM `tap` in Test-Logic-Reset and the IR to IDCODE. RST-DMI (the DM reset only) puts FSM `dmi` to IDLE, `dmistat` to 0 and the sequence bit to 0, so a TRST*-only reset keeps the DMI path in step with the DM and a DMI access in flight completes; a sticky `dmistat` is then cleared by `dmireset` or `dtmhardreset` (BUG-026). Five TCK cycles with TMS = 1 also reach Test-Logic-Reset. A response whose sequence bit does not match is discarded. The unused code of FSM `dmi` behaves as IDLE (BUG-038). Errors: busy (ERR-001); a scan with op 3 is treated as a nop.
 
 ## 12. Verification notes
 

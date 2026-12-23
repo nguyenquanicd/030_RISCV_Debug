@@ -43,7 +43,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| SBA FSM and AXI control | function | FSM `sba`, valid and ready handshakes, ID 0, AxPROT `PARA_SBA_AXPROT`, AxCACHE 0 | 3-bit state, AR/AW/W done flags, request registers (`reg_wr`, `reg_addr`, `reg_size`) | `i_sba_*`, AXI ready and response channels | AXI request channels, `o_sba_done`, `o_sba_busy` |
+| SBA FSM and AXI control | function | FSM `sba`, valid and ready handshakes, ID 0, AxPROT `PARA_SBA_AXPROT`, AxCACHE 0; the two unused state codes behave as IDLE (BUG-038) | 3-bit state, AR/AW/W done flags, request registers (`reg_wr`, `reg_addr`, `reg_size`) | `i_sba_*`, AXI ready and response channels | AXI request channels, `o_sba_done`, `o_sba_busy` |
 | Byte lane alignment | function | Places write data and strobes on the lanes of the address; extracts and zero-extends read data (DP-006) | Write data and strobe registers loaded at start; no read data register (`o_sba_rdata` is combinational from `i_axi_sba_rdata`) | `i_sba_addr`, `i_sba_size`, `i_sba_wdata`, R data | W data and strobes, `o_sba_rdata` |
 | Timeout counter | function | Loads `i_sba_timeout` at start, decrements each cycle of the transaction; the zero flag `reg_to_zero` is registered from the next-state value (DP-005, DEC-031); the timeout is masked by the response-done term, which uses RVALID in RD_DATA and BVALID in WR_RESP (DEC-031) | 32-bit counter, `reg_to_en`, `reg_to_zero` | SBA FSM, R and B valids | SBA FSM, `o_sba_err`, `o_sba_done` |
 

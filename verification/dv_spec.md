@@ -255,7 +255,7 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | File | Lines | Role |
 |---|---|---|
 | `tb/tb_rvdbg_top.sv` | 919 | Testbench top: clocks, DUT, models, JTAG server, APB driver, API tasks, checkers, waveform windows, fault injection, main |
-| `tb/tb_rvdbg_tests.svh` | 1521 | Testcases TC01-TC24 and TC31, runner, end-of-test report |
+| `tb/tb_rvdbg_tests.svh` | 1742 | Testcases TC01-TC31, runner, end-of-test report |
 | `tb/tb_rvdbg_hart.sv` | 282 | Behavioral hart |
 | `tb/tb_rvdbg_dmem_mgr.sv` | 200 | AXI4 manager for the harts' debug memory accesses |
 | `tb/tb_rvdbg_checkers.sv` | 395 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
@@ -475,10 +475,10 @@ Directed, self-checking system tests with random bus delays. Each testcase is an
 
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
-| Full | TC01-TC24 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
+| Full | TC01-TC30 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
 | Negative | 15 fault builds | 1 | about 20 minutes | after a testbench change |
 | Clock ratios | TC14 and TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 (`python scripts/run_sim.py ratios`) | 1 | about 5 minutes | every change of a crossing or a reset |
-| Asynchronous wrapper | TC01-TC24 and TC31 in `base_async`, `alt_async`, `rv32_async`, `min_async` (metastability branch); TC02, 03, 06, 08, 10, 11, 31 at `+NOCPS` = 313, 625, 2500 | 1 to 3 | about 2 minutes after the builds | every change of a wrapper file or of a bus port |
+| Asynchronous wrapper | TC01-TC31 in `base_async`, `alt_async`, `rv32_async`, `min_async` (metastability branch); TC02, 03, 06, 08, 10, 11, 31 at `+NOCPS` = 313, 625, 2500 | 1 to 3 | about 2 minutes after the builds | every change of a wrapper file or of a bus port |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -670,6 +670,12 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC22 (all) | REQ-FUNC-016, ERR-003 | `abstractcs` write while busy sets cmderr 1; W1C while idle clears it | 6 checks | BUG-030, DEC-035 | harts, `hold` | RTL before the fix (1 check fails) | none | pass, 2026-12-23 |
 | TC23 (all) | REF-001 3.14.2, TOP 7.3 | `dmcontrol` writes with `dmactive` = 0 and `ndmreset`, `hartreset`, `setresethaltreq`: no pulse, no state | 7 checks | BUG-031, DEC-035 | reset monitors | RTL before the fix (3 checks fail) | none | pass, 2026-12-23 |
 | TC24 (all) | REQ-FUNC-004, REQ-FUNC-011 | Halted hart made unavailable: not halted in `dmstatus` and `haltsum0`; halted again once available | 7 checks | BUG-032, DEC-035 | `sts_unavail` | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
+| TC25 (64-bit debug memory port) | REQ-FUNC-002, DEC-025, DEC-027 | One 64-bit beat with both lanes strobed: data0 and data1 change 2 cycles after the W handshake; lane 0 after 1 cycle with `PARA_DMEM_WR_SPLIT` = 1 | 5 checks | BUG-034 | `u_dm_ctrl.reg_data` probe | the former expectation of 2 cycles for both lanes fails in CFG-ALT | none | pass, 2026-12-23; SKIP with a 32-bit port |
+| TC26 (all) | REQ-IF-005 | `dtmhardreset` after a read: the next nop scan captures address 0 and data 0 | 5 checks | BUG-035, DEC-037 | JTAG server | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
+| TC27 (all; `PARA_HALT_GROUP_NUM` > 0 without external triggers) | REF-001 3.14.17 | `dmcs2` write with `hgwrite` = 1 and `hgselect` = 1 acts on the selected hart | 4 checks | BUG-036, DEC-037 | `dmcs2` read back | RTL before the fix (1 check fails, CFG-RV32) | none | pass, 2026-12-23; SKIP in the other configurations |
+| TC28 (all) | REQ-IF-008, REQ-IF-010 | Write of byte 0x101 only: no hart event, no hart halted | 4 checks | BUG-037, DEC-037 | debug memory manager | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
+| TC29 (all; SBA part with `PARA_SBA_EN` = 1) | HDS 10.1 | Unused codes of FSM `sba`, `cmd` and `dmi` forced for one cycle: no second timeout, no busy | 9 checks | BUG-038, DEC-037 | state force | RTL before the fix (3 checks fail) | none | pass, 2026-12-23 |
+| TC30 (`PARA_SBA_EN` = 1, 64-bit bus) | REQ-FUNC-020, REF-001 3.14.22 | `sbaccess` changed while an auto-increment read is held: `sbaddress` + 4, `sbdata1` kept | 6 checks | BUG-039, DEC-037 | SBA subordinate stall | RTL before the fix (2 checks fail) | none | pass, 2026-12-23; SKIP in CFG-RV32 and CFG-MIN |
 | TC31 (`CFG_ASYNC` builds) | REQ-RESET-003, TEST-039 | NoC reset during an SBA access in 4 phases, 12 `ndmreset` pulses with halt on reset while the hart polls the debug memory, 10 NoC resets during APB accesses; normal access after each | 72 checks (60 in CFG-MIN) | HDS 6.6, RDC-004, DEC-036 | `noc_rst_req`, checkers on both sides | NoC reset at random times | none | pass, 4 configurations, 2026-12-23 |
 
 ---

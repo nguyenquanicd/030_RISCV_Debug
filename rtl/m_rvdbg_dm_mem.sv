@@ -513,15 +513,16 @@ module m_rvdbg_dm_mem #(
 
   // Event decode per lane (TOP section 9): a strobed write to 0x100-0x10C whose strobe-masked
   // word has bits 31:5 = 0 and an index below PARA_HART_NUM is an event of type word[1:0]
-  // (0 HALTED, 1 GOING, 2 RESUMING, 3 EXCEPTION); other writes to these words are ignored.
+  // (0 HALTED, 1 GOING, 2 RESUMING, 3 EXCEPTION); other writes to these words are ignored. Byte 0
+  // holds the index and must be strobed (BUG-037).
   generate
     for (genvar g_e = 0; g_e < LPARA_LANES; g_e++) begin : gen_ev
       logic [31:0] w_masked;
       // Strobe-masked lane word: unwritten bytes count as 0.
       assign w_masked = w_lane_wdata[g_e] & {{8{w_lane_wstrb[g_e][3]}}, {8{w_lane_wstrb[g_e][2]}},
                                              {8{w_lane_wstrb[g_e][1]}}, {8{w_lane_wstrb[g_e][0]}}};
-      // Lane event: strobed write to an event word with a valid hart index.
-      assign w_lane_ev[g_e] = w_lane_act[g_e] & (|w_lane_wstrb[g_e]) &
+      // Lane event: write with byte 0 strobed to an event word with a valid hart index.
+      assign w_lane_ev[g_e] = w_lane_act[g_e] & w_lane_wstrb[g_e][0] &
                               (w_lane_word_idx[g_e][9:2] == 8'h10) & (w_masked[31:5] == 27'd0) &
                               ({27'd0, w_masked[4:0]} < PARA_HART_NUM);
       // Event type and hart index of the lane.

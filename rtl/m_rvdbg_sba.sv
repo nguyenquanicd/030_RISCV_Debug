@@ -134,6 +134,7 @@ module m_rvdbg_sba #(
   logic                        reg_to_zero;
   logic                        reg_to_en;
   logic                        w_in_txn;
+  logic                        w_idle;
   logic                        w_drain;
   logic                        w_ar_hs;
   logic                        w_aw_hs;
@@ -149,12 +150,16 @@ module m_rvdbg_sba #(
   logic [1:0]                  w_resp;
   logic [2:0]                  w_resp_err;
 
-  // Transaction phase: a transaction is in flight in every state but IDLE and DRAIN; DRAIN keeps
-  // driving the outstanding handshakes of the interrupted transaction.
-  assign w_in_txn = (reg_fsm_sba_current_state != ENUM_ST_SBA_IDLE) &
-                    (reg_fsm_sba_current_state != ENUM_ST_SBA_DRAIN);
+  // Transaction phase: a transaction is in flight in the address, data, request and response
+  // states; DRAIN keeps driving the outstanding handshakes of the interrupted transaction.
+  assign w_in_txn = (reg_fsm_sba_current_state == ENUM_ST_SBA_RD_ADDR) |
+                    (reg_fsm_sba_current_state == ENUM_ST_SBA_RD_DATA) |
+                    (reg_fsm_sba_current_state == ENUM_ST_SBA_WR_REQ) |
+                    (reg_fsm_sba_current_state == ENUM_ST_SBA_WR_RESP);
   // Drain phase.
   assign w_drain = (reg_fsm_sba_current_state == ENUM_ST_SBA_DRAIN);
+  // Idle phase: IDLE and the two unused codes, which act as IDLE (BUG-038).
+  assign w_idle = ~(w_in_txn | w_drain);
 
   // AXI handshakes of the five channels.
   assign w_ar_hs = o_axi_sba_arvalid & i_axi_sba_arready;
@@ -211,8 +216,12 @@ module m_rvdbg_sba #(
         if (w_r_hs || w_b_hs)
           w_fsm_sba_nxt_state = ENUM_ST_SBA_IDLE;
       end
-      default:
+      // The unused codes act as IDLE, so a start in that cycle is not lost (BUG-038).
+      default: begin
         w_fsm_sba_nxt_state = ENUM_ST_SBA_IDLE;
+        if (i_sba_start && !i_sba_abort)
+          w_fsm_sba_nxt_state = i_sba_wr ? ENUM_ST_SBA_WR_REQ : ENUM_ST_SBA_RD_ADDR;
+      end
     endcase
   end
 
@@ -248,8 +257,7 @@ module m_rvdbg_sba #(
       reg_size <= '0;
       reg_wdata <= '0;
       reg_wstrb <= '0;
-    end else if ((reg_fsm_sba_current_state == ENUM_ST_SBA_IDLE) && i_sba_start && !i_sba_abort)
-    begin
+    end else if (w_idle && i_sba_start && !i_sba_abort) begin
       reg_wr <= i_sba_wr;
       reg_addr <= i_sba_addr;
       reg_size <= i_sba_size;
@@ -265,7 +273,7 @@ module m_rvdbg_sba #(
       reg_ar_done <= 1'b0;
       reg_aw_done <= 1'b0;
       reg_w_done <= 1'b0;
-    end else if (reg_fsm_sba_current_state == ENUM_ST_SBA_IDLE) begin
+    end else if (w_idle) begin
       reg_ar_done <= 1'b0;
       reg_aw_done <= 1'b0;
       reg_w_done <= 1'b0;
@@ -288,7 +296,7 @@ module m_rvdbg_sba #(
       reg_to_cnt <= '0;
       reg_to_en <= 1'b0;
       reg_to_zero <= 1'b1;
-    end else if (reg_fsm_sba_current_state == ENUM_ST_SBA_IDLE) begin
+    end else if (w_idle) begin
       reg_to_cnt <= i_sba_timeout;
       reg_to_en <= (i_sba_timeout != 32'd0);
       reg_to_zero <= (i_sba_timeout == 32'd0);
@@ -331,7 +339,7 @@ module m_rvdbg_sba #(
   assign o_sba_done = (w_resp_done | w_timeout) & ~i_sba_abort;
   assign o_sba_rdata = 64'(w_rdata_shift) & w_rdata_mask;
   assign o_sba_err = w_timeout ? LPARA_ERR_TIMEOUT[2:0] : w_resp_err;
-  assign o_sba_busy = (reg_fsm_sba_current_state != ENUM_ST_SBA_IDLE);
+  assign o_sba_busy = ~w_idle;
 
   // AXI request valids and response readies (IF-003): AR, AW and W are held until their
   // handshakes, also in DRAIN; R and B are accepted in the data or response phase and in DRAIN

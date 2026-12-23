@@ -1369,6 +1369,225 @@
     resume_hart(h);
   endtask
 
+  // =============================================================================================
+  // TC25 Split write port latency (BUG-034, REQ-FUNC-002, DEC-025, DEC-027)
+  // Flow   : one 64-bit W beat to data0/data1 with both lanes strobed -> cycle of the W handshake
+  //          and of the data0 and data1 updates
+  // Check  : both lanes reach data0 and data1 2 CLK-DM cycles after the W handshake; with
+  //          PARA_DMEM_WR_SPLIT = 1 lane 0, decoded in the stall cycle, takes 1 cycle
+  // =============================================================================================
+  task automatic tc25();
+    logic [DW-1:0] b [16]; logic [DW/8-1:0] s [16]; logic [1:0] r;
+    int c, hs_c, d0_c, d1_c;
+    logic [31:0] d0, d1;
+    if (DW != 64) begin $display("SKIP TC25: needs a 64-bit debug memory port"); chk(1, "skip"); return; end
+    activate();
+    mgr_lock = 1;
+    repeat (10) @(posedge clk_dm);
+    d0 = dut.u_dm_ctrl.reg_data[0]; d1 = dut.u_dm_ctrl.reg_data[1];
+    b[0] = DW'(64'h2222_2222_1111_1111); s[0] = '1;
+    hs_c = -1; d0_c = -1; d1_c = -1;
+    fork
+      u_mgr.burst_wr(64'h3C0, 0, 3'd3, 2'b01, b, s, r);
+      begin
+        c = 0;
+        repeat (200) begin
+          @(negedge clk_dm); c++;
+          if (hs_c < 0 && dut.u_dm_mem.w_w_hs) hs_c = c;
+          if (d0_c < 0 && dut.u_dm_ctrl.reg_data[0] != d0) d0_c = c;
+          if (d1_c < 0 && dut.u_dm_ctrl.reg_data[1] != d1) d1_c = c;
+        end
+      end
+    join
+    $display("TC25 split=%0d hs=%0d data0=%0d data1=%0d", `CFG_WR_SPLIT, hs_c, d0_c, d1_c);
+    chk(r == 2'b00 && hs_c > 0, "the W beat is accepted");
+    chk(dut.u_dm_ctrl.reg_data[0] == 32'h1111_1111 && dut.u_dm_ctrl.reg_data[1] == 32'h2222_2222,
+        "both lanes written");
+    chk(d1_c == hs_c + 2, "lane 1 reaches data1 2 cycles after the W handshake (DEC-027)");
+    chk(d0_c == hs_c + ((`CFG_WR_SPLIT != 0) ? 1 : 2),
+        "lane 0 reaches data0 2 cycles after the W handshake, 1 with the split port (DEC-025)");
+    mgr_lock = 0;
+  endtask
+
+  // =============================================================================================
+  // TC26 dtmhardreset clears the captured address and data (BUG-035, REQ-IF-005)
+  // Flow   : dmstatus read (non-zero data) -> dtmhardreset -> nop dmi scan
+  // Check  : the nop scan captures address 0 and data 0
+  // =============================================================================================
+  task automatic tc26();
+    logic [31:0] v, c;
+    activate();
+    dmi_rd(A_DMSTS, v);
+    chk(v != 32'd0 && dut.u_dtm.reg_req_addr == A_DMSTS, "positive control: last address and data held");
+    dtmcs_wr(32'h0002_0000, c);
+    dmi_acc(7'd0, 32'd0, 2'd0, v);
+    chk(v == 32'd0, "data captured after dtmhardreset is 0");
+    chk(dut.u_dtm.reg_req_addr == 7'd0, "address captured after dtmhardreset is 0");
+    dmi_rd(A_DMSTS, v);
+    chk(v != 32'd0, "next read after dtmhardreset works");
+  endtask
+
+  // =============================================================================================
+  // TC27 hgwrite with hgselect = 1 and no external triggers (BUG-036, REF-001 3.14.17)
+  // Flow   : dmcs2 = {group 1, hgwrite 1, hgselect 1} -> dmcs2 read -> restore group 0
+  // Check  : the write acts as hgselect = 0: the selected hart moves to halt group 1
+  // =============================================================================================
+  task automatic tc27();
+    logic [31:0] v;
+    if (HG == 0 || ET != 0) begin $display("SKIP TC27: needs halt groups and no external triggers"); chk(1, "skip"); return; end
+    activate();
+    dmi_wr(A_DMCS2, {25'd0, 5'd1, 1'b1, 1'b1});
+    dmi_rd(A_DMCS2, v);
+    chk(v[0] == 1'b0, "hgselect reads 0 without external triggers");
+    chk(v[6:2] == 5'd1, "hgwrite with hgselect = 1 moves the selected hart to group 1");
+    dmi_wr(A_DMCS2, {25'd0, 5'd0, 1'b1, 1'b0});
+    dmi_rd(A_DMCS2, v);
+    chk(v[6:2] == 5'd0, "positive control: hgselect = 0 write moves it back to group 0");
+  endtask
+
+  // =============================================================================================
+  // TC28 Event word written without byte 0 (BUG-037, TOP section 9)
+  // Flow   : harts running -> byte write of 0 to 0x101 (HALTED word, byte 1 only)
+  // Check  : no hart event; no hart reports halted
+  // =============================================================================================
+  task automatic tc28();
+    logic [DW-1:0] b [16]; logic [DW/8-1:0] s [16]; logic [1:0] r; logic [31:0] v;
+    int ev;
+    activate();
+    mgr_lock = 1;
+    repeat (10) @(posedge clk_dm);
+    b[0] = '0; s[0] = (DW/8)'(2);
+    ev = 0;
+    fork
+      u_mgr.burst_wr(64'h101, 0, 3'd0, 2'b01, b, s, r);
+      repeat (200) begin
+        @(negedge clk_dm);
+        if (dut.u_dm_mem.o_mem_halted || dut.u_dm_mem.o_mem_going || dut.u_dm_mem.o_mem_resuming ||
+            dut.u_dm_mem.o_mem_exception) ev++;
+      end
+    join
+    chk(r == 2'b00, "byte write to the HALTED word answers OKAY");
+    chk(ev == 0, "a write without byte 0 raises no hart event");
+    dmi_rd(A_DMSTS, v);
+    chk(v[8] == 1'b0, "no hart reports halted (anyhalted = 0)");
+    mgr_lock = 0;
+  endtask
+
+  // =============================================================================================
+  // TC29 Unused FSM sba encoding during a drain (BUG-038, TOP 10.1 FSM sba)
+  // Flow   : SBA read that times out -> DRAIN with the counter at 0 -> clear sberror -> the SBA
+  //          state shows the unused code 6 for one cycle (forced), then DRAIN again
+  // Check  : the unused code behaves as IDLE: no second timeout, sberror stays 0; the drain ends;
+  //          the unused codes of FSM cmd and FSM dmi do not report busy
+  // =============================================================================================
+  // State injection of TC29 in FSM sba, in a generate block because CFG-MIN has no u_sba.
+  // tc29_inj: 1 = unused code 6; 2 = DRAIN again, with the AR-done flag of the interrupted read
+  // (the unused code clears it as IDLE does; the DUT itself never returns from there to DRAIN).
+  int   tc29_inj = 0;
+  logic tc29_drain_zero;
+  generate
+    if (SBA != 0) begin : gen_tc29
+      assign tc29_drain_zero = dut.gen_sba.u_sba.w_drain & dut.gen_sba.u_sba.reg_to_en &
+                               dut.gen_sba.u_sba.reg_to_zero;
+      always @(tc29_inj) begin
+        case (tc29_inj)
+          1: force dut.gen_sba.u_sba.reg_fsm_sba_current_state =
+                   type(dut.gen_sba.u_sba.reg_fsm_sba_current_state)'(3'd6);
+          2: begin
+            force dut.gen_sba.u_sba.reg_fsm_sba_current_state =
+                  type(dut.gen_sba.u_sba.reg_fsm_sba_current_state)'(3'd5);
+            force dut.gen_sba.u_sba.reg_ar_done = 1'b1;
+          end
+          default: begin
+            release dut.gen_sba.u_sba.reg_fsm_sba_current_state;
+            release dut.gen_sba.u_sba.reg_ar_done;
+          end
+        endcase
+      end
+    end else begin : gen_no_tc29
+      assign tc29_drain_zero = 1'b0;
+    end
+  endgenerate
+
+  task automatic tc29();
+    logic [31:0] cs;
+    activate();
+    repeat (100) @(posedge clk_tck);
+    @(negedge clk_dm);
+    force dut.u_dm_ctrl.reg_fsm_cmd_current_state = type(dut.u_dm_ctrl.reg_fsm_cmd_current_state)'(2'd3);
+    @(posedge clk_dm); #0.1;
+    chk(dut.u_dm_ctrl.w_busy == 1'b0, "unused FSM cmd code does not report busy");
+    release dut.u_dm_ctrl.reg_fsm_cmd_current_state;
+    @(posedge clk_tck);
+    force dut.u_dtm.reg_fsm_dmi_current_state = type(dut.u_dtm.reg_fsm_dmi_current_state)'(2'd3);
+    @(negedge clk_tck); #0.1;
+    chk(dut.u_dtm.w_dmi_outstanding == 1'b0, "unused FSM dmi code does not report a request");
+    release dut.u_dtm.reg_fsm_dmi_current_state;
+    repeat (4) @(posedge clk_tck);
+    dmi_rd(A_DMSTS, cs);
+    chk(cs[3:0] == 4'd3, "DMI access after the unused codes works");
+    if (SBA == 0) begin $display("SKIP TC29 part 2: PARA_SBA_EN = 0"); return; end
+    dmi_wr(A_CUST1, 32'd60);
+    sba_hang_cycles = 40000;
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 17'd0});
+    dmi_wr(A_SBA0, 32'hD000_0000);
+    repeat (400) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd1 && cs[21] == 1'b1, "positive control: timeout, drain in progress");
+    dmi_wr(A_SBCS, {9'd0, 1'b0, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd0 && cs[21] == 1'b1, "sberror cleared during the drain");
+    @(negedge clk_dm);
+    chk(tc29_drain_zero, "DRAIN with the timeout counter at 0");
+    tc29_inj = 1;
+    @(negedge clk_dm);
+    tc29_inj = 2;
+    @(negedge clk_dm);
+    tc29_inj = 0;
+    repeat (10) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[14:12] == 3'd0, "unused SBA state code raises no sberror");
+    repeat (42000) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[21] == 1'b0, "drain finished");
+    dmi_wr(A_SBCS, {9'd0, 1'b1, 2'b00, 3'd2, 2'b00, 3'd7, 12'd0});
+    sba_hang_cycles = 400;
+    dmi_wr(A_CUST1, 32'hFFFF_FFFF);
+  endtask
+
+  // =============================================================================================
+  // TC30 sbaccess written while sbbusy = 1 (BUG-039, REF-001 3.14.22)
+  // Flow   : 32-bit read with autoincrement held in the address phase -> sbcs.sbaccess = 3 while
+  //          busy -> wait for completion
+  // Check  : sbaddress advances by 4, sbdata1 keeps its value, sbdata0 has the read data
+  // =============================================================================================
+  task automatic tc30();
+    logic [31:0] v, cs;
+    if (SBA == 0 || DW != 64) begin $display("SKIP TC30: needs SBA and a 64-bit bus"); chk(1, "skip"); return; end
+    activate();
+    dmi_wr(A_CUST1, 32'hFFFF_FFFF);
+    smem_wr(64'hC000_1000, 64'h8765_4321_1234_5678, 8);
+    sba_addr_hold = 20000;
+    dmi_wr(A_SBD1, 32'h5A5A_5A5A);
+    dmi_wr(A_SBCS, {11'd0, 1'b1, 3'd2, 1'b1, 16'd0});
+    if (AW > 32) dmi_wr(A_SBA1, 32'd0);
+    dmi_wr(A_SBA0, 32'hC000_1000);
+    dmi_wr(A_SBCS, {11'd0, 1'b0, 3'd3, 1'b1, 16'd0});
+    dmi_rd(A_SBCS, cs);
+    chk(cs[21] == 1'b1 && cs[19:17] == 3'd3, "sbaccess = 3 written while sbbusy = 1");
+    repeat (21000) @(posedge clk_dm);
+    dmi_rd(A_SBCS, cs);
+    chk(cs[21] == 1'b0 && cs[14:12] == 3'd0 && cs[22] == 1'b0, "access completed without error");
+    dmi_rd(A_SBA0, v);
+    chk(v == 32'hC000_1004, "sbaddress advances by the size the access started with (4)");
+    dmi_rd(A_SBD1, v);
+    chk(v == 32'h5A5A_5A5A, "sbdata1 is not overwritten by a 32-bit read");
+    sba_addr_hold = 0;
+    dmi_wr(A_SBCS, {12'd0, 3'd2, 17'd0});
+    dmi_rd(A_SBD0, v);
+    chk(v == 32'h1234_5678, "sbdata0 holds the 32-bit read data");
+  endtask
+
 `ifdef CFG_ASYNC
   // =============================================================================================
   // TC31 NoC reset during accesses through the asynchronous wrapper (HDS 6.6, CFG_ASYNC builds)
@@ -1445,13 +1664,14 @@
   // Test runner and final report
   // ---------------------------------------------------------------------------------------------
 `ifdef CFG_ASYNC
-  localparam int NTEST = 25;
+  localparam int NTEST = 31;
 `else
-  localparam int NTEST = 24;
+  localparam int NTEST = 30;
 `endif
   string tests [NTEST] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
                         "TC10", "TC11", "TC12", "TC13", "TC14", "TC15", "TC16", "TC17", "TC18",
-                        "TC19", "TC20", "TC21", "TC22", "TC23", "TC24"
+                        "TC19", "TC20", "TC21", "TC22", "TC23", "TC24",
+                        "TC25", "TC26", "TC27", "TC28", "TC29", "TC30"
 `ifdef CFG_ASYNC
                         , "TC31"
 `endif
@@ -1466,6 +1686,7 @@
       "TC11": tc11(); "TC12": tc12(); "TC13": tc13(); "TC14": tc14(); "TC15": tc15(); "TC16": tc16(); "TC17": tc17();
       "TC18": tc18(); "TC19": tc19(); "TC20": tc20(); "TC21": tc21(); "TC22": tc22(); "TC23": tc23();
       "TC24": tc24();
+      "TC25": tc25(); "TC26": tc26(); "TC27": tc27(); "TC28": tc28(); "TC29": tc29(); "TC30": tc30();
 `ifdef CFG_ASYNC
       "TC31": tc31();
 `endif
