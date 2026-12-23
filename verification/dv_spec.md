@@ -94,7 +94,7 @@ Out of scope (each with the reason and where the gap is recorded):
 | Level | Scope | Location | Simulator or tool | Oracle |
 |---|---|---|---|---|
 | 0 Models | Behavioral hart, AXI4 manager, system memory, reset and authentication models | `tb/tb_rvdbg_hart.sv`, `tb/tb_rvdbg_dmem_mgr.sv`, `tb/tb_rvdbg_top.sv` | Verilator 5.050 (MSYS2 UCRT64) | Exercised through the system tests; no separate self-test (section 12.2, G4) |
-| Qualification | Protocol checkers and testcase checks against deliberate faults | `tb/tb_rvdbg_top.sv` (`TB_FAULT`), `scripts/run_sim.py faults` | Verilator 5.050 | 13 negative runs, each must fail |
+| Qualification | Protocol checkers and testcase checks against deliberate faults | `tb/tb_rvdbg_top.sv` (`TB_FAULT`), `scripts/run_sim.py faults` | Verilator 5.050 (5.054 for the run of 2026-12-24) | 15 negative runs, each must fail |
 | 3 System | `m_rvdbg_top` with all models | `tb/` | Verilator 5.050 | Testcase checks, 94 assertions, hart register comparison |
 | 4 Integration | `m_rvdbg_top` with the real VLSIT RV32 cluster (2 CVA6 harts) running application code | `system/` (Appendix F) | Verilator 5.053 (OSS CAD Suite, the CPU flow) | Debugger checks over DMI, application signatures, 2 negative runs per test |
 
@@ -272,7 +272,7 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | `VLSIT_SYNTHESIS` | define | set in branch `syn` | `run_sim.py --branch` | Library cell models instead of the simulation models |
 | `CFG_ASYNC` | define | unset | `run_sim.py`, configurations `<cfg>_async` | Builds the DUT behind `m_rvdbg_async_dbg` and `m_rvdbg_async_noc` (HDS 6.6). The harts, the SBA subordinate and the APB driver then run on `clk_noc`. The protocol checkers are instantiated twice: at the ports of `m_rvdbg_top` (all assertions) and at the NoC ports (without D17, D19, D20, S19, S20, S22 and A5, which fix a cycle count of `m_rvdbg_top`) |
 | `+NOCPS=` | plusarg | 1000 | command line | Half period of `clk_noc` in ps (`CFG_ASYNC` builds) |
-| `TB_FAULT` | define 1-13 | unset | `run_sim.py faults` | Compiles one deliberate fault (section 8.2) |
+| `TB_FAULT` | define 1-15 | unset | `run_sim.py faults` | Compiles one deliberate fault (section 8.2) |
 | `+TEST=` | plusarg | ALL | command line | Testcase |
 | `+SEED=` | plusarg | 1 | command line | Seed of `$urandom` and of the metastability model |
 | `+wave` | plusarg | off | command line | Dumps the waveform windows |
@@ -594,7 +594,7 @@ python scripts/run_sim.py run base TC04 --branch meta --seed 2 --wave
 
 | Oracle part | Qualification (without the DUT where possible) | Result and date |
 |---|---|---|
-| Testcase checks and checkers | 13 negative runs, one deliberate RTL fault per testcase (`TB_FAULT` 1-13, Appendix C); the first fault chosen for TC12 (a forced command word) was missed and replaced by a forced `w_aam_inc` = 0 | PASS: 13 of 13 detected, 2026-12-15 |
+| Testcase checks and checkers | 15 negative runs, one deliberate RTL fault for each of TC01 to TC15 (`TB_FAULT` 1-15, Appendix C); the first fault chosen for TC12 (a forced command word) was missed and replaced by a forced `w_aam_inc` = 0 | PASS: 15 of 15 detected, 2026-12-24 |
 | D20 constant | Compared with the WF-019 drawing (BUG-004) | corrected 2026-12-14 |
 | Hart model | Exercised by every test; the BUG-001/002 traces showed the executed words | no separate self-test (G4) |
 
@@ -967,25 +967,27 @@ Clock-ratio runs (`python scripts/run_sim.py ratios --configs base`, 2026-12-15)
 
 ## Appendix C - Negative runs (R-096)
 
-One deliberate RTL fault per testcase, built with `-DTB_FAULT=n` and run with `python scripts/run_sim.py faults --jobs 3` on 2026-12-15 (DEC-031 RTL, final testbench; 15 faults). A fault is DETECTED when the run fails; logs in `sim/{cfg}_syn_{TEST}_s1_f{n}/sim.log`.
+One deliberate RTL fault for each of TC01 to TC15, built with `-DTB_FAULT=n` (`python scripts/run_sim.py faults`). Last run 2026-12-24 with Verilator 5.054 on RTL and testbench of commit 1072aa6 (DEC-037, TC25 to TC31 added), after the testbench change: 15 of 15 detected. The same builds and tests were driven by a parallel script that calls a fault DETECTED only when the injection line, a failing check or assertion and `RESULT: FAIL` are all in the log, so that a crash or a time-out does not count; none occurred. The logs of this run are not kept in the repository. The run of 2026-12-15 (DEC-031 RTL) also detected 15 of 15.
 
-| Fault | Testcase | Result |
-|---|---|---|
-| 1 | TC01 | DETECTED |
-| 2 | TC02 | DETECTED |
-| 3 | TC03 | DETECTED |
-| 4 | TC04 | DETECTED |
-| 5 | TC05 | DETECTED |
-| 6 | TC06 | DETECTED |
-| 7 | TC07 | DETECTED |
-| 8 | TC08 | DETECTED |
-| 9 | TC09 | DETECTED |
-| 10 | TC10 | DETECTED |
-| 11 | TC11 | DETECTED |
-| 12 | TC12 | DETECTED |
-| 13 | TC13 | DETECTED |
-| 14 | TC14 | DETECTED |
-| 15 | TC15 | DETECTED |
+TC16 to TC31 have no `TB_FAULT` build. TC16 to TC24 and TC26 to TC30 are qualified by the failing run on the RTL before the fix (section 9).
+
+| Fault | Testcase | Configuration | First failing check or assertion | Failures | Result |
+|---|---|---|---|---|---|
+| 1 | TC01 | CFG-BASE | assertion J3: TDO_OE is 1 in a shift state | 4 | DETECTED |
+| 2 | TC02 | CFG-BASE | check: hart 0 allresumeack | 6 | DETECTED |
+| 3 | TC03 | CFG-BASE | check: read back s0 through the command words | 4 | DETECTED |
+| 4 | TC04 | CFG-BASE | check: aarsize 4 unsupported: cmderr 2 | 3 | DETECTED |
+| 5 | TC05 | CFG-BASE | check: autoexecprogbuf runs the command again: x5 = 13 | 1 | DETECTED |
+| 6 | TC06 | CFG-BASE | assertion S16: AWADDR aligned to the size | 6 | DETECTED |
+| 7 | TC07 | CFG-BASE | check: hart 2 halted by the group | 3 | DETECTED |
+| 8 | TC08 | CFG-BASE | check: command timeout after custom0 cycles: cmderr 3 | 1 | DETECTED |
+| 9 | TC09 | CFG-BASE | check: authenticated = 0 with the gate closed | 6 | DETECTED |
+| 10 | TC10 | CFG-BASE | check: ndmresetpending cleared, allhavereset | 2 | DETECTED |
+| 11 | TC11 | CFG-BASE | check: ROM words 0, 3, 7 (DEC-024) | 2 | DETECTED |
+| 12 | TC12 | CFG-ALT | check: post-increment by 4 | 3 | DETECTED |
+| 13 | TC13 | CFG-ALT | check: fail_cnt = 1 after a wrong key | 4 | DETECTED |
+| 14 | TC14 | CFG-BASE | check: every data and program-buffer word reads back what was written | 1 | DETECTED |
+| 15 | TC15 | CFG-BASE | check: round 0: 4 bus writes, no value twice or out of order | 20 | DETECTED |
 
 | Fault | Forced signal (`tb/tb_rvdbg_top.sv`, `TB_FAULT`) |
 |---|---|
