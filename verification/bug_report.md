@@ -4,7 +4,7 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 6 |
+| Version | 7 |
 | Date | 2026-12-25 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
@@ -65,7 +65,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-037 | Hart event raised by a write that does not strobe the hart index | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 
 ## 2. Summary
 
@@ -76,9 +76,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 5 |
 | Medium | 10 |
 | Low | 24 |
-| Pending confirmation | 3 |
-| Engineer confirmed | 37 |
-| Closed | 37 |
+| Pending confirmation | 2 |
+| Engineer confirmed | 38 |
+| Closed | 38 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -88,7 +88,7 @@ Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026
 
 Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 without the nop allowance), 2026-12-24: 599 of 599 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054). The M8 allowance described in BUG-017 was removed: since BUG-026 a TRST*-only reset does not touch the DMI crossing. No new bug was found.
 
-Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2).
+Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2). BUG-040 is closed by commit 59f83b9.
 
 ---
 
@@ -1176,11 +1176,11 @@ Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 o
 | Severity | Low |
 | Proposed action | Fix testbench (done): capture the value in `inj_val` once before the force |
 | Conclusion | No RTL defect. The earlier passes of TC32 faults 2 and 3 were not reliable; TC32 and its changed RTL copies were run again after the fix |
-| Engineer Confirmation | Pending |
-| Engineer | |
-| Date | |
-| Resolution | |
-| Status | Fixed - awaiting regression |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-25, recorded by the author) |
+| Date | 2026-12-25 |
+| Resolution | Testbench correction confirmed by the designer. The allowed decision values have no testbench entry, so the decision is recorded as `Update document`: the changed document is the testbench (`verification/tb/tb_rvdbg_top.sv`), not the RTL; the RTL was not changed for this bug. Correction committed in `59f83b9` (`main`); run reg14/alt_meta_ALL_s1 passes after the fix and the regression of 2026-12-25 passes (609 of 609). Closed 2026-12-25 |
+| Status | Closed |
 
 ---
 
