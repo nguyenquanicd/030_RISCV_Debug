@@ -156,8 +156,8 @@ Unit and block levels are not used: the module behavior is reached through the t
 | REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001 (TEST-022..024, -035) | TC09 | TC09 checks; A01-A20 | - | see section 10 |
 | REQ-SEC-004..006 (TEST-021) | TC13 | TC13 checks | - | see section 10 |
 | REQ-IF-005, REQ-PERF-001, REQ-CLK-002 (TEST-002 clock ratios) | TC14 at `+DMRATIO` = 1, 2, 4, 8, 16 | TC14 checks; J01-J22, M01-M08 | - | see section 10 |
-| REQ-CLK-001..003, REQ-RESET-001 (TEST-032) | TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 and in the regression | TC15 checks; J21/J22 and M8 with the reset allowances of BUG-016/017 | - | see section 10 |
-| REQ-PARAM-001 (TEST-033) | none (elaboration run of the RTL step) | elaboration of an illegal set stops with `$fatal` (`rtl` step 6 record) | - | pass (RTL step, not this testbench) |
+| REQ-CLK-001..003, REQ-RESET-001 (TEST-032) | TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 and in the regression | TC15 checks; J21/J22 with the reset allowance of BUG-016; M8 without an allowance since 2026-12-24 | - | see section 10 |
+| REQ-PARAM-001 (TEST-033) | none (`rtl/param_elab/run_param_elab.py`) | 13 legal sets elaborate, 25 illegal sets stop with `$fatal`; logs and summary in `rtl/param_elab` | - | pass, 38 of 38, 2026-12-24 (Verilator only; Icarus 14 stops on this RTL with an internal error) |
 
 The rows above are condensed from the table that this command prints from the `Spec` header lines of the testcases and the regression summary (one row per requirement):
 
@@ -165,7 +165,7 @@ The rows above are condensed from the table that this command prints from the `S
 python scripts/trace_table.py --results dv_spec.md
 ```
 
-Requirements without a test or a check: REQ-SEC-007, REQ-SEC-008 (TEST-036, -037), the host interoperability of TEST-034. See section 12.2.
+Requirements without a test or a check: the host interoperability of TEST-034. See section 12.2.
 
 ---
 
@@ -414,7 +414,7 @@ The build is independent of the RTL step: `run_sim.py` reads `rtl/filelist.f` an
 | `TB_CHK(ID, ANTE, CONS, MSG)` | Counts a hit when ANTE holds; counts a fail and prints `ASSERT-FAIL {prefix}{ID}` when CONS does not |
 | `hit[]`, `fail[]` | Read by `finish_report` |
 
-**Reset allowances.** J21/J22 skip a TCK cycle in which TRST* was asserted (asynchronous TAP reset, BUG-016); M8 accepts one op-0 word after each TCK-only reset (DEC-005, BUG-017).
+**Reset allowances.** J21/J22 skip a TCK cycle in which TRST* was asserted (asynchronous TAP reset, BUG-016). M8 has no allowance since 2026-12-24: a TRST-only reset does not touch the DMI crossing (DEC-035), so an op-0 word at the DM is an error. This replaces the allowance of BUG-017.
 
 **Limitations.** Immediate checks sampled on clock edges, not concurrent SVA; no cover of sequences longer than the bookkeeping.
 
@@ -475,7 +475,7 @@ Directed, self-checking system tests with random bus delays. Each testcase is an
 
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
-| Full | TC01-TC30 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
+| Full | TC01-TC30 and TC32 in CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN (synthesis branch) and in CFG-BASE, CFG-ALT (metastability branch) | 1 (syn), 3 (meta) | under 10 minutes after the builds | every RTL change |
 | Negative | 15 fault builds | 1 | about 20 minutes | after a testbench change |
 | Clock ratios | TC14 and TC15 at `+DMRATIO` = 1, 2, 4, 8, 16 (`python scripts/run_sim.py ratios`) | 1 | about 5 minutes | every change of a crossing or a reset |
 | Asynchronous wrapper | TC01-TC31 in `base_async`, `alt_async`, `rv32_async`, `min_async` (metastability branch); TC02, 03, 06, 08, 10, 11, 31 at `+NOCPS` = 313, 625, 2500 | 1 to 3 | about 2 minutes after the builds | every change of a wrapper file or of a bus port |
@@ -676,6 +676,7 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC28 (all) | REQ-IF-008, REQ-IF-010 | Write of byte 0x101 only: no hart event, no hart halted | 4 checks | BUG-037, DEC-037 | debug memory manager | RTL before the fix (2 checks fail) | none | pass, 2026-12-23 |
 | TC29 (all; SBA part with `PARA_SBA_EN` = 1) | HDS 10.1 | Unused codes of FSM `sba`, `cmd` and `dmi` forced for one cycle: no second timeout, no busy | 9 checks | BUG-038, DEC-037 | state force | RTL before the fix (3 checks fail) | none | pass, 2026-12-23 |
 | TC30 (`PARA_SBA_EN` = 1, 64-bit bus) | REQ-FUNC-020, REF-001 3.14.22 | `sbaccess` changed while an auto-increment read is held: `sbaddress` + 4, `sbdata1` kept | 6 checks | BUG-039, DEC-037 | SBA subordinate stall | RTL before the fix (2 checks fail) | none | pass, 2026-12-23; SKIP in CFG-RV32 and CFG-MIN |
+| TC32 (`PARA_GATE_HARDEN` = 1) | REQ-SEC-007, REQ-SEC-008, TEST-036, TEST-037 | All 16 enable codes and all 16 `i_auth_ok` codes; faults of 3 cycles on both gate registers (gate open and closed), the alarm register and all 14 illegal lock codes; after each a `data0` write, a `data0` read and `dmstatus.authenticated` | 127 checks | Review F-03, DEC-038 | `u_sec` force, `auth_ovr` | Changed `m_rvdbg_sec`, faults 1 to 4 below (all fail) | none | pass, 2026-12-24; SKIP without `PARA_GATE_HARDEN` |
 | TC31 (`CFG_ASYNC` builds) | REQ-RESET-003, TEST-039 | NoC reset during an SBA access in 4 phases, 12 `ndmreset` pulses with halt on reset while the hart polls the debug memory, 10 NoC resets during APB accesses; normal access after each | 72 checks (60 in CFG-MIN) | HDS 6.6, RDC-004, DEC-036 | `noc_rst_req`, checkers on both sides | NoC reset at random times | none | pass, 4 configurations, 2026-12-23 |
 
 ---
@@ -722,7 +723,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 ### 12.1 Inconsistencies between files
 
 1. Closed 2026-12-15: WF-019 caption reworded to "the first R beat is valid in the second cycle after the AR handshake (one idle cycle)" (BUG-003).
-2. The specification TEST rows (TOP section 16) name TEST-001 to TEST-037; this testbench merges them into TC01-TC17 (section 2.6; TC16 and TC17 are the regression tests of BUG-019 to BUG-023) and does not implement TEST-003 all addresses, TEST-034 and TEST-036 (TEST-037 is covered in part by TC09).
+2. The specification TEST rows (TOP section 16) name TEST-001 to TEST-037; this testbench merges them into TC01-TC17 (section 2.6; TC16 and TC17 are the regression tests of BUG-019 to BUG-023) and does not implement TEST-003 all addresses and TEST-034. TEST-036 and TEST-037 are TC09, TC19, TC20 and TC32.
 3. Hart event latency: WF-005 and WF-006 were redrawn on 2026-12-15 with the DEC-027 latency (2 cycles from the beat) and TBD-006 is closed. The drawings WF-007 and WF-008 still show 1 cycle; they were outside TBD-006 and are not changed.
 4. WF-020 was redrawn from the simulation on 2026-12-15 (TBD-006). WF-023 (`o_int_rvdbg` falls 1 cycle after PREADY, drawn 2) and WF-029 (GO 2 cycles after the request word, drawn in the same cycle) differ from the simulation; the simulation follows the operation text - Appendix E.
 5. WF-016 caption says `havereset` 2 cycles after the input; the 2-flop synchronizer plus a register gives 2 to 3 - Appendix E.
@@ -735,7 +736,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 |---|---|---|
 | G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; load watchpoints are blocked by CPU defect BUG-014 |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
-| G3 | Hardened gate: the alarm path is exercised by forcing one gate register or the lock code for 3 cycles in TC09 (TEST-037); TEST-036 (glitch attack timing) is not modelled | A fault outside the forced cases can go undetected |
+| G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
 | G5 | No functional coverage | Rare orderings are not measured |
 | G6 | No formal verification | Corner cases of the FSMs are not proven |
@@ -752,7 +753,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 |---|---|---|---|
 | R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15 and committed (c72275b) | Fill the Resolution rows of `bug_report.md` with the commit and run IDs to close them | Designer |
 | R2 | Line coverage 99.07 %, target 99 % met; branch, toggle and functional coverage not measured | Decide whether branch or toggle coverage is needed | Designer |
-| R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Add TEST-036 as TC18 | Verification |
+| R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
 | R4 | The RTL and testbench up to bb55c94 are committed; the DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 are not | Commit them after review | Designer |
 | R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
 | R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Hand SYS03W to the VLSIT_RISCV_CPU owner; rerun SYS03W after the CPU fix | CPU designer |
@@ -969,7 +970,19 @@ Clock-ratio runs (`python scripts/run_sim.py ratios --configs base`, 2026-12-15)
 
 One deliberate RTL fault for each of TC01 to TC15, built with `-DTB_FAULT=n` (`python scripts/run_sim.py faults`). Last run 2026-12-24 with Verilator 5.054 on RTL and testbench of commit 1072aa6 (DEC-037, TC25 to TC31 added), after the testbench change: 15 of 15 detected. The same builds and tests were driven by a parallel script that calls a fault DETECTED only when the injection line, a failing check or assertion and `RESULT: FAIL` are all in the log, so that a crash or a time-out does not count; none occurred. The logs of this run are not kept in the repository. The run of 2026-12-15 (DEC-031 RTL) also detected 15 of 15.
 
-TC16 to TC31 have no `TB_FAULT` build. TC16 to TC24 and TC26 to TC30 are qualified by the failing run on the RTL before the fix (section 9).
+TC16 to TC32 have no `TB_FAULT` build. TC32, and the parts of TC15 and TC18 added on 2026-12-24, are qualified by the changed RTL copies in the table below. TC16 to TC24 and TC26 to TC30 are qualified by the failing run on the RTL before the fix (section 9).
+
+Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 without the nop allowance), 2026-12-24: 599 of 599 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054).
+
+Changed RTL copies, CFG-ALT synthesis branch, seed 1, 2026-12-24 (logs in `verification/sim/negative_batch3`; the same build without a fault passes all three tests):
+
+| Fault | Change | Test | First failing check |
+|---|---|---|---|
+| 1 | Both gate comparators ignore bit 0 of the enable code | TC32 | Enable code 1011: gate state |
+| 2 | The authentication decode ignores bit 0 of `i_auth_ok` | TC32 | `i_auth_ok` code 1011: not authenticated |
+| 3 | No lock code check | TC32 | Illegal lock code 0001: alarm set |
+| 4 | The alarm register does not close the gate | TC32 | Fault on `reg_gate_n`: alarm set, gate closed |
+| 5 | TRST* also resets the DMI state (the state before BUG-026) | TC15, TC18 | M8: only op 1 and 2 reach the DM |
 
 | Fault | Testcase | Configuration | First failing check or assertion | Failures | Result |
 |---|---|---|---|---|---|

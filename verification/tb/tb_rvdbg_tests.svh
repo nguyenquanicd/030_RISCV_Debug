@@ -951,6 +951,15 @@
       repeat (8) @(posedge clk_tck);
       jtag_tlr(); cur_ir = 5'h01; dmi_idle = 8;
       dtmcs_wr(32'h0001_0000, c);
+      // The first accesses after a TRST-only reset are reads of known non-zero registers that differ,
+      // so a stale response or a lost request is seen (TC18 fixes the sequence-bit phase).
+      if (kind == 0) begin
+        dmi_rd(A_DMCTL, v);
+        chk(v == 32'h0000_0001, $sformatf("round %0d: first read after TRST returns dmcontrol", it));
+        dmi_rd(A_ABSCS, v);
+        chk(v[28:24] == 5'(PB) && v[3:0] != 4'd0,
+            $sformatf("round %0d: second read after TRST returns abstractcs", it));
+      end
       activate();
       chk(rst_inj_cnt == inj0 + 1, $sformatf("round %0d: one reset injected during the traffic", it));
       dmi_rd(A_DMSTS, v);
@@ -1168,6 +1177,18 @@
     dmi_rd(A_DATA0, w); st = q_stat;
     $display("TC18B slow CLK-DM: write status %0d, data0 %h op %0d", stw, w, st);
     chk(stw == 2'd0 && w == 32'h1234_5678, "B: the write acknowledged after TRST is performed");
+    // C: CLK-DM at 1/24 of TCK, both sequence-bit phases, first access after TRST is a read.
+    dm_half = 10.15 * 24.0;
+    dmi_idle = 480;
+    for (int i = 0; i < 4; i++) begin
+      dmi_wr(A_DATA0, 32'hC000_0001 + 32'(i));
+      if (dut.u_dtm.reg_req_seq != i[0]) dmi_rd(A_DATA0, w);
+      tc18_trst();
+      dmi_rd(A_DMCTL, v);
+      chk(v == 32'h0000_0001 && q_stat == 2'd0, $sformatf("C%0d: first read after TRST at ratio 1/24", i));
+      dmi_rd(A_DATA0, w);
+      chk(w == 32'hC000_0001 + 32'(i), $sformatf("C%0d: data0 kept over TRST at ratio 1/24", i));
+    end
     dm_half = 0.625; dmi_idle = 8;
   endtask
 
@@ -1588,6 +1609,62 @@
     chk(v == 32'h1234_5678, "sbdata0 holds the 32-bit read data");
   endtask
 
+  // TC32 code sweep and register faults of the hardened gate (REQ-SEC-007, REQ-SEC-008, TEST-036,
+  // TEST-037): 16 enable codes, 16 i_auth_ok codes, and faults on both gate registers, the lock
+  // code (all 14 illegal codes) and the alarm register, with a gated DMI access after each.
+  task automatic tc32_access(input logic open, input logic [31:0] d, input string what);
+    logic [31:0] v, s;
+    dmi_wr(A_DATA0, d);
+    dmi_rd(A_DATA0, v);
+    dmi_rd(A_DMSTS, s);
+    chk(v == (open ? d : 32'h0) && s[7] == open,
+        $sformatf("%s: %s", what, open ? "authenticated, data0 served" : "not authenticated, data0 blocked"));
+  endtask
+
+  task automatic tc32();
+    if (HARD == 0) begin $display("SKIP TC32: PARA_GATE_HARDEN = 0"); chk(1, "skip"); return; end
+    // A: enable codes, each entered from the previous code; 1010 is the positive control.
+    activate();
+    for (int c = 0; c < 16; c++) begin
+      debug_en = GW'(c);
+      repeat (20) @(posedge clk_dm);
+      chk(dut.u_sec.o_sec_gate == (c == 10), $sformatf("enable code %b: gate state", 4'(c)));
+      if (c == 10) activate();
+      tc32_access(c == 10, 32'hE0AB_0000 | 32'(c), $sformatf("enable code %b", 4'(c)));
+    end
+    chk(sec_alarm == 1'b0, "enable codes do not set the alarm");
+    // B: authentication codes.
+    debug_en = GW'(GOPEN);
+    repeat (20) @(posedge clk_dm);
+    if (AUTH != 0) begin
+      auth_ovr_en = 1'b1;
+      for (int c = 0; c < 16; c++) begin
+        auth_ovr = 4'(c);
+        repeat (20) @(posedge clk_dm);
+        if (c == 10) dmi_wr(A_DMCTL, 32'h1);
+        tc32_access(c == 10, 32'hA0C0_0000 | 32'(c), $sformatf("i_auth_ok code %b", 4'(c)));
+      end
+      auth_ovr_en = 1'b0;
+    end
+    // C: 0 reg_gate_n open, 1 reg_gate_n closed, 2 reg_gate open, 3 reg_gate closed, 4 alarm,
+    // 5 to 18 the illegal lock codes.
+    for (int k = 0; k < 19; k++) begin
+      reset_all();
+      activate();
+      if (k == 1 || k == 3) begin debug_en = '0; repeat (20) @(posedge clk_dm); end
+      chk(sec_alarm == 1'b0 && dut.u_sec.o_sec_gate == !(k == 1 || k == 3),
+          $sformatf("fault %0d: alarm 0 and expected gate before the fault", k));
+      inj_kind = (k < 2) ? 0 : (k < 4) ? 1 : (k == 4) ? 3 : 2;
+      inj_code = (k < 9) ? 4'(k - 4) : (k < 5 + 14) ? 4'(k - 3) : 4'h0;
+      inj_req = 1'b1; repeat (6) @(posedge clk_dm); inj_req = 1'b0;
+      chk(sec_alarm == 1'b1 && dut.u_sec.o_sec_gate == 1'b0,
+          $sformatf("fault %0d (kind %0d, code %b): alarm set, gate closed", k, inj_kind, inj_code));
+      debug_en = GW'(GOPEN);
+      repeat (20) @(posedge clk_dm);
+      tc32_access(1'b0, 32'hFA00_0000 | 32'(k), $sformatf("fault %0d", k));
+    end
+  endtask
+
 `ifdef CFG_ASYNC
   // =============================================================================================
   // TC31 NoC reset during accesses through the asynchronous wrapper (HDS 6.6, CFG_ASYNC builds)
@@ -1664,14 +1741,14 @@
   // Test runner and final report
   // ---------------------------------------------------------------------------------------------
 `ifdef CFG_ASYNC
-  localparam int NTEST = 31;
+  localparam int NTEST = 32;
 `else
-  localparam int NTEST = 30;
+  localparam int NTEST = 31;
 `endif
   string tests [NTEST] = '{"TC01", "TC02", "TC03", "TC04", "TC05", "TC06", "TC07", "TC08", "TC09",
                         "TC10", "TC11", "TC12", "TC13", "TC14", "TC15", "TC16", "TC17", "TC18",
                         "TC19", "TC20", "TC21", "TC22", "TC23", "TC24",
-                        "TC25", "TC26", "TC27", "TC28", "TC29", "TC30"
+                        "TC25", "TC26", "TC27", "TC28", "TC29", "TC30", "TC32"
 `ifdef CFG_ASYNC
                         , "TC31"
 `endif
@@ -1687,6 +1764,7 @@
       "TC18": tc18(); "TC19": tc19(); "TC20": tc20(); "TC21": tc21(); "TC22": tc22(); "TC23": tc23();
       "TC24": tc24();
       "TC25": tc25(); "TC26": tc26(); "TC27": tc27(); "TC28": tc28(); "TC29": tc29(); "TC30": tc30();
+      "TC32": tc32();
 `ifdef CFG_ASYNC
       "TC31": tc31();
 `endif

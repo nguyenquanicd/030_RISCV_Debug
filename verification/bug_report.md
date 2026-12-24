@@ -85,6 +85,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 
 Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026-12-23: 581 of 581 runs pass with 0 assertion failures (10 builds: CFG-BASE, ALT, RV32, MIN synthesis branch; CFG-BASE and CFG-ALT metastability branch, seeds 1 to 3; the four configurations behind the asynchronous wrapper, seeds 1 and 2, CFG-BASE also at three CLK-NOC periods). TC29 forces FSM states; it does not model a real upset. BUG-034 to BUG-039 are closed by commit 497b8f0. Review item PB-09 is covered by BUG-026 and PB-10 by DEC-006; neither has a bug ID.
 
+Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 without the nop allowance), 2026-12-24: 599 of 599 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054). The M8 allowance described in BUG-017 was removed: since BUG-026 a TRST*-only reset does not touch the DMI crossing. No new bug was found.
+
 ---
 
 ## 3. Bugs

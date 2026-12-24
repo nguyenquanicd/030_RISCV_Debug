@@ -1,0 +1,10 @@
+== Verilator, expected: stops with $fatal
+command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_top -GPARA_AXI_DATA_W=128 -F filelist.f
+%Warning-USERFATAL: m_rvdbg_top.sv:352:7: m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)
+                                        : ... note: In instance 'm_rvdbg_top'
+  352 |       $fatal(1, "m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)");
+      |       ^~~~~~
+                    ... For warning description see https://verilator.org/warn/USERFATAL?v=5.055
+                    ... Use "/* verilator lint_off USERFATAL */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+exit code 1

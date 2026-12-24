@@ -4,10 +4,18 @@
 
 Debug subsystem for RISC-V SoCs: JTAG Test Access Port (TAP) and Debug Transport Module (DTM), Debug Module Interface (DMI), Debug Module (DM) with abstract commands, program buffer and system bus access, core Debug Mode support, trigger module (Sdtrig), processor trace (E-Trace / N-Trace) and multi-hart / security features, so that standard host software (OpenOCD + GDB) can connect through a standard JTAG probe.
 
-**Status:** Research stage. The feature study (`full` profile) is in `research/`. No specification or RTL yet.
+**Status:** Specification, RTL and simulation-based verification are done; engineer review is open. Not run: CDC and RDC tools, synthesis with a target library and STA, netlist simulation, formal proof, OpenOCD with a real probe. The trace features and the trigger module are not part of this IP; the triggers are in the hart.
+
+Features: JTAG DTM, up to 32 harts, abstract commands, program buffer, system bus access (AXI4), halt and resume groups, external triggers, authentication port, optional hardened debug gate, optional asynchronous wrapper toward the NoC.
 
 ## Key documents
 
+- `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` — design specification; module specifications in `modules/`.
+- `rtl/filelist.f` — RTL of `m_rvdbg_top`; add `filelist_syn.f` when `VLSIT_SYNTHESIS` is defined and `filelist_async.f` for the wrapper.
+- `sdc/`, `dft/` — timing constraints, scan-mode constraint and falling-edge flop list.
+- `lint/run_lint.py`, `rtl/param_elab/run_param_elab.py` — lint and parameter elaboration, with their summaries.
+- `verification/dv_spec.md`, `verification/bug_report.md` — verification specification with results, and bug report.
+- `review/` — implementation review.
 - `research/vlsit_research_report.md` — feature, architecture, integration, licence and patent study (when complete).
 - `research/vlsit_research_protocol.md` — frozen search protocol and search log.
 - `research/vlsit_source_manifest.csv` — registered sources with SHA-256.
@@ -16,10 +24,16 @@ Debug subsystem for RISC-V SoCs: JTAG Test Access Port (TAP) and Debug Transport
 
 Hệ thống debug cho SoC RISC-V: JTAG TAP và DTM, bus DMI, Debug Module (DM) với abstract command, program buffer và system bus access, hỗ trợ Debug Mode trong core, trigger module (Sdtrig), trace bộ xử lý (E-Trace / N-Trace) và các tính năng đa hart / bảo mật, để phần mềm host tiêu chuẩn (OpenOCD + GDB) kết nối qua JTAG probe tiêu chuẩn.
 
-**Trạng thái:** Giai đoạn nghiên cứu. Báo cáo tính năng (profile `full`) nằm trong `research/`. Chưa có đặc tả hay RTL.
+**Trạng thái:** Đã có đặc tả, RTL và kiểm chứng bằng mô phỏng; kỹ sư chưa duyệt xong. Chưa chạy: công cụ CDC và RDC, tổng hợp với thư viện đích và STA, mô phỏng netlist, formal, OpenOCD với probe thật. Trace và trigger module không thuộc IP này; trigger nằm trong hart.
 
 ## Tài liệu chính
 
+- `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` — đặc tả thiết kế; đặc tả từng module trong `modules/`.
+- `rtl/filelist.f` — RTL của `m_rvdbg_top`; thêm `filelist_syn.f` khi định nghĩa `VLSIT_SYNTHESIS`, thêm `filelist_async.f` cho wrapper.
+- `sdc/`, `dft/` — ràng buộc timing, ràng buộc scan và danh sách flop cạnh xuống.
+- `lint/run_lint.py`, `rtl/param_elab/run_param_elab.py` — lint và elaboration theo tham số, kèm bảng tổng kết.
+- `verification/dv_spec.md`, `verification/bug_report.md` — đặc tả kiểm chứng kèm kết quả, và báo cáo lỗi.
+- `review/` — báo cáo review.
 - `research/vlsit_research_report.md` — nghiên cứu tính năng, kiến trúc, tích hợp, bản quyền và sáng chế (khi hoàn thành).
 - `research/vlsit_research_protocol.md` — giao thức tìm kiếm đã cố định và nhật ký tìm kiếm.
 - `research/vlsit_source_manifest.csv` — danh sách nguồn đã đăng ký kèm SHA-256.

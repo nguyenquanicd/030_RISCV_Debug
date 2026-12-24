@@ -1,0 +1,120 @@
+SIM-BRANCH: synthesis
+CONFIG: CFG-ALT harts=4 xlen=64 progbuf=4 absmem=1 sba=1 auth=1 harden=1 groups=4 trig=2 aw=64 dw=64 split=1 dual=1
+TEST-START TC18 at 376000
+TC18 TRST pulse at 12007000: DTM seq 1, DM seq 1
+ASSERT-FAIL M8 at 12012000: only op 1 and 2 reach the DM (DEC-023)
+TC18A first read after TRST: dmcontrol = aaaa5555 op 0 (expected 00000001 op 0)
+CHECK-FAIL [TC18] 14809000: A: first DMI read after a TRST-only reset returns dmcontrol
+TC18 TRST pulse at 60829000: DTM seq 1, DM seq 1
+ASSERT-FAIL M8 at 62372000: only op 1 and 2 reach the DM (DEC-023)
+TC18B slow CLK-DM: write status 0, data0 12345678 op 0
+TC18 TRST pulse at 140770000: DTM seq 0, DM seq 0
+TC18 TRST pulse at 205852000: DTM seq 1, DM seq 1
+ASSERT-FAIL M8 at 207314000: only op 1 and 2 reach the DM (DEC-023)
+CHECK-FAIL [TC18] 227817000: C1: first read after TRST at ratio 1/24
+TC18 TRST pulse at 292290000: DTM seq 0, DM seq 0
+TC18 TRST pulse at 357371000: DTM seq 1, DM seq 1
+ASSERT-FAIL M8 at 358833000: only op 1 and 2 reach the DM (DEC-023)
+CHECK-FAIL [TC18] 379336000: C3: first read after TRST at ratio 1/24
+TEST-END TC18 FAIL checks=15 failures=3
+ASSERT J1 hits=19692 fails=0
+ASSERT J2 hits=56 fails=0
+ASSERT J3 hits=2336 fails=0
+ASSERT J4 hits=128 fails=0
+ASSERT J5 hits=17080 fails=0
+ASSERT J6 hits=19692 fails=0
+ASSERT J7 hits=2336 fails=0
+ASSERT J8 hits=8 fails=0
+ASSERT J9 hits=8 fails=0
+ASSERT J10 hits=8 fails=0
+ASSERT J11 hits=56 fails=0
+ASSERT J12 hits=42 fails=0
+ASSERT J13 hits=0 fails=0
+ASSERT J14 hits=0 fails=0
+ASSERT J15 hits=0 fails=0
+ASSERT J16 hits=0 fails=0
+ASSERT J17 hits=0 fails=0
+ASSERT J18 hits=0 fails=0
+ASSERT J19 hits=56 fails=0
+ASSERT J20 hits=2336 fails=0
+ASSERT J21 hits=19693 fails=0
+ASSERT J22 hits=19693 fails=0
+ASSERT D1 hits=0 fails=0
+ASSERT D2 hits=0 fails=0
+ASSERT D3 hits=0 fails=0
+ASSERT D4 hits=0 fails=0
+ASSERT D5 hits=0 fails=0
+ASSERT D6 hits=0 fails=0
+ASSERT D7 hits=0 fails=0
+ASSERT D8 hits=0 fails=0
+ASSERT D9 hits=0 fails=0
+ASSERT D10 hits=0 fails=0
+ASSERT D11 hits=0 fails=0
+ASSERT D12 hits=0 fails=0
+ASSERT D13 hits=0 fails=0
+ASSERT D14 hits=20043 fails=0
+ASSERT D15 hits=0 fails=0
+ASSERT D16 hits=0 fails=0
+ASSERT D17 hits=126 fails=0
+ASSERT D18 hits=0 fails=0
+ASSERT D19 hits=0 fails=0
+ASSERT D20 hits=0 fails=0
+ASSERT D21 hits=0 fails=0
+ASSERT D22 hits=0 fails=0
+ASSERT S1 hits=0 fails=0
+ASSERT S2 hits=0 fails=0
+ASSERT S3 hits=0 fails=0
+ASSERT S4 hits=0 fails=0
+ASSERT S5 hits=0 fails=0
+ASSERT S6 hits=0 fails=0
+ASSERT S7 hits=0 fails=0
+ASSERT S8 hits=0 fails=0
+ASSERT S9 hits=0 fails=0
+ASSERT S10 hits=0 fails=0
+ASSERT S11 hits=0 fails=0
+ASSERT S12 hits=0 fails=0
+ASSERT S13 hits=0 fails=0
+ASSERT S14 hits=0 fails=0
+ASSERT S15 hits=0 fails=0
+ASSERT S16 hits=0 fails=0
+ASSERT S17 hits=0 fails=0
+ASSERT S18 hits=0 fails=0
+ASSERT S19 hits=0 fails=0
+ASSERT S20 hits=0 fails=0
+ASSERT S21 hits=0 fails=0
+ASSERT S22 hits=126 fails=0
+ASSERT A1 hits=0 fails=0
+ASSERT A2 hits=0 fails=0
+ASSERT A3 hits=0 fails=0
+ASSERT A4 hits=0 fails=0
+ASSERT A5 hits=0 fails=0
+ASSERT A6 hits=0 fails=0
+ASSERT A7 hits=0 fails=0
+ASSERT A8 hits=0 fails=0
+ASSERT A9 hits=0 fails=0
+ASSERT A10 hits=0 fails=0
+ASSERT A11 hits=0 fails=0
+ASSERT A12 hits=0 fails=0
+ASSERT A13 hits=0 fails=0
+ASSERT A14 hits=0 fails=0
+ASSERT A15 hits=0 fails=0
+ASSERT A16 hits=0 fails=0
+ASSERT A17 hits=20043 fails=0
+ASSERT A18 hits=0 fails=0
+ASSERT A19 hits=0 fails=0
+ASSERT A20 hits=0 fails=0
+ASSERT M1 hits=32 fails=0
+ASSERT M2 hits=32 fails=0
+ASSERT M3 hits=32 fails=0
+ASSERT M4 hits=32 fails=0
+ASSERT M5 hits=20011 fails=0
+ASSERT M6 hits=20011 fails=0
+ASSERT M7 hits=32 fails=0
+ASSERT M8 hits=32 fails=4
+SUMMARY test=TC18 checks=15 check_failures=3 assertions=94
+assertion failures: 4, assertions never exercised: 0
+RESULT: FAIL
+- /mnt/c/AIUsage/sessions/2026-12-24_rvdbg-review-batch3/mut/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:938: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 401us; walltime 0.684 s; speed 586.032 us/s
+- Verilator: cpu 0.758 s on 1 threads; allocated 5 MB

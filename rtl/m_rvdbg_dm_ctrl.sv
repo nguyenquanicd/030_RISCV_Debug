@@ -329,7 +329,6 @@ module m_rvdbg_dm_ctrl #(
   logic [31:0]                       w_sbdata1;
   logic                              w_sbbusy;
   logic [31:0]                       w_dmcs2;
-  logic [LPARA_EXT_TRIGGER_W-1:0]    w_trig_out_nxt;
 
   // ---------------------------------------------------------------------------------------------
   // DMI decode and response
@@ -598,6 +597,7 @@ module m_rvdbg_dm_ctrl #(
       logic [3:0]                          reg_exttrig;
       logic [PARA_HART_NUM-1:0]            w_halt_new;
       logic [LPARA_EXT_TRIGGER_W-1:0]      w_trig_in;
+      logic [LPARA_EXT_TRIGGER_W-1:0]      w_trig_out_nxt;
       logic [LPARA_EXT_TRIGGER_W-1:0]      reg_trig_out;
       logic [31:0]                         reg_fire;
       logic [31:0]                         w_fire;
@@ -619,6 +619,8 @@ module m_rvdbg_dm_ctrl #(
       // bit and the hgwrite target of the same write both use this value (BUG-036).
       assign w_hgsel_eff = w_req_wdata[0] & (PARA_EXT_TRIGGER_NUM != 32'd0);
 
+      // The trigger loops run over LPARA_EXT_TRIGGER_W. Without triggers it is 1, and the single
+      // entry stays in group 0, which never fires, because w_hgsel_eff is 0.
       // dmcs2 registers (REF-001 3.14.17): hgselect, grouptype, dmexttrigger (legal triggers
       // only) and, with hgwrite = 1, the group of the selected harts or of the selected trigger.
       always_ff @(posedge i_clk_dm, negedge i_rst_n_dm) begin : p_ff_dmcs2
@@ -639,7 +641,7 @@ module m_rvdbg_dm_ctrl #(
         end else if (w_dmcs2_wr) begin
           reg_hgselect <= w_hgsel_eff;
           reg_grouptype <= w_req_wdata[11];
-          if ({28'd0, w_req_wdata[10:7]} < PARA_EXT_TRIGGER_NUM)
+          if ({28'd0, w_req_wdata[10:7]} < LPARA_EXT_TRIGGER_W)
             reg_exttrig <= w_req_wdata[10:7];
           if (w_req_wdata[1] && w_grp_legal) begin
             for (int i = 0; i < PARA_HART_NUM; i++) begin
@@ -648,7 +650,7 @@ module m_rvdbg_dm_ctrl #(
               if (!w_hgsel_eff && w_sel_cur[i] && w_req_wdata[11])
                 reg_rgrp[i] <= w_req_wdata[6:2];
             end
-            for (int k = 0; k < PARA_EXT_TRIGGER_NUM; k++) begin
+            for (int k = 0; k < LPARA_EXT_TRIGGER_W; k++) begin
               if (w_hgsel_eff && !w_req_wdata[11] && (w_req_wdata[10:7] == 4'(k)))
                 reg_tgrp[k] <= w_req_wdata[6:2];
             end
@@ -665,7 +667,7 @@ module m_rvdbg_dm_ctrl #(
               w_grp_rd = reg_grouptype ? reg_rgrp[i] : reg_hgrp[i];
           end
         end else begin
-          for (int k = 0; k < PARA_EXT_TRIGGER_NUM; k++) begin
+          for (int k = 0; k < LPARA_EXT_TRIGGER_W; k++) begin
             if (!reg_grouptype && (reg_exttrig == 4'(k)))
               w_grp_rd = reg_tgrp[k];
           end
@@ -705,7 +707,7 @@ module m_rvdbg_dm_ctrl #(
       // Trigger part of the group fire: bit g = 1 when a trigger input of group g fired.
       always_comb begin : p_com_fire_trig
         w_fire_trig = 32'd0;
-        for (int k = 0; k < PARA_EXT_TRIGGER_NUM; k++) begin
+        for (int k = 0; k < LPARA_EXT_TRIGGER_W; k++) begin
           if (w_trig_in[k])
             w_fire_trig[reg_tgrp[k]] = 1'b1;
         end
@@ -755,7 +757,7 @@ module m_rvdbg_dm_ctrl #(
           w_grp_set[i] = w_fire[reg_hgrp[i]] & ~reg_halted[i];
           w_res_grp[i] = w_rfire[reg_rgrp[i]] & reg_halted[i];
         end
-        for (int k = 0; k < PARA_EXT_TRIGGER_NUM; k++) begin
+        for (int k = 0; k < LPARA_EXT_TRIGGER_W; k++) begin
           w_trig_out_nxt[k] = w_fire[reg_tgrp[k]];
         end
       end
@@ -766,7 +768,6 @@ module m_rvdbg_dm_ctrl #(
       // No halt groups: no group request, dmcs2 reads 0, trigger outputs stay 0.
       assign w_grp_set = '0;
       assign w_res_grp = '0;
-      assign w_trig_out_nxt = '0;
       assign w_dmcs2 = 32'd0;
       assign o_ctrl_ext_trigger = '0;
     end
@@ -1213,7 +1214,7 @@ module m_rvdbg_dm_ctrl #(
       logic                       w_rd_data0;
       logic                       w_sb_req;
       logic                       w_sb_req_wr;
-      logic [63:0]                w_sb_addr_now;
+      logic [PARA_AXI_ADDR_W-1:0] w_sb_addr_now;
       logic [63:0]                w_sb_data_now;
       logic                       w_size_bad;
       logic                       w_align_bad;
@@ -1252,7 +1253,8 @@ module m_rvdbg_dm_ctrl #(
                                       (w_rd_data0 & reg_sbreadondata) | w_wr_data0);
 
       // Address and data of the access, including the word written in this cycle.
-      assign w_sb_addr_now = w_wr_addr0 ? {reg_sbaddr[63:32], w_req_wdata} : reg_sbaddr;
+      assign w_sb_addr_now = PARA_AXI_ADDR_W'(w_wr_addr0 ? {reg_sbaddr[63:32], w_req_wdata} :
+                                                           reg_sbaddr);
       assign w_sb_data_now = w_wr_data0 ? {reg_sbdata[63:32], w_req_wdata} : reg_sbdata;
 
       // Size and alignment checks (REQ-FUNC-021): sizes 8 to 32 bits, 64 bits with a 64-bit bus.
@@ -1374,7 +1376,7 @@ module m_rvdbg_dm_ctrl #(
       assign o_sba_start = w_sb_start;
       assign o_sba_wr = w_sb_req_wr;
       assign o_sba_size = reg_sbaccess;
-      assign o_sba_addr = w_sb_addr_now[PARA_AXI_ADDR_W-1:0];
+      assign o_sba_addr = w_sb_addr_now;
       assign o_sba_wdata = w_sb_data_now;
       assign o_sec_sberr_evt = (reg_sberror != 3'd0) & ~reg_sberr_nz_d;
     end else begin : gen_no_sba

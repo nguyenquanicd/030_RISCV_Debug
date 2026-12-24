@@ -34,7 +34,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | MFN-02 | IDCODE and BYPASS scan | Shift-DR with IR = 0x01 or BYPASS | `o_jtag_tdo` shifts `PARA_IDCODE` LSB first, or one bypass bit | 1 per bit | REQ-IF-004 |
 | MFN-03 | `dtmcs` read and write | Capture-DR and Update-DR with IR = 0x10 | Constant fields captured; `dmireset` clears `dmistat`; `dtmhardreset` moves FSM `dmi` to DROP when a request is outstanding, clears `dmistat` and clears the copies of address, data, op and response, but keeps the sequence bit (BUG-035) | 1 | REQ-IF-005 |
 | MFN-04 | DMI request | Update-DR with IR = 0x11, op 1 or 2, FSM `dmi` IDLE, `dmistat` = 0 | `o_dmi_req` pulse with the payload and a toggled sequence bit | 1 | REQ-IF-007 |
-| MFN-05 | DMI response and busy | Change of `i_dmi_resp_data[34]` to the request sequence bit; Capture-DR while waiting | Response stored; op 0 or 2 captured; op 3 and sticky `dmistat` = 3 while waiting | 1 | REQ-IF-006 |
+| MFN-05 | DMI response and busy | `i_dmi_resp_data[34]` equal to the request sequence bit; Capture-DR while waiting | Response stored; op 0 captured (op 2 is never returned, REQ-IF-006); op 3 and sticky `dmistat` = 3 while waiting | 1 | REQ-IF-006 |
 
 ## 4. Architecture
 
@@ -383,15 +383,15 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_jtag_tdi` | input | 1 | data (valid in Shift-IR and Shift-DR) | CLK-TCK | N/A (the pad pull-up gives 1) | JTAG test data input TDI | TOP port of the same name |
 | `o_jtag_tdo` | output | 1 | data (valid while `o_jtag_tdo_oe` = 1) | CLK-TCK | 0 | JTAG test data output TDO | TOP port of the same name |
 | `o_jtag_tdo_oe` | output | 1 | level | CLK-TCK | 0 | TDO output enable for the tri-state pad; 1 only in Shift-IR and Shift-DR | TOP port of the same name |
-| `o_dmi_req` | output | 1 | pulse (1 TCK cycle) | CLK-TCK | 0 | Launch of a DMI request, one cycle after the Update-DR falling edge that accepted the scan | `u_dmi_req_cdc` `i_req` |
+| `o_dmi_req` | output | 1 | pulse (1 TCK cycle) | CLK-TCK | 0 | Launch of a DMI request; it rises at the Update-DR falling edge that accepts the scan | `u_dmi_req_cdc` `i_req` |
 | `o_dmi_req_data` | output | 42 | data (stable from `o_dmi_req` until the next launch) | CLK-TCK | 0 | Request payload: bit 41 sequence, 40:34 address, 33:2 data, 1:0 op | `u_dmi_req_cdc` `i_data` |
-| `i_dmi_resp_data` | input | 35 | data (new when bit 34 changes) | CLK-TCK | N/A: an input has no reset value | Response payload: bit 34 sequence, 33:2 data, 1:0 op (0 or 2) | `u_dmi_resp_cdc` `o_data` |
+| `i_dmi_resp_data` | input | 35 | data (new when bit 34 changes) | CLK-TCK | N/A: an input has no reset value | Response payload: bit 34 sequence, 33:2 data, 1:0 op (always 0; not read by the DTM) | `u_dmi_resp_cdc` `o_data` |
 
 ### 5.2 Interface groups and protocol
 
 - **JTAG pins**: IEEE 1149.1 (REF-006): TMS and TDI sampled at the TCK rising edge; TDO changes at the falling edge and is enabled only in Shift-IR and Shift-DR (TOP 6.3 IF-001).
 - **DMI request** (`o_dmi_req`, `o_dmi_req_data`): one-cycle request to `u_dmi_req_cdc` (IP 011 `i_req` level, launched when no transaction is outstanding). The DTM launches only from FSM `dmi` IDLE, which is entered after the previous response; the previous handshake of `u_dmi_req_cdc` has completed by then (its acknowledge returns 3 TCK edges after the DM accept, before the response).
-- **DMI response** (`i_dmi_resp_data`): bundled data; a new word is recognized by bit 34 (TOP DEC-005).
+- **DMI response** (`i_dmi_resp_data`): bundled data; a response is taken when bit 34 equals the request sequence bit (level compare, TOP DEC-005).
 
 ## 6. Parameters
 
@@ -416,10 +416,6 @@ Figure 7-1. FSM tap. Source: [draw.io](../figures/fsm_tap/rvdbg_fsm_tap.drawio),
 | `ENUM_ST_DMI_IDLE` | No request outstanding; Capture-DR reports op 0 or the sticky `dmistat` |
 | `ENUM_ST_DMI_WAIT` | Request outstanding; Capture-DR reports op 3 |
 | `ENUM_ST_DMI_DROP` | The outstanding response will be discarded |
-| `ENUM_ST_DMI_IDLE` | request launch |
-| `ENUM_ST_DMI_WAIT` | response |
-| `ENUM_ST_DMI_WAIT` | hard reset |
-| `ENUM_ST_DMI_DROP` | response discarded |
 
 Transitions, exact conditions and priorities: TOP section 10.1 "FSM dmi"; this file does not repeat them.
 

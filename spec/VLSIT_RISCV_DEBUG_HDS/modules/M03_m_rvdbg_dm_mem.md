@@ -15,7 +15,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | Module | `m_rvdbg_dm_mem` |
 | Parent and instance names | `m_rvdbg_top/u_dm_mem` |
 | Purpose | AXI4 subordinate that serves the 4 KiB debug memory window of TOP section 9 to the harts: the debug ROM, the flags, WHERETO, the abstract-command words, the program buffer with IMPEBREAK and the data words; it turns hart writes into events for `u_dm_ctrl`. |
-| TOP requirements implemented | REQ-IF-008 to REQ-IF-010, REQ-FUNC-012, REQ-FUNC-017 |
+| TOP requirements implemented | REQ-IF-008 to REQ-IF-010, REQ-FUNC-002, REQ-FUNC-012, REQ-FUNC-015, REQ-FUNC-017, REQ-FUNC-019, REQ-RESET-002 |
 | Clock and reset domains | CLK-DM with RST-DM (not reset by RST-SOFT-DM, RDC-002) |
 
 ## 2. Features
@@ -399,4 +399,4 @@ RST-DM only; a beat in flight at `dmactive` = 0 completes (RDC-002). A WLAST tha
 
 | ID | Item | Owner | Status |
 |---|---|---|---|
-| MOI-03-01 | Final ROM instruction listing per `PARA_XLEN` (RTL step, from REF-001 A.2) | Designer | Open |
+| MOI-03-01 | Final ROM instruction listing per `PARA_XLEN` (RTL step, from REF-001 A.2) | Designer | Closed: one listing for RV32 and RV64 (TOP DEC-024 and section 9) |

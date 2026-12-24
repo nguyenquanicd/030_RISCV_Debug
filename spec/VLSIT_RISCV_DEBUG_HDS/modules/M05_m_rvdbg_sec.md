@@ -33,7 +33,7 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
 | MFN-01 | Input synchronization | Any change of an asynchronous input | Synchronized value 2 cycles later; trigger rising edge as a 1-cycle pulse | 2 (the trigger pulse is in the cycle in which the synchronized level rises) | REQ-CLK-003 |
-| MFN-02 | Debug gate | `i_ctrl_debug_en`, lock, alarm, scan mode | `o_sec_gate` = (synchronized enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT scan mode; with `PARA_GATE_HARDEN` = 1 the enable must be the open code in two consecutive cycles (BUG-028) and the output is `reg_gate` AND NOT `reg_gate_n` AND NOT alarm (BUG-027) | 2 from the APB write; opening from the enable 1 cycle longer with `PARA_GATE_HARDEN` = 1 | REQ-SEC-001, REQ-SEC-007 |
+| MFN-02 | Debug gate | `i_ctrl_debug_en`, lock, alarm, scan mode | `o_sec_gate` = (synchronized enable = `LPARA_GATE_OPEN`) AND NOT lock AND NOT alarm AND NOT scan mode; with `PARA_GATE_HARDEN` = 1 the enable must be the open code in two consecutive cycles (BUG-028) and the output is `reg_gate` AND NOT `reg_gate_n` AND NOT alarm (BUG-027) | 2 after the `o_apb_pready` cycle of the APB lock write; opening from the enable 1 cycle longer with `PARA_GATE_HARDEN` = 1 | REQ-SEC-001, REQ-SEC-007 |
 | MFN-03 | Software lock | `i_lock_set` = 1 | Lock latch = 1 until RST-DM | 1 | REQ-SEC-003 |
 | MFN-04 | Failure count | `i_auth_fail` pulse | `o_auth_fail_cnt` + 1, saturating at 0xFFFF | 1 | REQ-SEC-006 |
 | MFN-06 | Authentication decode | `i_auth_ok` | `o_sec_auth_dec` = (`i_auth_ok` = `LPARA_GATE_OPEN`), combinational | 0 | REQ-SEC-004, REQ-SEC-007 |
@@ -424,7 +424,7 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `i_auth_fail` | input | 1 | pulse (1 cycle) | CLK-DM | N/A: an input has no reset value | TOP port `i_auth_fail`; counted and turned into the `auerr` event only when `PARA_AUTH_EN` = 1 | TOP port |
 | `o_int_rvdbg` | output | 1 | level | CLK-DM | 0 | Debug event interrupt, active high, level | TOP port of the same name |
 | `o_sec_gate` | output | 1 | level | CLK-DM | 0 | Debug gate; with `PARA_GATE_HARDEN` = 1, `reg_gate` AND NOT `reg_gate_n` AND NOT alarm (BUG-027) | `u_dm_ctrl` |
-| `o_sec_auth_dec` | output | 1 | level | CLK-DM | 0 | Decoded `i_auth_ok` (combinational) | `u_dm_ctrl` (`i_sec_auth_dec`) |
+| `o_sec_auth_dec` | output | 1 | level | CLK-DM | N/A: combinational, no reset value | Decoded `i_auth_ok` (combinational) | `u_dm_ctrl` (`i_sec_auth_dec`) |
 | `o_sec_alarm` | output | 1 | level | CLK-DM | 0 | Gate fault alarm `reg_gate_alarm`; 0 when `PARA_GATE_HARDEN` = 0 | TOP port of the same name |
 | `o_sec_hart_in_rst` | output | `PARA_HART_NUM` | level | CLK-DM | 0 | Synchronized hart reset status | `u_dm_ctrl` |
 | `o_sec_hart_unavail` | output | `PARA_HART_NUM` | level | CLK-DM | 0 | Synchronized hart unavailable status | `u_dm_ctrl` |
@@ -467,8 +467,8 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 
 ### 5.2 Interface groups and protocol
 
-- **Asynchronous inputs** (`i_ctrl_debug_en`, `i_sts_*`, `i_ctrl_ext_trigger`): levels from other domains; each bit has its own synchronizer (CDC-003). The 4-bit enable code is compared after synchronization; a value seen while its bits change is not the open code and closes the gate, which is the safe state.
-- **Authentication result** (`i_auth_ok`): CLK-DM level from the engine, decoded combinationally.
+- **Asynchronous inputs** (`i_ctrl_debug_en`, `i_sts_*`, `i_ctrl_ext_trigger`): levels from other domains; each bit has its own synchronizer (CDC-003). The 4-bit enable code is compared after synchronization; a change between two closed codes can show the open code for one cycle, so the gate opens only after the open code in two consecutive cycles (BUG-028).
+- **Authentication result** (`i_auth_ok`): CLK-DM level from the engine, decoded combinationally; the engine shall drive every bit from a CLK-DM flop (TOP CDC-003).
 - **Alarm** (`o_sec_alarm`): registered level to the SoC security monitor.
 - **CSR field ports** (`i_lock_set`, `i_irq_*`, `o_irq_*`, `o_sts_*`, `o_auth_fail_cnt`): generator field ports in CLK-DM (TOP 11.3).
 - **To and from `u_dm_ctrl`** (`o_sec_*`, `i_sec_*`): CLK-DM levels and pulses.

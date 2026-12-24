@@ -180,8 +180,6 @@ module m_rvdbg_dm_mem #(
   logic                                     w_w_hs;
   logic                                     w_beat_adv;
   logic                                     w_wready;
-  logic                                     w_need_split;
-  logic                                     w_split_first;
   logic [11:0]                              w_low_mask;
   logic [11:0]                              w_wrap_mask;
   logic [11:0]                              w_addr_incr;
@@ -481,6 +479,8 @@ module m_rvdbg_dm_mem #(
   generate
     if ((PARA_DMEM_WR_SPLIT != 0) && (LPARA_LANES == 2)) begin : gen_split
       logic reg_split_phase;
+      logic w_need_split;
+      logic w_split_first;
       // Split needed when both lanes of the beat carry strobes.
       assign w_need_split = (|w_lane_wstrb[0]) & (|w_lane_wstrb[1]);
       assign w_split_first = w_need_split & ~reg_split_phase;
@@ -503,8 +503,6 @@ module m_rvdbg_dm_mem #(
       end
     end else begin : gen_no_split
       // No split: every lane is decoded at the handshake of the beat.
-      assign w_need_split = 1'b0;
-      assign w_split_first = 1'b0;
       assign w_wready = (reg_fsm_mem_current_state == ENUM_ST_MEM_WR);
       assign w_lane_act = {LPARA_LANES{(reg_fsm_mem_current_state == ENUM_ST_MEM_WR) &
                                        i_axi_dmem_wvalid}};

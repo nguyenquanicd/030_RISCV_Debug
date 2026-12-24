@@ -47,7 +47,7 @@ CONFIGS = {
 # Configurations with the asynchronous wrapper (HDS 6.6): the same parameters, the bus models on
 # CLK-NOC. They also run TC31. +NOCPS=<ps> sets the CLK-NOC half period.
 CONFIGS.update({c + "_async": d + ["CFG_ASYNC=1"] for c, d in list(CONFIGS.items())})
-TESTS = ["TC%02d" % i for i in range(1, 31)]
+TESTS = ["TC%02d" % i for i in range(1, 31)] + ["TC32"]
 
 
 def tests_of(cfg):

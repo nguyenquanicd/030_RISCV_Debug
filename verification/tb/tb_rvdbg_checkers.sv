@@ -368,10 +368,8 @@ module tb_chk_dmi (
   logic        seq_q;
   logic [41:0] req_q;
   logic        new_q;
-  // DEC-005, CDC-001: after a TCK-only reset the request crossing may deliver one spurious word
-  // with op 0 (nop); M8 accepts one op-0 word per TCK reset (TEST-032).
-  int          nop_ok = 0;
-  always @(negedge rst_n_tck) nop_ok = 1;
+  // DEC-005, DEC-035: a TRST-only reset does not touch the request crossing, so no spurious nop
+  // word is allowed after it (M8, TEST-032).
   initial begin for (int i = 1; i <= 8; i++) begin hit[i] = 0; fail[i] = 0; end seq_q = 0; new_q = 0; end
   always @(posedge clk_dm) begin
     if (!rst_n_dm) begin
@@ -384,9 +382,8 @@ module tb_chk_dmi (
       `TB_CHK(5, req_dm[41] == seq_q, req_dm == req_q, "request word stable between requests")
       `TB_CHK(6, !new_q, !resp_req, "no response without a request")
       `TB_CHK(7, req_dm[41] != seq_q, !$isunknown(req_dm), "new request word known")
-      `TB_CHK(8, req_dm[41] != seq_q, req_dm[1:0] == 2'b01 || req_dm[1:0] == 2'b10 ||
-              (nop_ok > 0 && req_dm[1:0] == 2'b00), "only op 1 and 2 reach the DM (DEC-023)")
-      if (req_dm[41] != seq_q && nop_ok > 0) nop_ok = 0;
+      `TB_CHK(8, req_dm[41] != seq_q, req_dm[1:0] == 2'b01 || req_dm[1:0] == 2'b10,
+              "only op 1 and 2 reach the DM (DEC-023)")
       new_q = (req_dm[41] != seq_q);
       seq_q = req_dm[41];
       req_q = req_dm;

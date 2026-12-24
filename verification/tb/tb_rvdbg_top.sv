@@ -508,7 +508,10 @@ module tb_rvdbg_top;
       end
     end
   end
-  assign auth_ok = auth_state ? GW'(GOPEN) : GW'(0);
+  // TC32 drives every i_auth_ok code through auth_ovr.
+  logic       auth_ovr_en = 1'b0;
+  logic [3:0] auth_ovr = 4'h0;
+  assign auth_ok = auth_ovr_en ? GW'(auth_ovr) : auth_state ? GW'(GOPEN) : GW'(0);
 
   // Debug trace of the debug memory port (+DBG_AXI).
   logic dbg_axi;
@@ -846,11 +849,38 @@ module tb_rvdbg_top;
 // PARA_GATE_HARDEN = 1: a rising edge of inj_gate makes the gate pair equal for 3 cycles, a rising
 // edge of inj_lock writes an illegal lock code. Both must raise the sticky alarm.
   logic inj_gate = 1'b0, inj_lock = 1'b0;
+// TC32: a rising edge of inj_req forces one register of the hardened gate for 3 cycles.
+// inj_kind 0: reg_gate_n equal to reg_gate; 1: reg_gate inverted; 2: lock code inj_code;
+// 3: alarm register set.
+  logic       inj_req = 1'b0;
+  int         inj_kind = 0;
+  logic [3:0] inj_code = 4'h0;
   if (HARD == 1) begin : g_gate_inj
     always @(posedge inj_gate) begin
       force dut.u_sec.gen_harden.reg_gate_n = dut.u_sec.reg_gate;
       repeat (3) @(posedge clk_dm);
       release dut.u_sec.gen_harden.reg_gate_n;
+    end
+    always @(posedge inj_req) begin
+      case (inj_kind)
+        0: begin
+          if (dut.u_sec.reg_gate) force dut.u_sec.gen_harden.reg_gate_n = 1'b1;
+          else force dut.u_sec.gen_harden.reg_gate_n = 1'b0;
+        end
+        1: begin
+          if (dut.u_sec.reg_gate) force dut.u_sec.reg_gate = 1'b0;
+          else force dut.u_sec.reg_gate = 1'b1;
+        end
+        2: force dut.u_sec.reg_sw_lock = inj_code;
+        default: force dut.u_sec.gen_harden.reg_gate_alarm = 1'b1;
+      endcase
+      repeat (3) @(posedge clk_dm);
+      case (inj_kind)
+        0: release dut.u_sec.gen_harden.reg_gate_n;
+        1: release dut.u_sec.reg_gate;
+        2: release dut.u_sec.reg_sw_lock;
+        default: release dut.u_sec.gen_harden.reg_gate_alarm;
+      endcase
     end
     always @(posedge inj_lock) begin
       force dut.u_sec.reg_sw_lock = 4'b0001;

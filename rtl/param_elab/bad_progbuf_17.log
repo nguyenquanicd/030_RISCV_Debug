@@ -1,0 +1,20 @@
+== Verilator, expected: stops with $fatal
+command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_top -GPARA_PROGBUF_SIZE=17 -F filelist.f
+%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:800:50: Extracting 17 bits from only 16 bit number
+                                            : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
+  800 |                         (|(w_pb_hit & reg_auto_pb[PARA_PROGBUF_SIZE-1:0]))) &
+      |                                                  ^
+                   ... For warning description see https://verilator.org/warn/SELRANGE?v=5.055
+                   ... Use "/* verilator lint_off SELRANGE */" and lint_on around source to disable this message.
+%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:800:50: Selection index out of range: 16:0 outside 15:0
+                                            : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
+  800 |                         (|(w_pb_hit & reg_auto_pb[PARA_PROGBUF_SIZE-1:0]))) &
+      |                                                  ^
+%Warning-USERFATAL: m_rvdbg_top.sv:352:7: m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)
+                                        : ... note: In instance 'm_rvdbg_top'
+  352 |       $fatal(1, "m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)");
+      |       ^~~~~~
+                    ... For warning description see https://verilator.org/warn/USERFATAL?v=5.055
+                    ... Use "/* verilator lint_off USERFATAL */" and lint_on around source to disable this message.
+%Error: Exiting due to 3 warning(s)
+exit code 1

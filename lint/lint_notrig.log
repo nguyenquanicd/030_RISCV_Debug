@@ -1,0 +1,185 @@
+command (in rtl/): verilator --lint-only -Wall --top-module m_rvdbg_top -GPARA_EXT_TRIGGER_NUM=0 -F filelist.f
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:129:19: Blocking assignment '=' in sequential logic process
+                                                                    : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+                                                                    : ... Suggest using delayed assignment '<='
+  129 |         sim_cnt   = 0;
+      |                   ^
+                 ... For warning description see https://verilator.org/warn/BLKSEQ?v=5.055
+                 ... Use "/* verilator lint_off BLKSEQ */" and lint_on around source to disable this message.
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:134:21: Blocking assignment '=' in sequential logic process
+                                                                    : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+                                                                    : ... Suggest using delayed assignment '<='
+  134 |           sim_rs    = f_sim_next(sim_rs);
+      |                     ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:135:21: Blocking assignment '=' in sequential logic process
+                                                                    : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+                                                                    : ... Suggest using delayed assignment '<='
+  135 |           sim_extra = int'((sim_rs >> 7) % 3);
+      |                     ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:141:23: Blocking assignment '=' in sequential logic process
+                                                                    : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+                                                                    : ... Suggest using delayed assignment '<='
+  141 |             sim_cnt   = sim_extra - 1;
+      |                       ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:149:21: Blocking assignment '=' in sequential logic process
+                                                                    : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+                                                                    : ... Suggest using delayed assignment '<='
+  149 |             sim_cnt = sim_cnt - 1;
+      |                     ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:181:19: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  181 |         sim_t_now = $realtime;
+      |                   ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:182:42: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  182 |         if (sim_t_edge >= 0.0) sim_t_per = sim_t_now - sim_t_edge;
+      |                                          ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:183:20: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  183 |         sim_t_edge = sim_t_now;
+      |                    ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:187:24: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  187 |           sim_rs       = f_sim_next(sim_rs);
+      |                        ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:188:24: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  188 |           sim_pick_new = sim_rs[16];
+      |                        ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:189:24: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  189 |           sim_n_win    = sim_n_win + 1;
+      |                        ^
+%Warning-BLKSEQ: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:192:24: Blocking assignment '=' in sequential logic process
+                                                                           : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+                                                                           : ... Suggest using delayed assignment '<='
+  192 |             sim_n_old  = sim_n_old + 1;
+      |                        ^
+%Warning-UNUSEDSIGNAL: m_rvdbg_top.sv:257:35: Signal is not used: 'w_req_ack_data_nc'
+                                            : ... note: In instance 'm_rvdbg_top'
+  257 |   logic                           w_req_ack_data_nc;
+      |                                   ^~~~~~~~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.055
+                       ... Use "/* verilator lint_off UNUSEDSIGNAL */" and lint_on around source to disable this message.
+%Warning-UNUSEDSIGNAL: m_rvdbg_top.sv:258:35: Signal is not used: 'w_resp_ack_data_nc'
+                                            : ... note: In instance 'm_rvdbg_top'
+  258 |   logic                           w_resp_ack_data_nc;
+      |                                   ^~~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:87:43: Bits of signal are not used: 'i_axi_dmem_awaddr'[63:12]
+                                              : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+   87 |   input  wire  [PARA_AXI_ADDR_W-1:0]      i_axi_dmem_awaddr,
+      |                                           ^~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:91:43: Signal is not used: 'i_axi_dmem_awlock'
+                                              : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+   91 |   input  wire                             i_axi_dmem_awlock,
+      |                                           ^~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:92:43: Signal is not used: 'i_axi_dmem_awcache'
+                                              : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+   92 |   input  wire  [3:0]                      i_axi_dmem_awcache,
+      |                                           ^~~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:93:43: Signal is not used: 'i_axi_dmem_awprot'
+                                              : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+   93 |   input  wire  [2:0]                      i_axi_dmem_awprot,
+      |                                           ^~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:94:43: Signal is not used: 'i_axi_dmem_awqos'
+                                              : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+   94 |   input  wire  [3:0]                      i_axi_dmem_awqos,
+      |                                           ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:95:43: Signal is not used: 'i_axi_dmem_awregion'
+                                              : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+   95 |   input  wire  [3:0]                      i_axi_dmem_awregion,
+      |                                           ^~~~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:102:43: Signal is not used: 'i_axi_dmem_wlast'
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  102 |   input  wire                             i_axi_dmem_wlast,
+      |                                           ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:114:43: Bits of signal are not used: 'i_axi_dmem_araddr'[63:12]
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  114 |   input  wire  [PARA_AXI_ADDR_W-1:0]      i_axi_dmem_araddr,
+      |                                           ^~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:118:43: Signal is not used: 'i_axi_dmem_arlock'
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  118 |   input  wire                             i_axi_dmem_arlock,
+      |                                           ^~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:119:43: Signal is not used: 'i_axi_dmem_arcache'
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  119 |   input  wire  [3:0]                      i_axi_dmem_arcache,
+      |                                           ^~~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:120:43: Signal is not used: 'i_axi_dmem_arprot'
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  120 |   input  wire  [2:0]                      i_axi_dmem_arprot,
+      |                                           ^~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:121:43: Signal is not used: 'i_axi_dmem_arqos'
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  121 |   input  wire  [3:0]                      i_axi_dmem_arqos,
+      |                                           ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:122:43: Signal is not used: 'i_axi_dmem_arregion'
+                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
+  122 |   input  wire  [3:0]                      i_axi_dmem_arregion,
+      |                                           ^~~~~~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:69:38: Signal is not used: 'i_axi_sba_bid'
+                                           : ... note: In instance 'm_rvdbg_top.gen_sba.u_sba'
+   69 |   input  wire  [PARA_SBA_ID_W-1:0]   i_axi_sba_bid,
+      |                                      ^~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:89:38: Signal is not used: 'i_axi_sba_rid'
+                                           : ... note: In instance 'm_rvdbg_top.gen_sba.u_sba'
+   89 |   input  wire  [PARA_SBA_ID_W-1:0]   i_axi_sba_rid,
+      |                                      ^~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_sba.sv:92:38: Signal is not used: 'i_axi_sba_rlast'
+                                           : ... note: In instance 'm_rvdbg_top.gen_sba.u_sba'
+   92 |   input  wire                        i_axi_sba_rlast,
+      |                                      ^~~~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: csr\m_vlsit_csr_rvdbg.sv:48:35: Bits of signal are not used: 'i_apb_pprot'[2,0]
+                                                     : ... note: In instance 'm_rvdbg_top.u_csr'
+   48 |   input  wire  [2:0]              i_apb_pprot,
+      |                                   ^~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: csr\m_vlsit_csr_rvdbg.sv:118:28: Bits of signal are not used: 'reg_wdata'[31:4]
+                                                      : ... note: In instance 'm_rvdbg_top.u_csr'
+  118 |   logic [LPARA_DATA_W-1:0] reg_wdata;
+      |                            ^~~~~~~~~
+%Warning-UNUSEDSIGNAL: csr\m_vlsit_csr_rvdbg.sv:120:28: Bits of signal are not used: 'w_wmask'[31:4]
+                                                      : ... note: In instance 'm_rvdbg_top.u_csr'
+  120 |   logic [LPARA_DATA_W-1:0] w_wmask;
+      |                            ^~~~~~~
+%Warning-UNUSEDSIGNAL: csr\m_vlsit_csr_rvdbg.sv:124:9: Signal is not used: 'w_rd_ack_fall'
+                                                     : ... note: In instance 'm_rvdbg_top.u_csr'
+  124 |   logic w_rd_ack_fall;
+      |         ^~~~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_sec.sv:59:42: Signal is not used: 'i_auth_fail'
+                                           : ... note: In instance 'm_rvdbg_top.u_sec'
+   59 |   input  wire                            i_auth_fail,
+      |                                          ^~~~~~~~~~~
+%Warning-UNUSEDSIGNAL: m_rvdbg_sec.sv:66:42: Signal is not used: 'i_ctrl_ext_trigger'
+                                           : ... note: In instance 'm_rvdbg_top.u_sec'
+   66 |   input  wire  [LPARA_EXT_TRIGGER_W-1:0] i_ctrl_ext_trigger,
+      |                                          ^~~~~~~~~~~~~~~~~~
+%Warning-UNUSEDPARAM: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:29:27: Parameter is not used: 'LPARA_TYPE_DFF2'
+                                                                        : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+   29 |   localparam logic [31:0] LPARA_TYPE_DFF2  = 32'd1,
+      |                           ^~~~~~~~~~~~~~~
+                      ... For warning description see https://verilator.org/warn/UNUSEDPARAM?v=5.055
+                      ... Use "/* verilator lint_off UNUSEDPARAM */" and lint_on around source to disable this message.
+%Warning-UNUSEDPARAM: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:30:27: Parameter is not used: 'LPARA_TYPE_SYNC2'
+                                                                        : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+   30 |   localparam logic [31:0] LPARA_TYPE_SYNC2 = 32'd2,
+      |                           ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDPARAM: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:31:27: Parameter is not used: 'LPARA_TYPE_SYNC3'
+                                                                        : ... note: In instance 'm_rvdbg_top.u_rst_ctrl.u_rst_sync_dm'
+   31 |   localparam logic [31:0] LPARA_TYPE_SYNC3 = 32'd3
+      |                           ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDPARAM: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:38:27: Parameter is not used: 'LPARA_TYPE_SYNC2'
+                                                                               : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+   38 |   localparam logic [31:0] LPARA_TYPE_SYNC2  = 32'd2,
+      |                           ^~~~~~~~~~~~~~~~
+%Warning-UNUSEDPARAM: ../../000_Common/rtl_lib\m_vlsit_afifo_cell_sync.sv:39:27: Parameter is not used: 'LPARA_TYPE_SYNC3'
+                                                                               : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
+   39 |   localparam logic [31:0] LPARA_TYPE_SYNC3  = 32'd3
+      |                           ^~~~~~~~~~~~~~~~
+%Error: Exiting due to 41 warning(s)
+exit code 1

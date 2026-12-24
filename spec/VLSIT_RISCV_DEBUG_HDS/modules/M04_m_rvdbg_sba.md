@@ -354,7 +354,7 @@ None: the module uses no register field; the SBA registers are in `u_dm_ctrl`.
 |---|---|---|---|---|
 | CLK-DM | 800 MHz | 20 FO4 | Lane selection about 8 FO4 (DP-006); counter about 14 FO4 (DP-005) | Within target |
 
-Area and power estimate: About 220 flops (counter 32, read data 64, address and data registers for the channels, control). Power: idle except during debugger accesses.
+Area and power estimate: About 156 flops (counter 32, no read data register, address and data registers for the channels, control). Power: idle except during debugger accesses.
 
 ## 11. Reset, errors and corner cases
 
