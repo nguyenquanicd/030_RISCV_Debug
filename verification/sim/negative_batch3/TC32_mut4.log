@@ -123,7 +123,7 @@ ASSERT M8 hits=216 fails=0
 SUMMARY test=TC32 checks=127 check_failures=24 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: FAIL
-- /mnt/c/AIUsage/sessions/2026-12-24_rvdbg-review-batch3/mut/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:938: Verilog $finish
+- /mnt/c/AIUsage/sessions/2026-12-24_rvdbg-review-batch3/mut/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:936: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
-- Verilator: $finish at 488us; walltime 6.387 s; speed 76.349 us/s
-- Verilator: cpu 6.316 s on 1 threads; allocated 5 MB
+- Verilator: $finish at 488us; walltime 2.682 s; speed 181.833 us/s
+- Verilator: cpu 2.924 s on 1 threads; allocated 5 MB

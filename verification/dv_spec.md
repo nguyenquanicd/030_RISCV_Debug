@@ -657,7 +657,7 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC09 (all) | TEST-022..024, -035 | Interrupts, injection, scan mode, gate close, lock, PSLVERR, CSR reads; with HARD = 1 the gate alarm (TEST-037) | C1-C22 (27 in CFG-ALT) | REQ-SEC-001..003, REQ-REG-001..004, REQ-DFT-001 | APB driver, `u_chk_apb` | `i_ctrl_debug_en`, `i_dft_scan_mode`, `inj_gate` / `inj_lock` forces (CFG-ALT) | WF-022, -023, -024 | pass, 22 / 27 checks, 2026-12-15 |
 | TC10 (all) | TEST-016, -017, -030 | `ndmreset`, `havereset`, `resethaltreq`, `hartreset`, `dmactive` = 0 during a command | C1-C15 (14 with one hart) | REQ-FUNC-005..009, REQ-RESET-002 | reset model | `hold` | WF-016, -017, -030 | pass, 15 / 14 checks |
 | TC11 (all) | TEST-019, -020 | Debug memory bursts INCR/WRAP/FIXED, ignored ROM write, unmapped, data window, IMPEBREAK and pad word | C1-C11 | REQ-IF-008..010 | `u_mgr` bursts, `u_chk_dmem` | `lock` stops the harts | WF-019, -020 | pass, 11 checks, 2026-12-15 |
-| TC12 (`PARA_ABS_MEM_EN` = 1) | TEST-031 | Access Memory sizes, `aampostincrement`, `aamvirtual`, s0/s1 preservation | C1-C10 | REQ-FUNC-019 | harts, system memory | none | WF-031 | pass, 10 checks (CFG-ALT, CFG-RV32); SKIP elsewhere |
+| TC12 (`PARA_ABS_MEM_EN` = 1) | TEST-031 | Access Memory sizes, `aampostincrement` (every size, carry chains of 4 to 64 bits, 4 to 31 on RV32, aligned and misaligned, and a carry that stops at a single 0 bit), `aamvirtual`, s0/s1 preservation | C1-C10 | REQ-FUNC-019 | harts, system memory | none | WF-031 | pass, 108 checks (CFG-ALT), 55 checks (CFG-RV32); SKIP elsewhere |
 | TC13 (`PARA_AUTH_EN` = 1) | TEST-021 | Challenge, failure, success, access before and after | C1-C8 | REQ-SEC-004..006 | authentication model | wrong key | WF-021 | pass, 8 checks (CFG-ALT); SKIP elsewhere |
 | TC14 (all; `+DMRATIO`) | TEST-002 | `dtmcs` fields, every data and program-buffer word, `custom0/1`, `sbaddress0`, read-only fields, 16 accesses with 2 idle cycles; busy counted by the JTAG server | C1-C10 | REQ-IF-005, REQ-PERF-001, REQ-CLK-002 | JTAG server (`n_dmi_busy`), `u_chk_dmi` | CLK-DM / TCK ratio 1, 2, 4, 8, 16 | none planned | pass, 10 checks, ratios 1-16 (CFG-BASE) and default ratio in all configurations, 2026-12-15 |
 | TC15 (all; `+DMRATIO`) | TEST-032 | 6 rounds: `i_rst_n_tck` or `i_rst_n_dm` for 2-6 TCK cycles at a random time during 12 DMI writes (SBA auto-increment, or `data0` without SBA); recovery; exactly-once, order and `sbaddress0` checks (the write that a TAP reset interrupts may appear once more for each repeat that the JTAG server sends after a false busy read with IR = IDCODE); 4 writes after recovery | C1-C45 (6 rounds) | REQ-CLK-001..003, REQ-RESET-001 | reset injection `inj_reset`, SBA subordinate, `u_chk_jtag`, `u_chk_dmi` | asynchronous resets at random phase | none planned | pass, 45 checks (CFG-BASE), ratios 1-16, 2026-12-15 |
@@ -974,7 +974,9 @@ TC16 to TC32 have no `TB_FAULT` build. TC32, and the parts of TC15 and TC18 adde
 
 Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 without the nop allowance), 2026-12-24: 599 of 599 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054).
 
-Changed RTL copies, CFG-ALT synthesis branch, seed 1, 2026-12-24 (logs in `verification/sim/negative_batch3`; the same build without a fault passes all three tests):
+Regression on the change of DEC-039 (Access Memory post-increment, TC12 extended), and on the testbench fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2). TC12 now has 108 checks in CFG-ALT and 55 in CFG-RV32.
+
+Changed RTL copies, CFG-ALT synthesis branch, seed 1, last run 2026-12-25 after the fix of BUG-040 (logs in `verification/sim/negative_batch3`; the same build without a fault passes all four tests):
 
 | Fault | Change | Test | First failing check |
 |---|---|---|---|
@@ -983,6 +985,7 @@ Changed RTL copies, CFG-ALT synthesis branch, seed 1, 2026-12-24 (logs in `verif
 | 3 | No lock code check | TC32 | Illegal lock code 0001: alarm set |
 | 4 | The alarm register does not close the gate | TC32 | Fault on `reg_gate_n`: alarm set, gate closed |
 | 5 | TRST* also resets the DMI state (the state before BUG-026) | TC15, TC18 | M8: only op 1 and 2 reach the DM |
+| 6 | The last level of the Access Memory prefix incrementer is missing (DP-014) | TC12 | Post-increment of 7FFFFFFFFFFFFFFE, size 0 |
 
 | Fault | Testcase | Configuration | First failing check or assertion | Failures | Result |
 |---|---|---|---|---|---|

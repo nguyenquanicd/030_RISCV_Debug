@@ -641,7 +641,7 @@ None: the module uses no APB CSR field. Its status reaches the CSR through `u_se
 
 | Clock domain | Target frequency | Depth target (TOP 13.1) | Deepest path of this module (estimate and method) | Decision |
 |---|---|---|---|---|
-| CLK-DM | 800 MHz | 20 FO4 | Group halt broadcast, about 22 FO4 before pipelining (DP-008); DMI read multiplexer about 16 FO4 (DP-001); summaries precomputed (DP-002) | DP-008 pipelined (+1 cycle, REQ-FUNC-024); others within target |
+| CLK-DM | 800 MHz | 20 FO4 | Group halt broadcast, about 22 FO4 before pipelining (DP-008); DMI read multiplexer about 16 FO4 (DP-001); summaries precomputed (DP-002); Access Memory post-increment as a prefix incrementer (DP-014) | DP-008 pipelined (+1 cycle, REQ-FUNC-024); others within target |
 
 Area and power estimate: About 900 flops in CFG-BASE (data and program buffer 128, abstract words 288, SBA front end 170, hart and group state about 60, timeouts 64, registers). Power: clock gating is not used; activity is low when no debugger is connected.
 

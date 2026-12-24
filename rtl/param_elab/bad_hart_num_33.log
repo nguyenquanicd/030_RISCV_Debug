@@ -1,14 +1,14 @@
 == Verilator, expected: stops with $fatal
 command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_top -GPARA_HART_NUM=33 -F filelist.f
-%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:438:36: Extracting 33 bits from only 32 bit number
+%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:443:36: Extracting 33 bits from only 32 bit number
                                             : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  438 |         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
+  443 |         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
       |                                    ^
                    ... For warning description see https://verilator.org/warn/SELRANGE?v=5.055
                    ... Use "/* verilator lint_off SELRANGE */" and lint_on around source to disable this message.
-%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:438:36: Selection index out of range: 32:0 outside 31:0
+%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:443:36: Selection index out of range: 32:0 outside 31:0
                                             : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  438 |         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
+  443 |         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
       |                                    ^
 %Warning-USERFATAL: m_rvdbg_top.sv:352:7: m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)
                                         : ... note: In instance 'm_rvdbg_top'

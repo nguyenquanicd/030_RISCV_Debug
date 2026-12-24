@@ -91,10 +91,6 @@ command (in rtl/): verilator --lint-only -Wall --top-module m_rvdbg_top -GPARA_H
                                            : ... note: In instance 'm_rvdbg_top.u_sec'
    59 |   input  wire                            i_auth_fail,
       |                                          ^~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:284:38: Signal is not used: 'reg_run_size'
-                                                : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  284 |   logic [1:0]                        reg_run_size;
-      |                                      ^~~~~~~~~~~~
 %Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:87:43: Bits of signal are not used: 'i_axi_dmem_awaddr'[31:12]
                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
    87 |   input  wire  [PARA_AXI_ADDR_W-1:0]      i_axi_dmem_awaddr,
@@ -185,5 +181,5 @@ command (in rtl/): verilator --lint-only -Wall --top-module m_rvdbg_top -GPARA_H
                                                                                : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
    39 |   localparam logic [31:0] LPARA_TYPE_SYNC3  = 32'd3
       |                           ^~~~~~~~~~~~~~~~
-%Error: Exiting due to 42 warning(s)
+%Error: Exiting due to 41 warning(s)
 exit code 1

@@ -855,6 +855,9 @@ module tb_rvdbg_top;
   logic       inj_req = 1'b0;
   int         inj_kind = 0;
   logic [3:0] inj_code = 4'h0;
+// Value to force, captured once before the force. A force that selects its value from the forced
+// register becomes 'force r = ~r' in Verilator, which is evaluated again and toggles.
+  logic       inj_val = 1'b0;
   if (HARD == 1) begin : g_gate_inj
     always @(posedge inj_gate) begin
       force dut.u_sec.gen_harden.reg_gate_n = dut.u_sec.reg_gate;
@@ -862,15 +865,10 @@ module tb_rvdbg_top;
       release dut.u_sec.gen_harden.reg_gate_n;
     end
     always @(posedge inj_req) begin
+      inj_val = (inj_kind == 0) ? dut.u_sec.reg_gate : ~dut.u_sec.reg_gate;
       case (inj_kind)
-        0: begin
-          if (dut.u_sec.reg_gate) force dut.u_sec.gen_harden.reg_gate_n = 1'b1;
-          else force dut.u_sec.gen_harden.reg_gate_n = 1'b0;
-        end
-        1: begin
-          if (dut.u_sec.reg_gate) force dut.u_sec.reg_gate = 1'b0;
-          else force dut.u_sec.reg_gate = 1'b1;
-        end
+        0: force dut.u_sec.gen_harden.reg_gate_n = inj_val;
+        1: force dut.u_sec.reg_gate = inj_val;
         2: force dut.u_sec.reg_sw_lock = inj_code;
         default: force dut.u_sec.gen_harden.reg_gate_alarm = 1'b1;
       endcase

@@ -1,0 +1,231 @@
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_rst.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[2].u_sync_unavail.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[2].u_sync_rst.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[1].u_sync_unavail.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[1].u_sync_rst.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[0].u_sync_unavail.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_hart[0].u_sync_rst.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_en[3].u_sync.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_en[2].u_sync.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_en[1].u_sync.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.gen_sync_en[0].u_sync.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_sec.u_sync_ndmrst.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_dst.u_sync_req.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync seed=1 enable=1 window=50% stages=2
+AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync seed=1 enable=1 window=50% stages=2
+RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_dm.gen_sim_msync seed=1 enable=1 stages=2
+RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_dmi.gen_sim_msync seed=1 enable=1 stages=2
+RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_tck.gen_sim_msync seed=1 enable=1 stages=2
+SIM-BRANCH: metastable seed=1
+CONFIG: CFG-ALT harts=4 xlen=64 progbuf=4 absmem=1 sba=1 auth=1 harden=1 groups=4 trig=2 aw=64 dw=64 split=1 dual=1
+TEST-START TC01 at 376000
+TEST-END TC01 PASS checks=21 failures=0
+TEST-START TC02 at 45746000
+TEST-END TC02 PASS checks=16 failures=0
+TEST-START TC03 at 101551000
+TEST-END TC03 PASS checks=13 failures=0
+TEST-START TC04 at 229400000
+TEST-END TC04 PASS checks=15 failures=0
+TEST-START TC05 at 311209000
+TEST-END TC05 PASS checks=11 failures=0
+TEST-START TC06 at 390765000
+TEST-END TC06 PASS checks=25 failures=0
+TEST-START TC07 at 572044000
+TEST-END TC07 PASS checks=13 failures=0
+TEST-START TC08 at 653792000
+TEST-END TC08 PASS checks=11 failures=0
+TEST-START TC09 at 746746000
+TEST-END TC09 PASS checks=27 failures=0
+TEST-START TC10 at 777358000
+TEST-END TC10 PASS checks=15 failures=0
+TEST-START TC11 at 848246000
+TEST-END TC11 PASS checks=11 failures=0
+TEST-START TC12 at 857726000
+TEST-END TC12 PASS checks=108 failures=0
+TEST-START TC13 at 2208934000
+TEST-END TC13 PASS checks=8 failures=0
+TEST-START TC14 at 2233700000
+TC14 clock ratio 16 (CLK-DM half period 0.6250 ns)
+TEST-END TC14 PASS checks=10 failures=0
+TEST-START TC15 at 2325680000
+TC15 reset i_rst_n_tck at 2357336000 for 2 TCK cycles
+TC15 reset  i_rst_n_dm at 2419785000 for 2 TCK cycles
+TC15 reset i_rst_n_tck at 2482165000 for 2 TCK cycles
+TC15 the server reads busy and repeats the access: DTM dmistat 0, IR 01
+TC15 reset  i_rst_n_dm at 2547043000 for 4 TCK cycles
+TC15 reset i_rst_n_tck at 2598711000 for 2 TCK cycles
+TC15 the server reads busy and repeats the access: DTM dmistat 0, IR 01
+TC15 reset  i_rst_n_dm at 2670715000 for 4 TCK cycles
+TEST-END TC15 PASS checks=51 failures=0
+TEST-START TC16 at 2707624000
+TEST-END TC16 PASS checks=14 failures=0
+TEST-START TC17 at 2778634000
+TEST-END TC17 PASS checks=15 failures=0
+TEST-START TC18 at 2829952000
+TC18 TRST pulse at 2841584000: DTM seq 1, DM seq 1
+TC18A first read after TRST: dmcontrol = 00000001 op 0 (expected 00000001 op 0)
+TC18 TRST pulse at 2890405000: DTM seq 1, DM seq 1
+TC18B slow CLK-DM: write status 0, data0 12345678 op 0
+TC18 TRST pulse at 2948991000: DTM seq 0, DM seq 0
+TC18 TRST pulse at 3014073000: DTM seq 1, DM seq 1
+TC18 TRST pulse at 3079155000: DTM seq 0, DM seq 0
+TC18 TRST pulse at 3144237000: DTM seq 1, DM seq 1
+TEST-END TC18 PASS checks=15 failures=0
+TEST-START TC19 at 3188044000
+TC19 fault on reg_gate: alarm 1, gate open 0 cycles, 0 with the alarm; data0 00000000
+TEST-END TC19 PASS checks=5 failures=0
+TEST-START TC20 at 3201868000
+TC20 800 enable changes: synchronized 1010 in 29 cycles, gate opened 0 times, alarm 0
+TEST-END TC20 PASS checks=3 failures=0
+TEST-START TC21 at 3219123000
+TC21 after the hart reset: FSM cmd 0, GO flag 0, busy 0, cmderr 3, halted 1, a0 1000000000000a00
+TEST-END TC21 PASS checks=5 failures=0
+TEST-START TC22 at 3250832000
+TC22 abstractcs write while busy: cmderr 1 (expected 1)
+TEST-END TC22 PASS checks=6 failures=0
+TEST-START TC23 at 3284367000
+TC23 dmactive = 0 writes: ndmreset 0 cycles, hart reset request 0 cycles, resethaltreq[1] 0
+TEST-END TC23 PASS checks=7 failures=0
+TEST-START TC24 at 3313579000
+TC24 halted + unavailable: anyhalted 0 allhalted 0 anyunavail 1 allunavail 1 haltsum0 00000000
+TEST-END TC24 PASS checks=7 failures=0
+TEST-START TC25 at 3342750000
+TC25 split=1 hs=5 data0=6 data1=7
+TEST-END TC25 PASS checks=5 failures=0
+TEST-START TC26 at 3350221000
+TEST-END TC26 PASS checks=5 failures=0
+TEST-START TC27 at 3365202000
+SKIP TC27: needs halt groups and no external triggers
+TEST-END TC27 PASS checks=1 failures=0
+TEST-START TC28 at 3365567000
+TEST-END TC28 PASS checks=4 failures=0
+TEST-START TC29 at 3375230000
+TEST-END TC29 PASS checks=9 failures=0
+TEST-START TC30 at 3461708000
+TEST-END TC30 PASS checks=6 failures=0
+TEST-START TC32 at 3521471000
+TEST-END TC32 PASS checks=127 failures=0
+ASSERT J1 hits=197063 fails=0
+ASSERT J2 hits=675 fails=0
+ASSERT J3 hits=133496 fails=0
+ASSERT J4 hits=6678 fails=0
+ASSERT J5 hits=50080 fails=0
+ASSERT J6 hits=197063 fails=0
+ASSERT J7 hits=133496 fails=0
+ASSERT J8 hits=90 fails=0
+ASSERT J9 hits=90 fails=0
+ASSERT J10 hits=90 fails=0
+ASSERT J11 hits=3248 fails=0
+ASSERT J12 hits=599 fails=0
+ASSERT J13 hits=192 fails=0
+ASSERT J14 hits=27 fails=0
+ASSERT J15 hits=72 fails=0
+ASSERT J16 hits=108 fails=0
+ASSERT J17 hits=54 fails=0
+ASSERT J18 hits=252 fails=0
+ASSERT J19 hits=3197 fails=0
+ASSERT J20 hits=133496 fails=0
+ASSERT J21 hits=197064 fails=0
+ASSERT J22 hits=197064 fails=0
+ASSERT D1 hits=407 fails=0
+ASSERT D2 hits=407 fails=0
+ASSERT D3 hits=68021 fails=0
+ASSERT D4 hits=68021 fails=0
+ASSERT D5 hits=826 fails=0
+ASSERT D6 hits=271817 fails=0
+ASSERT D7 hits=419 fails=0
+ASSERT D8 hits=203796 fails=0
+ASSERT D9 hits=203796 fails=0
+ASSERT D10 hits=271817 fails=0
+ASSERT D11 hits=826 fails=0
+ASSERT D12 hits=419 fails=0
+ASSERT D13 hits=419 fails=0
+ASSERT D14 hits=2929918 fails=0
+ASSERT D15 hits=419 fails=0
+ASSERT D16 hits=203786 fails=0
+ASSERT D17 hits=3490 fails=0
+ASSERT D18 hits=271817 fails=0
+ASSERT D19 hits=419 fails=0
+ASSERT D20 hits=203785 fails=0
+ASSERT D21 hits=419 fails=0
+ASSERT D22 hits=826 fails=0
+ASSERT S1 hits=387 fails=0
+ASSERT S2 hits=387 fails=0
+ASSERT S3 hits=474 fails=0
+ASSERT S4 hits=474 fails=0
+ASSERT S5 hits=20313 fails=0
+ASSERT S6 hits=20313 fails=0
+ASSERT S7 hits=474 fails=0
+ASSERT S8 hits=20326 fails=0
+ASSERT S9 hits=561 fails=0
+ASSERT S10 hits=474 fails=0
+ASSERT S11 hits=20326 fails=0
+ASSERT S12 hits=474 fails=0
+ASSERT S13 hits=20326 fails=0
+ASSERT S14 hits=474 fails=0
+ASSERT S15 hits=561 fails=0
+ASSERT S16 hits=474 fails=0
+ASSERT S17 hits=13 fails=0
+ASSERT S18 hits=87 fails=0
+ASSERT S19 hits=87 fails=0
+ASSERT S20 hits=13 fails=0
+ASSERT S21 hits=20326 fails=0
+ASSERT S22 hits=3490 fails=0
+ASSERT A1 hits=50 fails=0
+ASSERT A2 hits=50 fails=0
+ASSERT A3 hits=26 fails=0
+ASSERT A4 hits=16 fails=0
+ASSERT A5 hits=50 fails=0
+ASSERT A6 hits=1 fails=0
+ASSERT A7 hits=1 fails=0
+ASSERT A8 hits=1 fails=0
+ASSERT A9 hits=1 fails=0
+ASSERT A10 hits=5 fails=0
+ASSERT A11 hits=1 fails=0
+ASSERT A12 hits=2 fails=0
+ASSERT A13 hits=2 fails=0
+ASSERT A14 hits=1 fails=0
+ASSERT A15 hits=1 fails=0
+ASSERT A16 hits=1 fails=0
+ASSERT A17 hits=2929842 fails=0
+ASSERT A18 hits=26 fails=0
+ASSERT A19 hits=26 fails=0
+ASSERT A20 hits=9 fails=0
+ASSERT M1 hits=1596 fails=0
+ASSERT M2 hits=1596 fails=0
+ASSERT M3 hits=1596 fails=0
+ASSERT M4 hits=1596 fails=0
+ASSERT M5 hits=2928322 fails=0
+ASSERT M6 hits=2928322 fails=0
+ASSERT M7 hits=1596 fails=0
+ASSERT M8 hits=1596 fails=0
+SUMMARY test=ALL checks=589 check_failures=0 assertions=94
+assertion failures: 0, assertions never exercised: 0
+RESULT: PASS
+- /mnt/c/AIUsage/sessions/2026-12-23_rvdbg-async-wrapper/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:936: Verilog $finish
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_rst.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[2].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[2].u_sync_rst.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[1].u_sync_unavail.gen_sim_msync window_captures=1 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[1].u_sync_rst.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[0].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[0].u_sync_rst.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_en[3].u_sync.gen_sim_msync window_captures=391 old_value_captures=185
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_en[2].u_sync.gen_sim_msync window_captures=389 old_value_captures=190
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_en[1].u_sync.gen_sim_msync window_captures=395 old_value_captures=201
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_en[0].u_sync.gen_sim_msync window_captures=397 old_value_captures=211
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.u_sync_ndmrst.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=0 old_value_captures=0
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=742 old_value_captures=381
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=848 old_value_captures=409
+AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=0 old_value_captures=0
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 4ms; walltime 30.665 s; speed 130.726 us/s
+- Verilator: cpu 32.874 s on 1 threads; allocated 6 MB

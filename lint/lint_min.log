@@ -167,30 +167,26 @@ command (in rtl/): verilator --lint-only -Wall --top-module m_rvdbg_top -GPARA_H
                                            : ... note: In instance 'm_rvdbg_top.u_sec'
    66 |   input  wire  [LPARA_EXT_TRIGGER_W-1:0] i_ctrl_ext_trigger,
       |                                          ^~~~~~~~~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:155:43: Signal is not used: 'i_sec_ext_trigger'
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:156:43: Signal is not used: 'i_sec_ext_trigger'
                                                 : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  155 |   input  wire  [LPARA_EXT_TRIGGER_W-1:0]  i_sec_ext_trigger,
+  156 |   input  wire  [LPARA_EXT_TRIGGER_W-1:0]  i_sec_ext_trigger,
       |                                           ^~~~~~~~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:191:43: Signal is not used: 'i_sba_done'
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:192:43: Signal is not used: 'i_sba_done'
                                                 : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  191 |   input  wire                             i_sba_done,
+  192 |   input  wire                             i_sba_done,
       |                                           ^~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:192:43: Signal is not used: 'i_sba_rdata'
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:193:43: Signal is not used: 'i_sba_rdata'
                                                 : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  192 |   input  wire  [63:0]                     i_sba_rdata,
+  193 |   input  wire  [63:0]                     i_sba_rdata,
       |                                           ^~~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:193:43: Signal is not used: 'i_sba_err'
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:194:43: Signal is not used: 'i_sba_err'
                                                 : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  193 |   input  wire  [2:0]                      i_sba_err,
+  194 |   input  wire  [2:0]                      i_sba_err,
       |                                           ^~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:194:43: Signal is not used: 'i_sba_busy'
+%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:195:43: Signal is not used: 'i_sba_busy'
                                                 : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  194 |   input  wire                             i_sba_busy
+  195 |   input  wire                             i_sba_busy
       |                                           ^~~~~~~~~~
-%Warning-UNUSEDSIGNAL: m_rvdbg_dm_ctrl.sv:284:38: Signal is not used: 'reg_run_size'
-                                                : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  284 |   logic [1:0]                        reg_run_size;
-      |                                      ^~~~~~~~~~~~
 %Warning-UNUSEDSIGNAL: m_rvdbg_dm_mem.sv:87:43: Bits of signal are not used: 'i_axi_dmem_awaddr'[31:12]
                                               : ... note: In instance 'm_rvdbg_top.u_dm_mem'
    87 |   input  wire  [PARA_AXI_ADDR_W-1:0]      i_axi_dmem_awaddr,
@@ -265,5 +261,5 @@ command (in rtl/): verilator --lint-only -Wall --top-module m_rvdbg_top -GPARA_H
                                                                                : ... note: In instance 'm_rvdbg_top.u_dmi_resp_cdc.u_dst.u_sync_req'
    39 |   localparam logic [31:0] LPARA_TYPE_SYNC3  = 32'd3
       |                           ^~~~~~~~~~~~~~~~
-%Error: Exiting due to 62 warning(s)
+%Error: Exiting due to 61 warning(s)
 exit code 1

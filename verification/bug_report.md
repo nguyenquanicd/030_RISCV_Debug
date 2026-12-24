@@ -4,8 +4,8 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 5 |
-| Date | 2026-12-23 |
+| Version | 6 |
+| Date | 2026-12-25 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/dv_spec.md`, `verification/waveforms_sim/waveform_compare.md` (index required by the waveform evidence check) |
@@ -65,17 +65,18 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-037 | Hart event raised by a write that does not strobe the hart index | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 39 |
+| Bugs | 40 |
 | Critical | 1 |
 | High | 5 |
 | Medium | 10 |
-| Low | 23 |
-| Pending confirmation | 2 |
+| Low | 24 |
+| Pending confirmation | 3 |
 | Engineer confirmed | 37 |
 | Closed | 37 |
 
@@ -86,6 +87,8 @@ Regression on the BUG-026 to BUG-033 fixes (DEC-035, TC18 to TC24 added), 2026-1
 Regression on the BUG-034 to BUG-039 changes (DEC-037, TC25 to TC30 added), 2026-12-23: 581 of 581 runs pass with 0 assertion failures (10 builds: CFG-BASE, ALT, RV32, MIN synthesis branch; CFG-BASE and CFG-ALT metastability branch, seeds 1 to 3; the four configurations behind the asynchronous wrapper, seeds 1 and 2, CFG-BASE also at three CLK-NOC periods). TC29 forces FSM states; it does not model a real upset. BUG-034 to BUG-039 are closed by commit 497b8f0. Review item PB-09 is covered by BUG-026 and PB-10 by DEC-006; neither has a bug ID.
 
 Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 without the nop allowance), 2026-12-24: 599 of 599 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054). The M8 allowance described in BUG-017 was removed: since BUG-026 a TRST*-only reset does not touch the DMI crossing. No new bug was found.
+
+Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2).
 
 ---
 
@@ -1151,6 +1154,33 @@ Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 wit
 | Date | 2026-12-23 |
 | Resolution | Changed: `rtl/m_rvdbg_dm_ctrl.sv`; HDS 10.2 `sbcs`, DEC-037, M02. Lint (Verilator 5.055 -Wall, CFG-BASE/ALT/RV32/MIN): 42/39/50/65 warnings before and after, no new warning. CLK-DM logic depth (Yosys 0.72 + slang): CFG-BASE 20 before and after, CFG-ALT 70 before and after. Branch `fix/bug-034-039`, commit 497b8f0 |
 | Status | Closed |
+
+### BUG-040 TC32 fault on reg_gate uses a force that depends on the forced register
+
+| Field | Value |
+|---|---|
+| ID | BUG-040 |
+| Title | TC32 fault on reg_gate uses a force that depends on the forced register |
+| Level | testbench (`tb_rvdbg_top.sv`, block g_gate_inj) |
+| Found by | ALL run on the CFG-ALT metastability build, a combination that was not in the regression before |
+| Testcase | TC32 in the ALL run |
+| Seed | 1 (seeds 2 to 4 pass) |
+| Log | Fail before the fix: `verification/sim/bug_evidence/ALL_before_fix_BUG040.log`. Pass after: `verification/sim/bug_evidence/ALL_after_fix_BUG040.log` |
+| Reproduction | `sim +TEST=ALL +SEED=1 +AFIFO_MSYNC_EN=1 +AFIFO_MSYNC_SEED=1 +AFIFO_MSYNC_WIN_PCT=50` (CFG-ALT metastability build) |
+| Symptom | Fault 2 of TC32 (reg_gate inverted while the gate is open): no alarm and the gate stays open |
+| Expected | The non-complementary pair sets the alarm one cycle later |
+| Root-cause analysis | The injection was written as `if (reg_gate) force reg_gate = 0; else force reg_gate = 1;`. Verilator 5.054 merges both branches into `force reg_gate = ~reg_gate` and evaluates it again while the force is active, so the forced value toggles and different readers see different values. The trace shows reg_gate = reg_gate_n = 0 for two clock edges without an alarm, which the RTL cannot do; the generated C++ holds the expression `~VforceVec.read(reg_gate)` |
+| Evidence | aam3/alt_meta_ALL_s1 FAIL (2 checks fail) -> reg14/alt_meta_ALL_s1 PASS |
+| Classification | Testbench defect |
+| Confidence | FACT (trace and generated code) |
+| Severity | Low |
+| Proposed action | Fix testbench (done): capture the value in `inj_val` once before the force |
+| Conclusion | No RTL defect. The earlier passes of TC32 faults 2 and 3 were not reliable; TC32 and its changed RTL copies were run again after the fix |
+| Engineer Confirmation | Pending |
+| Engineer | |
+| Date | |
+| Resolution | |
+| Status | Fixed - awaiting regression |
 
 ---
 

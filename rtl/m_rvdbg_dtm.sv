@@ -42,6 +42,7 @@ module m_rvdbg_dtm #(
   // JTAG clock and reset
   input  wire                     i_clk_tck,
   input  wire                     i_rst_n_tck,
+
   // DMI reset: the DM reset released in CLK-TCK; not asserted by TRST* (BUG-026)
   input  wire                     i_rst_n_dmi,
 

@@ -25,7 +25,8 @@
  *                HALTED event (WF-018); summaries are registered (DEC-017). DEC-031: the
  *                halt and resume group fire vectors are the pipeline registers of DP-008 and
  *                the sbaddress auto-increment is a prefix incrementer (DP-007), for the 20-level
- *                CLK-DM target.
+ *                CLK-DM target. DEC-039: the Access Memory post-increment has the same prefix
+ *                structure (DP-014).
  *                BUG-019: a command write while cmderr != 0 is ignored (REF-001 3.14.7).
  *                BUG-021: a hart reset clears the RESUME flag of that hart.
  *                BUG-020: no debug request while dmactive = 0; the pending halt on reset is
@@ -316,6 +317,10 @@ module m_rvdbg_dm_ctrl #(
   logic [3:0][31:0]                  w_data_pad;
   logic [15:0][31:0]                 w_pb_pad;
   logic                              w_aam_inc;
+  logic [63:0]                       w_aam_addr;
+  logic [2:0]                        w_aam_run_mask;
+  logic [62:0]                       w_aam_ones;
+  logic [6:0][63:0]                  w_aam_pfx;
   logic [63:0]                       w_aam_addr_nxt;
   // Internal signal declarations: authentication, SBA and groups
   logic                              reg_auth_wr_valid;
@@ -1074,19 +1079,36 @@ module m_rvdbg_dm_ctrl #(
   // Access Memory post-increment (OP-012): the address word(s) plus 2^aamsize at the end.
   assign w_aam_inc = w_cmd_done & reg_run_aam & reg_run_inc;
 
-  // Next Access Memory address: data1 for RV32, data3:data2 for RV64.
+  // Current Access Memory address: data1 for RV32, data3:data2 for RV64.
   generate
     if (LPARA_DATACOUNT >= 4) begin : gen_aam64
       // RV64: the address is data3:data2.
-      assign w_aam_addr_nxt = {reg_data[3], reg_data[2]} + (64'd1 << reg_run_size);
+      assign w_aam_addr = {reg_data[3], reg_data[2]};
     end else if (LPARA_DATACOUNT >= 2) begin : gen_aam32
       // RV32: the address is data1.
-      assign w_aam_addr_nxt = {32'd0, reg_data[1]} + (64'd1 << reg_run_size);
+      assign w_aam_addr = {32'd0, reg_data[1]};
     end else begin : gen_no_aam
       // Without Access Memory there is no address to increment.
-      assign w_aam_addr_nxt = 64'd0;
+      assign w_aam_addr = 64'd0;
     end
   endgenerate
+
+  // Next Access Memory address (DP-014): address + 2^aamsize as a prefix incrementer of 6 AND
+  // levels, the structure of the sbaddress auto-increment (DP-007). Bit i toggles when every bit
+  // from aamsize to i-1 is 1. The bits below aamsize are forced to 1 in w_aam_ones and never
+  // toggle, so the result equals the sum for a misaligned address too.
+  assign w_aam_run_mask = {&reg_run_size, reg_run_size[1], |reg_run_size};
+  // Address with the bits below the access size set (bit 63 has no carry-out use).
+  assign w_aam_ones = w_aam_addr[62:0] | {60'd0, w_aam_run_mask};
+  assign w_aam_pfx[0] = {w_aam_ones, 1'b1};
+  generate
+    for (genvar lv = 0; lv < 6; lv++) begin : gen_aam_pfx
+      // Prefix level lv: AND with the value 2^lv bits lower (Kogge-Stone).
+      assign w_aam_pfx[lv+1] = w_aam_pfx[lv] & {w_aam_pfx[lv][63-(2**lv):0], {(2**lv){1'b1}}};
+    end
+  endgenerate
+  // Incremented address: toggle the bits whose carry-in is 1, at or above aamsize.
+  assign w_aam_addr_nxt = w_aam_addr ^ (w_aam_pfx[6] & ~{61'd0, w_aam_run_mask});
 
   // Data words (MEM-003): DMI write while idle, hart byte writes (the hart wins, section 10.4),
   // and the Access Memory post-increment; cleared by RST-SOFT-DM.

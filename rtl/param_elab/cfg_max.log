@@ -1,6 +1,6 @@
 == Verilator, expected: elaborates
 command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_top -GPARA_HART_NUM=32 -GPARA_PROGBUF_SIZE=16 -GPARA_ABS_MEM_EN=1 -GPARA_AUTH_EN=1 -GPARA_GATE_HARDEN=1 -GPARA_HALT_GROUP_NUM=31 -GPARA_EXT_TRIGGER_NUM=16 -F filelist.f
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-666-g82c52b78e (mod)
-- Verilator: Built from 1.628 MB sources in 19 modules, into 2.772 MB in 7 C++ files needing 0.000 MB
-- Verilator: Walltime 8.251 s (elab=0.803, cvt=6.564, bld=0.000); cpu 0.000 s on 1 threads; allocated 62.160 MB
+- Verilator: Built from 1.634 MB sources in 19 modules, into 2.778 MB in 7 C++ files needing 0.000 MB
+- Verilator: Walltime 3.101 s (elab=0.437, cvt=0.959, bld=0.000); cpu 0.000 s on 1 threads; allocated 62.141 MB
 exit code 0

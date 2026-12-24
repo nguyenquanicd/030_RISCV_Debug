@@ -755,10 +755,14 @@
 
   // =============================================================================================
   // TC12 Access Memory through the hart: sizes, post-increment, s0/s1 handling, fault
-  // Spec   : REQ-FUNC-019, OP-012, DEC-028, WF-031
+  // Flow   : the last part sweeps the post-increment: for every size, addresses that end in n ones
+  //          (carry chain of n bits, DP-014), aligned and misaligned, and addresses of all ones with
+  //          a single 0 at bit z (the carry must stop there), compared with address + size
+  // Spec   : REQ-FUNC-019, OP-012, DEC-028, DEC-039, WF-031
   // =============================================================================================
   task automatic tc12();
-    logic [31:0] v; logic [2:0] e; logic [63:0] s0, s1;
+    logic [31:0] v; logic [2:0] e; logic [63:0] s0, s1, a, x, g;
+    automatic int len [14] = '{4, 9, 17, 31, 32, 33, 47, 63, 64, -1, -3, -8, -16, -29};
     if (AMEM == 0) begin $display("SKIP TC12: PARA_ABS_MEM_EN = 0"); chk(1, "skip"); return; end
     activate();
     s0 = hx[0][8]; s1 = hx[0][9];
@@ -791,6 +795,35 @@
     wait_cmd(e);
     chk(e == 3'd2, "aamvirtual = 1 unsupported: cmderr 2");
     clr_cmderr();
+    for (int sz = 0; sz <= ((XLEN == 64) ? 3 : 2); sz++) begin
+      foreach (len[i]) begin
+        // RV32: up to 31 ones; the hart model faults at and above 0xFFF0_0000.
+        if (XLEN == 32 && len[i] > 31) continue;
+        for (int mis = 0; mis < ((sz == 0) ? 1 : 2); mis++) begin
+          a = (XLEN == 64) ? 64'h5A5A_0000_0000_0000 : 64'h5A5A_0000;
+          for (int j = 0; j < 64; j++) begin
+            if (j < len[i]) a[j] = 1'b1;
+            else if (j == len[i]) a[j] = 1'b0;
+          end
+          // Negative entry: all ones below the sign bit, one 0 at bit z = sz - 1 - len.
+          if (len[i] < 0)
+            a = ((XLEN == 64) ? 64'h7FFF_FFFF_FFFF_FFFF : 64'h7FFF_FFFF) &
+                ~(64'd1 << ((sz - 1 - len[i] > 30) ? 30 : sz - 1 - len[i]));
+          // Aligned address: clear the bits below the size.
+          if (mis == 0) a = (a >> sz) << sz;
+          x = a + (64'd1 << sz);
+          if (XLEN == 64) begin dmi_wr(A_DATA2, a[31:0]); dmi_wr(A_DATA3, a[63:32]); end
+          else dmi_wr(A_DATA1, a[31:0]);
+          dmi_wr(A_CMD, aam_cmd(1'b0, 3'(sz), 1'b1, 1'b0));
+          wait_cmd(e);
+          g = '0;
+          dmi_rd((XLEN == 64) ? A_DATA2 : A_DATA1, v); g[31:0] = v;
+          if (XLEN == 64) begin dmi_rd(A_DATA3, v); g[63:32] = v; end
+          else x[63:32] = '0;
+          chk(e == 0 && g == x, $sformatf("post-increment size %0d of %h: %h", sz, a, g));
+        end
+      end
+    end
     resume_hart(0);
     repeat (50) @(posedge clk_dm);
     chk(hx[0][8] == s0 && hx[0][9] == s1,

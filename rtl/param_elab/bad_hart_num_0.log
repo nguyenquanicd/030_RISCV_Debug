@@ -1,14 +1,14 @@
 == Verilator, expected: stops with $fatal
 command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_top -GPARA_HART_NUM=0 -F filelist.f
-%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:438:36: [-1:0] Slice range has ascending bit ordering, perhaps you wanted [0:-1]
+%Warning-SELRANGE: m_rvdbg_dm_ctrl.sv:443:36: [-1:0] Slice range has ascending bit ordering, perhaps you wanted [0:-1]
                                             : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  438 |         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
+  443 |         reg_hawindow <= w_req_wdata[PARA_HART_NUM-1:0];
       |                                    ^
                    ... For warning description see https://verilator.org/warn/SELRANGE?v=5.055
                    ... Use "/* verilator lint_off SELRANGE */" and lint_on around source to disable this message.
-%Error-ZEROREPL: m_rvdbg_dm_ctrl.sv:468:39: Replication value of 0 is only legal under a concatenation (IEEE 1800-2023 11.4.12.1)
+%Error-ZEROREPL: m_rvdbg_dm_ctrl.sv:473:39: Replication value of 0 is only legal under a concatenation (IEEE 1800-2023 11.4.12.1)
                                           : ... note: In instance 'm_rvdbg_top.u_dm_ctrl'
-  468 |   assign w_resume_dmi = {PARA_HART_NUM{w_dmctl_act_nb & w_req_wdata[30] & ~w_req_wdata[31]}} &
+  473 |   assign w_resume_dmi = {PARA_HART_NUM{w_dmctl_act_nb & w_req_wdata[30] & ~w_req_wdata[31]}} &
       |                                       ^
                  ... For error description see https://verilator.org/warn/ZEROREPL?v=5.055
 %Warning-USERFATAL: m_rvdbg_top.sv:352:7: m_rvdbg_top: illegal parameter configuration (REQ-PARAM-001)

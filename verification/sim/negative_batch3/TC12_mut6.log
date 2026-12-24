@@ -1,0 +1,140 @@
+SIM-BRANCH: synthesis
+CONFIG: CFG-ALT harts=4 xlen=64 progbuf=4 absmem=1 sba=1 auth=1 harden=1 groups=4 trig=2 aw=64 dw=64 split=1 dual=1
+TEST-START TC12 at 376000
+CHECK-FAIL [TC12] 186993000: post-increment size 0 of 7ffffffffffffffe: 80000001ffffffff
+CHECK-FAIL [TC12] 200148000: post-increment size 0 of 7ffffffffffffffb: 80000007fffffffc
+CHECK-FAIL [TC12] 213302000: post-increment size 0 of 7fffffffffffff7f: 800000ffffffff80
+CHECK-FAIL [TC12] 226457000: post-increment size 0 of 7fffffffffff7fff: 8000ffffffff8000
+CHECK-FAIL [TC12] 239611000: post-increment size 0 of 7fffffffefffffff: 9ffffffff0000000
+CHECK-FAIL [TC12] 489545000: post-increment size 1 of 7ffffffffffffffc: 80000003fffffffe
+CHECK-FAIL [TC12] 502699000: post-increment size 1 of 7ffffffffffffffd: 80000003ffffffff
+CHECK-FAIL [TC12] 515853000: post-increment size 1 of 7ffffffffffffff6: 8000000ffffffff8
+CHECK-FAIL [TC12] 529008000: post-increment size 1 of 7ffffffffffffff7: 8000000ffffffff9
+CHECK-FAIL [TC12] 542162000: post-increment size 1 of 7ffffffffffffefe: 800001ffffffff00
+CHECK-FAIL [TC12] 555317000: post-increment size 1 of 7ffffffffffffeff: 800001ffffffff01
+CHECK-FAIL [TC12] 568471000: post-increment size 1 of 7ffffffffffefffe: 8001ffffffff0000
+CHECK-FAIL [TC12] 581625000: post-increment size 1 of 7ffffffffffeffff: 8001ffffffff0001
+CHECK-FAIL [TC12] 594780000: post-increment size 1 of 7fffffffdffffffe: bfffffffe0000000
+CHECK-FAIL [TC12] 607934000: post-increment size 1 of 7fffffffdfffffff: bfffffffe0000001
+CHECK-FAIL [TC12] 857868000: post-increment size 2 of 7ffffffffffffff8: 80000007fffffffc
+CHECK-FAIL [TC12] 871022000: post-increment size 2 of 7ffffffffffffffb: 80000007ffffffff
+CHECK-FAIL [TC12] 884177000: post-increment size 2 of 7fffffffffffffec: 8000001ffffffff0
+CHECK-FAIL [TC12] 897331000: post-increment size 2 of 7fffffffffffffef: 8000001ffffffff3
+CHECK-FAIL [TC12] 910485000: post-increment size 2 of 7ffffffffffffdfc: 800003fffffffe00
+CHECK-FAIL [TC12] 923640000: post-increment size 2 of 7ffffffffffffdff: 800003fffffffe03
+CHECK-FAIL [TC12] 936794000: post-increment size 2 of 7ffffffffffdfffc: 8003fffffffe0000
+CHECK-FAIL [TC12] 949949000: post-increment size 2 of 7ffffffffffdffff: 8003fffffffe0003
+CHECK-FAIL [TC12] 963103000: post-increment size 2 of 7fffffffbffffffc: ffffffffc0000000
+CHECK-FAIL [TC12] 976257000: post-increment size 2 of 7fffffffbfffffff: ffffffffc0000003
+CHECK-FAIL [TC12] 1226191000: post-increment size 3 of 7ffffffffffffff0: 8000000ffffffff8
+CHECK-FAIL [TC12] 1239345000: post-increment size 3 of 7ffffffffffffff7: 8000000fffffffff
+CHECK-FAIL [TC12] 1252500000: post-increment size 3 of 7fffffffffffffd8: 8000003fffffffe0
+CHECK-FAIL [TC12] 1265654000: post-increment size 3 of 7fffffffffffffdf: 8000003fffffffe7
+CHECK-FAIL [TC12] 1278809000: post-increment size 3 of 7ffffffffffffbf8: 800007fffffffc00
+CHECK-FAIL [TC12] 1291963000: post-increment size 3 of 7ffffffffffffbff: 800007fffffffc07
+CHECK-FAIL [TC12] 1305117000: post-increment size 3 of 7ffffffffffbfff8: 8007fffffffc0000
+CHECK-FAIL [TC12] 1318272000: post-increment size 3 of 7ffffffffffbffff: 8007fffffffc0007
+CHECK-FAIL [TC12] 1331426000: post-increment size 3 of 7fffffffbffffff8: ffffffffc0000000
+CHECK-FAIL [TC12] 1344581000: post-increment size 3 of 7fffffffbfffffff: ffffffffc0000007
+TEST-END TC12 FAIL checks=108 failures=35
+ASSERT J1 hits=66557 fails=0
+ASSERT J2 hits=13 fails=0
+ASSERT J3 hits=50517 fails=0
+ASSERT J4 hits=2466 fails=0
+ASSERT J5 hits=11107 fails=0
+ASSERT J6 hits=66557 fails=0
+ASSERT J7 hits=50517 fails=0
+ASSERT J8 hits=1 fails=0
+ASSERT J9 hits=1 fails=0
+ASSERT J10 hits=1 fails=0
+ASSERT J11 hits=1232 fails=0
+ASSERT J12 hits=12 fails=0
+ASSERT J13 hits=0 fails=0
+ASSERT J14 hits=0 fails=0
+ASSERT J15 hits=0 fails=0
+ASSERT J16 hits=0 fails=0
+ASSERT J17 hits=0 fails=0
+ASSERT J18 hits=0 fails=0
+ASSERT J19 hits=1232 fails=0
+ASSERT J20 hits=50517 fails=0
+ASSERT J21 hits=66558 fails=0
+ASSERT J22 hits=66558 fails=0
+ASSERT D1 hits=327 fails=0
+ASSERT D2 hits=327 fails=0
+ASSERT D3 hits=51038 fails=0
+ASSERT D4 hits=51038 fails=0
+ASSERT D5 hits=634 fails=0
+ASSERT D6 hits=203386 fails=0
+ASSERT D7 hits=307 fails=0
+ASSERT D8 hits=152348 fails=0
+ASSERT D9 hits=152348 fails=0
+ASSERT D10 hits=203386 fails=0
+ASSERT D11 hits=634 fails=0
+ASSERT D12 hits=307 fails=0
+ASSERT D13 hits=307 fails=0
+ASSERT D14 hits=1080912 fails=0
+ASSERT D15 hits=307 fails=0
+ASSERT D16 hits=152348 fails=0
+ASSERT D17 hits=63 fails=0
+ASSERT D18 hits=203386 fails=0
+ASSERT D19 hits=307 fails=0
+ASSERT D20 hits=152348 fails=0
+ASSERT D21 hits=307 fails=0
+ASSERT D22 hits=634 fails=0
+ASSERT S1 hits=0 fails=0
+ASSERT S2 hits=0 fails=0
+ASSERT S3 hits=0 fails=0
+ASSERT S4 hits=0 fails=0
+ASSERT S5 hits=0 fails=0
+ASSERT S6 hits=0 fails=0
+ASSERT S7 hits=0 fails=0
+ASSERT S8 hits=0 fails=0
+ASSERT S9 hits=0 fails=0
+ASSERT S10 hits=0 fails=0
+ASSERT S11 hits=0 fails=0
+ASSERT S12 hits=0 fails=0
+ASSERT S13 hits=0 fails=0
+ASSERT S14 hits=0 fails=0
+ASSERT S15 hits=0 fails=0
+ASSERT S16 hits=0 fails=0
+ASSERT S17 hits=0 fails=0
+ASSERT S18 hits=0 fails=0
+ASSERT S19 hits=0 fails=0
+ASSERT S20 hits=0 fails=0
+ASSERT S21 hits=0 fails=0
+ASSERT S22 hits=63 fails=0
+ASSERT A1 hits=0 fails=0
+ASSERT A2 hits=0 fails=0
+ASSERT A3 hits=0 fails=0
+ASSERT A4 hits=0 fails=0
+ASSERT A5 hits=0 fails=0
+ASSERT A6 hits=0 fails=0
+ASSERT A7 hits=0 fails=0
+ASSERT A8 hits=0 fails=0
+ASSERT A9 hits=0 fails=0
+ASSERT A10 hits=0 fails=0
+ASSERT A11 hits=0 fails=0
+ASSERT A12 hits=0 fails=0
+ASSERT A13 hits=0 fails=0
+ASSERT A14 hits=0 fails=0
+ASSERT A15 hits=0 fails=0
+ASSERT A16 hits=0 fails=0
+ASSERT A17 hits=1080912 fails=0
+ASSERT A18 hits=0 fails=0
+ASSERT A19 hits=0 fails=0
+ASSERT A20 hits=0 fails=0
+ASSERT M1 hits=616 fails=0
+ASSERT M2 hits=616 fails=0
+ASSERT M3 hits=616 fails=0
+ASSERT M4 hits=616 fails=0
+ASSERT M5 hits=1080296 fails=0
+ASSERT M6 hits=1080296 fails=0
+ASSERT M7 hits=616 fails=0
+ASSERT M8 hits=616 fails=0
+SUMMARY test=TC12 checks=108 check_failures=35 assertions=94
+assertion failures: 0, assertions never exercised: 0
+RESULT: FAIL
+- /mnt/c/AIUsage/sessions/2026-12-24_rvdbg-review-batch3/mut/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:936: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 1ms; walltime 6.560 s; speed 205.974 us/s
+- Verilator: cpu 7.156 s on 1 threads; allocated 5 MB

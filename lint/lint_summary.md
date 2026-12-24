@@ -5,9 +5,9 @@ Tool: Verilator 5.055 devel rev v5.054-666-g82c52b78e (mod), `-Wall`. Written by
 | Configuration | Parameter overrides | IP warnings with a reason | IP warnings without a reason | 000_Common warnings |
 |---|---|---|---|---|
 | base | defaults | 23 | 0 | 17 |
-| rv32 | `PARA_HART_NUM` 1, `PARA_XLEN` 32, `PARA_AXI_ADDR_W` 32, `PARA_AXI_DATA_W` 32 | 25 | 0 | 17 |
+| rv32 | `PARA_HART_NUM` 1, `PARA_XLEN` 32, `PARA_AXI_ADDR_W` 32, `PARA_AXI_DATA_W` 32 | 24 | 0 | 17 |
 | max | `PARA_HART_NUM` 32, `PARA_PROGBUF_SIZE` 16, `PARA_ABS_MEM_EN` 1, `PARA_AUTH_EN` 1, `PARA_GATE_HARDEN` 1, `PARA_HALT_GROUP_NUM` 31, `PARA_EXT_TRIGGER_NUM` 16 | 22 | 0 | 17 |
-| min | `PARA_HART_NUM` 1, `PARA_XLEN` 32, `PARA_AXI_ADDR_W` 32, `PARA_AXI_DATA_W` 32, `PARA_PROGBUF_SIZE` 1, `PARA_SBA_EN` 0, `PARA_HALT_GROUP_NUM` 0, `PARA_EXT_TRIGGER_NUM` 0 | 45 | 0 | 17 |
+| min | `PARA_HART_NUM` 1, `PARA_XLEN` 32, `PARA_AXI_ADDR_W` 32, `PARA_AXI_DATA_W` 32, `PARA_PROGBUF_SIZE` 1, `PARA_SBA_EN` 0, `PARA_HALT_GROUP_NUM` 0, `PARA_EXT_TRIGGER_NUM` 0 | 44 | 0 | 17 |
 | split | `PARA_DMEM_WR_SPLIT` 1, `PARA_DMEM_EVENT_DUAL` 1 | 23 | 0 | 17 |
 | notrig | `PARA_EXT_TRIGGER_NUM` 0 | 24 | 0 | 17 |
 
@@ -20,7 +20,6 @@ Tool: Verilator 5.055 devel rev v5.054-666-g82c52b78e (mod), `-Wall`. Written by
 | m_rvdbg_dm_ctrl.sv | `i_sba_err` | min | SBA is not built |
 | m_rvdbg_dm_ctrl.sv | `i_sba_rdata` | min | SBA is not built |
 | m_rvdbg_dm_ctrl.sv | `i_sec_ext_trigger` | min | No external trigger is built |
-| m_rvdbg_dm_ctrl.sv | `reg_run_size` | rv32, min | Read only by the Access Memory address increment, which these configurations do not build |
 | m_rvdbg_dm_mem.sv | `i_axi_dmem_araddr` | base, rv32, max, min, split, notrig | The interconnect decodes the 4 KiB window (ASM-002); only bits 11:0 are used |
 | m_rvdbg_dm_mem.sv | `i_axi_dmem_arcache` | base, rv32, max, min, split, notrig | AXI4 port that the debug memory does not need; kept for a complete AXI4 interface |
 | m_rvdbg_dm_mem.sv | `i_axi_dmem_arlock` | base, rv32, max, min, split, notrig | AXI4 port that the debug memory does not need; kept for a complete AXI4 interface |
