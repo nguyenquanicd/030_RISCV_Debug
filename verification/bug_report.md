@@ -36,7 +36,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-008 | Assertions J19 and M8 defined against the specification | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-009 | Timeout values in TC06 and TC08 shorter than one DMI access | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-010 | CFG-ALT tests ran without authentication | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
-| BUG-011 | Verilator 5.050 does not finish optimizing the first testbench | Medium | Tool or flow issue | Fix build script (done) | Update document | Fixed - awaiting regression |
+| BUG-011 | Verilator 5.050 does not finish optimizing the first testbench | Medium | Tool or flow issue | Fix build script (done) | Update document | Closed |
 | BUG-012 | JTAG checker J8/J13 restarted the shift count in Pause and Exit states | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-013 | TC11 expected IMPEBREAK at 0x380 for every program buffer size | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-014 | CVA6 load-address trigger reports its exception on the wrong scoreboard entry (CPU repository, not this IP) | High | Not a defect | Fix RTL in VLSIT_RISCV_CPU (on a branch, not merged) | Fix RTL | Open |
@@ -78,8 +78,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 24 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 40 |
-| Closed | 38 |
-| Fixed - awaiting regression (BUG-011: regression passed, change not committed) | 1 |
+| Closed | 39 |
 | Open until the fix is merged in VLSIT_RISCV_CPU (BUG-014) | 1 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
@@ -92,7 +91,7 @@ Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 wit
 
 Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2). BUG-040 is closed by commit 59f83b9.
 
-Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, all built again, Verilator 5.054; same run list as the previous regression, RTL and testcases unchanged). It ran in two parts because it was paused after five builds; all runs of the interrupted sixth build were repeated.
+Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, all built again, Verilator 5.054; same run list as the previous regression, RTL and testcases unchanged). It ran in two parts because it was paused after five builds; all runs of the interrupted sixth build were repeated. BUG-011 is closed by commit 6384177.
 
 ---
 
@@ -392,8 +391,8 @@ Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-25: "Phân tích và sừa bug 011 luôn", recorded by the author; it replaces "Need more info" of the same day) |
 | Date | 2026-12-25 |
-| Resolution | `scripts/run_sim.py` passes `-fno-gate` to Verilator. The allowed decision values have no flow entry, so the decision to fix is recorded as `Update document`: the changed file is the build script, not the RTL. Why `V3Gate` is slow inside Verilator was not studied and no report was sent to the Verilator project. To be closed when the change is committed |
-| Status | Fixed - awaiting regression |
+| Resolution | `scripts/run_sim.py` passes `-fno-gate` to Verilator. The allowed decision values have no flow entry, so the decision to fix is recorded as `Update document`: the changed file is the build script, not the RTL. Why `V3Gate` is slow inside Verilator was not studied and no report was sent to the Verilator project. Committed in `6384177`. Closed 2026-12-26 |
+| Status | Closed |
 
 ---
 
