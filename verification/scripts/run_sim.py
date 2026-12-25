@@ -92,7 +92,8 @@ def build(cfg, branch, coverage=False, fault=0):
     out.mkdir(parents=True)
     log = out / "build.log"
     defs = ["-D" + d for d in CONFIGS[cfg]] + (["-DVLSIT_SYNTHESIS"] if branch == "syn" else []) + (["-DTB_FAULT=%d" % fault] if fault else [])
-    args = [TOOL / ("bin/verilator_bin" + EXE), "--cc", "--main", "--timing", "--trace",
+    # -fno-gate: the V3Gate pass takes most of the Verilator time on this testbench (BUG-011).
+    args = [TOOL / ("bin/verilator_bin" + EXE), "--cc", "--main", "--timing", "--trace", "-fno-gate",
             "-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-TIMESCALEMOD", "-Wno-MULTIDRIVEN",
             "--top-module", "tb_rvdbg_top", "-I" + str(TB), *defs,
             *(["--coverage-line"] if coverage else []),
@@ -103,6 +104,7 @@ def build(cfg, branch, coverage=False, fault=0):
         return None
     srcs = sorted(out.glob("Vtb*.cpp")) + [INC / n for n in (
         "verilated.cpp", "verilated_threads.cpp", "verilated_timing.cpp", "verilated_vcd_c.cpp")]
+    srcs += [p for p in [INC / "verilated_rtmd.cpp"] if p.exists()]  # trace run time of Verilator 5.055 and later
     if coverage:
         srcs.append(INC / "verilated_cov.cpp")
     exe = out / ("sim" + EXE)

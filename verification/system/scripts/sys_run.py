@@ -34,11 +34,13 @@ GXX = TOOLS / 'msys64/ucrt64/bin/g++.exe'
 BUILD = SYS / 'build'
 RUNS = SYS / 'runs'
 TESTS = ['SYS01', 'SYS02', 'SYS03']
-KNOWN_FAIL = ['SYS03W']                            # reproduces CPU defect BUG-014 (load trigger set in Debug Mode)
+KNOWN_FAIL = ['SYS03W', 'SYS04']                   # load triggers: need Sdtrig = 1 and the CPU fix of BUG-014
 WAVE = False                                       # --wave: write wave.vcd (large: about 30 kB per cycle)
 
 sys.path.insert(0, str(CPU_TB))
-from asm_rv32 import Prog, BASE, MMIO_BASE, u32   # noqa: E402  (RV32 encoder of the CPU testbench)
+import asm_rv32                                    # noqa: E402  (RV32 encoder of the CPU testbench)
+from asm_rv32 import Prog, BASE, MMIO_BASE, u32   # noqa: E402
+asm_rv32.CSR.update({'tselect': 0x7A0, 'tdata1': 0x7A1, 'tdata2': 0x7A2})
 
 DATA = BASE + 0x10000
 
@@ -163,7 +165,100 @@ def sys03(p):
     return [('fn_h1', p.addr('fn_h1')), ('ld_h1', p.addr('ld_h1')), ('WATCH', watch), ('GO1', go1), ('GO0', go0)]
 
 
-PROGRAMS = {'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03}
+def sys04(p):
+    """Load-address trigger with action 0 (breakpoint exception), armed by the application (BUG-014).
+    The handler counts the traps in s7, collects differences in s9 and skips the load."""
+    warm, cold = DATA + 0x400, DATA + 0x2000
+
+    def arm(h, addr):
+        p.la('t2', 'trap4')
+        p.csrw('mtvec', 't2')
+        for x in ('s7', 's9'):
+            p.li(x, 0)
+        p.li('a1', addr)
+        p.csrw('tselect', 'zero')
+        p.csrw('tdata2', 'a1')
+        p.li('t2', 0x6000_0041)                   # mcontrol6, action 0, m, load, match equal
+        p.csrw('tdata1', 't2')
+
+    def watched(name, base):
+        p.label(name)
+        p.lw('a4', base, 0)                       # must trap before the access
+        p.xori('t4', 'a4', 0x777)
+        p.or_('s9', 's9', 't4')                   # a4 unchanged
+
+    p.label('main_h0')                            # hart 0: a watched device read must not reach the bus
+    arm(0, MMIO_BASE + 0x40)
+    for k in range(9):
+        p.la('s11', f'mm{k}')
+        p.li('a4', 0x777)
+        for _ in range(k):
+            p.nop()
+        watched(f'mm{k}', 'a1')
+    p.check(0, 'mmio_traps', 's7', 9)
+    p.check(0, 'mmio_diff', 's9', 0)
+    p.done()
+
+    p.label('main_h1')
+    p.li('a1', warm)
+    p.li('t0', 0x5A5A)
+    p.sw('t0', 'a1', 0)
+    p.lw('t0', 'a1', 0)
+    p.fence()
+    arm(1, warm)
+    for k in range(9):                            # the load in every scoreboard entry, cache hit
+        p.la('s11', f'hit{k}')
+        p.li('a4', 0x777)
+        for _ in range(k):
+            p.nop()
+        watched(f'hit{k}', 'a1')
+    p.li('s4', cold)
+    p.li('s6', 1)
+    for n in (1, 2):                              # an older load misses; its response sweeps over the trigger
+        p.la('s11', f'miss{n}')
+        p.li('s3', 0)
+        p.label(f'sweep{n}')
+        p.li('a4', 0x777)
+        p.li('a5', 0x123)
+        p.sll('t1', 's6', 's3')
+        p.lw('a5', 's4', 0)                       # cold line, value 0
+        for _ in range(n):
+            p.divu('t1', 't1', 's6')              # latency depends on s3
+        p.and_('t1', 't1', 'zero')
+        p.add('t1', 't1', 'a1')
+        watched(f'miss{n}', 't1')
+        p.or_('s9', 's9', 'a5')                   # the older load delivers its value
+        p.addi('s4', 's4', 64)
+        p.addi('s3', 's3', 1)
+        p.slti('t4', 's3', 32)
+        p.bnez('t4', f'sweep{n}')
+    p.li('t2', 0x6000_0040)                       # load = 0; a write of type 0 does not flush in the CVA6 module
+    p.csrw('tdata1', 't2')
+    p.lw('a4', 'a1', 0)
+    p.check(1, 'traps', 's7', 9 + 64)
+    p.check(1, 'diff', 's9', 0)
+    p.check(1, 'disarmed', 'a4', 0x5A5A)
+    p.done()
+
+    p.align(4)
+    p.label('trap4')
+    p.addi('s7', 's7', 1)
+    p.csrr('t5', 'mcause')
+    p.xori('t5', 't5', 3)
+    p.or_('s9', 's9', 't5')
+    p.csrr('t5', 'mtval')
+    p.xor('t5', 't5', 'a1')
+    p.or_('s9', 's9', 't5')
+    p.csrr('t5', 'mepc')
+    p.xor('t6', 't5', 's11')
+    p.or_('s9', 's9', 't6')
+    p.addi('t5', 't5', 4)
+    p.csrw('mepc', 't5')
+    p.mret()
+    return [('warm', warm)]
+
+
+PROGRAMS = {'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03, 'SYS04': sys04}
 
 
 def write_case(test, run_dir):
@@ -230,6 +325,7 @@ def build(jobs):
     rt = VROOT / 'include'
     srcs = sorted(mdir.glob('*.cpp')) + [rt / x for x in ('verilated.cpp', 'verilated_timing.cpp', 'verilated_threads.cpp',
                                                           'verilated_dpi.cpp', 'verilated_vcd_c.cpp')]
+    srcs += [p for p in [rt / 'verilated_rtmd.cpp'] if p.exists()]     # trace run time of Verilator 5.055 and later
 
     def cc(s):
         o = mdir / (s.stem + '.o')

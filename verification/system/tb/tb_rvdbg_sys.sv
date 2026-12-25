@@ -477,6 +477,7 @@ module tb_rvdbg_sys;
 
   // ---------------------------------------------------------------- run control
   string run_dir, test;
+  string phase = "reset";
   logic [31:0] sym [0:31];
   int timeout = 3_000_000;
   task automatic wait_done(input int max_cycles);
@@ -491,7 +492,7 @@ module tb_rvdbg_sys;
 
   initial begin
     if (!$value$plusargs("RUN=%s", run_dir)) $fatal(1, "+RUN=<folder> required");
-    if (!$value$plusargs("TEST=%s", test)) $fatal(1, "+TEST=SYS01|SYS02|SYS03|SYS03W required");
+    if (!$value$plusargs("TEST=%s", test)) $fatal(1, "+TEST=SYS01|SYS02|SYS03|SYS03W|SYS04 required");
     void'($value$plusargs("TIMEOUT=%d", timeout));
     for (int i = 0; i < MEM_WORDS; i++) memory[i] = '0;
     $readmemh({run_dir, "/program.hex"}, memory);
@@ -517,13 +518,13 @@ module tb_rvdbg_sys;
       "SYS02": sys02();
       "SYS03": sys03(1'b0);
       "SYS03W": sys03(1'b1);
+      "SYS04": sys04();
       default: $fatal(1, "unknown test %s", test);
     endcase
     finish_test();
   end
 
   // Heartbeat: progress is visible in sim.log even when the run is stopped from outside.
-  string phase = "reset";
   always @(posedge i_clk_cluster) if (cycles % 20000 == 0) begin
     $display("[%0t] cycle %0d phase=%s done=%b checks %0d/%0d dm rd/wr %0d/%0d", $time, cycles, phase, done,
              chk_pass, chk_fail, n_dm_rd, n_dm_wr);

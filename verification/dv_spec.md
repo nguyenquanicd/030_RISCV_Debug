@@ -703,7 +703,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | Test | First failure line (`run.log:line`) | Checker | Triage status |
 |---|---|---|---|
-| SYS03W (`system/`) | `system/runs/SYS03W/sim.log:8` | debugger check "hart 1 halts on the load trigger" | Known: CPU defect BUG-014; no other failure in the final runs. Failures seen during bring-up are BUG-001..BUG-013 and BUG-015 |
+| SYS03W (`system/`) | `system/runs/SYS03W/sim.log:8` | debugger check "hart 1 halts on the load trigger" | Known: CPU defect BUG-014 (fix tested on 2026-12-25 in an isolated CPU copy, Appendix F); no other failure in the final runs. Failures seen during bring-up are BUG-001..BUG-013 and BUG-015 |
 
 ---
 
@@ -734,7 +734,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; load watchpoints are blocked by CPU defect BUG-014 |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; load watchpoints are blocked by CPU defect BUG-014 until its fix (branch `fix/sdtrig-load-cancel`, c86ee47) is merged in the CPU repository |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
 | G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
@@ -756,7 +756,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 | R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
 | R4 | The RTL and testbench up to bb55c94 are committed; the DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 are not | Commit them after review | Designer |
 | R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
-| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Hand SYS03W to the VLSIT_RISCV_CPU owner; rerun SYS03W after the CPU fix | CPU designer |
+| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Merge the tested load unit fix (branch `fix/sdtrig-load-cancel`) in VLSIT_RISCV_CPU, then rerun SYS04 and SYS03W | CPU designer |
 
 Recommendations are ordered by the risk they remove.
 
@@ -975,6 +975,8 @@ TC16 to TC32 have no `TB_FAULT` build. TC32, and the parts of TC15 and TC18 adde
 Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 without the nop allowance), 2026-12-24: 599 of 599 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054).
 
 Regression on the change of DEC-039 (Access Memory post-increment, TC12 extended), and on the testbench fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2). TC12 now has 108 checks in CFG-ALT and 55 in CFG-RV32.
+
+Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, all built again, Verilator 5.054; same run list as the previous regression, RTL and testcases unchanged). It ran in two parts because it was paused after five builds; all runs of the interrupted sixth build were repeated.
 
 Changed RTL copies, CFG-ALT synthesis branch, seed 1, last run 2026-12-25 after the fix of BUG-040 (logs in `verification/sim/negative_batch3`; the same build without a fault passes all four tests):
 
@@ -1270,6 +1272,8 @@ Line numbers refer to `../spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md`.
 
 **Rerun on the DEC-031 RTL (2026-12-15).** SYS01 PASS (40951 cycles), SYS02 PASS (44195), SYS03 PASS (77977), SYS03W FAIL at the 400000-cycle limit (BUG-014, unchanged); system faults 6 of 6 detected. The `+PROBE` debug aid (`system/tb/tb_rvdbg_sys_probe.svh`) prints the CVA6 trigger-module and load-unit signals used for the BUG-014 root cause; its runs are `system/runs/SYS03W_probe/` and `system/runs/SYS03W_apptrig_probe/`.
 
+**BUG-014 fix check (2026-12-25).** CPU repository b3d0539 in an isolated copy, `Sdtrig` enabled in its RV32 configuration, Verilator 5.055, upstream `trigger_module.sv` (the modified module of 2026-12-15 was never committed). Results with the original and the fixed `load_unit.sv`: SYS01 and SYS02 PASS on both, with identical traces; SYS04 FAIL, then PASS; SYS03W with `+NOEXEC` (load watchpoint only) hangs, then runs to the end with two failing checks, `tinfo` and `dcsr.cause`; SYS03 and SYS03W FAIL on both, because the execute trigger set by the debugger does not halt the hart. The last three points are outside the load unit (BUG-014, Resolution). Logs: `system/runs/SYS04/`, `SYS04_before_fix/`, `SYS03W_noexec/`, `SYS03W_noexec_before_fix/`.
+
 **Environment** (`system/tb/tb_rvdbg_sys.sv`).
 
 | Part | Function |
@@ -1290,6 +1294,7 @@ Line numbers refer to `../spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md`.
 | SYS02 | Software breakpoint (`dcsr.ebreakm`, `ebreak` patched by Access Memory, `fence.i` through the program buffer), halt cause 1, restore, two single steps (cause 4), register write, run to end | Hart 0 runs a 3-pass loop with the breakpoint; hart 1 adds 10..1 | PASS: 51 debugger checks, 4 signatures (`a2` = 0x103: the patched instruction ran once) |
 | SYS03 | Hart-array halt (`hasel`, `hawindow`), `tinfo`, two mcontrol6 execute triggers (`dmode` 1, action 1) with read-back, halt cause 2 before the instruction, step-over, selective resume, trigger removal | Hart 1 calls a function 4 times; hart 0 waits | PASS: 93 debugger checks, 3 signatures (`s5` = 4: no pass skipped or repeated) |
 | SYS03W | SYS03 with trigger 1 as a load watchpoint | same | FAIL, known: CPU defect BUG-014 (the load-trigger exception is written back to scoreboard entry 0, not to the load; the hart hangs) |
+| SYS04 (2026-12-25) | none: load-address trigger with action 0, armed by the application; needs a CPU built with `Sdtrig` = 1 and load triggers | Hart 1: 73 watched loads (cache hits after 0 to 8 `nop`; 64 loads next to an older cache miss with a shifted response); hart 0: 9 watched device reads. The handler checks `mcause`, `mtval`, `mepc`; the program checks that the target register is unchanged and the older load delivers its value | Original load unit: FAIL, both harts hang. Fixed load unit: PASS, 10412 cycles, no device read on the bus |
 
 **Negative runs (R-096).** `python scripts/sys_run.py faults` on 2026-12-15: fault 1 (`+FAULT=1`, the debug request never reaches the harts) and fault 2 (`+FAULT=2`, the RESUME bit of the FLAGS bytes read by the harts is cleared) on SYS01-SYS03: 6 of 6 DETECTED (`system/runs/faults_summary.md`). Fault 1 fails at the first halt check, fault 2 at the first resume acknowledgement.
 

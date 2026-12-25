@@ -304,3 +304,18 @@ task automatic sys03(input bit watch);
   select(1); dmi_rd(A_DMSTS, v);
   chk(v[11] && !v[9], "hart 1 runs to the end without another halt");
 endtask
+
+// -----------------------------------------------------------------------------
+// SYS04  Load-address trigger with action 0, armed by the application (CPU defect BUG-014)
+// App  : hart 1 takes a breakpoint exception on a watched load in every scoreboard entry and while the
+//        response of an older missing load sweeps over the trigger; hart 0 does the same on a device
+//        address, where any read that reaches the bus is a testbench error.
+// Checks: trap count, mcause, mepc, mtval, destination unchanged, older load value; the debugger halts
+//        and resumes both harts once during the run.
+// -----------------------------------------------------------------------------
+task automatic sys04();
+  dm_open();
+  for (int h = 0; h < 2; h++) begin halt(h); resume(h); end
+  phase = "SYS04 run to end";
+  wait_done(200000);
+endtask
