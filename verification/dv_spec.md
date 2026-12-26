@@ -734,7 +734,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; load watchpoints are blocked by CPU defect BUG-014 until its fix (branch `fix/sdtrig-load-cancel`, c86ee47) is merged in the CPU repository |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; the CPU defect of load watchpoints (BUG-014) is fixed in the CPU repository since 2026-12-26 (c86ee47), but hardware breakpoints and watchpoints stay unavailable while its configuration has `Sdtrig` = 0 (TBD-005) |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
 | G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
@@ -751,10 +751,10 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | Item | Risk, question or recommendation | Options | Owner |
 |---|---|---|---|
-| R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15 and committed (c72275b) | Fill the Resolution rows of `bug_report.md` with the commit and run IDs to close them | Designer |
+| R1 | BUG-001 and BUG-002 were fixed before the engineer's decision; confirmed Fix RTL on 2026-12-15 and committed (c72275b) | Done: the Resolution rows of `bug_report.md` name the commit and the run logs; both bugs closed on 2026-12-15 (7f92630) | Designer |
 | R2 | Line coverage 99.07 %, target 99 % met; branch, toggle and functional coverage not measured | Decide whether branch or toggle coverage is needed | Designer |
 | R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
-| R4 | The RTL and testbench up to bb55c94 are committed; the DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 are not | Commit them after review | Designer |
+| R4 | The DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 were not committed when this item was written | Done: committed on 2026-12-15 (3ce6ee9, 4f5a5fe) | Designer |
 | R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
 | R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). Rerun SYS04 and SYS03W when the CPU configuration enables `Sdtrig` (TBD-005) | CPU designer |
 
