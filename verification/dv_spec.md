@@ -703,7 +703,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | Test | First failure line (`run.log:line`) | Checker | Triage status |
 |---|---|---|---|
-| SYS03W (`system/`) | `system/runs/SYS03W/sim.log:8` | debugger check "hart 1 halts on the load trigger" | Known: CPU defect BUG-014 (fix tested on 2026-12-25 in an isolated CPU copy, Appendix F); no other failure in the final runs. Failures seen during bring-up are BUG-001..BUG-013 and BUG-015 |
+| SYS03W (`system/`) | `system/runs/SYS03W/sim.log:8` | debugger check "hart 1 halts on the load trigger" | Known: CPU defect BUG-014 (fix tested on 2026-12-25 in an isolated CPU copy, Appendix F; in VLSIT_RISCV_CPU `main` since 2026-12-26, c86ee47; SYS03W still fails on the execute trigger); no other failure in the final runs. Failures seen during bring-up are BUG-001..BUG-013 and BUG-015 |
 
 ---
 
@@ -756,7 +756,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 | R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
 | R4 | The RTL and testbench up to bb55c94 are committed; the DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 are not | Commit them after review | Designer |
 | R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
-| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Merge the tested load unit fix (branch `fix/sdtrig-load-cancel`) in VLSIT_RISCV_CPU, then rerun SYS04 and SYS03W | CPU designer |
+| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). Rerun SYS04 and SYS03W when the CPU configuration enables `Sdtrig` (TBD-005) | CPU designer |
 
 Recommendations are ordered by the risk they remove.
 

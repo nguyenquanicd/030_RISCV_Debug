@@ -4,8 +4,8 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 8 |
-| Date | 2026-12-25 |
+| Version | 9 |
+| Date | 2026-12-26 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/dv_spec.md`, `verification/waveforms_sim/waveform_compare.md` (index required by the waveform evidence check) |
@@ -39,7 +39,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-011 | Verilator 5.050 does not finish optimizing the first testbench | Medium | Tool or flow issue | Fix build script (done) | Update document | Closed |
 | BUG-012 | JTAG checker J8/J13 restarted the shift count in Pause and Exit states | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-013 | TC11 expected IMPEBREAK at 0x380 for every program buffer size | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
-| BUG-014 | CVA6 load-address trigger reports its exception on the wrong scoreboard entry (CPU repository, not this IP) | High | Not a defect | Fix RTL in VLSIT_RISCV_CPU (on a branch, not merged) | Fix RTL | Open |
+| BUG-014 | CVA6 load-address trigger reports its exception on the wrong scoreboard entry (CPU repository, not this IP) | High | Not a defect | Fix RTL in VLSIT_RISCV_CPU (done) | Fix RTL | Closed |
 | BUG-015 | System test resumed on an armed execute trigger without stepping over it | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-016 | JTAG checker J21/J22 flagged the asynchronous TAP reset as a rising-edge TDO change | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-017 | DMI checker M8 rejected the spurious nop word that DEC-005 allows after a TCK-only reset | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
@@ -78,8 +78,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 24 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 40 |
-| Closed | 39 |
-| Open until the fix is merged in VLSIT_RISCV_CPU (BUG-014) | 1 |
+| Closed | 40 |
+| Open | 0 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -92,6 +92,8 @@ Regression on the changes of DEC-038 (TC32 added, TC15 and TC18 extended, M8 wit
 Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, Verilator 5.054; new: the ALL run on both metastability builds with seeds 1 to 3 and on the wrapper builds with seed 2). BUG-040 is closed by commit 59f83b9.
 
 Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, all built again, Verilator 5.054; same run list as the previous regression, RTL and testcases unchanged). It ran in two parts because it was paused after five builds; all runs of the interrupted sixth build were repeated. BUG-011 is closed by commit 6384177.
+
+Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2026-12-26: 158 of 158 runs pass (Verilator 5.055, private copy): `rv32_dual` profiles 0 to 2, 88 runs; `rv32_profile` testbench, 36 runs (32-bit and 64-bit, 2 and 4 harts); atomic, CMO, FENCE.I and directory-holder suites, 34 runs. The 32 profile 0 runs were repeated on the original CPU (b3d0539): instruction traces, AXI and pin logs, memory dumps and end times are identical. This CPU configuration has `Sdtrig` = 0, so the regression shows that normal operation is unchanged; the trigger behavior is covered by SYS04 and SYS03W `+NOEXEC` (2026-12-25). In the private copy, the run scripts of the four suites were adapted to this Verilator version: two runtime files and the `VM_DPI=1` flag were added, and exactly 16 known warnings, all in files that the fix does not change, were accepted. The verification folders `p1`, `p2` and `sim` of the CPU repository have their own copy of the original load unit and were not run. BUG-014 is closed by VLSIT_RISCV_CPU commit c86ee47.
 
 ---
 
@@ -474,12 +476,12 @@ Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 
 | Confidence | FACT for the wrong scoreboard entry and its correction (traced cycle by cycle, before and after); INFERENCE for the three additional cases |
 | Severity | High for the system: any data watchpoint whose load is not in scoreboard entry 0 hangs the hart. No effect on the 030 RTL |
 | Proposed action | Fix RTL in the VLSIT_RISCV_CPU repository, file `rtl/common/modified/cva6/core/load_unit.sv`. The author proposal of 2026-12-16 (option A') covered only the wrong scoreboard entry. Reading the same branch showed three more cases, which the fix also covers (INFERENCE from the RTL; not reproduced one by one): (1) a matching load that was not granted stays in the LSU buffer and runs again before the flush; (2) the response of an older load in the cancel cycle is overwritten by the exception; (3) `kill_req` is raised although no request was granted in the previous cycle |
-| Conclusion | Not a defect of `m_rvdbg_top`. The load unit fix was tested in an isolated copy of the CPU repository and is committed there on the local branch `fix/sdtrig-load-cancel` (c86ee47); it is not merged or pushed. Watchpoints also need the points under Resolution (DEP-002) |
+| Conclusion | Not a defect of `m_rvdbg_top`. The load unit fix was tested in an isolated copy of the CPU repository and is on its `main` branch since 2026-12-26 (c86ee47, pushed). Watchpoints also need the points under Resolution (DEP-002) |
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-25: "Bạn hãy phân tích av2 fix bug 014 luông", recorded by the author; it replaces "Need more info" of the same day) |
 | Date | 2026-12-25 |
-| Resolution | The exception is reported with the identifier and address of the last load buffer entry when the matching load was already accepted, else with those of the load still presented. That load is then removed, the report waits for the write-back of an older load, and only a granted request is killed. With `Sdtrig` = 0 the cancel input is tied to 0 and the added logic is inactive. Not corrected by this fix, seen in both CPU builds and outside the load unit: (a) execute triggers with action 1 set by the debugger do not halt the hart (SYS03 and SYS03W without `+NOEXEC` fail); (b) `dcsr.cause` is 3 instead of 2 after a trigger halt; (c) `tinfo` reads 0x01008078; (d) a write of type 0 to `tdata1` does not flush the pipeline, and in SYS04 the next load still trapped. The bug stays open until the fix is merged in the CPU repository; the CPU regression of that repository was not run |
-| Status | Open |
+| Resolution | The exception is reported with the identifier and address of the last load buffer entry when the matching load was already accepted, else with those of the load still presented. That load is then removed, the report waits for the write-back of an older load, and only a granted request is killed. With `Sdtrig` = 0 the cancel input is tied to 0 and the added logic is inactive. Not corrected by this fix, seen in both CPU builds and outside the load unit: (a) execute triggers with action 1 set by the debugger do not halt the hart (SYS03 and SYS03W without `+NOEXEC` fail); (b) `dcsr.cause` is 3 instead of 2 after a trigger halt; (c) `tinfo` reads 0x01008078; (d) a write of type 0 to `tdata1` does not flush the pipeline, and in SYS04 the next load still trapped. Committed in VLSIT_RISCV_CPU as `c86ee47`, merged into its `main` and pushed on 2026-12-26 after the regression of that repository (158 of 158 runs pass, section 2). Failing before and passing after the fix: SYS04 (`system/runs/SYS04_before_fix`, `system/runs/SYS04`). Points (a) to (d) are not part of this bug and remain for the CPU owner (TBD-005). Closed 2026-12-26 (designer in chat: "Đóng BUG-014", recorded by the author) |
+| Status | Closed |
 
 ---
 
