@@ -1,0 +1,31 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'jtag'
+main
+Warn : An adapter speed is not selected in the init scripts. OpenOCD will try to run the adapter at the low speed (100 kHz)
+Warn : To remove this warnings and achieve reasonable communication speed with the target, set "adapter speed" or "jtag_rclk" in the init scripts.
+Info : Initializing remote_bitbang driver
+Info : Connecting to 127.0.0.1:61501
+Info : remote_bitbang driver initialized
+Info : This adapter doesn't support configurable speed
+Info : JTAG tap: rv.cpu tap/device found: 0x12345a1f (mfg: 0x50f (UNIC Memory Technology Co Ltd), part: 0x2345, ver: 0x1)
+Info : datacount=2 progbufsize=8
+Error: unable to resume hart 0
+Error:   dmstatus =0x004003a3
+Info : Examined RISC-V core; found 2 harts
+Info :  hart 0: XLEN=32, misa=0x40141127
+Info : datacount=2 progbufsize=8
+Error: unable to resume hart 1
+Error:   dmstatus =0x004003a3
+Info : Examined RISC-V core; found 2 harts
+Info :  hart 1: XLEN=32, misa=0x40141127
+Info : gdb port disabled
+Info : gdb port disabled
+OCD_RESULT FAIL OCD02: hart 1 keeps running (0x2123 -> 0x2123)
+shutdown command invoked
+C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd_lib.tcl:11: Error: 
+in procedure 'check' called at file "C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd02.tcl", line 9
+at file "C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd_lib.tcl", line 11
+Info : remote_bitbang interface quit

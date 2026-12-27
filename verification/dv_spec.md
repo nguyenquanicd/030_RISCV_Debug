@@ -36,7 +36,7 @@ Out of scope (each with the reason and where the gap is recorded):
 
 - Formal verification: not requested in this step; the `vlsit-formal-verification` skill can take the TOP specification as input - section 12.2, G6.
 - Gate-level and netlist simulation: no synthesized netlist exists; only the `VLSIT_SYNTHESIS` branch with library cell models is simulated - section 12.2, G7.
-- Interoperability with a real debugger (OpenOCD, TEST-034) and a real CPU (CVA6): no host model or CPU in this environment - section 12.2, G1.
+- Interoperability with a real debugger (OpenOCD, TEST-034) and a real CPU (CVA6): not in this environment; covered in part by the system environment of Appendices F and G - section 12.2, G1.
 - Low-power and X-propagation simulation: the IP has no power domains; Verilator is two-state - section 12.2, G8.
 
 ### 1.3 References
@@ -165,7 +165,7 @@ The rows above are condensed from the table that this command prints from the `S
 python scripts/trace_table.py --results dv_spec.md
 ```
 
-Requirements without a test or a check: the host interoperability of TEST-034. See section 12.2.
+Host interoperability (TEST-034) is covered in part by the OpenOCD tests of Appendix G. See section 12.2.
 
 ---
 
@@ -734,7 +734,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | Real CPU in the loop since 2026-12-15 (Appendix F: SYS01-SYS03 with two CVA6 harts); no OpenOCD (TEST-034) and the debugger sequences are written in SystemVerilog | Interoperability with a real debugger program is unproven; the CPU defect of load watchpoints (BUG-014) is fixed in the CPU repository since 2026-12-26 (c86ee47), but hardware breakpoints and watchpoints stay unavailable while its configuration has `Sdtrig` = 0 (TBD-005) |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 (Appendix G: 8 of 8 tests pass with two CVA6 harts). TEST-034 stays open in part: no GDB, no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite | These parts are unproven with a real debugger; hardware breakpoints and watchpoints stay unavailable while the CPU configuration has `Sdtrig` = 0 (TBD-005) |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
 | G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
@@ -755,7 +755,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 | R2 | Line coverage 99.07 %, target 99 % met; branch, toggle and functional coverage not measured | Decide whether branch or toggle coverage is needed | Designer |
 | R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
 | R4 | The DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 were not committed when this item was written | Done: committed on 2026-12-15 (3ce6ee9, 4f5a5fe) | Designer |
-| R5 | Interoperability with a real debugger (G1) | Run OpenOCD with a JTAG VPI against the `system/` model | Verification |
+| R5 | Interoperability with a real debugger (G1) | Stage 1 done on 2026-12-27 (Appendix G). Next: GDB through OpenOCD (stage 2, separate approval), then SBA and the 64-bit configuration | Verification |
 | R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). Rerun SYS04 and SYS03W when the CPU configuration enables `Sdtrig` (TBD-005) | CPU designer |
 
 Recommendations are ordered by the risk they remove.
@@ -1313,3 +1313,201 @@ python scripts/sys_run.py clean
 
 **Limits.** The debugger sequences are written in SystemVerilog, not run by OpenOCD (G1). SBA, authentication, halt groups and `ndmreset` are not exercised with the CPU. No assertion is bound on the DM debug memory port in this environment; protocol checks of that port are in the level-3 environment. The draw.io diagram of this environment is not drawn yet.
 
+## Appendix G - Interoperability test with OpenOCD (TEST-034)
+
+**Status: stage 1 approved by the designer and run on 2026-12-27: 8 of 8 tests pass, 5 of 5 negative runs are detected. Results and deviations from the plan are in G.10. Stage 2 (GDB) has not been run.** Sections G.1 to G.9 are the approved plan.
+
+### G.1 Purpose and scope
+
+SYS01 to SYS04 (Appendix F) use debugger sequences written in SystemVerilog by the author of the testbench, so a misreading of the debug specification can be present in both the RTL and the test. This test replaces that debugger model with the unmodified OpenOCD program, which drives the same JTAG pins of `m_rvdbg_top`; the harts are the two CVA6 cores of VLSIT_RISCV_CPU.
+
+| In scope | Not in scope (stays open in TEST-034) |
+|---|---|
+| Stage 1: OpenOCD alone, controlled by Tcl scripts: `examine`, `halt`, `resume`, `step`, software breakpoint, register and memory access, `load_image`, `verify_image`, `reset halt`, `reset run`, two harts as one SMP group | SBA: the cluster has no SBA path in this environment and `PARA_SBA_EN` = 0 |
+| Stage 2 (optional, separate approval): GDB connected to OpenOCD: `info registers`, `break`, `continue`, `stepi`, `x`, `monitor reset halt`, `detach` | Hardware breakpoints and watchpoints: the CPU configuration has `Sdtrig` = 0 (TBD-005); only the refusal is checked |
+| Negative runs: the two faults of Appendix F must make the scripts fail | 64-bit harts and four harts (CFG-BASE), authentication, the asynchronous wrapper, the riscv-tests `gdbserver.py` suite (needs a RISC-V compiler) |
+
+A pass therefore closes TEST-034 in part, and gap G1 in part.
+
+### G.2 Tools to download
+
+Nothing suitable is installed (checked on 2026-12-27: no OpenOCD and no RISC-V GDB in Windows, MSYS2 or WSL).
+
+| Option | Version and source | Size | Assessment |
+|---|---|---|---|
+| **A (proposed)** | MSYS2 package `mingw-w64-ucrt-x86_64-openocd` 0.12.0-4 from `mirror.msys2.org`, with six libraries (hidapi, libusb, confuse, libftdi, libjaylink, capstone) | 3.9 MB | Native Windows program, same platform as the Verilator model. The package recipe enables `remote_bitbang`; the 0.12.0 source has the Windows socket code of that driver |
+| B | Ubuntu 24.04 package `openocd` 0.12.0-1build2 in WSL | 3.1 MB plus libraries | Same OpenOCD release; needs administrator rights in WSL and a network connection between WSL and Windows |
+| C | Upstream source at `ff85231e`, the commit of the host study and of HDS section 15 | Not measured | Newest behavior, but OpenOCD must be compiled first. Useful as a second run if option A shows a difference caused by the OpenOCD version |
+
+Version note: the host study read commit `ff85231e`; option A is the 0.12.0 release. The points checked in the 0.12.0 source: `dmstatus.version` 2 and 3 are accepted; `reset halt` uses `haltreq` with `ndmreset`, not `resethaltreq`; an unreadable `tselect` means "no triggers" and is not an error; the three memory access methods `progbuf`, `sysbus` and `abstract` can be selected.
+
+Handling of the files: each package is downloaded into its own empty folder below `C:\AIUsage\sessions\2026-12-27_rvdbg-openocd\downloads\`, its SHA-256 is compared with the value published on `packages.msys2.org`, and all of them are unpacked into `downloads\ucrt64\`. The installation in `C:\msys64` is not changed, because other work uses its compiler. OpenOCD is licensed GPL-2.0-or-later: it runs as a separate program and no part of it is copied into this repository.
+
+| Package (`mingw-w64-ucrt-x86_64-`) | SHA-256 published by MSYS2 (read on 2026-12-27) |
+|---|---|
+| `openocd` 0.12.0-4 | `77828e153e03960578fd25bbd9e261cce41585ca092811cefa5adb8ac1960edb` |
+| `hidapi` 0.16.0-1 | `885f13bd11413bae705333404531441c94eb6f5604104895ea173fc50fb96639` |
+| `libusb` 1.0.30-1 | `20106e6ff31b4581bb111b28a68b6b79a50dc3e5fc3033944e1c4b3ff8cd812e` |
+| `libftdi` 1.5-14 | `86e815eded989834f30f5fe7bd8defd060fdd5304fe83fe01c1c9ccf07f0e6fa` |
+| `libjaylink` 0.5.0-1 | `4c8bf13fb702867eda21308b2156e4e654b7880a047c42b24574e88bbf6f8854` |
+| `capstone` 5.0.9-1 | `be5f6ef080c1ccc64f96572e52e9f025bf95d826e58de34775b443ce80edd079` |
+| `confuse` 3.4-1 | `d3e35627e56a87720d800f62d01cfaafdda4a309532662af77701f4a74813739` |
+
+Stage 2 needs `gdb-multiarch` 18.1-4 with 22 libraries, 80.4 MB in total (Python and OpenSSL are most of it).
+
+### G.3 Environment
+
+```text
+ OpenOCD 0.12.0            TCP 127.0.0.1          Verilator model (tb_rvdbg_sys, +TEST=OCD)
++--------------------+    remote_bitbang    +----------------------------------------------------+
+| Tcl test script    | -------------------> | DPI-C socket server --> TCK TMS TDI TRST*          |
+| riscv target x2    | <------------------- |                     <-- TDO                        |
+| (stage 2: GDB port)|    '0'/'1' = TDO     |        m_rvdbg_top  <--AXI-->  CVA6 x2 --> memory  |
++--------------------+                      |          o_ctrl_ndmreset --> cluster reset         |
+                                            +----------------------------------------------------+
+```
+
+`remote_bitbang` sends one character for each pin update: `0` to `7` = TCK, TMS, TDI levels; `R` = return TDO; `r` to `u` = TRST and SRST; `B`/`b` = LED (ignored); `Q` = quit.
+
+**Files to add or change** (all in `verification/system/`; no RTL file and no file of the CPU repository is changed):
+
+| File | Change |
+|---|---|
+| `tb/rvdbg_ocd_dpi.cpp` (new) | Socket server on 127.0.0.1, one client, non-blocking receive; written for this project |
+| `tb/tb_rvdbg_ocd.svh` (new) | Turns the characters into pin levels, one character every 17 ns, which gives the TCK of Appendix F (29.4 MHz, asynchronous to CLK-DM). Writes every character with its simulation time to `ocd_trace.txt`; `+OCD_REPLAY=` with the name of that file plays it back without OpenOCD, so a failure can be repeated exactly |
+| `tb/tb_rvdbg_sys.sv` | Selects the pin source: existing JTAG server, or `+TEST=OCD`. Connects `o_ctrl_ndmreset` to the reset of the cluster (G.4) |
+| `ocd/rvdbg_sys.cfg`, `ocd/ocd01.tcl` to `ocd08.tcl` (new) | OpenOCD configuration and one script for each test |
+| `scripts/ocd_run.py` (new) | Starts the model, waits for its port, starts OpenOCD, applies a time limit, stops only the two processes it started, evaluates the logs |
+| `scripts/sys_run.py` | Builds the new file, links the Windows socket library, adds the application program `OCD` |
+
+**OpenOCD configuration (draft).**
+
+```tcl
+adapter driver remote_bitbang
+remote_bitbang host 127.0.0.1
+remote_bitbang port $::env(OCD_PORT)
+transport select jtag
+bindto 127.0.0.1
+telnet_port disabled
+tcl_port disabled
+gdb_port disabled                 ;# a port number in stage 2
+jtag newtap rv cpu -irlen 5 -expected-id 0x12345A1F
+target create rv.h0 riscv -chain-position rv.cpu -coreid 0
+target create rv.h1 riscv -chain-position rv.cpu -coreid 1
+rv.h0 configure -work-area-phys 0x800F0000 -work-area-size 0x1000 -work-area-backup 1
+riscv set_command_timeout_sec 120 ;# simulation is slower than hardware
+riscv set_reset_timeout_sec 300
+```
+
+### G.4 Reset connection
+
+`reset halt` asserts `ndmreset`, which the present environment leaves unconnected. In OCD mode the testbench acts as the SoC reset controller:
+
+- The cluster reset is asserted while `o_ctrl_ndmreset` = 1 and for 16 CLK-DM cycles after it. `i_sts_ndmreset_pending` and `i_sts_hart_in_rst` report that time.
+- The DM, the DTM and the TAP are not reset (REQ-FUNC-007).
+- The MMIO router is reset with the DM, not with the cluster. Transactions that the harts had already issued to the DM are completed by the router and their responses discarded, so the DM never sees an abandoned AXI transaction.
+- SYS01 to SYS03 never set `ndmreset`, so they shall give the same cycle counts before and after the change.
+
+### G.5 Tests
+
+Each script stops at the first wrong value and ends OpenOCD with a non-zero exit code. Expected values come from the application program or from this table, not from the RTL.
+
+| Test | OpenOCD commands | Expected result | Requirements |
+|---|---|---|---|
+| OCD01 | `init`, `scan_chain`, `targets`, `riscv dmi_read 0x11` | IDCODE 0x12345A1F; both harts examined, XLEN = 32; `misa` as in the CPU configuration; `dmstatus.version` = 3; no "unsupported" message | FEAT-001, FEAT-005 |
+| OCD02 | `halt`, `reg`, write and read back `x5` to `x31`, `resume`, on each hart | The counter of the application stops while its hart is halted and continues after `resume`; the other hart is not disturbed; registers keep their values | REQ-FUNC-001 to REQ-FUNC-005, REQ-FUNC-012 |
+| OCD03 | `mwb/mwh/mww`, `mdb/mdh/mdw` with `riscv set_mem_access abstract`, then `progbuf` | Same data with both methods and with all sizes; the application reads the values written by OpenOCD | Access Memory, program buffer |
+| OCD04 | `step` 10 times; `bp ADDR 4`, `resume`, `wait_halt`, `rbp` | `pc` follows the program listing; each breakpoint hit stops at its address; final signature correct (the patched instruction runs once for each pass) | REQ-FUNC-006, FEAT-003 |
+| OCD05 | `load_image` of 2 KiB with random content, `verify_image`, then a small program is loaded and started | Verification passes; one changed byte makes a second `verify_image` fail; the loaded program ends with its signature | TEST-034 |
+| OCD06 | `reset halt`, `reg pc`, `resume`; then `reset run` | Both harts halt with `pc` = 0x8000_0000 and no instruction executed (instruction trace); after `resume` and after `reset run` the application starts again | REQ-FUNC-007, FEAT-004 |
+| OCD07 | `target smp rv.h0 rv.h1`, `halt`, `resume` | One command halts and resumes both harts | REQ-FUNC-010, REQ-FUNC-011 |
+| OCD08 | `bp ADDR 4 hw`; read of a CSR that does not exist; `mdw` of an address without a device | Each command returns an error to the user, no time-out, and `halt`, `reg` and `resume` work afterwards | Error handling (`cmderr` 2, 3) |
+| OCDG1 (stage 2) | GDB batch script through the OpenOCD GDB port | `info registers`, `break`, `continue`, `stepi`, `x`, `monitor reset halt` and `detach` give the values of OCD02 to OCD06 | FEAT-003, FEAT-006 |
+
+### G.6 Pass criteria
+
+1. OCD01 to OCD08 end with exit code 0, and the simulation reports `RESULT: PASS`: application signatures correct, no DM error response, no testbench error.
+2. The OpenOCD log has no `Error:` line except those expected in OCD05 (second verification) and OCD08. Every `Warn :` line is listed in the results with its reason.
+3. **Negative runs (R-096):** with `+FAULT=1` (debug request blocked) and `+FAULT=2` (RESUME flag cleared), OCD02 and OCD04 shall fail.
+4. SYS01, SYS02 and SYS03 pass with the same cycle counts as before the testbench change, built from the same CPU and DM sources.
+5. The replay of one recorded run gives the same result as the original run.
+
+A failure is entered in `bug_report.md` with its classification. RTL and specification are not changed without the designer's decision.
+
+### G.7 Procedure
+
+1. Download and check the packages of option A (G.2); start `openocd --version`.
+2. Make a private copy of VLSIT_RISCV_CPU at commit c86ee47, because the working folder of that repository has uncommitted work of another session.
+3. Build the present model and run SYS01 to SYS03 (reference cycle counts).
+4. Add the files of G.3, build again, repeat SYS01 to SYS03 and compare.
+5. Run OCD01, then OCD02 to OCD08 one after the other, then the negative runs and the replay.
+6. Enter the results, tool versions and logs in this appendix; update TEST-034, G1 and R5.
+7. Stage 2 only after a separate approval.
+
+Planned commands:
+
+```powershell
+cd 030_RISCV_Debug/verification/system
+python scripts/sys_run.py build --jobs 4
+python scripts/ocd_run.py run ALL --openocd C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/downloads/ucrt64/bin/openocd.exe
+python scripts/ocd_run.py faults
+python scripts/ocd_run.py replay OCD04
+```
+
+### G.8 Run time and risks
+
+Estimate, not measured: SYS01 to SYS03 simulate about 10 000 to 20 000 cycles per second, one TCK period is 3.4 cycles and one DMI scan about 50 TCK periods, so about 60 to 120 DMI scans per second. A connection should take seconds, a 2 KiB `load_image` with verification up to some minutes. The build takes about 3 minutes on an idle machine and was several times longer on a loaded one.
+
+| # | Risk | Handling |
+|---|---|---|
+| 1 | OpenOCD measures time-outs in real time and the simulation is slow | Time-outs of 120 s and 300 s; background polling off (`poll off`) except where a test needs it |
+| 2 | OpenOCD 0.12.0 clears `haltreq` as soon as it sees `havereset`. If the reset controller still holds the harts in reset, they could start without halting | The hold time of G.4 is shorter than one DMI scan. OCD06 is repeated with a hold time longer than several scans, and the result is recorded as an integration note |
+| 3 | Results depend on the moment at which each command arrives, so cycle counts differ between runs | Checks do not use absolute cycle counts; the recorded trace allows an exact replay |
+| 4 | The OpenOCD release differs from the commit of the host study | Option C if a failure points to the OpenOCD version |
+| 5 | The Windows firewall can ask about a listening program | Server and OpenOCD bind only to 127.0.0.1 |
+
+### G.9 Decisions requested
+
+| # | Decision | Proposal |
+|---|---|---|
+| 1 | OpenOCD source | Option A, 3.9 MB, unpacked in the session folder |
+| 2 | Extent | Stage 1 now; stage 2 (GDB, 80.4 MB) after the results of stage 1 |
+| 3 | Testbench change | Files of G.3 and the reset connection of G.4; no RTL change |
+
+### G.10 Results of stage 1 (2026-12-27)
+
+**Setup.** OpenOCD 0.12.0 (MSYS2 0.12.0-4, all seven SHA-256 values as in G.2), Verilator 5.055, VLSIT_RISCV_CPU c86ee47, RTL of this repository at cae72d8 without any change. Logs: `system/runs/OCD*/sim.log` and `openocd.log`.
+
+| Test | Checks | Cycles | Result |
+|---|---|---|---|
+| OCD01 | 22 | 171181 | PASS: IDCODE 0x12345A1F, both harts examined, XLEN 32, `misa` 0x40141127 equal to the value read by the application |
+| OCD02 | 72 | 503664 | PASS |
+| OCD03 | 110 | 800198 | PASS: all four combinations of write and read method agree |
+| OCD04 | 86 | 1260611 | PASS; 12 CPU assertion messages, see BUG-041 |
+| OCD05 | 9 | 816704 | PASS: 2 KiB loaded and verified, changed byte found, loaded program returns 5050 |
+| OCD06 | 20 | 221131 | PASS: after `reset halt` both harts halt at 0x80000000 with 0 commit cycles |
+| OCD07 | 24 | 557581 | PASS: three rounds, one command for both harts |
+| OCD08 | 24 | 196831 | PASS: every refused request is reported and both access methods stay usable |
+
+Each test also ends with the four checks of the application on each hart (8 of 8 in every run): no register or instruction was lost, repeated or changed by the debugger.
+
+| Other run | Result |
+|---|---|
+| `+FAULT=1` and `+FAULT=2` on OCD02 and OCD04 | 4 of 4 DETECTED ("unable to halt hart 0", "unable to resume hart 0") |
+| OCD01 with a wrong expected IDCODE | DETECTED through the `Error:` lines. OpenOCD itself continues after a wrong IDCODE and returns 0 |
+| OCD06 with the cluster held in reset for 20000 cycles (`--rsthold 20000`) | PASS, again 0 commit cycles before the halt; risk 2 of G.8 was not observed |
+| Replay of OCD04 and OCD06 without OpenOCD | Same result, same end cycle, every TDO value equal |
+| SYS01 and SYS02 before and after the testbench change | PASS, 40951 and 44195 cycles, same log apart from paths and run time |
+
+**Warnings of OpenOCD.** Two lines about the missing `adapter speed` in every run (the driver has no speed setting). In OCD08, "Failed to read memory" once for each method (intended).
+
+**Deviations from the plan.**
+
+1. SYS03 cannot be a passing reference. It sets hardware triggers, and the committed CPU has `Sdtrig` = 0; it fails in the same way before and after the change (386792 cycles, same log). The earlier passes of SYS03 used a CPU copy with triggers that was never committed.
+2. The testbench did not compile with the committed CPU, because `tb_rvdbg_sys_probe.svh` names signals of the trigger module (BUG-042). It is now included only when `SYS_PROBE` is set.
+3. Reset connection: the reset controller first stops new MMIO transactions, waits for the accepted ones and then resets the cluster. Nothing has to be discarded, which is simpler than G.4.
+4. OpenOCD 0.12.0 does not step over a software breakpoint in `resume` (its `handle_breakpoints` argument is only logged). OCD04 checks this behavior and then steps over the breakpoint as GDB does.
+5. OCD04 lets the simulation continue after the two CPU assertions of BUG-041; any other assertion fails the test. OCD04 checks the data of every stepped store.
+6. The scripts of OCD02, OCD04 and OCD06 were corrected after their first run (register names, breakpoint step, state of a hart read with background polling off), and the check for unexpected `Error:` lines was added. All results above are from the final scripts, except the replays and the long reset, which ran before that last check was added; the log of the long reset has no `Error:` line.
+
+**Limits.** An image loaded before `reset halt` was not tested: `ndmreset` also resets the last-level cache of the cluster, so modified lines that are not yet in memory are lost. Load the image after the reset. The recorded traces (up to 4 MB) are not stored in the repository; `ocd_run.py` writes them again.

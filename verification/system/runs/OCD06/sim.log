@@ -1,0 +1,42 @@
+RUN C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/output/ocd/runs/OCD06 test=OCD06
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[100000] OCD: connected
+[153805000] RESET 0 hart 0 first halt after 8125 commit cycles
+[200005000] cycle 20000 phase=OCD session done=00 checks 0/0 dm rd/wr 717/4
+[278885000] RESET 0 hart 1 first halt after 15774 commit cycles
+[400005000] cycle 40000 phase=OCD session done=00 checks 0/0 dm rd/wr 1662/11
+[600005000] cycle 60000 phase=OCD session done=00 checks 0/0 dm rd/wr 4019/25
+[686545000] RESET 1: ndmreset resets the cluster
+[702085000] RESET 1 hart 0 first halt after 0 commit cycles
+[702125000] RESET 1 hart 1 first halt after 0 commit cycles
+[800005000] cycle 80000 phase=OCD session done=00 checks 0/0 dm rd/wr 7395/33
+[1000005000] cycle 100000 phase=OCD session done=00 checks 0/0 dm rd/wr 11940/52
+[1200005000] cycle 120000 phase=OCD session done=00 checks 0/0 dm rd/wr 14329/75
+[1398035000] RESET 2: ndmreset resets the cluster
+[1400005000] cycle 140000 phase=OCD session done=00 checks 0/0 dm rd/wr 16440/94
+[1451315000] RESET 2 hart 0 first halt after 1976 commit cycles
+[1600005000] cycle 160000 phase=OCD session done=00 checks 0/0 dm rd/wr 18673/113
+[1800005000] cycle 180000 phase=OCD session done=00 checks 0/0 dm rd/wr 21701/141
+CHECK h0 #0 PASS 00000000
+CHECK h0 #1 PASS 00000000
+CHECK h0 #2 PASS 5eed0000
+CHECK h0 #3 PASS c0de0000
+[1908815000] hart 0 done
+[1951215000] RESET 2 hart 1 first halt after 30925 commit cycles
+[2000005000] cycle 200000 phase=OCD session done=01 checks 0/0 dm rd/wr 23977/162
+CHECK h1 #0 PASS 00000000
+CHECK h1 #1 PASS 00000000
+CHECK h1 #2 PASS 5eed0001
+CHECK h1 #3 PASS c0de0001
+[2197815000] hart 1 done
+[2200005000] cycle 220000 phase=OCD session done=11 checks 0/0 dm rd/wr 26864/186
+[2211309000] OCD: end of the connection, 129153 characters
+hart accesses to the DM: 26864 reads, 186 writes
+signature checks passed: 8, failed: 0
+debugger checks passed: 2, failed: 0
+testbench errors: 0
+RESULT: PASS cycles=221131
+- C:\AIUsage\sessions\2026-12-27_rvdbg-openocd\data\VLSIT\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:593: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 2ms; walltime 60.676 s; speed 36.444 us/s
+- Verilator: cpu 17.344 s on 1 threads; allocated 11 MB

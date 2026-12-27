@@ -30,7 +30,7 @@ CPU_TB = CPU / 'verification/rv32_profile'
 TOOLS = Path(os.environ.get('VLSIT_TOOLS', 'C:/Users/PC/Tools'))
 VERILATOR = TOOLS / 'oss-cad-suite/bin/verilator_bin.exe'
 VROOT = TOOLS / 'oss-cad-suite/share/verilator'
-GXX = TOOLS / 'msys64/ucrt64/bin/g++.exe'
+GXX = Path(os.environ.get('VLSIT_GXX', str(TOOLS / 'msys64/ucrt64/bin/g++.exe')))
 BUILD = SYS / 'build'
 RUNS = SYS / 'runs'
 TESTS = ['SYS01', 'SYS02', 'SYS03']
@@ -258,13 +258,60 @@ def sys04(p):
     return [('warm', warm)]
 
 
-PROGRAMS = {'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03, 'SYS04': sys04}
+def ocd(p):
+    """Application of the OpenOCD tests (ocd_run.py). Each hart loops until the debugger writes GO(h). In each
+    pass s2 += 1, s4 += 3, s5 += 1 (in fn), ECHO = ~POKE, CNT = s2. At the end the program checks
+    s5 = s2 and s4 = 3 * s2: a lost, repeated or corrupted instruction or register changes them."""
+    for h in range(2):
+        d = DATA + 0x100 * h
+        p.label(f'main_h{h}')
+        p.li('a0', d)                             # +0 CNT, +4 POKE, +8 ECHO, +12 GO, +16 MISA, +20 MHARTID
+        p.csrr('t0', 'misa')
+        p.sw('t0', 'a0', 16)
+        p.csrr('t0', 'mhartid')
+        p.sw('t0', 'a0', 20)
+        for x in ('s2', 's4', 's5'):
+            p.li(x, 0)
+        p.sw('zero', 'a0', 0)
+        p.sw('zero', 'a0', 4)
+        p.sw('zero', 'a0', 12)
+        p.li('s3', 0x5EED_0000 + h)
+        p.label(f'loop_h{h}')
+        p.addi('s2', 's2', 1)
+        p.addi('s4', 's4', 3)
+        p.j(f'fn_h{h}', rd='ra')
+        p.label(f'ret_h{h}')
+        p.lw('t1', 'a0', 4)
+        p.xori('t1', 't1', -1)
+        p.sw('t1', 'a0', 8)
+        p.sw('s2', 'a0', 0)
+        p.lw('t0', 'a0', 12)
+        p.beqz('t0', f'loop_h{h}')
+        p.label(f'end_h{h}')
+        p.sub('t1', 's5', 's2')
+        p.check(h, 's5-s2', 't1', 0)
+        p.sub('t1', 's4', 's2')
+        p.sub('t1', 't1', 's2')
+        p.sub('t1', 't1', 's2')
+        p.check(h, 's4-3*s2', 't1', 0)
+        p.check(h, 's3', 's3', 0x5EED_0000 + h)
+        p.check(h, 'go', 't0', 0xC0DE_0000 + h)
+        p.done()
+        p.align(4)
+        p.label(f'fn_h{h}')
+        p.addi('s5', 's5', 1)
+        p.jalr('zero', 'ra', 0)
+    names = [f'{n}_h{h}' for h in range(2) for n in ('loop', 'ret', 'fn', 'end')]
+    return [(n, p.addr(n)) for n in names] + [('D0', DATA), ('D1', DATA + 0x100)]
+
+
+PROGRAMS = {'OCD': ocd, 'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03, 'SYS04': sys04}
 
 
 def write_case(test, run_dir):
     p = Prog()
     prologue(p)
-    syms = PROGRAMS[test](p)
+    syms = PROGRAMS[test if test in PROGRAMS else test[:3]](p)
     img = p.image64(131072)                       # resolves the labels
     for i, (name, val) in enumerate(syms):
         if name == 'bp_word':                     # instruction word at bp_h0
@@ -311,6 +358,8 @@ def build(jobs):
            '--timescale', '1ns/1ps', '--top-module', 'tb_rvdbg_sys', '-Wno-fatal', '-Wno-lint', '-Wno-style',
            '-Wno-TIMESCALEMOD', '-Wno-MULTIDRIVEN', '--output-split', '10000', '--Mdir', str(mdir),
            '-DVLSIT_SYNTHESIS', str(CPU / 'rtl/rv32_profile/lint/rv32_upstream_waivers.vlt')]
+    if os.environ.get('SYS_PROBE'):                # +PROBE aid: only for a CPU built with Sdtrig = 1
+        cmd.append('+define+RVDBG_SYS_PROBE')
     cmd += [f'+incdir+{p.as_posix()}' for p in inc + [CPU_TB / 'tb', SYS / 'tb']]
     cmd += ['-f', str(CPU / 'rtl/rv32_profile/filelist_rv32.f')] + [str(f) for f in dm_files()]
     cmd += [str(SYS / 'tb/tb_rvdbg_sys.sv')]
@@ -325,12 +374,14 @@ def build(jobs):
     rt = VROOT / 'include'
     srcs = sorted(mdir.glob('*.cpp')) + [rt / x for x in ('verilated.cpp', 'verilated_timing.cpp', 'verilated_threads.cpp',
                                                           'verilated_dpi.cpp', 'verilated_vcd_c.cpp')]
-    srcs += [p for p in [rt / 'verilated_rtmd.cpp'] if p.exists()]     # trace run time of Verilator 5.055 and later
+    # Verilator 5.055 and later: trace run time and DPI calls from timed processes
+    srcs += [p for p in [rt / 'verilated_rtmd.cpp', rt / 'verilated_dpi_call.cpp'] if p.exists()]
+    srcs.append(SYS / 'tb/rvdbg_ocd_dpi.cpp')     # socket server of the OpenOCD tests
 
     def cc(s):
         o = mdir / (s.stem + '.o')
         c = [str(GXX), '-std=gnu++20', '-fcoroutines', '-O1', '-DVL_TIME_CONTEXT', '-DVM_TIMING=1', '-DVM_TRACE=1',
-             '-DVM_TRACE_VCD=1', '-DVM_SC=0', '-DVM_COVERAGE=0', '-DVM_VPI=0', '-Wno-attributes', f'-I{mdir}', f'-I{rt}',
+             '-DVM_TRACE_VCD=1', '-DVM_SC=0', '-DVM_COVERAGE=0', '-DVM_VPI=0', '-DVM_DPI=1', '-Wno-attributes', f'-I{mdir}', f'-I{rt}',
              f'-I{rt / "vltstd"}', '-c', str(s), '-o', str(o)]
         r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True)
         if r.returncode:
@@ -343,7 +394,7 @@ def build(jobs):
     rsp = mdir / 'link.rsp'
     rsp.write_text(''.join(o.as_posix() + '\n' for o in objs))
     exe = BUILD / 'Vtb_rvdbg_sys.exe'
-    r = subprocess.run([str(GXX), f'@{rsp.as_posix()}', '-pthread', '-latomic', '-o', str(exe)],
+    r = subprocess.run([str(GXX), f'@{rsp.as_posix()}', '-pthread', '-latomic'] + (['-lws2_32'] if os.name == 'nt' else []) + ['-o', str(exe)],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode:
         print(r.stdout[-4000:])

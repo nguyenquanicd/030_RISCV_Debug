@@ -1,0 +1,32 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'jtag'
+main
+Warn : An adapter speed is not selected in the init scripts. OpenOCD will try to run the adapter at the low speed (100 kHz)
+Warn : To remove this warnings and achieve reasonable communication speed with the target, set "adapter speed" or "jtag_rclk" in the init scripts.
+Info : Initializing remote_bitbang driver
+Info : Connecting to 127.0.0.1:61502
+Info : remote_bitbang driver initialized
+Info : This adapter doesn't support configurable speed
+Info : JTAG tap: rv.cpu tap/device found: 0x12345a1f (mfg: 0x50f (UNIC Memory Technology Co Ltd), part: 0x2345, ver: 0x1)
+Info : datacount=2 progbufsize=8
+Error: unable to halt hart 0
+Error:   dmcontrol=0x00000001
+Error:   dmstatus =0x00400ca3
+Error: Fatal: Hart 0 failed to halt during examine()
+Warn : target rv.h0 examination failed
+Info : datacount=2 progbufsize=8
+Error: unable to halt hart 1
+Error:   dmcontrol=0x00010001
+Error:   dmstatus =0x00400ca3
+Error: Fatal: Hart 1 failed to halt during examine()
+Warn : target rv.h1 examination failed
+Info : gdb port disabled
+Info : gdb port disabled
+Error: Target not examined yet
+OCD_RESULT FAIL OCD04: 
+shutdown command invoked
+
+Info : remote_bitbang interface quit

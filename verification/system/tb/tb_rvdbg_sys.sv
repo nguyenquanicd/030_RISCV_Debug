@@ -14,6 +14,8 @@
 //                 0x1000_0000 + 0x100*h are compared with exp_h<h>.hex, 0x600D at +0x80 ends hart h.
 //               * o_ctrl_hart_debug_req drives i_hart_debug_req; the halted harts execute the DM ROM.
 //               * The debugger model drives JTAG pins only (IR 0x10 dtmcs, 0x11 dmi), as OpenOCD does.
+//               * +TEST=OCD...: OpenOCD drives the pins through a socket (tb_rvdbg_ocd.svh, TEST-034).
+//               * o_ctrl_ndmreset resets the cluster, not the DM, through a small reset controller.
 //               * Tests (+TEST=SYS01|SYS02|SYS03|SYS03W) are in tb_rvdbg_sys_tests.svh; the program images and
 //                 the symbol values (sym.hex) come from scripts/sys_run.py.
 // =============================================================================
@@ -43,13 +45,24 @@ module tb_rvdbg_sys;
   logic clk_tck = 0, rst_n_tck = 0;
   int   cycles = 0;
   always #5  i_clk_cluster = ~i_clk_cluster;            // CLK-DM = cluster clock, 100 MHz
-  always #17 clk_tck = ~clk_tck;                         // TCK 29.4 MHz, asynchronous to CLK-DM
+  bit   ocd_mode = 0;                                    // +TEST=OCD...: OpenOCD drives the JTAG pins
+  always #17 if (ocd_mode) ocd_tick(); else clk_tck = ~clk_tck;   // TCK 29.4 MHz, asynchronous to CLK-DM
   always @(posedge i_clk_cluster) cycles <= cycles + 1;
+
+  // ---------------------------------------------------------------- reset controller
+  // rst_n_por resets everything. ndmreset resets the cluster only: new MMIO transactions are stopped, the
+  // accepted ones finish, then the cluster is held in reset until ndmreset = 0 for rst_hold cycles
+  // (+RSTHOLD, default 16). So the DM never sees an AXI transaction that is abandoned.
+  logic rst_n_por = 0;
+  logic soc_rst_req = 0, soc_rst = 0, iso_w = 0, iso_r = 0;
+  int   rst_hold = 16, rst_cnt = 0;
+  logic dm_ndmreset;
+  assign i_rst_n_cluster = rst_n_por & ~soc_rst;
 
   // ---------------------------------------------------------------- debug module
   logic tms = 1, tdi = 1, tdo, tdo_oe;
   logic [NH-1:0] dm_dbg_req, dm_hart_rst_req;
-  logic dm_ndmreset, dm_sec_alarm, dm_int;
+  logic dm_sec_alarm, dm_int;
   logic dm_auth_wr_valid, dm_auth_rd_valid; logic [31:0] dm_auth_wr_data;
   logic [15:0] apb_paddr = '0; logic [31:0] apb_prdata; logic apb_pready, apb_pslverr;
   // debug memory AXI (router -> DM)
@@ -72,11 +85,11 @@ module tb_rvdbg_sys;
     .PARA_AXI_ADDR_W (AW), .PARA_AXI_DATA_W (DW), .PARA_DMEM_ID_W (IDW), .PARA_SBA_ID_W (1),
     .PARA_IDCODE (32'h1234_5A1F), .PARA_DMEM_WR_SPLIT (0), .PARA_DMEM_EVENT_DUAL (0)
   ) u_dm (
-    .i_clk_dm (i_clk_cluster), .i_rst_n_dm (i_rst_n_cluster), .i_clk_tck (clk_tck), .i_rst_n_tck (rst_n_tck),
+    .i_clk_dm (i_clk_cluster), .i_rst_n_dm (rst_n_por), .i_clk_tck (clk_tck), .i_rst_n_tck (rst_n_tck),
     .i_jtag_tms (tms), .i_jtag_tdi (tdi), .o_jtag_tdo (tdo), .o_jtag_tdo_oe (tdo_oe),
     .o_ctrl_hart_debug_req (dm_dbg_req), .o_ctrl_hart_rst_req (dm_hart_rst_req),
     .i_sts_hart_in_rst ({NH{~i_rst_n_cluster}}), .i_sts_hart_unavailable ('0),
-    .o_ctrl_ndmreset (dm_ndmreset), .i_sts_ndmreset_pending (1'b0),
+    .o_ctrl_ndmreset (dm_ndmreset), .i_sts_ndmreset_pending (soc_rst_req),
     .i_ctrl_ext_trigger (1'b0), .o_ctrl_ext_trigger (),
     .o_auth_wr_valid (dm_auth_wr_valid), .o_auth_wr_data (dm_auth_wr_data),
     .o_auth_rd_valid (dm_auth_rd_valid), .i_auth_rd_data (32'd0), .i_auth_busy (1'b0),
@@ -195,9 +208,9 @@ module tb_rvdbg_sys;
   logic x_awvalid, x_awready, x_wvalid, x_wready, x_bvalid, x_bready, x_arvalid, x_arready, x_rvalid, x_rready;
   logic [5:0] x_bid, x_rid; logic [63:0] x_rdata; logic x_rlast;
 
-  assign d_awvalid = o_axi_mmio_awvalid && !w_busy && aw_to_dm;
-  assign x_awvalid = o_axi_mmio_awvalid && !w_busy && !aw_to_dm;
-  assign i_axi_mmio_awready = !w_busy && (aw_to_dm ? d_awready : x_awready);
+  assign d_awvalid = o_axi_mmio_awvalid && !w_busy && !iso_w && aw_to_dm;
+  assign x_awvalid = o_axi_mmio_awvalid && !w_busy && !iso_w && !aw_to_dm;
+  assign i_axi_mmio_awready = !w_busy && !iso_w && (aw_to_dm ? d_awready : x_awready);
   assign d_awid = o_axi_mmio_awid; assign d_awaddr = o_axi_mmio_awaddr[AW-1:0]; assign d_awlen = o_axi_mmio_awlen;
   assign d_awsize = o_axi_mmio_awsize; assign d_awburst = o_axi_mmio_awburst;
   assign d_wvalid = o_axi_mmio_wvalid && w_busy && w_dm;
@@ -210,9 +223,9 @@ module tb_rvdbg_sys;
   assign d_bready = o_axi_mmio_bready && w_busy && w_dm;
   assign x_bready = o_axi_mmio_bready && w_busy && !w_dm;
 
-  assign d_arvalid = o_axi_mmio_arvalid && !r_busy && ar_to_dm;
-  assign x_arvalid = o_axi_mmio_arvalid && !r_busy && !ar_to_dm;
-  assign i_axi_mmio_arready = !r_busy && (ar_to_dm ? d_arready : x_arready);
+  assign d_arvalid = o_axi_mmio_arvalid && !r_busy && !iso_r && ar_to_dm;
+  assign x_arvalid = o_axi_mmio_arvalid && !r_busy && !iso_r && !ar_to_dm;
+  assign i_axi_mmio_arready = !r_busy && !iso_r && (ar_to_dm ? d_arready : x_arready);
   assign d_arid = o_axi_mmio_arid; assign d_araddr = o_axi_mmio_araddr[AW-1:0]; assign d_arlen = o_axi_mmio_arlen;
   assign d_arsize = o_axi_mmio_arsize; assign d_arburst = o_axi_mmio_arburst;
   assign i_axi_mmio_rvalid = r_busy && (r_dm ? d_rvalid : x_rvalid);
@@ -241,6 +254,25 @@ module tb_rvdbg_sys;
         if (r_dm) n_dm_rd++;
       end
       if (r_dm && d_rvalid && d_rready && d_rresp != 2'b00) n_dm_err++;
+    end
+  end
+
+  // Reset controller of the ndmreset request. An address already offered to a subordinate is accepted first.
+  always @(posedge i_clk_cluster) begin
+    if (!rst_n_por) begin
+      soc_rst_req <= 0; soc_rst <= 0; iso_w <= 0; iso_r <= 0; rst_cnt <= 0;
+    end else if (dm_ndmreset) begin
+      soc_rst_req <= 1; rst_cnt <= rst_hold;
+      if (!(o_axi_mmio_awvalid && !w_busy && !i_axi_mmio_awready)) iso_w <= 1;
+      if (!(o_axi_mmio_arvalid && !r_busy && !i_axi_mmio_arready)) iso_r <= 1;
+      if (iso_w && iso_r && !w_busy && !r_busy) soc_rst <= 1;
+    end else if (soc_rst_req) begin
+      if (!soc_rst) begin                                          // short request: finish the isolation
+        if (!(o_axi_mmio_awvalid && !w_busy && !i_axi_mmio_awready)) iso_w <= 1;
+        if (!(o_axi_mmio_arvalid && !r_busy && !i_axi_mmio_arready)) iso_r <= 1;
+        if (iso_w && iso_r && !w_busy && !r_busy) soc_rst <= 1;
+      end else if (rst_cnt > 0) rst_cnt <= rst_cnt - 1;
+      else begin soc_rst <= 0; soc_rst_req <= 0; iso_w <= 0; iso_r <= 0; end
     end
   end
 
@@ -488,12 +520,17 @@ module tb_rvdbg_sys;
   endtask
 
 `include "tb_rvdbg_sys_tests.svh"
+`include "tb_rvdbg_ocd.svh"
+`ifdef RVDBG_SYS_PROBE                                    // needs a CPU built with Sdtrig = 1
 `include "tb_rvdbg_sys_probe.svh"
+`endif
 
   initial begin
     if (!$value$plusargs("RUN=%s", run_dir)) $fatal(1, "+RUN=<folder> required");
     if (!$value$plusargs("TEST=%s", test)) $fatal(1, "+TEST=SYS01|SYS02|SYS03|SYS03W|SYS04 required");
     void'($value$plusargs("TIMEOUT=%d", timeout));
+    void'($value$plusargs("RSTHOLD=%d", rst_hold));
+    ocd_mode = (test.len() > 3) && (test.substr(0, 2) == "OCD");
     for (int i = 0; i < MEM_WORDS; i++) memory[i] = '0;
     $readmemh({run_dir, "/program.hex"}, memory);
     $readmemh({run_dir, "/meta.hex"}, meta);
@@ -509,9 +546,10 @@ module tb_rvdbg_sys;
     {i_int_msip, i_int_mtip, i_int_meip, i_int_ssip, i_int_stip, i_int_seip} = '0;
     {i_axil_awaddr, i_axil_awprot, i_axil_awvalid, i_axil_wdata, i_axil_wstrb, i_axil_wvalid, i_axil_bready} = '0;
     {i_axil_araddr, i_axil_arprot, i_axil_arvalid, i_axil_rready} = '0;
-    i_clk_cluster = 0; i_rst_n_cluster = 0;
+    i_clk_cluster = 0; rst_n_por = 0;
     repeat (10) @(negedge i_clk_cluster);
-    i_rst_n_cluster = 1; rst_n_tck = 1;
+    rst_n_por = 1; rst_n_tck = 1;
+    if (ocd_mode) begin ocd_session(); finish_test(); end
     jtag_tlr();
     case (test)
       "SYS01": sys01();
