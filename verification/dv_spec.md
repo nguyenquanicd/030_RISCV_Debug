@@ -734,7 +734,7 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 (Appendix G: 8 of 8 tests pass with two CVA6 harts). TEST-034 stays open in part: no GDB, no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite | These parts are unproven with a real debugger; hardware breakpoints and watchpoints stay unavailable while the CPU configuration has `Sdtrig` = 0 (TBD-005) |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 (Appendix G: 9 of 9 tests pass with two CVA6 harts). TEST-034 stays open in part: no GDB, no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite | These parts are unproven with a real debugger; hardware breakpoints and watchpoints stay unavailable while the CPU configuration has `Sdtrig` = 0 (TBD-005) |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
 | G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
@@ -1519,7 +1519,9 @@ Four defects in a second private copy show that the assertions still protect the
 | A completed device store retires without a commit to the store buffer | OCD04 | DETECTED by `uc_store_not_flushed` |
 | A device store retires and is flushed before the memory has answered | OCD04 | DETECTED by `uc_store_not_flushed` |
 
-OCD04 and OCD09 need a CPU with the corrected assertions; with c86ee47 itself the first stepped store stops the simulation. Logs: `system/runs/OCD04/`, `system/runs/OCD09/`; first run with the messages: `system/runs/OCD04_before_fix/`.
+**Repetition on the committed CPU (2026-12-28).** VLSIT_RISCV_CPU main `6f0ebc0` contains the corrected `store_buffer.sv` (commit `009dae1`) and further changes of the CSR file, the decoder, the MMU and the coherence fabric. With the new assertion of `cva6.sv` added in a private copy, OCD01 to OCD09 pass, 9 of 9, without an assertion message (OCD04: 86 checks, 1261738 cycles; OCD09: 96 checks, 593434 cycles). SYS01 and SYS02 PASS with unchanged cycle counts, SYS03 SKIP. The 158 regression runs above used c86ee47 with the two changes, not `6f0ebc0`.
+
+OCD04 and OCD09 need a CPU with the corrected assertions (`009dae1` or later); with c86ee47 itself the first stepped store stops the simulation. Logs: `system/runs/OCD04/`, `system/runs/OCD09/`; first run with the messages: `system/runs/OCD04_before_fix/`.
 
 **Trigger tests on a CPU without triggers.** `sys_run.py` reads `Sdtrig` from the CPU configuration when it builds the model. With `Sdtrig` = 0 it reports SYS03, SYS03W and SYS04 as SKIP with the reason, and counts them separately from PASS. The decision never depends on the behavior of a test: on a private copy with `Sdtrig` = 1 SYS03 runs completely and reports its real result, FAIL, because the committed `trigger_module.sv` does not keep the triggers written by the debugger (same finding as on 2026-12-25, Appendix F).
 

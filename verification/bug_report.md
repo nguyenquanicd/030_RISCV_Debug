@@ -4,8 +4,8 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 11 |
-| Date | 2026-12-27 |
+| Version | 12 |
+| Date | 2026-12-28 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/dv_spec.md`, `verification/waveforms_sim/waveform_compare.md` (index required by the waveform evidence check) |
@@ -66,8 +66,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
-| BUG-041 | CVA6 store buffer assertions fire when the debugger steps over a store (CPU repository, not this IP) | Low | Not a defect | Correct the assertions in VLSIT_RISCV_CPU | Fix RTL | Open |
-| BUG-042 | System testbench does not compile with a CPU that has no triggers | Low | Testbench defect | Fix testbench (done) | Update document | Fixed - awaiting regression |
+| BUG-041 | CVA6 store buffer assertions fire when the debugger steps over a store (CPU repository, not this IP) | Low | Not a defect | Correct the assertions in VLSIT_RISCV_CPU (done) | Fix RTL | Closed |
+| BUG-042 | System testbench does not compile with a CPU that has no triggers | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 
 ## 2. Summary
 
@@ -80,8 +80,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 26 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 42 |
-| Closed | 40 |
-| Open | 2 |
+| Closed | 42 |
+| Open | 0 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -1213,8 +1213,8 @@ Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-27, recorded by the author) |
 | Date | 2026-12-27 |
-| Resolution | The CPU repository records the same defect as its BUG-028. Its correction of the two assertions in `store_buffer.sv` (plan approved 2026-12-25) is in commit `009dae1` of VLSIT_RISCV_CPU. This correction, together with a new assertion in `cva6.sv` (not committed in VLSIT_RISCV_CPU), was tested here in a private copy of CPU c86ee47: OCD04 fires 12 assertion messages before and none after (86 checks PASS), OCD01 to OCD09 pass, and four inserted defects are each detected by an assertion (`dv_spec.md` G.10). CPU regression with both changes, 2026-12-27 to 2026-12-28: 158 of 158 runs pass with no assertion message (rv32_dual 88 on three profiles; rv32_profile 36 on 32 and 64 bits with 2 and 4 harts; atomic, CMO, FENCE.I and directory-holder suites 34 with 2 and 4 harts). The bug stays open until OCD01 to OCD09 are repeated on the committed CPU, because `009dae1` also changes the CSR file, the decoder, the MMU and the coherence fabric |
-| Status | Open |
+| Resolution | The CPU repository records the same defect as its BUG-028. Its correction of the two assertions in `store_buffer.sv` (plan approved 2026-12-25) is in commit `009dae1` of VLSIT_RISCV_CPU. This correction, together with a new assertion in `cva6.sv` (not committed in VLSIT_RISCV_CPU), was tested here in a private copy of CPU c86ee47: OCD04 fires 12 assertion messages before and none after (86 checks PASS), OCD01 to OCD09 pass, and four inserted defects are each detected by an assertion (`dv_spec.md` G.10). CPU regression with both changes, 2026-12-27 to 2026-12-28: 158 of 158 runs pass with no assertion message (rv32_dual 88 on three profiles; rv32_profile 36 on 32 and 64 bits with 2 and 4 harts; atomic, CMO, FENCE.I and directory-holder suites 34 with 2 and 4 harts). Repeated on the committed CPU main `6f0ebc0`, which contains `009dae1`, with the new assertion added, 2026-12-28: OCD01 to OCD09 pass without an assertion message (`dv_spec.md` G.10). Failing before: `system/runs/OCD04_before_fix/`; passing after: `system/runs/OCD04/` |
+| Status | Closed |
 
 ### BUG-042 System testbench needs a CPU with triggers
 
@@ -1240,8 +1240,8 @@ Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-27, recorded by the author) |
 | Date | 2026-12-27 |
-| Resolution | The optional include is in commit `8ccc6fe`. Addition: `sys_run.py` reports the trigger tests as SKIP when the CPU is built with `Sdtrig` = 0 (`dv_spec.md` G.10). Checked with `Sdtrig` = 0 (SYS03 SKIP, SYS01 and SYS02 PASS) and `Sdtrig` = 1 (SYS03 runs and reports FAIL, a known limit of the committed trigger module) |
-| Status | Fixed - awaiting regression |
+| Resolution | The optional include is in commit `8ccc6fe`. Addition: `sys_run.py` reports the trigger tests as SKIP when the CPU is built with `Sdtrig` = 0 (`dv_spec.md` G.10). Checked with `Sdtrig` = 0 (SYS03 SKIP, SYS01 and SYS02 PASS) and `Sdtrig` = 1 (SYS03 runs and reports FAIL, a known limit of the committed trigger module). The addition is in commit `eb52749`; repeated with VLSIT_RISCV_CPU `6f0ebc0` on 2026-12-28: SYS01 and SYS02 PASS, SYS03 SKIP |
+| Status | Closed |
 
 ---
 
