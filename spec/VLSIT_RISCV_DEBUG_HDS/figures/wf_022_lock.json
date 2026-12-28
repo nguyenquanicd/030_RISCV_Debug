@@ -44,7 +44,7 @@
   "text": "WF-022 Software lock while hart 0 is halted (OP-017, DEC-009)"
  },
  "foot": {
-  "text": "The APB write of lock_set sets the sticky latch; the gate closes 2 cycles after the write; the halted hart gets its RESUME flag; DMI reads return 0."
+  "text": "The APB write of lock_set sets the sticky latch; the gate closes 2 CLK-DM cycles after the PREADY cycle; the halted hart gets its RESUME flag; DMI reads return 0."
  },
  "config": {
   "hscale": 2

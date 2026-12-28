@@ -169,5 +169,5 @@
 <text x="990.0" y="286.0" text-anchor="middle" font-size="11">0x0</text>
 <rect x="1026.0" y="273.0" width="72.0" height="18.0" fill="#ddd" stroke="#000"/>
 <rect x="1098.0" y="273.0" width="72.0" height="18.0" fill="#ddd" stroke="none"/>
-<text x="12" y="320" font-size="11" fill="#444">The APB write of lock_set sets the sticky latch; the gate closes 2 cycles after the write; the halted hart gets its RESUME flag; DMI reads return 0.</text>
+<text x="12" y="320" font-size="11" fill="#444">The APB write of lock_set sets the sticky latch; the gate closes 2 CLK-DM cycles after the PREADY cycle; the halted hart gets its RESUME flag; DMI reads return 0.</text>
 </svg>

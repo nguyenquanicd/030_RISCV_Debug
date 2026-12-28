@@ -1,9 +1,7 @@
 {
   "status": "PASS",
   "reasons": [],
-  "warnings": [
-    "35 finding(s) wait for the engineer decision (Pending)"
-  ],
+  "warnings": [],
   "counts": {
     "Critical": 0,
     "High": 6,
@@ -18,6 +16,6 @@
   "open_critical": 0,
   "sampling": 0.4,
   "closure_rate": 1.0,
-  "engineer_confirmed": 0,
-  "pending_confirmation": 35
+  "engineer_confirmed": 35,
+  "pending_confirmation": 0
 }

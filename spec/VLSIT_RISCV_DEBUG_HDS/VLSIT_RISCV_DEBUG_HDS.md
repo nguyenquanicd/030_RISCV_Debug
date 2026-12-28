@@ -163,7 +163,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 
 | Standard | Revision / profile | Role implemented | Options | Deviations |
 |---|---|---|---|---|
-| RISC-V Debug Specification (REF-001) | 1.0; DM `version` = 3; DTM `version` = 1; also accepted by 0.13.2 debuggers (REF-002) | Debug Module, DMI, JTAG DTM | Execution-based; Access Register; Access Memory optional; progbuf 1 to 16 with `impebreak` = 1; SBA optional; hart array mask; halt/resume groups optional; authentication optional | No Quick Access; no `keepalive`; no `confstrptr`; `stickyunavail` = 0; `relaxedpriv` = 0; `errinfo` = 0 (not implemented). `dtmhardreset` does not abandon an outstanding DMI access: the DTM reports busy until the late response has arrived and is discarded (DEC-006). `sbbusyerror` is also set by a read of `sbaddress` while `sbbusy` = 1, where REF-001 names only writes (REQ-FUNC-023). Triggers and Sdext are in the hart |
+| RISC-V Debug Specification (REF-001) | 1.0; DM `version` = 3; DTM `version` = 1; also accepted by 0.13.2 debuggers (REF-002) | Debug Module, DMI, JTAG DTM | Execution-based; Access Register; Access Memory optional; progbuf 1 to 16 with `impebreak` = 1; SBA optional; hart array mask; halt/resume groups optional; authentication optional | No Quick Access; no `keepalive`; no `confstrptr`; `stickyunavail` = 0; `relaxedpriv` = 0; `errinfo` = 0 (not implemented). `dtmhardreset` does not abandon an outstanding DMI access: the DTM reports busy until the late response has arrived and is discarded (DEC-006). `sbbusyerror` is also set by a read of `sbaddress` while `sbbusy` = 1, where REF-001 names only writes (REQ-FUNC-023). A write of `haltreq` = 0 while `busy` = 1 is ignored, where REF-001 §3.14.2 forbids only the write of 1 (REQ-FUNC-016). Triggers and Sdext are in the hart |
 | IEEE 1149.1 (REF-006) | 1990 with 1149.1a-1993 | TAP of a component | TRST* pin; IDCODE register; 5-bit IR | Only BYPASS and IDCODE of the public instructions; no boundary-scan register, so the component alone is not a complete 1149.1 device (DEC-003) |
 | AMBA AXI4 (REF-007) | IHI 0022H, AXI4 | Debug memory: subordinate; SBA: manager | ID, LEN, SIZE, BURST, LOCK, CACHE, PROT, QOS, REGION; no USER; no AXI5 or ATOP | Exclusive access is not supported: OKAY response (REF-007 A7.2) |
 | AMBA APB4 (REF-008) | APB4 as built by APB-CSR-Generator | Completer | PSTRB, PPROT, PSLVERR | Full-word writes only (generator limit) |
@@ -1258,7 +1258,7 @@ While the NoC is in reset, the NoC ports drive no valid and no PREADY and accept
 Reset rules:
 
 - `o_ctrl_ndmreset` and `o_ctrl_hart_rst_req` never reset the IP (REF-001 §3.2).
-- The Test-Logic-Reset state reached through TMS resets the IR to IDCODE. It does not reset `dmistat` or the DMI state; only `dtmhardreset` and RST-TCK reset those (REF-001 §6.1.4).
+- The Test-Logic-Reset state reached through TMS resets the IR to IDCODE. It does not reset `dmistat` or the DMI state; only `dtmhardreset` and RST-DMI reset those, and `dmireset` clears `dmistat` (REF-001 §6.1.4). TRST* does not reset them (DEC-035).
 - While RST-DM is asserted, the AXI valid outputs are 0 (REF-007 A3.1).
 - The DM does not depend on the hart reset. A hart in reset is reported as unavailable.
 - In scan mode (`i_dft_scan_mode` = 1) the synchronizers pass the reset ports through directly (REQ-DFT-001).
@@ -1397,7 +1397,7 @@ The IP has five finite-state machines (FSMs):
 | FSM | Owner | Clock / reset | Purpose |
 |---|---|---|---|
 | `tap` | `m_rvdbg_dtm` | CLK-TCK / RST-TCK | IEEE 1149.1 TAP controller (REF-006 Figure 5-1) |
-| `dmi` | `m_rvdbg_dtm` | CLK-TCK / RST-TCK, RST-SOFT-DTM | DMI request launch and response wait in the DTM |
+| `dmi` | `m_rvdbg_dtm` | CLK-TCK / RST-DMI, RST-SOFT-DTM | DMI request launch and response wait in the DTM |
 | `cmd` | `m_rvdbg_dm_ctrl` | CLK-DM / RST-DM, RST-SOFT-DM | Abstract command engine |
 | `sba` | `m_rvdbg_sba` | CLK-DM / RST-DM | SBA AXI4 manager |
 | `mem` | `m_rvdbg_dm_mem` | CLK-DM / RST-DM | Debug memory AXI4 subordinate |
@@ -2000,11 +2000,11 @@ The state register is 4 bits wide and every encoding is used, so no invalid enco
 
 #### FSM dmi
 
-Purpose, owning block, clock and reset: the DMI request controller of `m_rvdbg_dtm`. It decides whether a `dmi` Update-DR may launch a request, and it receives the response. RST-TCK and `dtmhardreset` act on it as stated below.
+Purpose, owning block, clock and reset: the DMI request controller of `m_rvdbg_dtm`. It decides whether a `dmi` Update-DR may launch a request, and it receives the response. RST-DMI and `dtmhardreset` act on it as stated below; TRST* does not (DEC-035).
 
 | Mode/state | Entry condition | State function | Hold behavior | Outputs / side effects |
 |---|---|---|---|---|
-| `ENUM_ST_DMI_IDLE` | RST-TCK; response received; discarded response received | No request outstanding; Capture-DR reports op 0 or the sticky `dmistat` | Stays until a request is launched | None |
+| `ENUM_ST_DMI_IDLE` | RST-DMI; response received; discarded response received | No request outstanding; Capture-DR reports op 0 or the sticky `dmistat` | Stays until a request is launched | None |
 | `ENUM_ST_DMI_WAIT` | Request launched at Update-DR | Request outstanding; Capture-DR reports op 3 | Stays until the response with the matching sequence bit arrives | A new op scanned in this state sets `dmistat` = 3 |
 | `ENUM_ST_DMI_DROP` | `dtmhardreset` while waiting | The outstanding response will be discarded | Stays until the response arrives | New ops are refused: `dmistat` = 3 |
 
@@ -2027,7 +2027,7 @@ The 2-bit state register has one unused encoding. It behaves as `ENUM_ST_DMI_IDL
   "function": "FSM dmi (m_rvdbg_dtm)",
   "initial": "ENUM_ST_DMI_IDLE",
   "reset": {
-    "signal": "i_rst_n_tck",
+    "signal": "i_rst_n_dmi",
     "active_level": "low"
   },
   "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
@@ -2099,7 +2099,7 @@ The 2-bit state register has one unused encoding. It behaves as `ENUM_ST_DMI_IDL
     },
     {
       "label": "response",
-      "expression": "response sequence bit == request sequence bit (changed) && !(Update-DR && IR == DTMCS && dtmhardreset)"
+      "expression": "response sequence bit == request sequence bit (level compare) && !(Update-DR && IR == DTMCS && dtmhardreset)"
     },
     {
       "label": "hard reset",
@@ -2107,7 +2107,7 @@ The 2-bit state register has one unused encoding. It behaves as `ENUM_ST_DMI_IDL
     },
     {
       "label": "response discarded",
-      "expression": "response sequence bit changed"
+      "expression": "response sequence bit == request sequence bit"
     }
   ]
 }
@@ -4311,7 +4311,7 @@ While the gate is closed, every register reads 0 and ignores writes except `dmst
 
 *Figure 10-26. WF-021 Authentication after one failure (OP-016). Source: `figures/wf_021_auth.json` (WaveJSON).*
 
-**WF-022.** The APB write of lock_set sets the sticky latch; the gate closes 2 cycles after the write; the halted hart gets its RESUME flag; DMI reads return 0.
+**WF-022.** The APB write of lock_set sets the sticky latch; the gate closes 2 CLK-DM cycles after the PREADY cycle; the halted hart gets its RESUME flag; DMI reads return 0.
 
 ![WF-022 Software lock while hart 0 is halted (OP-017, DEC-009)](figures/wf_022_lock.svg)
 
@@ -4362,7 +4362,7 @@ While the gate is closed, every register reads 0 and ignores writes except `dmst
   "text": "WF-022 Software lock while hart 0 is halted (OP-017, DEC-009)"
  },
  "foot": {
-  "text": "The APB write of lock_set sets the sticky latch; the gate closes 2 cycles after the write; the halted hart gets its RESUME flag; DMI reads return 0."
+  "text": "The APB write of lock_set sets the sticky latch; the gate closes 2 CLK-DM cycles after the PREADY cycle; the halted hart gets its RESUME flag; DMI reads return 0."
  },
  "config": {
   "hscale": 2
@@ -5502,7 +5502,7 @@ The behavior is that of APB-CSR-Generator with Asynchronous = 0, measured as rec
 
 | Error ID | Detection condition | Observable response/status | Interrupt | Clear/recovery | Reset behavior |
 |---|---|---|---|---|---|
-| ERR-001 | `dmi` scan while a request is outstanding | `dmistat` = 3, op 3 at Capture-DR; the scan is ignored | None | `dtmcs.dmireset` = 1, then repeat with more Run-Test/Idle cycles | Cleared by RST-TCK and `dtmhardreset` |
+| ERR-001 | `dmi` scan while a request is outstanding | `dmistat` = 3, op 3 at Capture-DR; the scan is ignored | None | `dtmcs.dmireset` = 1, then repeat with more Run-Test/Idle cycles | Cleared by RST-DMI and `dtmhardreset`; not by TRST* (DEC-035) |
 | ERR-002 | Command with unsupported `cmdtype`, `aarsize` (with `transfer` = 1), `regno` range, `aamvirtual` = 1, `aamsize` above `PARA_XLEN`, or Access Memory with `PARA_ABS_MEM_EN` = 0 | `cmderr` = 2, no hart activity | None | Write 1 to `cmderr` | Cleared by RST-DM and RST-SOFT-DM |
 | ERR-003 | DMI write of `command`, `abstractcs` or `abstractauto`, or a DMI read or write of `data` or `progbuf`, while `busy` = 1 | `cmderr` = 1 (if it was 0); the access has no effect, except the write-1-to-clear of `abstractcs` (BUG-030) | None | Wait for `busy` = 0, write 1 to `cmderr` | As ERR-002 |
 | ERR-004 | Exception in the hart during a command | `cmderr` = 3 | None | Write 1 to `cmderr`; the hart stays halted | As ERR-002 |

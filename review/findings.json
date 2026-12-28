@@ -14,10 +14,10 @@
         "Khoảng trống đặc tả đứng sau PB-04 đến PB-07.",
         "Update the four specification rows together with the RTL fixes."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "REQ-FUNC-016, ERR-003, ERR-019, RST-SOFT-DM and dmstatus rows; commit 340fb22"
     },
     {
       "id": "F-09",
@@ -32,10 +32,10 @@
         "IF-002 vẫn ghi latency đọc 1 chu kỳ; sửa BUG-003 chưa trọn.",
         "Reword IF-002 like WF-019."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "Section 6.3 read timing corrected; commit b28b1cb"
     },
     {
       "id": "F-01",
@@ -50,10 +50,10 @@
         "Khẳng định của DEC-005 và CDC-001/002 về reset chỉ bằng TRST là sai.",
         "Correct DEC-005, CDC-001/002 and REQ-RESET-001 together with the PB-01 fix; re-open the BUG-017/018 analysis."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "DEC-005, CDC-001, CDC-002, RDC-001 corrected (340fb22); reset of the DMI path corrected in sections 7.3, 10.1, 12 and Figure FSM dmi on 2026-12-28"
     },
     {
       "id": "F-05",
@@ -68,10 +68,10 @@
         "Log elaboration rỗng và cũ hơn lần sửa RTL cuối.",
         "Re-run the elaboration matrix (default, all on, all off, each flag, every illegal set) and the CDC statistics on the current RTL and keep the tool output."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "rtl/param_elab/run_param_elab.py, 38 parameter sets with the expected result; commits b28b1cb and 59f83b9"
     },
     {
       "id": "F-10",
@@ -86,10 +86,10 @@
         "Range PARA_HARTID_BASE mâu thuẫn với ràng buộc phụ thuộc.",
         "Choose one rule and implement it (PB-08)."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "Section 8 range and the elaboration check agree (BUG-033); commit 340fb22"
     },
     {
       "id": "F-08",
@@ -104,10 +104,10 @@
         "Quy tắc timing FREQ-001 không được đáp ứng như viết; độ sâu CLK-DM không còn margin.",
         "Relax or qualify FREQ-001 for the documented paths and add the I/O budgets to the SDC; confirm the 800 MHz target by synthesis and STA (F-02)."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Need more info",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "Open: FREQ-001 exceptions IOX-001 to IOX-004 and DP-006 are corrected (b28b1cb); mapped STA is missing (see F-02)"
     },
     {
       "id": "F-02",
@@ -122,10 +122,10 @@
         "Không có SDC, CDC, RDC, formal, synthesis hay netlist.",
         "Deliver the SDC of section 17.1, run a CDC and an RDC tool and at least one synthesis with STA at the 800 MHz target before integration sign-off."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Need more info",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "Open: SDC delivered (b28b1cb) but not run through a tool; CDC, RDC, synthesis with a target library, STA, formal and netlist runs are missing"
     },
     {
       "id": "F-12",
@@ -140,10 +140,10 @@
         "Phát biểu bảo mật về hardened gate và lock sai hoặc thiếu.",
         "Correct the five statements together with PB-02 and PB-03."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "CDC-003, rule for i_auth_ok, OP-017 and MWF-05-02 corrected (340fb22, b28b1cb); caption of WF-022 on 2026-12-28"
     },
     {
       "id": "F-03",
@@ -158,10 +158,10 @@
         "REQ-SEC-007/008 của hardened gate chưa được kiểm chứng đầy đủ.",
         "Add TEST-036 and a full TEST-037 (both rails, closure check, code sweep, metastability model at 100 %)."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "TC19, TC20 and TC32 added (340fb22, b28b1cb); one-cycle glitches and two faults at once stay outside (G3)"
     },
     {
       "id": "F-04",
@@ -176,10 +176,10 @@
         "Log lint kết thúc với exit code 1 và chỉ cho cấu hình mặc định.",
         "Lint every configuration of section 8 and record the expected warnings in a waiver file so that a clean run exits 0."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "lint/run_lint.py, 6 configurations, no IP warning without a reason; commits b28b1cb and 59f83b9"
     },
     {
       "id": "F-06",
@@ -194,10 +194,10 @@
         "TC15 không phát hiện được PB-01; việc đóng BUG-017/018 dựa trên khẳng định sai.",
         "Add a read-first check and a slow-CLK-DM round to TC15 and re-open the BUG-018 analysis."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "TC15 reads first after TRST, TC18 adds the slow clock ratios, checker M8 without the nop allowance; commit b28b1cb"
     },
     {
       "id": "F-16",
@@ -212,10 +212,10 @@
         "Các khoảng trống phương pháp kiểm chứng đã biết vẫn còn mở.",
         "Plan the OpenOCD VPI run and a formal pass on the FSMs before tape-out."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Need more info",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "Open in part: OpenOCD 9 of 9 tests pass (dv_spec Appendix G); GDB, functional, branch and toggle coverage, formal and netlist runs are missing"
     },
     {
       "id": "F-11",
@@ -230,10 +230,10 @@
         "Đặc tả module DTM M01 không nhất quán.",
         "Correct M01 and record the dtmhardreset deviation in DEC-006."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "M01 and section 2.3 corrected (b28b1cb); level compare of the sequence bit stated in FSM dmi on 2026-12-28"
     },
     {
       "id": "F-13",
@@ -248,10 +248,10 @@
         "Cách diễn đạt một số requirement DM và SBA chưa chính xác.",
         "Tighten the wording in the next specification revision."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "Requirements corrected (b28b1cb); deviation for haltreq = 0 while busy added to section 2.3 on 2026-12-28"
     },
     {
       "id": "F-14",
@@ -266,10 +266,10 @@
         "Truy vết module, ghi chú diện tích và README đã cũ.",
         "Update M03, M04 and README."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "M03 traceability, MOI-03-01, M04 area note and README corrected; commit b28b1cb"
     },
     {
       "id": "F-15",
@@ -284,10 +284,10 @@
         "filelist.f thiếu cell cho synthesis; thiếu deliverable DFT ở mục 16.",
         "Complete filelist.f and deliver the DFT notes."
       ],
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
-      "resolution": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
+      "resolution": "rtl/filelist_syn.f and dft/ added; commit b28b1cb"
     }
   ],
   "matrix_rows": 61,

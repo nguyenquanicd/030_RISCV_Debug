@@ -11,9 +11,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-02",
@@ -25,9 +25,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-03",
@@ -39,9 +39,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-04",
@@ -53,9 +53,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-05",
@@ -67,9 +67,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-06",
@@ -81,9 +81,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-07",
@@ -95,9 +95,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-08",
@@ -109,9 +109,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-09",
@@ -123,9 +123,9 @@
       "label": "INFERENCE",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-10",
@@ -137,9 +137,9 @@
       "label": "INFERENCE",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-11",
@@ -151,9 +151,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-12",
@@ -165,9 +165,9 @@
       "label": "FACT",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-13",
@@ -179,9 +179,9 @@
       "label": "FACT",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-14",
@@ -193,9 +193,9 @@
       "label": "FACT",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-15",
@@ -207,9 +207,9 @@
       "label": "FACT",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-16",
@@ -221,9 +221,9 @@
       "label": "FACT",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Fix RTL",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-17",
@@ -235,9 +235,9 @@
       "label": "INFERENCE",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Waive",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-18",
@@ -249,9 +249,9 @@
       "label": "INFERENCE",
       "owner": "",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "PB-19",
@@ -263,9 +263,9 @@
       "label": "FACT",
       "owner": "",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Waive",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-01",
@@ -277,9 +277,9 @@
       "label": "FACT",
       "owner": "specification + RTL",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-02",
@@ -291,9 +291,9 @@
       "label": "FACT",
       "owner": "verification / implementation",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Need more info",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-03",
@@ -305,9 +305,9 @@
       "label": "FACT",
       "owner": "verification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
       "verdict_note": "fix verification (the gate has no such verdict value)"
     },
     {
@@ -320,9 +320,9 @@
       "label": "FACT",
       "owner": "RTL / verification",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-05",
@@ -334,9 +334,9 @@
       "label": "FACT",
       "owner": "RTL / verification",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-06",
@@ -348,9 +348,9 @@
       "label": "FACT",
       "owner": "verification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
       "verdict_note": "fix verification (the gate has no such verdict value)"
     },
     {
@@ -363,9 +363,9 @@
       "label": "FACT",
       "owner": "specification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-08",
@@ -377,9 +377,9 @@
       "label": "FACT",
       "owner": "specification / STA",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Need more info",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-09",
@@ -391,9 +391,9 @@
       "label": "FACT",
       "owner": "specification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-10",
@@ -405,9 +405,9 @@
       "label": "FACT",
       "owner": "specification + RTL",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-11",
@@ -419,9 +419,9 @@
       "label": "FACT",
       "owner": "specification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-12",
@@ -433,9 +433,9 @@
       "label": "FACT",
       "owner": "specification / security architect",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-13",
@@ -447,9 +447,9 @@
       "label": "FACT",
       "owner": "specification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-14",
@@ -461,9 +461,9 @@
       "label": "FACT",
       "owner": "specification / repository",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-15",
@@ -475,9 +475,9 @@
       "label": "FACT",
       "owner": "RTL / DFT",
       "traced": true,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": ""
+      "engineer_confirmation": "Update document",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28"
     },
     {
       "id": "F-16",
@@ -489,9 +489,9 @@
       "label": "FACT",
       "owner": "verification",
       "traced": false,
-      "engineer_confirmation": "Pending",
-      "engineer": "",
-      "date": "",
+      "engineer_confirmation": "Need more info",
+      "engineer": "Nguyen Quan (designer; confirmed in chat, recorded by the author)",
+      "date": "2026-12-28",
       "verdict_note": "fix verification (the gate has no such verdict value)"
     }
   ]

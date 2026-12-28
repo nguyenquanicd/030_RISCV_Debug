@@ -4,7 +4,7 @@
  "function": "FSM dmi (m_rvdbg_dtm)",
  "initial": "ENUM_ST_DMI_IDLE",
  "reset": {
-  "signal": "i_rst_n_tck",
+  "signal": "i_rst_n_dmi",
   "active_level": "low"
  },
  "state_pattern": "^ENUM_ST_[A-Z0-9_]+$",
@@ -76,7 +76,7 @@
   },
   {
    "label": "response",
-   "expression": "response sequence bit == request sequence bit (changed) && !(Update-DR && IR == DTMCS && dtmhardreset)"
+   "expression": "response sequence bit == request sequence bit (level compare) && !(Update-DR && IR == DTMCS && dtmhardreset)"
   },
   {
    "label": "hard reset",
@@ -84,7 +84,7 @@
   },
   {
    "label": "response discarded",
-   "expression": "response sequence bit changed"
+   "expression": "response sequence bit == request sequence bit"
   }
  ]
 }

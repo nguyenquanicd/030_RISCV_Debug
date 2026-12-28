@@ -9,7 +9,7 @@
 <path d="M 270 60 L 270 62.4161 L 270 65.4398 L 270 68.9844 L 270 72.963 L 270 77.2888 L 270 81.875 L 270 86.6348 L 270 91.4815 L 270 96.3281 L 270 101.088 L 270 105.674 L 270 110 L 270 114.326 L 270 118.912 L 270 123.672 L 270 128.519 L 270 133.365 L 270 138.125 L 270 142.711 L 270 147.037 L 270 151.016 L 270 154.56 L 270 157.584 L 270 160" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="270,160 264,148 276,148" fill="#000000" stroke="#000000" stroke-width="1"/>
 <rect x="171.95" y="81" width="196.1" height="28" fill="#FFFFFF" stroke="none"/>
-<text x="270" y="102" text-anchor="middle">i_rst_n_tck == 1'b0</text>
+<text x="270" y="102" text-anchor="middle">i_rst_n_dmi == 1'b0</text>
 <path d="M 610.489 219.524 L 311.65 402.234" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="311.65,402.234 318.758,390.855 325.017,401.093" fill="#000000" stroke="#000000" stroke-width="1"/>
 <rect x="407.569" y="296.879" width="107" height="28" fill="#FFFFFF" stroke="none"/>
