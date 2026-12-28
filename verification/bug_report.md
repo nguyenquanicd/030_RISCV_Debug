@@ -4,7 +4,7 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 10 |
+| Version | 11 |
 | Date | 2026-12-27 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
@@ -66,8 +66,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-038 | Outputs of the unused FSM codes do not behave as IDLE | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-039 | sbcs write during an SBA access changes the completion of that access | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
-| BUG-041 | CVA6 store buffer assertions fire when the debugger steps over a store (CPU repository, not this IP) | Low | Not a defect | Correct the assertions in VLSIT_RISCV_CPU | Pending | Open |
-| BUG-042 | System testbench does not compile with a CPU that has no triggers | Low | Testbench defect | Fix testbench (done) | Pending | Fixed - awaiting regression |
+| BUG-041 | CVA6 store buffer assertions fire when the debugger steps over a store (CPU repository, not this IP) | Low | Not a defect | Correct the assertions in VLSIT_RISCV_CPU | Fix RTL | Open |
+| BUG-042 | System testbench does not compile with a CPU that has no triggers | Low | Testbench defect | Fix testbench (done) | Update document | Fixed - awaiting regression |
 
 ## 2. Summary
 
@@ -78,8 +78,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 5 |
 | Medium | 10 |
 | Low | 26 |
-| Pending confirmation | 2 |
-| Engineer confirmed | 40 |
+| Pending confirmation | 0 |
+| Engineer confirmed | 42 |
 | Closed | 40 |
 | Open | 2 |
 
@@ -1199,21 +1199,21 @@ Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2
 | Found by | OpenOCD test OCD04 (`dv_spec.md` Appendix G) |
 | Testcase | OCD04, single step over stores on both harts |
 | Seed | not applicable |
-| Log | `verification/system/runs/OCD04/sim.log:15` |
+| Log | `verification/system/runs/OCD04_before_fix/sim.log:15` |
 | Reproduction | `python system/scripts/ocd_run.py run OCD04` |
 | Symptom | `commit_and_flush` fires 8 times and `uc_store_not_flushed` 4 times. Without an error limit the first message stops the simulation |
 | Expected | No assertion message during a legal single step |
 | Root-cause analysis | With `dcsr.step` = 1 the CSR file enters Debug Mode in the cycle in which the instruction commits (`csr_regfile.sv:2331`), and the controller flushes the pipeline in that cycle (`controller.sv:240`). For a store, `commit_i` and `flush_i` of the store buffer are then 1 together. The store buffer handles this: a cached store is copied to the commit queue in the same cycle, and an uncached store has already been answered (state UC_OK). The assertions forbid the overlap without an exception for the single step |
 | Evidence | Each hart steps over 4 stores, 2 to memory and 2 to the signature device: 8 stores give 8 `commit_and_flush`, and the 4 device stores give 4 `uc_store_not_flushed`. OCD04 reads the memory after each stepped memory store and finds the correct value; the signature device receives each value exactly once |
 | Classification | Not a defect |
-| Confidence | FACT for the overlap and the correct data of these 8 stores; INFERENCE (code reading) for other stores. Atomic and cache-block instructions were not stepped |
+| Confidence | FACT for the overlap and the correct data of these 8 stores; OCD09 steps `amoadd.w`, `lr.w`, `sc.w` and the three cache-block instructions on both harts with correct data |
 | Severity | Low |
 | Proposed action | Allow the overlap of commit and flush in the two assertions when single step is active, in VLSIT_RISCV_CPU |
 | Conclusion | No defect of the debug module and no wrong data seen; the assertions stop simulations that single-step a store |
-| Engineer Confirmation | Pending |
-| Engineer | |
-| Date | |
-| Resolution | |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-27, recorded by the author) |
+| Date | 2026-12-27 |
+| Resolution | The CPU repository records the same defect as its BUG-028. Its correction of the two assertions in `store_buffer.sv` (plan approved 2026-12-25) is in commit `009dae1` of VLSIT_RISCV_CPU. This correction, together with a new assertion in `cva6.sv` (not committed in VLSIT_RISCV_CPU), was tested here in a private copy of CPU c86ee47: OCD04 fires 12 assertion messages before and none after (86 checks PASS), OCD01 to OCD09 pass, and four inserted defects are each detected by an assertion (`dv_spec.md` G.10). CPU regression with both changes, 2026-12-27 to 2026-12-28: 158 of 158 runs pass with no assertion message (rv32_dual 88 on three profiles; rv32_profile 36 on 32 and 64 bits with 2 and 4 harts; atomic, CMO, FENCE.I and directory-holder suites 34 with 2 and 4 harts). The bug stays open until OCD01 to OCD09 are repeated on the committed CPU, because `009dae1` also changes the CSR file, the decoder, the MMU and the coherence fabric |
 | Status | Open |
 
 ### BUG-042 System testbench needs a CPU with triggers
@@ -1237,10 +1237,10 @@ Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2
 | Severity | Low |
 | Proposed action | Fix testbench (done): the probe is compiled only when `SYS_PROBE` is set |
 | Conclusion | No RTL defect |
-| Engineer Confirmation | Pending |
-| Engineer | |
-| Date | |
-| Resolution | |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-27, recorded by the author) |
+| Date | 2026-12-27 |
+| Resolution | The optional include is in commit `8ccc6fe`. Addition: `sys_run.py` reports the trigger tests as SKIP when the CPU is built with `Sdtrig` = 0 (`dv_spec.md` G.10). Checked with `Sdtrig` = 0 (SYS03 SKIP, SYS01 and SYS02 PASS) and `Sdtrig` = 1 (SYS03 runs and reports FAIL, a known limit of the committed trigger module) |
 | Status | Fixed - awaiting regression |
 
 ---

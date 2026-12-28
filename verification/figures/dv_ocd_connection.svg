@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="980" viewBox="-10 -10 1740 980" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="-10" y="-10" width="1740" height="980" fill="#FFFFFF"/>
+<rect x="20" y="20" width="1680" height="920" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="24" y="42" text-anchor="start">Laptop (Windows 11): two programs, connected by a local TCP socket</text>
+<rect x="50" y="90" width="400" height="560" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="54" y="112" text-anchor="start">Program 1: openocd.exe (host software)</text>
+<rect x="80" y="150" width="340" height="70" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250" y="181" text-anchor="middle">Tcl test script</text>
+<text x="250" y="203" text-anchor="middle">ocd01.tcl to ocd08.tcl</text>
+<rect x="80" y="270" width="340" height="70" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250" y="301" text-anchor="middle">RISC-V target driver</text>
+<text x="250" y="323" text-anchor="middle">halt, step, memory, reset</text>
+<rect x="80" y="390" width="340" height="70" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250" y="421" text-anchor="middle">JTAG layer</text>
+<text x="250" y="443" text-anchor="middle">IR and DR scans</text>
+<rect x="80" y="510" width="340" height="70" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="250" y="541" text-anchor="middle">remote_bitbang driver</text>
+<text x="250" y="563" text-anchor="middle">one character per pin step</text>
+<rect x="750" y="90" width="920" height="690" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="754" y="112" text-anchor="start">Program 2: Vtb_rvdbg_sys.exe (Verilog model, compiled)</text>
+<rect x="780" y="150" width="300" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="930" y="196" text-anchor="middle">m_rvdbg_top (RTL)</text>
+<text x="930" y="218" text-anchor="middle">JTAG DTM and DM</text>
+<rect x="780" y="350" width="300" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="930" y="391" text-anchor="middle">tb_rvdbg_ocd.svh (SV)</text>
+<text x="930" y="413" text-anchor="middle">ocd_tick every 17 ns</text>
+<rect x="780" y="510" width="300" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="930" y="551" text-anchor="middle">rvdbg_ocd_dpi.cpp (C++)</text>
+<text x="930" y="573" text-anchor="middle">TCP server and trace file</text>
+<rect x="1330" y="150" width="270" height="100" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1465" y="196" text-anchor="middle">AXI router and</text>
+<text x="1465" y="218" text-anchor="middle">signature device</text>
+<rect x="1330" y="350" width="270" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1465" y="391" text-anchor="middle">2 CVA6 harts (RTL)</text>
+<text x="1465" y="413" text-anchor="middle">VLSIT_RISCV_CPU</text>
+<rect x="1330" y="510" width="270" height="70" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1465" y="541" text-anchor="middle">Reset controller</text>
+<text x="1465" y="563" text-anchor="middle">testbench</text>
+<rect x="1330" y="650" width="270" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1465" y="691" text-anchor="middle">Memory 1 MiB</text>
+<text x="1465" y="713" text-anchor="middle">testbench</text>
+<text x="600" y="490" text-anchor="middle">TCP 127.0.0.1</text>
+<text x="600" y="520" text-anchor="middle">0-7, R, r-u, Q</text>
+<text x="600" y="592" text-anchor="middle">TDO as 0 or 1</text>
+<text x="932.5" y="482" text-anchor="middle">DPI-C calls</text>
+<text x="930.5" y="296" text-anchor="middle">TCK, TMS,</text>
+<text x="930.5" y="318" text-anchor="middle">TDI, TRST</text>
+<text x="1012" y="307" text-anchor="start">TDO</text>
+<text x="1210" y="170" text-anchor="middle">debug memory AXI</text>
+<text x="1479" y="307" text-anchor="start">AXI MMIO</text>
+<text x="1242" y="310" text-anchor="start">debug_req</text>
+<text x="1174" y="535" text-anchor="start">ndmreset</text>
+<text x="1479" y="482" text-anchor="start">cluster reset</text>
+<text x="1594" y="625" text-anchor="start">AXI</text>
+<rect x="50" y="840" width="1620" height="70" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="860" y="882" text-anchor="middle">ocd_run.py: (1) starts program 2, (2) reads its port from port.txt, (3) starts program 1 with this port, (4) checks both logs</text>
+<text x="264" y="750" text-anchor="start">(3) start</text>
+<text x="944" y="817" text-anchor="start">(1) start</text>
+<path d="M 250 220 L 250 270" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="250,270 244,258 256,258" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 250 340 L 250 390" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="250,390 244,378 256,378" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 250 460 L 250 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="250,510 244,498 256,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 420 530 L 780 530" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="780,530 768,536 768,524" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 780 565 L 420 565" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="420,565 432,559 432,571" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 860 510 L 860 440" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="860,440 866,452 854,452" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 440 L 1000 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,510 994,498 1006,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 860 350 L 860 250" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="860,250 866,262 854,262" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 250 L 1000 350" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,350 994,338 1006,338" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1330 180 L 1080 180" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1080,180 1092,174 1092,186" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1465 350 L 1465 250" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1465,250 1471,262 1459,262" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 225 L 1230 225 L 1230 395 L 1330 395" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1330,395 1318,401 1318,389" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 240 L 1160 240 L 1160 545 L 1330 545" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1330,545 1318,551 1318,539" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1465 510 L 1465 440" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1465,440 1471,452 1459,452" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1600 395 L 1635 395 L 1635 695 L 1600 695" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1600,695 1612,689 1612,701" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 250 840 L 250 650" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="8 4"/>
+<polygon points="250,650 256,662 244,662" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 930 840 L 930 780" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="8 4"/>
+<polygon points="930,780 936,792 924,792" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

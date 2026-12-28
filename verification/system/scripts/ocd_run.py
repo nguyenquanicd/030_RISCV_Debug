@@ -21,16 +21,14 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sys_run as sr                               # noqa: E402
 
-TESTS = [f'OCD{i:02d}' for i in range(1, 9)]
+TESTS = [f'OCD{i:02d}' for i in range(1, 10)]
 OCD_DIR = sr.SYS / 'ocd'
 SIM_CYCLES = 20_000_000
-# Assertions of the CPU that a debugger triggers; the run goes on, but any other assertion fails the test.
-KNOWN_ASSERT = {'OCD04': ('commit_and_flush', 'uc_store_not_flushed')}
 # "Error:" lines of OpenOCD that a test provokes on purpose; any other one fails the test.
 EXPECTED_ERR = {'OCD05': ('checksum mismatch',),
                 'OCD08': ("can't add breakpoint", 'Failed to read memory (addr=0x40000000)', 'progbuf=',
                           'read_memory: read at 0x40000000')}
-WALL = 900                                         # seconds for one test
+WALL = 1800                                        # seconds for one test; long, for a busy machine
 
 
 def prepare(test, run_dir):
@@ -90,8 +88,7 @@ def run(test, exe, plus=(), tag='', idcode='0x12345A1F', wall=WALL):
     ocd = None
     rc, why = None, ''
     with (run_dir / 'sim.log').open('w') as slog, (run_dir / 'openocd.log').open('w') as olog:
-        plus = list(plus) + (['+verilator+error+limit+1000'] if test in KNOWN_ASSERT else [])
-        sim = start_sim(test, run_dir, plus, slog)
+        sim = start_sim(test, run_dir, list(plus), slog)
         try:
             port = run_dir / 'port.txt'
             while not (port.exists() and port.read_text().endswith('\n')):
@@ -117,13 +114,12 @@ def run(test, exe, plus=(), tag='', idcode='0x12345A1F', wall=WALL):
     o = (run_dir / 'openocd.log').read_text(errors='replace')
     s = (run_dir / 'sim.log').read_text(errors='replace')
     hits = [l for l in s.splitlines() if 'Assertion failed' in l]
-    new = [l for l in hits if not any(f'.{k}:' in l for k in KNOWN_ASSERT.get(test, ()))]
     if hits:
-        why += f' [CPU assertions: {len(hits)}, unknown: {len(new)}]'
+        why += f' [assertions: {len(hits)}, first: {hits[0][:160]}]'
     bad = [l for l in o.splitlines() if l.startswith('Error:') and not any(k in l for k in EXPECTED_ERR.get(test, ()))]
     if bad:
         why += f' [unexpected errors: {len(bad)}, first: {bad[0][:70]}]'
-    ok = not new and not bad and rc == 0 and 'OCD_RESULT PASS' in o and 'RESULT: PASS' in s
+    ok = not hits and not bad and rc == 0 and 'OCD_RESULT PASS' in o and 'RESULT: PASS' in s
     print(f'{test + tag}: {"PASS" if ok else "FAIL"} openocd rc={rc} | {last(o, "OCD_RESULT")} | {last(s, "RESULT")}'
           f'{why} ({time.monotonic() - t0:.0f}s)', flush=True)
     return ok
@@ -134,8 +130,7 @@ def replay(test):
     run_dir = sr.RUNS / (test + '_replay')
     prepare(test, run_dir)
     with (run_dir / 'sim.log').open('w') as log:
-        sim = start_sim(test, run_dir, [f'+OCD_REPLAY={(src / "ocd_trace.txt").as_posix()}'] +
-                        (['+verilator+error+limit+1000'] if test in KNOWN_ASSERT else []), log)
+        sim = start_sim(test, run_dir, [f'+OCD_REPLAY={(src / "ocd_trace.txt").as_posix()}'], log)
         try:
             sim.wait(timeout=WALL)
         finally:

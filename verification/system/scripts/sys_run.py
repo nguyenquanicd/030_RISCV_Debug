@@ -5,6 +5,7 @@ Usage:
   python sys_run.py run SYS01 [SYS02 SYS03 | ALL] [--timeout CYCLES] [--wave]
   python sys_run.py faults         # negative runs: FAULT 1 and 2 on every test, each must fail
   python sys_run.py clean          # remove the build tree, keep run logs
+A test of hardware triggers is reported as SKIP when the CPU configuration has no triggers (Sdtrig = 0).
 Outputs: verification/system/build/ (model), verification/system/runs/<test>/ (program, sym.txt, sim.log,
 wave.vcd). The CPU repository (VLSIT_RV32_CPU, environment variable, default ../../VLSIT_RISCV_CPU next to
 VLSIT_OPEN_IP_CORE) is only read: its RTL filelist, testbench port lists and RV32 instruction encoder.
@@ -13,6 +14,7 @@ from pathlib import Path
 import argparse
 import concurrent.futures
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,6 +37,8 @@ BUILD = SYS / 'build'
 RUNS = SYS / 'runs'
 TESTS = ['SYS01', 'SYS02', 'SYS03']
 KNOWN_FAIL = ['SYS03W', 'SYS04']                   # load triggers: need Sdtrig = 1 and the CPU fix of BUG-014
+TRIGGER_TESTS = ['SYS03', 'SYS03W', 'SYS04']       # use the hardware triggers of the CPU
+CPU_CFG = CPU / 'rtl/rv32_profile/cva6/cv32a6_imafc_sv32_hpdcache_wb_config_pkg.sv'
 WAVE = False                                       # --wave: write wave.vcd (large: about 30 kB per cycle)
 
 sys.path.insert(0, str(CPU_TB))
@@ -301,7 +305,28 @@ def ocd(p):
         p.label(f'fn_h{h}')
         p.addi('s5', 's5', 1)
         p.jalr('zero', 'ra', 0)
-    names = [f'{n}_h{h}' for h in range(2) for n in ('loop', 'ret', 'fn', 'end')]
+        p.align(4)
+        p.label(f'stp_h{h}')                      # OCD09 sets pc here and steps to stpend
+        p.li('a6', d + 0x40)
+        p.li('a7', d + 0x80)
+        p.li('t3', 5)
+        p.sw('t3', 'a6', 0)
+        p.label(f'amo_h{h}')
+        p.amoadd_w('t4', 't3', 'a6')              # t4 = 5, memory 10
+        p.lr_w('t5', 'a6')
+        p.sc_w('t6', 't3', 'a6')                  # may fail: Debug Mode between lr.w and sc.w
+        p.label(f'cbo_h{h}')
+        p.sw('t3', 'a7', 0)
+        p.cbo_clean('a7')
+        p.lw('t4', 'a7', 0)
+        p.sw('a6', 'a7', 0)
+        p.cbo_flush('a7')
+        p.lw('t5', 'a7', 0)
+        p.cbo_inval('a7')                         # the line is clean: the value stays
+        p.lw('t0', 'a7', 0)
+        p.label(f'stpend_h{h}')
+        p.j(f'stpend_h{h}')
+    names = [f'{n}_h{h}' for h in range(2) for n in ('loop', 'ret', 'fn', 'end', 'stp', 'amo', 'cbo', 'stpend')]
     return [(n, p.addr(n)) for n in names] + [('D0', DATA), ('D1', DATA + 0x100)]
 
 
@@ -333,6 +358,25 @@ def write_case(test, run_dir):
 
 
 # ============================================================================ build and run
+def sdtrig():
+    """Sdtrig of the CPU, read from its configuration package and never from the behaviour of a test."""
+    hit = re.findall(r"^\s*Sdtrig:\s*bit'\(([01])\)", CPU_CFG.read_text(errors='replace'), re.M)
+    if len(hit) != 1:
+        raise SystemExit(f'{CPU_CFG}: {len(hit)} Sdtrig settings found, expected 1')
+    return int(hit[0])
+
+
+def skipped(test):
+    """True for a trigger test on a CPU without triggers. The value is the one of the built model."""
+    if test not in TRIGGER_TESTS:
+        return False
+    built = BUILD / 'sdtrig.txt'
+    if int(built.read_text()) if built.exists() else sdtrig():
+        return False
+    print(f'{test}: SKIP (the CPU is built without hardware triggers, Sdtrig = 0)', flush=True)
+    return True
+
+
 def dm_files():
     files = []
     for line in (RTL / 'filelist.f').read_text().splitlines():
@@ -348,6 +392,7 @@ def build(jobs):
         shutil.rmtree(BUILD)
     mdir = BUILD / 'obj'
     mdir.mkdir(parents=True)
+    (BUILD / 'sdtrig.txt').write_text(f'{sdtrig()}\n')
     env = os.environ.copy()
     env['VERILATOR_ROOT'] = str(VROOT)
     inc = [CPU / p for p in (
@@ -436,13 +481,15 @@ def main():
         return build(a.jobs)
     if a.cmd == 'run':
         tests = TESTS if not a.tests or a.tests == ['ALL'] else a.tests
-        ok = [run(t, a.timeout) for t in tests]
-        print(f'PASS {sum(ok)} / {len(ok)}')
+        todo = [t for t in tests if not skipped(t)]
+        ok = [run(t, a.timeout) for t in todo]
+        print(f'PASS {sum(ok)} / {len(ok)}, SKIP {len(tests) - len(todo)}')
         return 0 if all(ok) else 1
     if a.cmd == 'faults':                         # R-096: every fault must make every test fail
         rows = []
+        todo = [t for t in TESTS if not skipped(t)]
         for f in (1, 2):
-            for t in TESTS:
+            for t in todo:
                 os.environ['SYS_TAG'] = f'_f{f}'
                 os.environ['SYS_PLUSARGS'] = f'+FAULT={f}'
                 rows.append((f, t, 'DETECTED' if not run(t, 150_000) else 'MISSED'))

@@ -10,7 +10,7 @@
 | Status | Draft for engineering review. No part of this document is a sign-off. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/bug_report.md` (defects, R-106). Regression, negative runs, coverage and the waveform comparison are Appendices B to E of this document |
-| Diagram source | `figures/dv_env.drawio`, `figures/dv_tb_structure.drawio` (with their JSON sources `figures/dv_env.json`, `figures/dv_tb_structure.json`) |
+| Diagram source | `figures/dv_env.drawio`, `figures/dv_tb_structure.drawio` (with their JSON sources `figures/dv_env.json`, `figures/dv_tb_structure.json`), `figures/dv_ocd_connection.drawio`, `figures/dv_ocd_build.drawio` |
 
 **How to read this document.** Every number was read from a named file on 2026-12-14 or, for the results updated in version 0.3, on 2026-12-15: run logs under `verification/sim/`, the summaries listed above and the source files. File references use `path:line` relative to `030_RISCV_Debug/verification/` unless they start with `rtl/` or `spec/`. Where no file shows a fact, the document says "not measured" or "not implemented". Sections 1 to 8 describe the environment and the method; section 9 gives the inventory; sections 10 and 11 give the results; sections 12 and 13 list the gaps and risks. Two RTL lines were changed while the testbench was brought up (BUG-001 and BUG-002 of `bug_report.md`). On 2026-12-15 the RTL was changed once more to close the CLK-DM logic depth (DEC-031 of the TOP specification: SBA address incrementer, SBA timeout flag, halt-group pipeline register; no port-visible timing change); every result of version 0.4 was measured on that RTL.
 
@@ -1315,7 +1315,7 @@ python scripts/sys_run.py clean
 
 ## Appendix G - Interoperability test with OpenOCD (TEST-034)
 
-**Status: stage 1 approved by the designer and run on 2026-12-27: 8 of 8 tests pass, 5 of 5 negative runs are detected. Results and deviations from the plan are in G.10. Stage 2 (GDB) has not been run.** Sections G.1 to G.9 are the approved plan.
+**Status: stage 1 approved by the designer and run on 2026-12-27: 8 of 8 tests pass, 5 of 5 negative runs are detected; OCD09 was added on the same day and passes. Results and deviations from the plan are in G.10. Stage 2 (GDB) has not been run.** Sections G.1 to G.9 are the approved plan; G.11 explains the connection and the steps to repeat the test.
 
 ### G.1 Purpose and scope
 
@@ -1357,15 +1357,9 @@ Stage 2 needs `gdb-multiarch` 18.1-4 with 22 libraries, 80.4 MB in total (Python
 
 ### G.3 Environment
 
-```text
- OpenOCD 0.12.0            TCP 127.0.0.1          Verilator model (tb_rvdbg_sys, +TEST=OCD)
-+--------------------+    remote_bitbang    +----------------------------------------------------+
-| Tcl test script    | -------------------> | DPI-C socket server --> TCK TMS TDI TRST*          |
-| riscv target x2    | <------------------- |                     <-- TDO                        |
-| (stage 2: GDB port)|    '0'/'1' = TDO     |        m_rvdbg_top  <--AXI-->  CVA6 x2 --> memory  |
-+--------------------+                      |          o_ctrl_ndmreset --> cluster reset         |
-                                            +----------------------------------------------------+
-```
+![OpenOCD connection](figures/dv_ocd_connection.svg)
+
+*Figure G-1. OpenOCD and the simulated design at run time. Source: `figures/dv_ocd_connection.drawio`. Dashed arrows: program start.*
 
 `remote_bitbang` sends one character for each pin update: `0` to `7` = TCK, TMS, TDI levels; `R` = return TDO; `r` to `u` = TRST and SRST; `B`/`b` = LED (ignored); `Q` = quit.
 
@@ -1421,6 +1415,7 @@ Each script stops at the first wrong value and ends OpenOCD with a non-zero exit
 | OCD05 | `load_image` of 2 KiB with random content, `verify_image`, then a small program is loaded and started | Verification passes; one changed byte makes a second `verify_image` fail; the loaded program ends with its signature | TEST-034 |
 | OCD06 | `reset halt`, `reg pc`, `resume`; then `reset run` | Both harts halt with `pc` = 0x8000_0000 and no instruction executed (instruction trace); after `resume` and after `reset run` the application starts again | REQ-FUNC-007, FEAT-004 |
 | OCD07 | `target smp rv.h0 rv.h1`, `halt`, `resume` | One command halts and resumes both harts | REQ-FUNC-010, REQ-FUNC-011 |
+| OCD09 | Single step over atomic and cache-block instructions, with the memory read after each step | Each step ends at the next instruction with `dcsr.cause` = 4, and registers and memory have the expected values. `sc.w` may fail, because the hart is in Debug Mode between `lr.w` and `sc.w` | Added after BUG-041 |
 | OCD08 | `bp ADDR 4 hw`; read of a CSR that does not exist; `mdw` of an address without a device | Each command returns an error to the user, no time-out, and `halt`, `reg` and `resume` work afterwards | Error handling (`cmderr` 2, 3) |
 | OCDG1 (stage 2) | GDB batch script through the OpenOCD GDB port | `info registers`, `break`, `continue`, `stepi`, `x`, `monitor reset halt` and `detach` give the values of OCD02 to OCD06 | FEAT-003, FEAT-006 |
 
@@ -1489,6 +1484,8 @@ Estimate, not measured: SYS01 to SYS03 simulate about 10 000 to 20 000 cycles pe
 | OCD07 | 24 | 557581 | PASS: three rounds, one command for both harts |
 | OCD08 | 24 | 196831 | PASS: every refused request is reported and both access methods stay usable |
 
+| OCD09 (added after BUG-041) | 96 | 594181 | PASS: single step over `amoadd.w`, `lr.w`, `sc.w`, `cbo.clean`, `cbo.flush`, `cbo.inval` and the stores and loads next to them, on both harts |
+
 Each test also ends with the four checks of the application on each hart (8 of 8 in every run): no register or instruction was lost, repeated or changed by the debugger.
 
 | Other run | Result |
@@ -1507,7 +1504,82 @@ Each test also ends with the four checks of the application on each hart (8 of 8
 2. The testbench did not compile with the committed CPU, because `tb_rvdbg_sys_probe.svh` names signals of the trigger module (BUG-042). It is now included only when `SYS_PROBE` is set.
 3. Reset connection: the reset controller first stops new MMIO transactions, waits for the accepted ones and then resets the cluster. Nothing has to be discarded, which is simpler than G.4.
 4. OpenOCD 0.12.0 does not step over a software breakpoint in `resume` (its `handle_breakpoints` argument is only logged). OCD04 checks this behavior and then steps over the breakpoint as GDB does.
-5. OCD04 lets the simulation continue after the two CPU assertions of BUG-041; any other assertion fails the test. OCD04 checks the data of every stepped store.
+5. In the first runs OCD04 let the simulation continue after the two CPU assertions of BUG-041. Since the correction of these assertions (see below) every assertion message fails a test.
 6. The scripts of OCD02, OCD04 and OCD06 were corrected after their first run (register names, breakpoint step, state of a hart read with background polling off), and the check for unexpected `Error:` lines was added. All results above are from the final scripts, except the replays and the long reset, which ran before that last check was added; the log of the long reset has no `Error:` line.
 
+**Rerun with the corrected CPU assertions (BUG-041, 2026-12-27).** CPU c86ee47 with two changes in a private copy: the assertions of `store_buffer.sv` as corrected in the CPU repository under its BUG-028, and a new assertion `store_commit_flush_only_in_step` in `cva6.sv` (a store commits in the clock of a flush only during a single step). No synthesized logic changes. OCD01 to OCD09: 9 of 9 PASS without any assertion message (OCD04: 86 checks, 1261672 cycles). The first run of OCD04 was stopped at the 900 s limit of the runner on a loaded machine, without an error up to that point; the limit is now 1800 s and the complete repetition passed. SYS01 and SYS02 PASS with unchanged cycle counts, SYS03 SKIP. CPU regression with both changes, 2026-12-27 to 2026-12-28: 158 of 158 runs pass with no assertion message (rv32_dual 88 on three profiles; rv32_profile 36 on 32 and 64 bits with 2 and 4 harts; atomic, CMO, FENCE.I and directory-holder suites 34 with 2 and 4 harts).
+
+Four defects in a second private copy show that the assertions still protect the store path:
+
+| Defect | Test | Result |
+|---|---|---|
+| none (same copy, control run) | OCD09 | PASS |
+| A cached store committed in the clock of a flush does not reach the commit queue | OCD09 | DETECTED by `commit_and_flush` |
+| Debug Mode entry in the clock of a store commit without the step flag | OCD09 | DETECTED by `store_commit_flush_only_in_step` |
+| A completed device store retires without a commit to the store buffer | OCD04 | DETECTED by `uc_store_not_flushed` |
+| A device store retires and is flushed before the memory has answered | OCD04 | DETECTED by `uc_store_not_flushed` |
+
+OCD04 and OCD09 need a CPU with the corrected assertions; with c86ee47 itself the first stepped store stops the simulation. Logs: `system/runs/OCD04/`, `system/runs/OCD09/`; first run with the messages: `system/runs/OCD04_before_fix/`.
+
+**Trigger tests on a CPU without triggers.** `sys_run.py` reads `Sdtrig` from the CPU configuration when it builds the model. With `Sdtrig` = 0 it reports SYS03, SYS03W and SYS04 as SKIP with the reason, and counts them separately from PASS. The decision never depends on the behavior of a test: on a private copy with `Sdtrig` = 1 SYS03 runs completely and reports its real result, FAIL, because the committed `trigger_module.sv` does not keep the triggers written by the debugger (same finding as on 2026-12-25, Appendix F).
+
 **Limits.** An image loaded before `reset halt` was not tested: `ndmreset` also resets the last-level cache of the cluster, so modified lines that are not yet in memory are lost. Load the image after the reset. The recorded traces (up to 4 MB) are not stored in the repository; `ocd_run.py` writes them again.
+
+### G.11 How OpenOCD is connected to the Verilog code
+
+OpenOCD is not compiled into the simulation. Two separate programs run on the same laptop, and a local TCP socket replaces the USB debug probe and the JTAG cable of a real board (Figure G-1).
+
+| Real board | This test |
+|---|---|
+| OpenOCD on the host PC | The same unmodified `openocd.exe` |
+| USB debug probe | OpenOCD driver `remote_bitbang`: it writes pin levels as characters to a socket |
+| JTAG cable | TCP connection on 127.0.0.1; nothing leaves the laptop |
+| JTAG pins of the chip | `rvdbg_ocd_dpi.cpp` receives the characters, `tb_rvdbg_ocd.svh` drives `clk_tck`, `tms`, `tdi`, `rst_n_tck` and samples `tdo` |
+| Chip | RTL of `m_rvdbg_top` and of the CVA6 cluster, compiled by Verilator |
+
+**Path of one command**, for example `halt`:
+
+1. The Tcl script calls `halt`. The RISC-V driver of OpenOCD turns it into a write of `dmcontrol.haltreq` = 1 through the DMI.
+2. The JTAG layer turns the DMI write into a scan of 41 data bits (7 address, 32 data, 2 operation).
+3. `remote_bitbang` sends two characters for each bit: TCK low with the new TMS and TDI, then TCK high. For example `1` = TCK 0, TMS 0, TDI 1, and `5` = TCK 1, TMS 0, TDI 1. To read TDO it adds an `R` between them.
+4. `ocd_next()` in the C++ file reads the characters from the socket. The testbench calls it every 17 ns of simulated time and puts each character on the pins.
+5. The TAP and the DTM in the RTL see normal JTAG edges. The DM raises `o_ctrl_hart_debug_req`, and the CVA6 hart enters the debug ROM.
+6. For each `R`, `ocd_reply()` sends the level of TDO back as `0` or `1`. OpenOCD builds `dmstatus` from these bits and reports the hart as halted.
+
+When OpenOCD sends nothing, `ocd_next()` returns at once and the clock of the harts keeps running, as on a real board. Simulated time and real time are independent, so the time-outs in `rvdbg_sys.cfg` are long.
+
+![Build and run steps](figures/dv_ocd_build.svg)
+
+*Figure G-2. How the Verilog code and the C++ file are combined into one program. Source: `figures/dv_ocd_build.drawio`.*
+
+**Combining the sources (step A of Figure G-2, done by `sys_run.py build`):**
+
+1. Verilator translates the RTL of 030, the RTL of the CPU and the testbench into C++. The testbench declares the C++ functions with `import "DPI-C"`.
+2. g++ compiles the generated C++, the Verilator runtime files and `rvdbg_ocd_dpi.cpp`.
+3. g++ links everything with the Windows socket library (`-lws2_32`) into `build/Vtb_rvdbg_sys.exe`. This is the point where the socket server and the Verilog code become one program.
+
+**Running a test (step B, done by `ocd_run.py`):**
+
+1. Write the application program (`program.hex`) and its addresses (`sym.tcl`) into the run folder.
+2. Start `Vtb_rvdbg_sys.exe` with `+TEST=OCDnn`. It opens a free port, writes the number to `port.txt` and waits up to 120 s for a client.
+3. Start `openocd.exe` with `rvdbg_sys.cfg` and `ocdNN.tcl`; the port is passed in the variable `OCD_PORT`.
+4. OpenOCD connects, runs the test script and closes the connection. The simulation waits for the application to finish and checks its signatures.
+5. Compare: exit code of OpenOCD, `OCD_RESULT PASS`, no unexpected `Error:` line, and `RESULT: PASS` of the simulation.
+
+**Commands on this laptop.** Set the paths once in a PowerShell window; `CPU_COPY` and `OCD_DIR` stand for the folder of the CPU checkout (commit c86ee47) and the folder of the unpacked packages of G.2:
+
+```powershell
+cd 030_RISCV_Debug/verification/system
+$env:VLSIT_TOOLS      = 'C:/Tools'
+$env:VLSIT_GXX        = 'C:/msys64/ucrt64/bin/g++.exe'
+$env:VLSIT_RV32_CPU   = 'CPU_COPY'
+$env:VLSIT_RISCV_ROOT = $env:VLSIT_RV32_CPU
+$env:VLSIT_OPENOCD    = 'OCD_DIR/ucrt64/bin/openocd.exe'
+$env:PATH = 'C:/Tools/oss-cad-suite/bin;C:/Tools/oss-cad-suite/lib;C:/msys64/ucrt64/bin;' + $env:PATH
+python scripts/sys_run.py build --jobs 8
+python scripts/ocd_run.py run OCD01
+python scripts/ocd_run.py run ALL --jobs 4
+python scripts/ocd_run.py faults
+```
+
+The build is needed again only after a change of the RTL or of the testbench. A change of a `.tcl` or `.cfg` file needs no build.

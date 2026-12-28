@@ -1,0 +1,101 @@
+RUN C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/output/ocd/runs/OCD04 test=OCD04
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[100000] OCD: connected
+[153485000] RESET 0 hart 0 first halt after 8106 commit cycles
+[200005000] cycle 20000 phase=OCD session done=00 checks 0/0 dm rd/wr 722/4
+[278725000] RESET 0 hart 1 first halt after 15766 commit cycles
+[400005000] cycle 40000 phase=OCD session done=00 checks 0/0 dm rd/wr 1667/11
+[600005000] cycle 60000 phase=OCD session done=00 checks 0/0 dm rd/wr 4691/38
+[800005000] cycle 80000 phase=OCD session done=00 checks 0/0 dm rd/wr 7627/65
+[1000005000] cycle 100000 phase=OCD session done=00 checks 0/0 dm rd/wr 10612/93
+[1200005000] cycle 120000 phase=OCD session done=00 checks 0/0 dm rd/wr 13632/122
+[1400005000] cycle 140000 phase=OCD session done=00 checks 0/0 dm rd/wr 16571/152
+[1600005000] cycle 160000 phase=OCD session done=00 checks 0/0 dm rd/wr 19422/181
+[1800005000] cycle 180000 phase=OCD session done=00 checks 0/0 dm rd/wr 22272/210
+[1914185000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[0].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+-Info: C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT_RISCV_CPU/rtl/common/modified/cva6/core\store_buffer.sv:366: Verilog $stop, ignored due to +verilator+error+limit
+[2000005000] cycle 200000 phase=OCD session done=00 checks 0/0 dm rd/wr 25160/240
+[2200005000] cycle 220000 phase=OCD session done=00 checks 0/0 dm rd/wr 28141/270
+[2225455000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[0].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[2400005000] cycle 240000 phase=OCD session done=00 checks 0/0 dm rd/wr 31074/300
+[2600005000] cycle 260000 phase=OCD session done=00 checks 0/0 dm rd/wr 33958/333
+[2800005000] cycle 280000 phase=OCD session done=00 checks 0/0 dm rd/wr 36978/362
+[3000005000] cycle 300000 phase=OCD session done=00 checks 0/0 dm rd/wr 39910/391
+[3200005000] cycle 320000 phase=OCD session done=00 checks 0/0 dm rd/wr 42895/420
+[3400005000] cycle 340000 phase=OCD session done=00 checks 0/0 dm rd/wr 45823/453
+[3600005000] cycle 360000 phase=OCD session done=00 checks 0/0 dm rd/wr 48759/478
+[3800005000] cycle 380000 phase=OCD session done=00 checks 0/0 dm rd/wr 51729/511
+[4000005000] cycle 400000 phase=OCD session done=00 checks 0/0 dm rd/wr 54673/536
+[4200005000] cycle 420000 phase=OCD session done=00 checks 0/0 dm rd/wr 57695/567
+[4400005000] cycle 440000 phase=OCD session done=00 checks 0/0 dm rd/wr 60620/597
+[4600005000] cycle 460000 phase=OCD session done=00 checks 0/0 dm rd/wr 63594/628
+[4800005000] cycle 480000 phase=OCD session done=00 checks 0/0 dm rd/wr 66490/655
+[5000005000] cycle 500000 phase=OCD session done=00 checks 0/0 dm rd/wr 69469/684
+[5200005000] cycle 520000 phase=OCD session done=00 checks 0/0 dm rd/wr 72475/718
+[5400005000] cycle 540000 phase=OCD session done=00 checks 0/0 dm rd/wr 75410/750
+[5600005000] cycle 560000 phase=OCD session done=00 checks 0/0 dm rd/wr 78447/773
+[5800005000] cycle 580000 phase=OCD session done=00 checks 0/0 dm rd/wr 81371/803
+[6000005000] cycle 600000 phase=OCD session done=00 checks 0/0 dm rd/wr 84288/828
+CHECK h0 #0 PASS 00000000
+[6056805000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[0].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[6056805000] %Error: store_buffer.sv:370: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[0].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.uc_store_not_flushed: [Speculative Queue] An issued uncached store is flushed before it retires
+[6200005000] cycle 620000 phase=OCD session done=00 checks 0/0 dm rd/wr 87139/857
+CHECK h0 #1 PASS 00000000
+[6392805000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[0].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[6392805000] %Error: store_buffer.sv:370: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[0].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.uc_store_not_flushed: [Speculative Queue] An issued uncached store is flushed before it retires
+[6400005000] cycle 640000 phase=OCD session done=00 checks 0/0 dm rd/wr 89988/885
+CHECK h0 #2 PASS 5eed0000
+CHECK h0 #3 PASS c0de0000
+[6482415000] hart 0 done
+[6600005000] cycle 660000 phase=OCD session done=01 checks 0/0 dm rd/wr 92331/908
+[6800005000] cycle 680000 phase=OCD session done=01 checks 0/0 dm rd/wr 95360/934
+[7000005000] cycle 700000 phase=OCD session done=01 checks 0/0 dm rd/wr 98333/965
+[7200005000] cycle 720000 phase=OCD session done=01 checks 0/0 dm rd/wr 101303/995
+[7400005000] cycle 740000 phase=OCD session done=01 checks 0/0 dm rd/wr 104284/1023
+[7600005000] cycle 760000 phase=OCD session done=01 checks 0/0 dm rd/wr 107162/1051
+[7800005000] cycle 780000 phase=OCD session done=01 checks 0/0 dm rd/wr 110034/1079
+[8000005000] cycle 800000 phase=OCD session done=01 checks 0/0 dm rd/wr 112884/1108
+[8021725000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[1].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[8200005000] cycle 820000 phase=OCD session done=01 checks 0/0 dm rd/wr 115809/1141
+[8333175000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[1].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[8400005000] cycle 840000 phase=OCD session done=01 checks 0/0 dm rd/wr 118740/1171
+[8600005000] cycle 860000 phase=OCD session done=01 checks 0/0 dm rd/wr 121677/1201
+[8800005000] cycle 880000 phase=OCD session done=01 checks 0/0 dm rd/wr 124646/1235
+[9000005000] cycle 900000 phase=OCD session done=01 checks 0/0 dm rd/wr 127593/1257
+[9200005000] cycle 920000 phase=OCD session done=01 checks 0/0 dm rd/wr 130560/1293
+[9400005000] cycle 940000 phase=OCD session done=01 checks 0/0 dm rd/wr 133504/1318
+[9600005000] cycle 960000 phase=OCD session done=01 checks 0/0 dm rd/wr 136528/1348
+[9800005000] cycle 980000 phase=OCD session done=01 checks 0/0 dm rd/wr 139398/1381
+[10000005000] cycle 1000000 phase=OCD session done=01 checks 0/0 dm rd/wr 142426/1409
+[10200005000] cycle 1020000 phase=OCD session done=01 checks 0/0 dm rd/wr 145317/1438
+[10400005000] cycle 1040000 phase=OCD session done=01 checks 0/0 dm rd/wr 148296/1467
+[10600005000] cycle 1060000 phase=OCD session done=01 checks 0/0 dm rd/wr 151226/1495
+[10800005000] cycle 1080000 phase=OCD session done=01 checks 0/0 dm rd/wr 154202/1525
+[11000005000] cycle 1100000 phase=OCD session done=01 checks 0/0 dm rd/wr 157177/1557
+[11200005000] cycle 1120000 phase=OCD session done=01 checks 0/0 dm rd/wr 160108/1584
+[11400005000] cycle 1140000 phase=OCD session done=01 checks 0/0 dm rd/wr 163110/1615
+[11600005000] cycle 1160000 phase=OCD session done=01 checks 0/0 dm rd/wr 166134/1644
+[11800005000] cycle 1180000 phase=OCD session done=01 checks 0/0 dm rd/wr 169074/1670
+[12000005000] cycle 1200000 phase=OCD session done=01 checks 0/0 dm rd/wr 172086/1700
+CHECK h1 #0 PASS 00000000
+[12166485000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[1].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[12166485000] %Error: store_buffer.sv:370: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[1].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.uc_store_not_flushed: [Speculative Queue] An issued uncached store is flushed before it retires
+[12200005000] cycle 1220000 phase=OCD session done=01 checks 0/0 dm rd/wr 174932/1726
+[12400005000] cycle 1240000 phase=OCD session done=01 checks 0/0 dm rd/wr 177781/1755
+CHECK h1 #1 PASS 00000000
+[12502375000] %Error: store_buffer.sv:366: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[1].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.commit_and_flush: [Commit Queue] You are trying to commit and flush in the same cycle
+[12502375000] %Error: store_buffer.sv:370: Assertion failed in tb_rvdbg_sys.u_cpu.u_vlsit_riscv_cluster_core.u_vlsit_riscv_cpu_tile_array.gen_tile[1].gen_active_tile.u_vlsit_riscv_cpu_tile.u_dont_touch_cva6.ex_stage_i.lsu_i.i_store_unit.store_buffer_i.uc_store_not_flushed: [Speculative Queue] An issued uncached store is flushed before it retires
+CHECK h1 #2 PASS 5eed0001
+CHECK h1 #3 PASS c0de0001
+[12591795000] hart 1 done
+[12600005000] cycle 1260000 phase=OCD session done=11 checks 0/0 dm rd/wr 180503/1782
+[12606112000] OCD: end of the connection, 736861 characters
+hart accesses to the DM: 180503 reads, 1782 writes
+signature checks passed: 8, failed: 0
+debugger checks passed: 2, failed: 0
+testbench errors: 0
+RESULT: PASS cycles=1260611
+- C:\AIUsage\sessions\2026-12-27_rvdbg-openocd\data\VLSIT\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:593: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 13ms; walltime 418.810 s; speed 30.100 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 11 MB
