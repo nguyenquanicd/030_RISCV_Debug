@@ -29,15 +29,16 @@ RTL = IP / 'rtl'
 CELLS = IP.parent / '000_Common' / 'rtl_cells'
 CPU = Path(os.environ.get('VLSIT_RV32_CPU', str(IP.parents[1] / 'VLSIT_RISCV_CPU')))
 CPU_TB = CPU / 'verification/rv32_profile'
-TOOLS = Path(os.environ.get('VLSIT_TOOLS', 'tools/Tools'))
-VERILATOR = TOOLS / 'oss-cad-suite/bin/verilator_bin.exe'
-VROOT = TOOLS / 'oss-cad-suite/share/verilator'
-GXX = Path(os.environ.get('VLSIT_GXX', str(TOOLS / 'msys64/ucrt64/bin/g++.exe')))
-BUILD = SYS / 'build'
-RUNS = SYS / 'runs'
+sys.path.insert(0, str(IP / 'tools'))
+import rvdbg_tools                                 # noqa: E402
+
+VERILATOR, GXX = rvdbg_tools.find('verilator'), rvdbg_tools.find('gxx')
+VROOT = rvdbg_tools.verilator_root(VERILATOR)
+BUILD = Path(os.environ.get('VLSIT_SYS_BUILD', str(SYS / 'build')))   # a second model, for example of another CPU
+RUNS = Path(os.environ.get('VLSIT_SYS_RUNS', str(SYS / 'runs')))
 TESTS = ['SYS01', 'SYS02', 'SYS03']
-KNOWN_FAIL = ['SYS03W', 'SYS04']                   # load triggers: need Sdtrig = 1 and the CPU fix of BUG-014
-TRIGGER_TESTS = ['SYS03', 'SYS03W', 'SYS04']       # use the hardware triggers of the CPU
+KNOWN_FAIL = ['SYS03W', 'SYS04', 'SYS05']          # data triggers: need Sdtrig = 1 and the CPU fixes of BUG-014 and BUG-043
+TRIGGER_TESTS = ['SYS03', 'SYS03W', 'SYS04', 'SYS05', 'OCD10', 'GDB03', 'GDB04']   # use the hardware triggers of the CPU
 CPU_CFG = CPU / 'rtl/rv32_profile/cva6/cv32a6_imafc_sv32_hpdcache_wb_config_pkg.sv'
 WAVE = False                                       # --wave: write wave.vcd (large: about 30 kB per cycle)
 
@@ -169,21 +170,42 @@ def sys03(p):
     return [('fn_h1', p.addr('fn_h1')), ('ld_h1', p.addr('ld_h1')), ('WATCH', watch), ('GO1', go1), ('GO0', go0)]
 
 
+def arm_trigger(p, addr, access):
+    """mcontrol6, action 0, m, match equal. The handler counts in s7 and collects differences in s9."""
+    p.la('t2', 'trap_bp')
+    p.csrw('mtvec', 't2')
+    for x in ('s7', 's9'):
+        p.li(x, 0)
+    p.li('a1', addr)
+    p.csrw('tselect', 'zero')
+    p.csrw('tdata2', 'a1')
+    p.li('t2', 0x6000_0040 | access)              # access: 1 = load, 2 = store
+    p.csrw('tdata1', 't2')
+
+
+def trap_bp(p):
+    """Breakpoint handler: mcause 3, mtval = a1, mepc = s11; skips the instruction."""
+    p.align(4)
+    p.label('trap_bp')
+    p.addi('s7', 's7', 1)
+    p.csrr('t5', 'mcause')
+    p.xori('t5', 't5', 3)
+    p.or_('s9', 's9', 't5')
+    p.csrr('t5', 'mtval')
+    p.xor('t5', 't5', 'a1')
+    p.or_('s9', 's9', 't5')
+    p.csrr('t5', 'mepc')
+    p.xor('t6', 't5', 's11')
+    p.or_('s9', 's9', 't6')
+    p.addi('t5', 't5', 4)
+    p.csrw('mepc', 't5')
+    p.mret()
+
+
 def sys04(p):
     """Load-address trigger with action 0 (breakpoint exception), armed by the application (BUG-014).
     The handler counts the traps in s7, collects differences in s9 and skips the load."""
     warm, cold = DATA + 0x400, DATA + 0x2000
-
-    def arm(h, addr):
-        p.la('t2', 'trap4')
-        p.csrw('mtvec', 't2')
-        for x in ('s7', 's9'):
-            p.li(x, 0)
-        p.li('a1', addr)
-        p.csrw('tselect', 'zero')
-        p.csrw('tdata2', 'a1')
-        p.li('t2', 0x6000_0041)                   # mcontrol6, action 0, m, load, match equal
-        p.csrw('tdata1', 't2')
 
     def watched(name, base):
         p.label(name)
@@ -192,7 +214,7 @@ def sys04(p):
         p.or_('s9', 's9', 't4')                   # a4 unchanged
 
     p.label('main_h0')                            # hart 0: a watched device read must not reach the bus
-    arm(0, MMIO_BASE + 0x40)
+    arm_trigger(p, MMIO_BASE + 0x40, 1)
     for k in range(9):
         p.la('s11', f'mm{k}')
         p.li('a4', 0x777)
@@ -209,7 +231,7 @@ def sys04(p):
     p.sw('t0', 'a1', 0)
     p.lw('t0', 'a1', 0)
     p.fence()
-    arm(1, warm)
+    arm_trigger(p, warm, 1)
     for k in range(9):                            # the load in every scoreboard entry, cache hit
         p.la('s11', f'hit{k}')
         p.li('a4', 0x777)
@@ -244,22 +266,109 @@ def sys04(p):
     p.check(1, 'disarmed', 'a4', 0x5A5A)
     p.done()
 
-    p.align(4)
-    p.label('trap4')
-    p.addi('s7', 's7', 1)
-    p.csrr('t5', 'mcause')
-    p.xori('t5', 't5', 3)
-    p.or_('s9', 's9', 't5')
-    p.csrr('t5', 'mtval')
-    p.xor('t5', 't5', 'a1')
-    p.or_('s9', 's9', 't5')
-    p.csrr('t5', 'mepc')
-    p.xor('t6', 't5', 's11')
-    p.or_('s9', 's9', 't6')
-    p.addi('t5', 't5', 4)
-    p.csrw('mepc', 't5')
-    p.mret()
+    trap_bp(p)
     return [('warm', warm)]
+
+
+def sys05(p):
+    """Store-address trigger with action 0, armed by the application (BUG-043). A watched store or AMO must trap and
+    must not write; the older stores, loads and AMOs just before it must complete."""
+    addr, older, cold = DATA + 0x400, DATA + 0x500, DATA + 0x2000
+    n = [0]
+
+    def watched(op, val='t0'):
+        p.label(f'w{n[0]}')
+        n[0] += 1
+        op(val)
+
+    def case(j, value):
+        p.la('s11', f'w{n[0]}')
+        p.li('t0', value)
+        for _ in range(j):
+            p.nop()
+
+    def diff(reg, off, base):                     # the older store at base + off holds t0
+        p.lw(reg, base, off)
+        p.xor(reg, reg, 't0')
+        p.or_('s9', 's9', reg)
+
+    p.label('main_h0')                            # hart 0: a watched device write must not reach the bus. The address
+    arm_trigger(p, MMIO_BASE, 2)                  # is the signature port: a write that leaks is an extra signature
+    p.li('a2', older + 0x80)
+    for k in range(3):
+        for j in range(3):
+            case(j, 0x100 * n[0] + 0x11)
+            for i in range(k):
+                p.sw('t0', 'a2', 4 * i)
+            watched(lambda v: p.sw(v, 'a1', 0))
+            for i in range(k):
+                diff('t4', 4 * i, 'a2')
+    p.li('t2', 0x6000_0040)
+    p.csrw('tdata1', 't2')
+    p.check(0, 'mmio_traps', 's7', n[0])
+    p.check(0, 'mmio_diff', 's9', 0)
+    p.done()
+
+    first = n[0]
+    p.label('main_h1')
+    p.li('a1', addr)
+    p.li('t0', 0x5A5A)
+    p.sw('t0', 'a1', 0)
+    p.fence()
+    arm_trigger(p, addr, 2)
+    p.li('a2', older)
+    for k in range(5):                            # k older stores back to back, all alignments
+        for j in range(4):
+            case(j, 0x100 * n[0] + 0x22)
+            for i in range(k):
+                p.sw('t0', 'a2', 4 * i)
+            watched(lambda v: p.sw(v, 'a1', 0))
+            for i in range(k):
+                diff('t4', 4 * i, 'a2')
+    p.li('s4', cold)
+    for j in range(4):                            # store queue full: 12 older stores, each to a cold line
+        case(j, 0x100 * n[0] + 0x33)
+        for i in range(12):
+            p.sw('t0', 's4', 64 * i)
+        watched(lambda v: p.sw(v, 'a1', 0))
+        for i in range(12):
+            diff('t4', 64 * i, 's4')
+        p.addi('s4', 's4', 12 * 64)
+    for j in range(4):                            # older load that misses (value 0), older AMO, then the store
+        case(j, 0x100 * n[0] + 0x44)
+        p.li('a5', 0x123)
+        p.lw('a5', 's4', 0)
+        watched(lambda v: p.sw(v, 'a1', 0))
+        p.or_('s9', 's9', 'a5')
+        p.addi('s4', 's4', 64)
+        case(j, 0x100 * n[0] + 0x55)
+        p.amoswap_w('zero', 't0', 'a2')
+        watched(lambda v: p.sw(v, 'a1', 0))
+        diff('t4', 0, 'a2')
+    for k in range(2):                            # watched AMO: memory and destination unchanged
+        for j in range(3):
+            case(j, 0x100 * n[0] + 0x66)
+            p.li('a4', 0x777)
+            for i in range(k):
+                p.sw('t0', 'a2', 4 * i)
+            watched(lambda v: p.amoadd_w('a4', v, 'a1'))
+            p.xori('a4', 'a4', 0x777)
+            p.or_('s9', 's9', 'a4')
+            for i in range(k):
+                diff('t4', 4 * i, 'a2')
+    p.sw('t0', 'a1', 4)                           # the next word is not watched
+    diff('t4', 4, 'a1')
+    p.lw('a4', 'a1', 0)                           # a load is not watched
+    p.li('t2', 0x6000_0040)
+    p.csrw('tdata1', 't2')
+    p.sw('t0', 'a1', 0)
+    diff('t4', 0, 'a1')
+    p.check(1, 'traps', 's7', n[0] - first)
+    p.check(1, 'diff', 's9', 0)
+    p.check(1, 'kept', 'a4', 0x5A5A)
+    p.done()
+    trap_bp(p)
+    return [('addr', addr)]
 
 
 def ocd(p):
@@ -330,7 +439,8 @@ def ocd(p):
     return [(n, p.addr(n)) for n in names] + [('D0', DATA), ('D1', DATA + 0x100)]
 
 
-PROGRAMS = {'OCD': ocd, 'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03, 'SYS04': sys04}
+PROGRAMS = {'OCD': ocd, 'GDB': ocd, 'SYS01': sys01, 'SYS02': sys02, 'SYS03': sys03, 'SYS03W': sys03, 'SYS04': sys04,
+            'SYS05': sys05}
 
 
 def write_case(test, run_dir):
@@ -366,12 +476,17 @@ def sdtrig():
     return int(hit[0])
 
 
+def built_sdtrig():
+    """Sdtrig of the built model."""
+    built = BUILD / 'sdtrig.txt'
+    return int(built.read_text()) if built.exists() else sdtrig()
+
+
 def skipped(test):
     """True for a trigger test on a CPU without triggers. The value is the one of the built model."""
     if test not in TRIGGER_TESTS:
         return False
-    built = BUILD / 'sdtrig.txt'
-    if int(built.read_text()) if built.exists() else sdtrig():
+    if built_sdtrig():
         return False
     print(f'{test}: SKIP (the CPU is built without hardware triggers, Sdtrig = 0)', flush=True)
     return True
@@ -393,8 +508,9 @@ def build(jobs):
     mdir = BUILD / 'obj'
     mdir.mkdir(parents=True)
     (BUILD / 'sdtrig.txt').write_text(f'{sdtrig()}\n')
-    env = os.environ.copy()
+    env = rvdbg_tools.child_env(GXX, VERILATOR)
     env['VERILATOR_ROOT'] = str(VROOT)
+    env['VLSIT_RISCV_ROOT'] = CPU.as_posix()      # used by the file lists of the CPU
     inc = [CPU / p for p in (
         'rtl/common/third_party/axi_llc_locked/common_cells/include', 'rtl/common/third_party/axi_llc_locked/axi/include',
         'rtl/common/third_party/apb/include', 'rtl/common/third_party/register_interface/include',
@@ -440,7 +556,7 @@ def build(jobs):
     rsp.write_text(''.join(o.as_posix() + '\n' for o in objs))
     exe = BUILD / 'Vtb_rvdbg_sys.exe'
     r = subprocess.run([str(GXX), f'@{rsp.as_posix()}', '-pthread', '-latomic'] + (['-lws2_32'] if os.name == 'nt' else []) + ['-o', str(exe)],
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
     if r.returncode:
         print(r.stdout[-4000:])
         return 1
@@ -461,6 +577,7 @@ def run(test, timeout):
     with (run_dir / 'sim.log').open('w') as f:
         subprocess.run([str(exe), f"+RUN={run_dir.as_posix()}", f"+TEST={test}", f"+TIMEOUT={timeout}"] + (["+WAVE"] if WAVE else []) + os.environ.get("SYS_PLUSARGS", "").split(),
                        cwd=run_dir, env=env, stdout=f, stderr=subprocess.STDOUT)
+    rvdbg_tools.relative_paths(run_dir / 'sim.log')
     text = (run_dir / 'sim.log').read_text(errors='replace')
     res = [l for l in text.splitlines() if l.startswith('RESULT')]
     print(f'{test}: {res[-1] if res else "RESULT: none (crash)"} ({time.monotonic() - t0:.0f}s)', flush=True)

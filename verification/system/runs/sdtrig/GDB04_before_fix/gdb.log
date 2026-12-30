@@ -1,0 +1,12 @@
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+
+The target architecture is set to "riscv:rv32".
+(gdb) file program.elf
+
+0x80000064 in loop_h0 ()
+(gdb) target extended-remote 127.0.0.1:62009
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+(gdb) watch *(unsigned int *)0x80010000
+Hardware watchpoint 1: *(unsigned int *)0x80010000

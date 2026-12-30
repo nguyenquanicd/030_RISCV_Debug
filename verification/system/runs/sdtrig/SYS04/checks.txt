@@ -1,0 +1,5 @@
+h0#0 mmio_traps 00000009
+h0#1 mmio_diff 00000000
+h1#0 traps 00000049
+h1#1 diff 00000000
+h1#2 disarmed 00005a5a

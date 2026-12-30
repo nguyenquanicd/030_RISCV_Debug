@@ -742,7 +742,7 @@ Note: the first run with the DEC-040 RTL (2026-12-29) had 4 failures, all of TC0
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 (Appendix G: 9 of 9 tests pass with two CVA6 harts). TEST-034 stays open in part: no GDB, no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite | These parts are unproven with a real debugger; hardware breakpoints and watchpoints stay unavailable while the CPU configuration has `Sdtrig` = 0 (TBD-005) |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 and GDB 18.1 since 2026-12-30 (Appendix G: OCD01 to OCD10 and GDB01 to GDB05 with two CVA6 harts). TEST-034 stays open in part: no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite, no real probe | These parts are unproven with a real debugger. Hardware breakpoints and watchpoints work with the CPU changes of BUG-043 and BUG-044, which are not in the CPU repository yet (TBD-005) |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
 | G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
@@ -763,8 +763,8 @@ Note: the first run with the DEC-040 RTL (2026-12-29) had 4 failures, all of TC0
 | R2 | Line coverage 99.07 %, target 99 % met; branch, toggle and functional coverage not measured | Decide whether branch or toggle coverage is needed | Designer |
 | R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
 | R4 | The DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 were not committed when this item was written | Done: committed on 2026-12-15 (3ce6ee9, 4f5a5fe) | Designer |
-| R5 | Interoperability with a real debugger (G1) | Stage 1 done on 2026-12-27 (Appendix G). Next: GDB through OpenOCD (stage 2, separate approval), then SBA and the 64-bit configuration | Verification |
-| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). Rerun SYS04 and SYS03W when the CPU configuration enables `Sdtrig` (TBD-005) | CPU designer |
+| R5 | Interoperability with a real debugger (G1) | Stage 1 done on 2026-12-27, stage 2 (GDB) on 2026-12-30 (Appendix G). Next: SBA and the 64-bit configuration | Verification |
+| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). SYS04 and SYS03W pass with `Sdtrig` = 1 (2026-12-30, G.12). The same kind of defect for stores is BUG-043. Open until the CPU repository contains the changes (TBD-005) | CPU designer |
 
 Recommendations are ordered by the risk they remove.
 
@@ -1323,7 +1323,7 @@ python scripts/sys_run.py clean
 
 ## Appendix G - Interoperability test with OpenOCD (TEST-034)
 
-**Status: stage 1 approved by the designer and run on 2026-12-27: 8 of 8 tests pass, 5 of 5 negative runs are detected; OCD09 was added on the same day and passes. Results and deviations from the plan are in G.10. Stage 2 (GDB) has not been run.** Sections G.1 to G.9 are the approved plan; G.11 explains the connection and the steps to repeat the test.
+**Status: stage 1 approved by the designer and run on 2026-12-27: 8 of 8 tests pass, 5 of 5 negative runs are detected; OCD09 was added on the same day and passes. Results and deviations from the plan are in G.10. Stage 2 (GDB) and the hardware triggers were approved and run on 2026-12-30; the results are in G.12.** Sections G.1 to G.9 are the plan approved for stage 1; G.11 explains the connection and the steps to repeat the test.
 
 ### G.1 Purpose and scope
 
@@ -1332,7 +1332,7 @@ SYS01 to SYS04 (Appendix F) use debugger sequences written in SystemVerilog by t
 | In scope | Not in scope (stays open in TEST-034) |
 |---|---|
 | Stage 1: OpenOCD alone, controlled by Tcl scripts: `examine`, `halt`, `resume`, `step`, software breakpoint, register and memory access, `load_image`, `verify_image`, `reset halt`, `reset run`, two harts as one SMP group | SBA: the cluster has no SBA path in this environment and `PARA_SBA_EN` = 0 |
-| Stage 2 (optional, separate approval): GDB connected to OpenOCD: `info registers`, `break`, `continue`, `stepi`, `x`, `monitor reset halt`, `detach` | Hardware breakpoints and watchpoints: the CPU configuration has `Sdtrig` = 0 (TBD-005); only the refusal is checked |
+| Stage 2 (optional, separate approval): GDB connected to OpenOCD: `info registers`, `break`, `continue`, `stepi`, `x`, `monitor reset halt`, `detach` | Hardware breakpoints and watchpoints: the CPU configuration has `Sdtrig` = 0 (TBD-005); only the refusal is checked (since 2026-12-30 in scope, G.12) |
 | Negative runs: the two faults of Appendix F must make the scripts fail | 64-bit harts and four harts (CFG-BASE), authentication, the asynchronous wrapper, the riscv-tests `gdbserver.py` suite (needs a RISC-V compiler) |
 
 A pass therefore closes TEST-034 in part, and gap G1 in part.
@@ -1361,7 +1361,7 @@ Handling of the files: each package is downloaded into its own empty folder belo
 | `capstone` 5.0.9-1 | `be5f6ef080c1ccc64f96572e52e9f025bf95d826e58de34775b443ce80edd079` |
 | `confuse` 3.4-1 | `d3e35627e56a87720d800f62d01cfaafdda4a309532662af77701f4a74813739` |
 
-Stage 2 needs `gdb-multiarch` 18.1-4 with 22 libraries, 80.4 MB in total (Python and OpenSSL are most of it).
+Stage 2 uses `gdb-multiarch` 18.1-5. Since 2026-12-30 all packages of both stages (34 files, 67.4 MB) are stored unchanged in `tools/pkg/` of this repository with their SHA-256 in `tools/host_packages.json`, and `tools/setup_env.py install` unpacks them. This replaces the file handling and the statement about copies above; the licences are listed in `tools/README.md`.
 
 ### G.3 Environment
 
@@ -1531,7 +1531,7 @@ Four defects in a second private copy show that the assertions still protect the
 
 OCD04 and OCD09 need a CPU with the corrected assertions (`009dae1` or later); with c86ee47 itself the first stepped store stops the simulation. Logs: `system/runs/OCD04/`, `system/runs/OCD09/`; first run with the messages: `system/runs/OCD04_before_fix/`.
 
-**Trigger tests on a CPU without triggers.** `sys_run.py` reads `Sdtrig` from the CPU configuration when it builds the model. With `Sdtrig` = 0 it reports SYS03, SYS03W and SYS04 as SKIP with the reason, and counts them separately from PASS. The decision never depends on the behavior of a test: on a private copy with `Sdtrig` = 1 SYS03 runs completely and reports its real result, FAIL, because the committed `trigger_module.sv` does not keep the triggers written by the debugger (same finding as on 2026-12-25, Appendix F).
+**Trigger tests on a CPU without triggers.** `sys_run.py` reads `Sdtrig` from the CPU configuration when it builds the model. With `Sdtrig` = 0 it reports SYS03, SYS03W, SYS04, SYS05, OCD10, GDB03 and GDB04 as SKIP with the reason, and counts them separately from PASS. The decision never depends on the behavior of a test: on a private copy with `Sdtrig` = 1 SYS03 runs completely and reports its real result, FAIL, because the committed `trigger_module.sv` does not keep the triggers written by the debugger (same finding as on 2026-12-25, Appendix F).
 
 **Limits.** An image loaded before `reset halt` was not tested: `ndmreset` also resets the last-level cache of the cluster, so modified lines that are not yet in memory are lost. Load the image after the reset. The recorded traces (up to 4 MB) are not stored in the repository; `ocd_run.py` writes them again.
 
@@ -1591,4 +1591,40 @@ python verification/system/scripts/gdb_run.py run ALL
 
 `VLSIT_RV32_CPU` is needed only when the CPU repository is not next to `VLSIT_OPEN_IP_CORE`.
 
-The build is needed again only after a change of the RTL or of the testbench. A change of a `.tcl` or `.cfg` file needs no build.
+The build is needed again only after a change of the RTL or of the testbench. A change of a `.tcl`, `.cfg` or GDB test file needs no build.
+
+### G.12 Results of stage 2 and of the hardware triggers (2026-12-30)
+
+**Setup.** GDB 18.1 and OpenOCD 0.12.0 from `tools/pkg/`, Verilator 5.055, the RTL of this repository. The designer agreed on 2026-12-30 to the download of GDB and to triggers in the CPU. The CPU is a private copy of VLSIT_RISCV_CPU aa958c9 with the changes of BUG-043 and BUG-044 and `Sdtrig` = 1; **the CPU repository does not contain these changes yet (TBD-005)**.
+
+GDB runs on the PC and connects to OpenOCD through TCP; OpenOCD connects to the simulated JTAG pins as in Figure G-1. `gdb_run.py` writes the application as an ELF file with symbols, starts the three programs, and ends OpenOCD through its Tcl port after GDB has detached.
+
+| Test | Content | Checks | Cycles | Result |
+|---|---|---|---|---|
+| GDB01 | Connect, registers, memory read and write, detach | 18 | 784924 | PASS |
+| GDB02 | `break`, `continue`, `stepi`, `tbreak`; the instruction under the breakpoint is not lost or repeated | 22 | 1427281 | PASS |
+| GDB03 | `hbreak` at two addresses in three passes of the loop: stop before the instruction, `dcsr.cause` 2, memory unchanged, then `stepi` (cause 4) | 31 | 1898584 | PASS |
+| GDB04 | `watch`, `rwatch`, `awatch`; the trace shows that the hart stops before the store and that GDB then steps over it | 21 | 1750561 | PASS; the hart hung with the original store unit (BUG-043) |
+| GDB05 | Two harts as two threads, breakpoint on hart 1, `monitor reset halt` | 17 | 1409171 | PASS |
+| OCD08 (with triggers) | Four hardware breakpoints, the fifth is refused, `dcsr.cause` 2 | 26 | 283834 | PASS |
+| OCD10 (new) | Legal values of `tselect`, `tdata1` and `tinfo`; M-mode cannot change a trigger with `dmode` = 1; no match in Debug Mode | 36 | 324307 | PASS |
+| OCD01 to OCD07, OCD09 | As in G.10 | 22, 72, 110, 86, 9, 20, 24, 96 | - | PASS, 8 of 8 |
+| SYS01 to SYS04, SYS03W | As in Appendix F | - | 40951, 44195, 77977, 10412, 77977 | PASS, 5 of 5 |
+| SYS05 (new) | Store trigger with action 0, set by the application: 38 watched stores and AMOs on hart 1 (0 to 12 older stores before them, older load miss, older AMO), 9 watched device writes on hart 0 | - | 10412 | PASS; FAIL with the original store unit (BUG-043) |
+
+Each GDB and OpenOCD run also ends with the checks of the application (8 signatures) and without an assertion message or an `Error:` line that the test does not expect.
+
+**Negative runs.** GDB02 with `+FAULT=1` (no halt request) and `+FAULT=2` (no resume): 2 of 2 DETECTED.
+
+**CPU without triggers.** Same tests on a model of the committed CPU aa958c9 (`Sdtrig` = 0): SYS01 and SYS02 PASS with the same cycle counts, OCD08 PASS (24 checks: a hardware breakpoint is refused), GDB02 PASS (22 checks); SYS03, SYS03W, SYS04, SYS05 and OCD10 are reported as SKIP; GDB03 and GDB04 are skipped by the same rule. Logs: `system/runs/no_sdtrig/`; logs of the table above: `system/runs/sdtrig/`.
+
+**Regression of the changed CPU.** CPU testbench `rv32_profile`, 32 bits, two harts, TC-01 to TC-10: 10 of 10 PASS. Four harts, 64 bits and the suite `rv32_dual` were still running when this section was written.
+
+**Findings.**
+
+1. BUG-043 and BUG-044, both in the CPU. No defect of the 030 RTL was found.
+2. OpenOCD 0.12.0 crashes when a `gdb-detach` event handler resumes the hart. The scripts do not use such a handler.
+3. GDB needs an ELF file with symbols: without them it searches for the start of a function from address 0, which takes very long in simulation.
+4. GDB prints "keep_alive() was not invoked" because the simulation is slow; `set remotetimeout 600` prevents a time-out.
+
+**Not covered.** SBA, 64-bit harts and four harts with a real debugger, a real JTAG probe, and the riscv-tests `gdbserver.py` suite, which needs a RISC-V compiler.

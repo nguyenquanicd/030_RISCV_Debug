@@ -1,0 +1,24 @@
+RUN verification/system/runs/sdtrig/OCD10_before_fix test=OCD10
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[100000] OCD: connected
+[157485000] RESET 0 hart 0 first halt after 8326 commit cycles
+[200005000] cycle 20000 phase=OCD session done=00 checks 0/0 dm rd/wr 659/4
+[282875000] RESET 0 hart 1 first halt after 16005 commit cycles
+[400005000] cycle 40000 phase=OCD session done=00 checks 0/0 dm rd/wr 1646/10
+[600005000] cycle 60000 phase=OCD session done=00 checks 0/0 dm rd/wr 4655/42
+[800005000] cycle 80000 phase=OCD session done=00 checks 0/0 dm rd/wr 7691/82
+[888896000] OCD: end of the connection, 51213 characters
+[1000005000] cycle 100000 phase=OCD run to end done=00 checks 1/0 dm rd/wr 10793/99
+[1200005000] cycle 120000 phase=OCD run to end done=00 checks 1/0 dm rd/wr 13951/99
+[1388905000] CHECK FAIL: both harts report done
+CHECK h0 count FAIL got 0 values, expected 4
+CHECK h1 count FAIL got 0 values, expected 4
+hart accesses to the DM: 16934 reads, 99 writes
+signature checks passed: 0, failed: 2
+debugger checks passed: 1, failed: 1
+testbench errors: 0
+RESULT: FAIL cycles=138890
+- verification/system/tb/tb_rvdbg_sys.sv:593: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 1ms; walltime 44.057 s; speed 31.525 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 11 MB

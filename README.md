@@ -16,8 +16,10 @@ Features: JTAG DTM, up to 32 harts, abstract commands, program buffer, system bu
 - `lint/run_lint.py`, `rtl/param_elab/run_param_elab.py` — lint and parameter elaboration, with their summaries.
 - `verification/dv_spec.md`, `verification/bug_report.md` — verification specification with results, and bug report.
 - `verification/scripts/run_sim.py` — build and run of the IP testbench (`verification/tb`).
-- `verification/system/scripts/sys_run.py` — system tests SYS01 to SYS04 with two CVA6 harts; needs the repository VLSIT_RISCV_CPU (variable `VLSIT_RV32_CPU`). SYS03 and SYS04 need a CPU with hardware triggers.
-- `verification/system/scripts/ocd_run.py` — tests OCD01 to OCD09 with OpenOCD 0.12.0 on the same model; connection, build and run steps in `dv_spec.md` G.11.
+- `verification/system/scripts/sys_run.py` — system tests SYS01 to SYS05 with two CVA6 harts; needs the repository VLSIT_RISCV_CPU (variable `VLSIT_RV32_CPU`). SYS03 to SYS05 need a CPU with hardware triggers and are skipped otherwise.
+- `verification/system/scripts/ocd_run.py` — tests OCD01 to OCD10 with OpenOCD 0.12.0 on the same model; connection, build and run steps in `dv_spec.md` G.11.
+- `verification/system/scripts/gdb_run.py` — tests GDB01 to GDB05 with GDB 18.1 through OpenOCD; results in `dv_spec.md` G.12.
+- `tools/README.md` — set-up of a new computer; `tools/setup_env.py install` unpacks the OpenOCD and GDB packages stored in `tools/pkg/` (Windows).
 - `review/` — implementation review.
 - `research/vlsit_research_report.md` — feature, architecture, integration, licence and patent study (when complete).
 - `research/vlsit_research_protocol.md` — frozen search protocol and search log.
@@ -37,8 +39,10 @@ Hệ thống debug cho SoC RISC-V: JTAG TAP và DTM, bus DMI, Debug Module (DM) 
 - `lint/run_lint.py`, `rtl/param_elab/run_param_elab.py` — lint và elaboration theo tham số, kèm bảng tổng kết.
 - `verification/dv_spec.md`, `verification/bug_report.md` — đặc tả kiểm chứng kèm kết quả, và báo cáo lỗi.
 - `verification/scripts/run_sim.py` — build và chạy testbench của IP (`verification/tb`).
-- `verification/system/scripts/sys_run.py` — test hệ thống SYS01 đến SYS04 với hai hart CVA6; cần kho VLSIT_RISCV_CPU (biến `VLSIT_RV32_CPU`). SYS03 và SYS04 cần CPU có hardware trigger.
-- `verification/system/scripts/ocd_run.py` — test OCD01 đến OCD09 với OpenOCD 0.12.0 trên cùng mô hình; cách kết nối, build và chạy ở `dv_spec.md` G.11.
+- `verification/system/scripts/sys_run.py` — test hệ thống SYS01 đến SYS05 với hai hart CVA6; cần kho VLSIT_RISCV_CPU (biến `VLSIT_RV32_CPU`). SYS03 đến SYS05 cần CPU có hardware trigger, nếu không có thì được bỏ qua.
+- `verification/system/scripts/ocd_run.py` — test OCD01 đến OCD10 với OpenOCD 0.12.0 trên cùng mô hình; cách kết nối, build và chạy ở `dv_spec.md` G.11.
+- `verification/system/scripts/gdb_run.py` — test GDB01 đến GDB05 với GDB 18.1 qua OpenOCD; kết quả ở `dv_spec.md` G.12.
+- `tools/README.md` — cách cài đặt trên máy mới; `tools/setup_env.py install` giải nén các gói OpenOCD và GDB có sẵn trong `tools/pkg/` (Windows).
 - `review/` — báo cáo review.
 - `research/vlsit_research_report.md` — nghiên cứu tính năng, kiến trúc, tích hợp, bản quyền và sáng chế (khi hoàn thành).
 - `research/vlsit_research_protocol.md` — giao thức tìm kiếm đã cố định và nhật ký tìm kiếm.

@@ -1,0 +1,89 @@
+RUN verification/system/runs/sdtrig/OCD04 test=OCD04
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[100000] OCD: connected
+[153585000] RESET 0 hart 0 first halt after 8113 commit cycles
+[200005000] cycle 20000 phase=OCD session done=00 checks 0/0 dm rd/wr 720/4
+[278775000] RESET 0 hart 1 first halt after 15769 commit cycles
+[400005000] cycle 40000 phase=OCD session done=00 checks 0/0 dm rd/wr 1661/11
+[600005000] cycle 60000 phase=OCD session done=00 checks 0/0 dm rd/wr 4684/38
+[800005000] cycle 80000 phase=OCD session done=00 checks 0/0 dm rd/wr 7623/65
+[1000005000] cycle 100000 phase=OCD session done=00 checks 0/0 dm rd/wr 10606/93
+[1200005000] cycle 120000 phase=OCD session done=00 checks 0/0 dm rd/wr 13627/122
+[1400005000] cycle 140000 phase=OCD session done=00 checks 0/0 dm rd/wr 16664/161
+[1600005000] cycle 160000 phase=OCD session done=00 checks 0/0 dm rd/wr 19517/190
+[1800005000] cycle 180000 phase=OCD session done=00 checks 0/0 dm rd/wr 22366/218
+[2000005000] cycle 200000 phase=OCD session done=00 checks 0/0 dm rd/wr 25216/247
+[2200005000] cycle 220000 phase=OCD session done=00 checks 0/0 dm rd/wr 28145/279
+[2400005000] cycle 240000 phase=OCD session done=00 checks 0/0 dm rd/wr 31118/311
+[2600005000] cycle 260000 phase=OCD session done=00 checks 0/0 dm rd/wr 34023/339
+[2800005000] cycle 280000 phase=OCD session done=00 checks 0/0 dm rd/wr 36978/374
+[3000005000] cycle 300000 phase=OCD session done=00 checks 0/0 dm rd/wr 39921/399
+[3200005000] cycle 320000 phase=OCD session done=00 checks 0/0 dm rd/wr 42895/432
+[3400005000] cycle 340000 phase=OCD session done=00 checks 0/0 dm rd/wr 45839/457
+[3600005000] cycle 360000 phase=OCD session done=00 checks 0/0 dm rd/wr 48861/488
+[3800005000] cycle 380000 phase=OCD session done=00 checks 0/0 dm rd/wr 51786/518
+[4000005000] cycle 400000 phase=OCD session done=00 checks 0/0 dm rd/wr 54760/549
+[4200005000] cycle 420000 phase=OCD session done=00 checks 0/0 dm rd/wr 57654/576
+[4400005000] cycle 440000 phase=OCD session done=00 checks 0/0 dm rd/wr 60631/606
+[4600005000] cycle 460000 phase=OCD session done=00 checks 0/0 dm rd/wr 63561/634
+[4800005000] cycle 480000 phase=OCD session done=00 checks 0/0 dm rd/wr 66537/664
+[5000005000] cycle 500000 phase=OCD session done=00 checks 0/0 dm rd/wr 69507/698
+[5200005000] cycle 520000 phase=OCD session done=00 checks 0/0 dm rd/wr 72443/723
+[5400005000] cycle 540000 phase=OCD session done=00 checks 0/0 dm rd/wr 75427/754
+[5600005000] cycle 560000 phase=OCD session done=00 checks 0/0 dm rd/wr 78449/784
+[5800005000] cycle 580000 phase=OCD session done=00 checks 0/0 dm rd/wr 81383/812
+[6000005000] cycle 600000 phase=OCD session done=00 checks 0/0 dm rd/wr 84403/840
+CHECK h0 #0 PASS 00000000
+[6200005000] cycle 620000 phase=OCD session done=00 checks 0/0 dm rd/wr 87224/868
+[6400005000] cycle 640000 phase=OCD session done=00 checks 0/0 dm rd/wr 90074/897
+CHECK h0 #1 PASS 00000000
+[6600005000] cycle 660000 phase=OCD session done=00 checks 0/0 dm rd/wr 92975/923
+CHECK h0 #2 PASS 5eed0000
+CHECK h0 #3 PASS c0de0000
+[6606655000] hart 0 done
+[6800005000] cycle 680000 phase=OCD session done=01 checks 0/0 dm rd/wr 95351/949
+[7000005000] cycle 700000 phase=OCD session done=01 checks 0/0 dm rd/wr 98305/971
+[7200005000] cycle 720000 phase=OCD session done=01 checks 0/0 dm rd/wr 101323/1002
+[7400005000] cycle 740000 phase=OCD session done=01 checks 0/0 dm rd/wr 104348/1031
+[7600005000] cycle 760000 phase=OCD session done=01 checks 0/0 dm rd/wr 107339/1070
+[7800005000] cycle 780000 phase=OCD session done=01 checks 0/0 dm rd/wr 110233/1099
+[8000005000] cycle 800000 phase=OCD session done=01 checks 0/0 dm rd/wr 113082/1128
+[8200005000] cycle 820000 phase=OCD session done=01 checks 0/0 dm rd/wr 115934/1156
+[8400005000] cycle 840000 phase=OCD session done=01 checks 0/0 dm rd/wr 118864/1187
+[8600005000] cycle 860000 phase=OCD session done=01 checks 0/0 dm rd/wr 121802/1216
+[8800005000] cycle 880000 phase=OCD session done=01 checks 0/0 dm rd/wr 124727/1249
+[9000005000] cycle 900000 phase=OCD session done=01 checks 0/0 dm rd/wr 127661/1280
+[9200005000] cycle 920000 phase=OCD session done=01 checks 0/0 dm rd/wr 130639/1309
+[9400005000] cycle 940000 phase=OCD session done=01 checks 0/0 dm rd/wr 133582/1337
+[9600005000] cycle 960000 phase=OCD session done=01 checks 0/0 dm rd/wr 136559/1367
+[9800005000] cycle 980000 phase=OCD session done=01 checks 0/0 dm rd/wr 139537/1398
+[10000005000] cycle 1000000 phase=OCD session done=01 checks 0/0 dm rd/wr 142471/1423
+[10200005000] cycle 1020000 phase=OCD session done=01 checks 0/0 dm rd/wr 145436/1459
+[10400005000] cycle 1040000 phase=OCD session done=01 checks 0/0 dm rd/wr 148379/1484
+[10600005000] cycle 1060000 phase=OCD session done=01 checks 0/0 dm rd/wr 151405/1513
+[10800005000] cycle 1080000 phase=OCD session done=01 checks 0/0 dm rd/wr 154281/1544
+[11000005000] cycle 1100000 phase=OCD session done=01 checks 0/0 dm rd/wr 157311/1572
+[11200005000] cycle 1120000 phase=OCD session done=01 checks 0/0 dm rd/wr 160202/1601
+[11400005000] cycle 1140000 phase=OCD session done=01 checks 0/0 dm rd/wr 163180/1630
+[11600005000] cycle 1160000 phase=OCD session done=01 checks 0/0 dm rd/wr 166192/1662
+[11800005000] cycle 1180000 phase=OCD session done=01 checks 0/0 dm rd/wr 169135/1693
+[12000005000] cycle 1200000 phase=OCD session done=01 checks 0/0 dm rd/wr 172163/1719
+[12200005000] cycle 1220000 phase=OCD session done=01 checks 0/0 dm rd/wr 175092/1748
+[12400005000] cycle 1240000 phase=OCD session done=01 checks 0/0 dm rd/wr 177964/1775
+CHECK h1 #0 PASS 00000000
+[12600005000] cycle 1260000 phase=OCD session done=01 checks 0/0 dm rd/wr 180815/1803
+CHECK h1 #1 PASS 00000000
+[12800005000] cycle 1280000 phase=OCD session done=01 checks 0/0 dm rd/wr 183713/1830
+CHECK h1 #2 PASS 5eed0001
+CHECK h1 #3 PASS c0de0001
+[12853965000] hart 1 done
+[12868167000] OCD: end of the connection, 751413 characters
+hart accesses to the DM: 184450 reads, 1838 writes
+signature checks passed: 8, failed: 0
+debugger checks passed: 2, failed: 0
+testbench errors: 0
+RESULT: PASS cycles=1286817
+- verification/system/tb/tb_rvdbg_sys.sv:593: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 13ms; walltime 692.547 s; speed 18.581 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 11 MB

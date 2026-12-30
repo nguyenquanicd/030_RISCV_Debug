@@ -1,0 +1,39 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : only one transport option; autoselect 'jtag'
+main
+breakpoint type is not overridden
+Warn : An adapter speed is not selected in the init scripts. OpenOCD will try to run the adapter at the low speed (100 kHz)
+Warn : To remove this warnings and achieve reasonable communication speed with the target, set "adapter speed" or "jtag_rclk" in the init scripts.
+Info : Initializing remote_bitbang driver
+Info : Connecting to 127.0.0.1:58287
+Info : remote_bitbang driver initialized
+Info : This adapter doesn't support configurable speed
+Info : JTAG tap: rv.cpu tap/device found: 0x12345a1f (mfg: 0x50f (UNIC Memory Technology Co Ltd), part: 0x2345, ver: 0x1)
+Info : datacount=2 progbufsize=8
+Error: unable to halt hart 0
+Error:   dmcontrol=0x00000001
+Error:   dmstatus =0x00400ca3
+Error: Fatal: Hart 0 failed to halt during examine()
+Warn : target rv.h0 examination failed
+Info : datacount=2 progbufsize=8
+Error: unable to halt hart 1
+Error:   dmcontrol=0x00010001
+Error:   dmstatus =0x00400ca3
+Error: Fatal: Hart 1 failed to halt during examine()
+Warn : target rv.h1 examination failed
+Info : starting gdb server for rv.h0 on 58288
+Info : Listening on port 58288 for gdb connections
+Info : gdb port disabled
+GDB_READY
+Info : Listening on port 58289 for tcl connections
+Info : telnet server disabled
+Info : accepting 'gdb' connection on tcp/58288
+Error: Target not examined yet
+Error executing event gdb-attach on target rv.h0:
+
+Info : New GDB Connection: 1, Target rv.h0, state: unknown
+Error: Target rv.h0 not examined yet, refuse gdb connection 1!
+Error: attempted 'gdb' connection rejected

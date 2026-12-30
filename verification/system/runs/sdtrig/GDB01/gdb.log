@@ -1,0 +1,51 @@
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+
+The target architecture is set to "riscv:rv32".
+(gdb) file program.elf
+
+0x80000064 in loop_h0 ()
+(gdb) target extended-remote 127.0.0.1:64929
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+(gdb) info registers
+ra             0x80000070	0x80000070 <ret_h0>
+sp             0x0	0x0
+gp             0x0	0x0
+tp             0x0	0x0
+t0             0x0	0
+t1             0xffffffff	-1
+t2             0x80000028	-2147483608
+fp             0x0	0x0
+s1             0x0	0
+a0             0x80010000	-2147418112
+a1             0x0	0
+a2             0x0	0
+a3             0x0	0
+a4             0x0	0
+a5             0x0	0
+a6             0x0	0
+a7             0x0	0
+s2             0x143c	5180
+s3             0x5eed0000	1592590336
+s4             0x3cb4	15540
+s5             0x143c	5180
+s6             0x0	0
+s7             0x0	0
+s8             0x0	0
+s9             0x0	0
+s10            0x10000000	268435456
+s11            0x0	0
+t3             0x0	0
+t4             0x0	0
+t5             0x0	0
+t6             0x0	0
+pc             0x80000064	0x80000064 <loop_h0>
+(gdb) x/4i fn_h0
+   0x800000b8 <fn_h0>:	addi	s5,s5,1
+   0x800000bc <fn_h0+4>:	ret
+   0x800000c0 <stp_h0>:	lui	a6,0x80010
+   0x800000c4 <stp_h0+4>:	addi	a6,a6,64
+(gdb) detach
+[Inferior 1 (Remote target) detached]
+GDB_RESULT PASS GDB01: 18 checks

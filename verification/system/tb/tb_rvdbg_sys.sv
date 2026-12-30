@@ -527,7 +527,7 @@ module tb_rvdbg_sys;
 
   initial begin
     if (!$value$plusargs("RUN=%s", run_dir)) $fatal(1, "+RUN=<folder> required");
-    if (!$value$plusargs("TEST=%s", test)) $fatal(1, "+TEST=SYS01|SYS02|SYS03|SYS03W|SYS04 required");
+    if (!$value$plusargs("TEST=%s", test)) $fatal(1, "+TEST=SYS01|SYS02|SYS03|SYS03W|SYS04|SYS05 required");
     void'($value$plusargs("TIMEOUT=%d", timeout));
     void'($value$plusargs("RSTHOLD=%d", rst_hold));
     ocd_mode = (test.len() > 3) && (test.substr(0, 2) == "OCD");
@@ -556,7 +556,7 @@ module tb_rvdbg_sys;
       "SYS02": sys02();
       "SYS03": sys03(1'b0);
       "SYS03W": sys03(1'b1);
-      "SYS04": sys04();
+      "SYS04", "SYS05": sys04();
       default: $fatal(1, "unknown test %s", test);
     endcase
     finish_test();

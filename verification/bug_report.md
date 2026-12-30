@@ -4,8 +4,8 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 12 |
-| Date | 2026-12-28 |
+| Version | 13 |
+| Date | 2026-12-30 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
 | Companion documents | `verification/dv_spec.md`, `verification/waveforms_sim/waveform_compare.md` (index required by the waveform evidence check) |
@@ -68,20 +68,22 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-041 | CVA6 store buffer assertions fire when the debugger steps over a store (CPU repository, not this IP) | Low | Not a defect | Correct the assertions in VLSIT_RISCV_CPU (done) | Fix RTL | Closed |
 | BUG-042 | System testbench does not compile with a CPU that has no triggers | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
+| BUG-043 | CVA6 store-address trigger loses the store before it, the hart hangs (CPU repository, not this IP) | High | Not a defect | Fix RTL in VLSIT_RISCV_CPU | Pending | Open |
+| BUG-044 | CVA6 trigger module cannot be used by an external debugger (CPU repository, not this IP) | Medium | Not a defect | Fix RTL in VLSIT_RISCV_CPU | Pending | Open |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 42 |
+| Bugs | 44 |
 | Critical | 1 |
-| High | 5 |
-| Medium | 10 |
+| High | 6 |
+| Medium | 11 |
 | Low | 26 |
-| Pending confirmation | 0 |
+| Pending confirmation | 2 |
 | Engineer confirmed | 42 |
 | Closed | 42 |
-| Open | 0 |
+| Open | 2 (both in the CPU repository) |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -96,6 +98,8 @@ Regression on the change of DEC-039 and on the fix of BUG-040, 2026-12-25: 609 o
 Regression on the `-fno-gate` build option (BUG-011), 2026-12-25 to 2026-12-26: 609 of 609 runs pass with 0 assertion failures (the 10 builds of the 2026-12-23 regression, all built again, Verilator 5.054; same run list as the previous regression, RTL and testcases unchanged). It ran in two parts because it was paused after five builds; all runs of the interrupted sixth build were repeated. BUG-011 is closed by commit 6384177.
 
 Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2026-12-26: 158 of 158 runs pass (Verilator 5.055, private copy): `rv32_dual` profiles 0 to 2, 88 runs; `rv32_profile` testbench, 36 runs (32-bit and 64-bit, 2 and 4 harts); atomic, CMO, FENCE.I and directory-holder suites, 34 runs. The 32 profile 0 runs were repeated on the original CPU (b3d0539): instruction traces, AXI and pin logs, memory dumps and end times are identical. This CPU configuration has `Sdtrig` = 0, so the regression shows that normal operation is unchanged; the trigger behavior is covered by SYS04 and SYS03W `+NOEXEC` (2026-12-25). In the private copy, the run scripts of the four suites were adapted to this Verilator version: two runtime files and the `VM_DPI=1` flag were added, and exactly 16 known warnings, all in files that the fix does not change, were accepted. The verification folders `p1`, `p2` and `sim` of the CPU repository have their own copy of the original load unit and were not run. BUG-014 is closed by VLSIT_RISCV_CPU commit c86ee47.
+
+Regression on the change of DEC-040, 2026-12-30: 434 of 434 runs pass, TEST-040 passes (402 checks), lint and parameter elaboration as expected. The 10-build regressions above also contain the asynchronous wrapper and more seeds; those builds were not repeated.
 
 ---
 
@@ -482,7 +486,7 @@ Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-25: "Bạn hãy phân tích av2 fix bug 014 luông", recorded by the author; it replaces "Need more info" of the same day) |
 | Date | 2026-12-25 |
-| Resolution | The exception is reported with the identifier and address of the last load buffer entry when the matching load was already accepted, else with those of the load still presented. That load is then removed, the report waits for the write-back of an older load, and only a granted request is killed. With `Sdtrig` = 0 the cancel input is tied to 0 and the added logic is inactive. Not corrected by this fix, seen in both CPU builds and outside the load unit: (a) execute triggers with action 1 set by the debugger do not halt the hart (SYS03 and SYS03W without `+NOEXEC` fail); (b) `dcsr.cause` is 3 instead of 2 after a trigger halt; (c) `tinfo` reads 0x01008078; (d) a write of type 0 to `tdata1` does not flush the pipeline, and in SYS04 the next load still trapped. Committed in VLSIT_RISCV_CPU as `c86ee47`, merged into its `main` and pushed on 2026-12-26 after the regression of that repository (158 of 158 runs pass, section 2). Failing before and passing after the fix: SYS04 (`system/runs/SYS04_before_fix`, `system/runs/SYS04`). Points (a) to (d) are not part of this bug and remain for the CPU owner (TBD-005). Closed 2026-12-26 (designer in chat: "Đóng BUG-014", recorded by the author) |
+| Resolution | The exception is reported with the identifier and address of the last load buffer entry when the matching load was already accepted, else with those of the load still presented. That load is then removed, the report waits for the write-back of an older load, and only a granted request is killed. With `Sdtrig` = 0 the cancel input is tied to 0 and the added logic is inactive. Not corrected by this fix, seen in both CPU builds and outside the load unit: (a) execute triggers with action 1 set by the debugger do not halt the hart (SYS03 and SYS03W without `+NOEXEC` fail); (b) `dcsr.cause` is 3 instead of 2 after a trigger halt; (c) `tinfo` reads 0x01008078; (d) a write of type 0 to `tdata1` does not flush the pipeline, and in SYS04 the next load still trapped. Committed in VLSIT_RISCV_CPU as `c86ee47`, merged into its `main` and pushed on 2026-12-26 after the regression of that repository (158 of 158 runs pass, section 2). Failing before and passing after the fix: SYS04 (`system/runs/SYS04_before_fix`, `system/runs/SYS04`). Points (a) to (d) are not part of this bug; they are BUG-044. Closed 2026-12-26 (designer in chat: "Đóng BUG-014", recorded by the author) |
 | Status | Closed |
 
 ---
@@ -1242,6 +1246,64 @@ Regression of the CPU repository on the BUG-014 fix (VLSIT_RISCV_CPU c86ee47), 2
 | Date | 2026-12-27 |
 | Resolution | The optional include is in commit `8ccc6fe`. Addition: `sys_run.py` reports the trigger tests as SKIP when the CPU is built with `Sdtrig` = 0 (`dv_spec.md` G.10). Checked with `Sdtrig` = 0 (SYS03 SKIP, SYS01 and SYS02 PASS) and `Sdtrig` = 1 (SYS03 runs and reports FAIL, a known limit of the committed trigger module). The addition is in commit `eb52749`; repeated with VLSIT_RISCV_CPU `6f0ebc0` on 2026-12-28: SYS01 and SYS02 PASS, SYS03 SKIP |
 | Status | Closed |
+
+---
+
+### BUG-043 CVA6 store-address trigger loses the store before it
+
+| Field | Value |
+|---|---|
+| ID | BUG-043 |
+| Title | CVA6 store-address trigger loses the store before it, the hart hangs (CPU repository, not this IP) |
+| Level | system |
+| Found by | GDB04 (watchpoint on the loop counter), 2026-12-30: hart 0 retires nothing after cycle 283195 while the simulation runs on past cycle 4000000 |
+| Testcase | SYS05 (new: store trigger with action 0, 38 traps on hart 1 and 9 on hart 0), GDB04 |
+| Seed | not applicable (no random stimulus) |
+| Log | `dv_spec.md` G.12 |
+| Reproduction | Build the CPU with `Sdtrig` = 1 and `SdtrigMcontrol6Store` = 1 and the store unit of VLSIT_RISCV_CPU aa958c9, then `python system/scripts/sys_run.py run SYS05`. The committed CPU configuration has `Sdtrig` = 0, so the defect is dormant there |
+| Symptom | Both harts of SYS05 stop retiring near cycle 1000, in the first cases with one older store directly before the watched store |
+| Expected | The older store completes; the watched store does not write and enters the breakpoint handler or Debug Mode |
+| Root-cause analysis | `store_unit.sv`: a store needs two cycles. In the second cycle (`VALID_STORE`) it is written to the store buffer and reports its completion. When the next store matches a trigger in that cycle, the trigger branch replaces the whole state machine: `st_valid` is 0 and the result port carries the matching store. The older store is not written and never completes, so the scoreboard waits for ever. The branch also leaves the matching store in the LSU buffer, from where it runs again before the flush |
+| Evidence | Original store unit: SYS05 FAIL, 0 signatures, watchdog at 60001 cycles. Changed store unit, same program: SYS05 PASS, 38 and 9 traps, every older store in memory, watched word and destination of the watched AMO unchanged, no extra write on the device port. GDB04 PASS |
+| Classification | Not a defect |
+| Confidence | FACT |
+| Severity | High for the system: a write watchpoint stops the hart when another store is directly before the watched one. No effect on the 030 RTL |
+| Proposed action | Fix RTL in VLSIT_RISCV_CPU, `rtl/common/modified/cva6/core/store_unit.sv`: the report of the trigger waits for one cycle while the older store completes, and the matching store is removed from the LSU buffer when it is reported. With `Sdtrig` = 0 the added registers do not exist |
+| Conclusion | Not a defect of `m_rvdbg_top`. The change is tested in a private copy of the CPU repository and waits for the decision |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+---
+
+### BUG-044 CVA6 trigger module cannot be used by an external debugger
+
+| Field | Value |
+|---|---|
+| ID | BUG-044 |
+| Title | CVA6 trigger module cannot be used by an external debugger (CPU repository, not this IP) |
+| Level | system |
+| Found by | SYS03 and SYS03W (points a to d, listed under BUG-014 on 2026-12-25), OCD08 and OCD10 (points e to g), 2026-12-30 |
+| Testcase | SYS03, SYS03W, OCD08, OCD10, GDB03 |
+| Seed | not applicable (no random stimulus) |
+| Log | `dv_spec.md` G.12 |
+| Reproduction | Build the CPU with `Sdtrig` = 1 and the third-party `trigger_module.sv`, then run the testcases above |
+| Symptom | (a) an execute trigger with action 1 does not halt the hart; (b) `dcsr.cause` is 3 instead of 2 after a trigger halt; (c) `tinfo` lists trigger types that are not built; (d) a write of type 0 to `tdata1` does not flush the pipeline; (e) an unused trigger reads as a type that OpenOCD 0.12.0 does not use ("Couldn't find an available hardware trigger"); (f) `tdata1` keeps option bits that are not built, also after a write of a type that is not built; (g) a trigger can match in Debug Mode |
+| Expected | Sdtrig 1.0: WARL trigger registers, action 1 enters Debug Mode with cause 2, no match in Debug Mode |
+| Root-cause analysis | `trigger_module.sv`: without trigger chaining the execute path always selects the breakpoint exception; the halt uses the cause of a debugger request (24), so `csr_regfile.sv` cannot tell them apart; `tinfo` is a constant; the fields of `tdata1` are stored as written |
+| Evidence | With the changed files: SYS03 and SYS03W PASS, OCD08 PASS (26 checks: four hardware breakpoints work, the fifth is refused, cause 2), OCD10 PASS (36 checks: legal values, ownership by `dmode`, no match in Debug Mode), GDB03 PASS |
+| Classification | Not a defect |
+| Confidence | FACT |
+| Severity | Medium for the system: no hardware breakpoint or watchpoint with a debugger; software breakpoints work. No effect on the 030 RTL |
+| Proposed action | Fix RTL in VLSIT_RISCV_CPU: modified copy of `trigger_module.sv`, `csr_regfile.sv`, and the RV32 configuration with four `mcontrol6` triggers (execute, load and store address, actions 0 and 1). The pipe profile keeps `Sdtrig` = 0 with its own configuration package, because its elaboration check requires it; the 64-bit configuration also stays at 0 |
+| Conclusion | Not a defect of `m_rvdbg_top`. The change is tested in a private copy of the CPU repository and waits for the decision (TBD-005) |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
 
 ---
 

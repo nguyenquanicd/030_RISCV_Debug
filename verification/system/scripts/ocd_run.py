@@ -21,12 +21,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sys_run as sr                               # noqa: E402
 
-TESTS = [f'OCD{i:02d}' for i in range(1, 10)]
+TESTS = [f'OCD{i:02d}' for i in range(1, 11)]
 OCD_DIR = sr.SYS / 'ocd'
 SIM_CYCLES = 20_000_000
 # "Error:" lines of OpenOCD that a test provokes on purpose; any other one fails the test.
 EXPECTED_ERR = {'OCD05': ('checksum mismatch',),
-                'OCD08': ("can't add breakpoint", 'Failed to read memory (addr=0x40000000)', 'progbuf=',
+                'OCD08': ("can't add breakpoint", "Couldn't find an available hardware trigger", 'Failed to read memory (addr=0x40000000)', 'progbuf=',
                           'read_memory: read at 0x40000000')}
 WALL = 1800                                        # seconds for one test; long, for a busy machine
 
@@ -100,6 +100,7 @@ def run(test, exe, plus=(), tag='', idcode='0x12345A1F', wall=WALL):
                        OCD_SMP='1' if test == 'OCD07' else '0', OCD_IDCODE=idcode)
             if test == 'OCD08':
                 env['OCD_CSR'] = '2303'            # 0x8FF: not implemented by the CPU
+                env['OCD_SDTRIG'] = str(sr.built_sdtrig())
             env['PATH'] = str(Path(exe).parent) + os.pathsep + str(sr.GXX.parent) + os.pathsep + env.get('PATH', '')
             ocd = subprocess.Popen([str(exe), '-f', (OCD_DIR / 'rvdbg_sys.cfg').as_posix(),
                                     '-f', (OCD_DIR / f'{test.lower()}.tcl').as_posix()],
@@ -112,6 +113,7 @@ def run(test, exe, plus=(), tag='', idcode='0x12345A1F', wall=WALL):
             stop(ocd)
             stop(sim)
     o = (run_dir / 'openocd.log').read_text(errors='replace')
+    sr.rvdbg_tools.relative_paths(run_dir / 'sim.log')
     s = (run_dir / 'sim.log').read_text(errors='replace')
     hits = [l for l in s.splitlines() if 'Assertion failed' in l]
     if hits:
@@ -144,17 +146,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['run', 'faults', 'replay'])
     ap.add_argument('tests', nargs='*')
-    ap.add_argument('--openocd', default=os.environ.get('VLSIT_OPENOCD', 'openocd'))
+    ap.add_argument('--openocd', help='default: the program found by tools/rvdbg_tools.py')
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--rsthold', type=int, default=16)
     ap.add_argument('--tag', default='')
     a = ap.parse_args()
     tests = TESTS if not a.tests or a.tests == ['ALL'] else a.tests
-    exe = shutil.which(a.openocd) or a.openocd
+    exe = None
+    if a.openocd:
+        exe = shutil.which(a.openocd)
+        if not exe:
+            raise SystemExit(f'{a.openocd}: no such program')
+    elif a.cmd != 'replay':
+        exe = sr.rvdbg_tools.find('openocd')
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         if a.cmd == 'run':
-            ok = list(ex.map(lambda t: run(t, exe, [f'+RSTHOLD={a.rsthold}'], a.tag), tests))
-            print(f'PASS {sum(ok)} / {len(ok)}')
+            todo = [t for t in tests if not sr.skipped(t)]
+            ok = list(ex.map(lambda t: run(t, exe, [f'+RSTHOLD={a.rsthold}'], a.tag), todo))
+            print(f'PASS {sum(ok)} / {len(ok)}, SKIP {len(tests) - len(todo)}')
             return 0 if all(ok) else 1
         if a.cmd == 'replay':
             return 0 if all(ex.map(replay, tests)) else 1

@@ -1,0 +1,17 @@
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+
+The target architecture is set to "riscv:rv32".
+(gdb) file program.elf
+
+Traceback (most recent call last):
+  File "verification/system/gdb/gdb_lib.py", line 86, in main
+    connect()
+    ~~~~~~~^^
+  File "verification/system/gdb/gdb_lib.py", line 73, in connect
+    cmd(f"target extended-remote 127.0.0.1:{os.environ['GDB_PORT']}")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "verification/system/gdb/gdb_lib.py", line 17, in cmd
+    out = gdb.execute(text, to_string=True)
+gdb.error: Remote communication error.  Target disconnected: error while reading: Invalid argument.
+GDB_RESULT FAIL GDB02: Remote communication error.  Target disconnected: error while reading: Invalid argument.

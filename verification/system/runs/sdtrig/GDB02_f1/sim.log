@@ -1,0 +1,18 @@
+RUN verification/system/runs/sdtrig/GDB02_f1 test=OCD_GDB02
+[5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
+[100000] OCD: connected
+[200005000] cycle 20000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[400005000] cycle 40000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[600005000] cycle 60000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[800005000] cycle 80000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[1000005000] cycle 100000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[1200005000] cycle 120000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[1400005000] cycle 140000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[1600005000] cycle 160000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[1800005000] cycle 180000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[2000005000] cycle 200000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[2200005000] cycle 220000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[2400005000] cycle 240000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[2600005000] cycle 260000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[2800005000] cycle 280000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0
+[3000005000] cycle 300000 phase=OCD session done=00 checks 0/0 dm rd/wr 0/0

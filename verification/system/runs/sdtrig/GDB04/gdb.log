@@ -1,0 +1,74 @@
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+
+The target architecture is set to "riscv:rv32".
+(gdb) file program.elf
+
+0x80000064 in loop_h0 ()
+(gdb) target extended-remote 127.0.0.1:49201
+warning: A handler for the OS ABI "Windows" is not built into this configuration
+of GDB.  Attempting to continue with the default riscv:rv32 settings.
+(gdb) watch *(unsigned int *)0x80010000
+Hardware watchpoint 1: *(unsigned int *)0x80010000
+
+Hardware watchpoint 1: *(unsigned int *)0x80010000
+
+Old value = 3239
+New value = 3240
+0x80000080 in ret_h0 ()
+(gdb) continue
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1482 ms). Workaround: increase "set remotetimeout" in GDB
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1545 ms). Workaround: increase "set remotetimeout" in GDB
+
+Hardware watchpoint 1: *(unsigned int *)0x80010000
+
+Old value = 3240
+New value = 3241
+0x80000080 in ret_h0 ()
+(gdb) continue
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1080 ms). Workaround: increase "set remotetimeout" in GDB
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1106 ms). Workaround: increase "set remotetimeout" in GDB
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1892 ms). Workaround: increase "set remotetimeout" in GDB
+
+Hardware watchpoint 1: *(unsigned int *)0x80010000
+
+Old value = 3241
+New value = 3242
+0x80000080 in ret_h0 ()
+(gdb) continue
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1436 ms). Workaround: increase "set remotetimeout" in GDB
+(gdb) delete
+
+(gdb) rwatch *(unsigned int *)0x80010004
+Hardware read watchpoint 2: *(unsigned int *)0x80010004
+
+Hardware read watchpoint 2: *(unsigned int *)0x80010004
+
+Value = 0
+0x80000074 in ret_h0 ()
+(gdb) continue
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1214 ms). Workaround: increase "set remotetimeout" in GDB
+
+Hardware read watchpoint 2: *(unsigned int *)0x80010004
+
+Value = 0
+0x80000074 in ret_h0 ()
+(gdb) continue
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1602 ms). Workaround: increase "set remotetimeout" in GDB
+(gdb) delete
+
+(gdb) awatch *(unsigned int *)0x80010008
+Hardware access (read/write) watchpoint 3: *(unsigned int *)0x80010008
+
+Hardware access (read/write) watchpoint 3: *(unsigned int *)0x80010008
+
+Value = 4294967295
+0x8000007c in ret_h0 ()
+(gdb) continue
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1042 ms). Workaround: increase "set remotetimeout" in GDB
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (3036 ms). Workaround: increase "set remotetimeout" in GDB
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1385 ms). Workaround: increase "set remotetimeout" in GDB
+keep_alive() was not invoked in the 1000 ms timelimit. GDB alive packet not sent! (1357 ms). Workaround: increase "set remotetimeout" in GDB
+(gdb) detach
+[Inferior 1 (Remote target) detached]
+GDB_RESULT PASS GDB04: 21 checks

@@ -1,0 +1,4 @@
+h0#0 poke c0de0000
+h0#1 s3 5eed0000
+h1#0 poke c0de0001
+h1#1 s3 5eed0001
