@@ -108,6 +108,7 @@ The DM is execution-based (REF-001 appendix A.2). The harts run abstract command
 | FEAT-013 | Debug security: life-cycle enable, software lock, authentication hook, failed-attempt counter, optional fault-injection hardened gate | Required (authentication and hardening optional) | `PARA_AUTH_EN` selects authentication; `PARA_GATE_HARDEN` selects the hardened gate | REQ-SEC-001 to REQ-SEC-008 |
 | FEAT-014 | APB CSR block and debug-event interrupt | Required | Always present | REQ-REG-001 to REQ-REG-004 |
 | FEAT-015 | Asynchronous wrapper halves between the DM bus ports and the NoC (section 6.6) | Optional | Integration choice: instantiate `m_rvdbg_async_dbg` and `m_rvdbg_async_noc` around `m_rvdbg_top` | REQ-CLK-004, REQ-RESET-003 |
+| FEAT-016 | DM with a DMI port, and DTM with a wider DMI address and failure status, for a debug network (section 6.7) | Optional | Integration choice: `m_rvdbg_dm_top` and `m_rvdbg_dtm` instead of `m_rvdbg_top` | REQ-IF-012, REQ-IF-013 |
 
 ### 1.4 Real-world applications of the features
 
@@ -176,13 +177,15 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 | REQ-IF-002 | The TAP shall enter Test-Logic-Reset asynchronously when `i_rst_n_tck` is 0, at power-on through `i_rst_n_dm`, and after five TCK rising edges with TMS = 1; no system reset other than these shall initialize it. | REF-006 §3.6.1, §5.3.1 | All | Simulation (TEST-001) |
 | REQ-IF-003 | The instruction register shall be 5 bits, shall load the binary 00001 (IDCODE) in Test-Logic-Reset, shall capture 00001 in Capture-IR, and shall select BYPASS for every unimplemented code. | REF-001 §6.1.2; REF-006 §6.1.1 | All | Simulation (TEST-001) |
 | REQ-IF-004 | The IDCODE register shall be 32 bits with the value `PARA_IDCODE`, whose bit 0 shall be 1. | REF-006 §7.12.1; REF-001 §6.1.3 | All | Elaboration check, simulation |
-| REQ-IF-005 | `dtmcs` shall report `version` = 1, `abits` = 7, `idle` = 2 and `errinfo` = 0; `dmireset` shall clear the sticky `dmistat`; `dtmhardreset` shall clear the DTM state, including the last address, data and op that a `dmi` capture returns, and discard a response still in flight. | REF-001 §6.1.4 | All | Simulation (TEST-002, TEST-025) |
-| REQ-IF-006 | `dmi` shall be 41 bits (7-bit address, 32-bit data, 2-bit op). A scan that starts an operation (op 1 or 2) while a previous one is outstanding shall be ignored and shall set the sticky busy status 3 at Update-DR; a nop scan shall not set it; the DTM shall never return status 2. | REF-001 §6.1.5; DEC-023 | All | Simulation (TEST-004) |
+| REQ-IF-005 | `dtmcs` shall report `version` = 1, `abits` = `PARA_DMI_ABITS` of `m_rvdbg_dtm` (7 in `m_rvdbg_top`), `idle` = 2 and `errinfo` = 0; `dmireset` shall clear the sticky `dmistat`; `dtmhardreset` shall clear the DTM state, including the last address, data and op that a `dmi` capture returns, and discard a response still in flight. | REF-001 §6.1.4 | All | Simulation (TEST-002, TEST-025) |
+| REQ-IF-006 | `dmi` shall be `PARA_DMI_ABITS` + 34 bits (address, 32-bit data, 2-bit op), 41 bits in `m_rvdbg_top`. A scan that starts an operation (op 1 or 2) while a previous one is outstanding shall be ignored and shall set the sticky busy status 3 at Update-DR; a nop scan shall not set it; with `PARA_DMI_ERR_EN` = 0, the value in `m_rvdbg_top`, the DTM shall never return status 2 (REQ-IF-012 for the value 1). | REF-001 §6.1.5; DEC-023 | All | Simulation (TEST-004) |
 | REQ-IF-007 | Every DMI request shall reach the DM exactly once and every response shall reach the DTM exactly once, through the two-phase crossing of section 7.2. | REF-001 §3.1, A.3 | All | Simulation, CDC analysis |
 | REQ-IF-008 | The AXI4 debug memory subordinate shall serve the 4 KiB debug window of section 9 with bursts of type FIXED, INCR and WRAP of 1 to 256 beats and any AxSIZE up to the data width, return OKAY for every access, and ignore AxLOCK, AxCACHE, AxPROT, AxQOS and AxREGION. | REF-007 A3.4, A7.2 | All | Protocol checker, simulation (TEST-019, TEST-020) |
 | REQ-IF-009 | Writes to the debug ROM, the abstract-command words, the program buffer and unmapped offsets shall be ignored; reads of unmapped offsets shall return 0. | DEC-004 | All | Simulation (TEST-020) |
 | REQ-IF-010 | The debug ROM shall start at offset 0x800 (halt entry) with the exception entry at 0x808 and shall implement the park loop of REF-001 A.2. | REF-001 A.2; DEP-001 | All | Simulation with the hart model and with the VLSIT CPU (TEST-005) |
 | REQ-IF-011 | The SBA manager shall issue single-beat INCR transactions with ID 0, AxSIZE equal to the access size, the byte strobes of the addressed bytes, AxCACHE = 0000 and AxPROT = `PARA_SBA_AXPROT`, and shall have at most one transaction outstanding. | REF-001 §3.10; REF-007 A3.4 | `PARA_SBA_EN` = 1 | Protocol checker, simulation (TEST-011 to TEST-014) |
+| REQ-IF-012 | With `PARA_DMI_ERR_EN` = 1 a DMI response with op 2 shall set the sticky `dmistat` = 2; it shall stay until a `dmi` capture has shown it and a `dmireset` follows, or until `dtmhardreset` or the DMI reset; a failure that was shown and cleared shall not be reported again. | REF-001 §6.1.4, §6.1.5; DEC-040 | FEAT-016 | Simulation (TEST-040) |
+| REQ-IF-013 | `m_rvdbg_dm_top` shall give, through its DMI port, the same DM behavior as `m_rvdbg_top` through JTAG. | DEC-040 | FEAT-016 | Simulation (TEST-041) |
 | REQ-FUNC-001 | Writing `haltreq` = 1 shall assert `o_ctrl_hart_debug_req` of every selected hart that exists and is available, and the request shall stay asserted until the hart is halted or the debugger writes `haltreq` = 0. | REF-001 §3.5, §3.14.2 | All | Simulation (TEST-005) |
 | REQ-FUNC-002 | The halted flag of a hart shall be 1 (`dmstatus` reports it one CLK-DM cycle later, because the summaries are registered) from the second CLK-DM cycle after the W handshake of its HALTED write until the second cycle after the W handshake of its RESUMING write (DEC-027). With `PARA_DMEM_WR_SPLIT` = 1, the lower 32-bit lane of a 64-bit beat with strobes in both lanes takes effect one cycle earlier (DEC-025). | REF-001 A.2 | All | Simulation (TEST-005, TEST-006) |
 | REQ-FUNC-003 | Writing `resumereq` = 1 while `haltreq` = 0 shall clear `resumeack` of every selected halted hart and set its RESUME flag; `resumeack` shall be set when the hart writes the RESUMING word. `resumereq` shall be ignored while `haltreq` = 1 is written in the same access. | REF-001 §3.5, §3.14.2 | All | Simulation (TEST-006, TEST-026) |
@@ -1069,7 +1072,7 @@ The `dmi` register works as follows (REF-001 §6.1.5):
 
 Example 1 (DEC-023): a read is outstanding. Scan 1 shifts op 0: Capture-DR reads op 3, Update-DR leaves `dmistat` = 0. Scan 2 shifts op 2 (write): Capture-DR reads op 3, Update-DR ignores the write and sets `dmistat` = 3. Scan 3 after the response: Capture-DR reads op 3 (sticky) until `dtmcs.dmireset` = 1, after which Capture-DR reads op 0 and the next write starts.
 
-`dtmcs` reads `version` = 1, `abits` = 7, `idle` = 2, `errinfo` = 0 and the sticky `dmistat`. It has two write actions:
+`dtmcs` reads `version` = 1, `abits` = 7 (`PARA_DMI_ABITS`), `idle` = 2, `errinfo` = 0 and the sticky `dmistat`. It has two write actions:
 
 - **`dmireset` = 1:** clears `dmistat`.
 - **`dtmhardreset` = 1:** clears `dmistat` and returns the DTM to idle. If a request was outstanding, the DTM keeps waiting for its response and discards it when it arrives. Until then it refuses new operations (DEC-006).
@@ -1220,6 +1223,39 @@ While the NoC is in reset, the NoC ports drive no valid and no PREADY and accept
 
 **Padding beats.** The strobe-0 padding beats of a cut burst have no effect: a data word is written per byte strobe, and a hart event needs byte 0 strobed (section 9, BUG-037).
 
+### 6.7 DM with a DMI port and DTM for a debug network (FEAT-016)
+
+`m_rvdbg_top` holds one DTM and one DM. An SoC with several DMs, or with a debug network between the JTAG pins and the DMs, uses the two parts separately (DEC-040). `m_rvdbg_top` is not changed.
+
+| Part | Use |
+|---|---|
+| `m_rvdbg_dtm` with `PARA_DMI_ABITS` > 7 and `PARA_DMI_ERR_EN` = 1 | One per JTAG port. The network decodes the upper address bits and may answer with a failure |
+| `m_rvdbg_dm_top` | One per DM. The same DM, CSR, security and SBA logic as `m_rvdbg_top`, with a DMI port instead of the JTAG port |
+
+**DMI port of `m_rvdbg_dm_top`.** All signals are synchronous to `i_clk_dmi`, which may be asynchronous to `i_clk_dm`. `PARA_IDCODE` does not exist; every other port and parameter is that of `m_rvdbg_top`.
+
+| Port | Direction | Width | Function |
+|---|---|---|---|
+| `i_clk_dmi` | input | 1 | Clock of the DMI master (CLK-DMI). It takes the place of CLK-TCK in sections 7 and 17: EXC-001 to EXC-003 apply to it |
+| `i_dmi_req` | input | 1 | One-cycle pulse that launches a request; not while a response is outstanding |
+| `i_dmi_req_data` | input | 42 | Bit 41 sequence, 40:34 address, 33:2 data, 1:0 op; stable from `i_dmi_req` until the response |
+| `o_dmi_resp_data` | output | 35 | Bit 34 sequence, 33:2 data, 1:0 op (always 0); the response has arrived when bit 34 equals the sequence bit of the request |
+
+Rules for the DMI master:
+
+1. The sequence bit is 0 after reset and toggles at every request, so the first request carries 1.
+2. The sequence bit restarts at 0 with every reset by `i_rst_n_dm`. A reset of the master alone is not allowed while the DM keeps running, because the two sequence bits would then differ.
+3. The master releases its reset in CLK-DMI; `m_rvdbg_dm_top` synchronizes `i_rst_n_dm` to CLK-DMI for its own flops.
+
+**Failed response.** With `PARA_DMI_ERR_EN` = 1 a response with op 2 in state `ENUM_ST_DMI_WAIT` sets the sticky `dmistat` = 2 (REF-001 §6.1.5), and operations are ignored as for busy. The response data of a failure has no meaning.
+
+- A failure has priority over a `dmireset` in the same cycle and over `dmistat` = 3.
+- `dmireset` clears `dmistat` = 2 only after a Capture-DR of `dmi` has shown it as op 2. Reason: a debugger that clears an earlier busy would otherwise also clear a failure that arrived in the meantime, and would take the failed access as good. A capture of `dtmcs` does not count, because OpenOCD discards the value it reads in the `dtmcs` scan that writes `dmireset` (`increase_dmi_busy_delay` in `riscv-013.c`). A debugger that reads only `dtmcs` therefore sees 2 until it makes one `dmi` scan.
+- `dtmhardreset` always clears it, and drops a failure that is still in flight.
+- TRST* does not clear it (as DEC-035).
+
+`rtl/m_rvdbg_dm_top.sv` is generated from `rtl/m_rvdbg_top.sv` by `rtl/gen_dm_top.py`. After a change of `m_rvdbg_top.sv`, run the script again; `--check` reports a difference. File list: `filelist.f` followed by `filelist_dm.f`.
+
 ## 7. Clock, reset, and power
 
 ### 7.1 Clock domains
@@ -1294,12 +1330,18 @@ Each parameter is declared as `parameter logic [31:0] PARA_*` with the three PAR
 | `PARA_DMEM_WR_SPLIT` | Data-word write port of `u_dm_mem` to `u_dm_ctrl` (unit: none) | 0 | 0, 1 | — | 0: one 32-bit slice per data word, a 64-bit beat writes two words in one cycle; 1: one 32-bit lane per cycle, a 64-bit beat with both lanes enabled holds WREADY low one extra cycle (DEC-025) |
 | `PARA_DMEM_EVENT_DUAL` | Two hart events in one 64-bit W beat (unit: none) | 0 | 0, 1 | — | 0: when both lanes carry an event the lane-1 event is dropped; 1: both are reported, the second index on `o_mem_hart_idx_hi` (DEC-026) |
 
+Parameters of `m_rvdbg_dtm` that `m_rvdbg_top` leaves at their defaults (section 6.7, DEC-040):
+
+| Parameter | Purpose | Default | Legal values / range | Dependencies / invalid combinations | Effect |
+|---|---|---|---|---|---|
+| `PARA_DMI_ABITS` | Width of the DMI address (unit: bit) | 7 | 7 to 32 | The DM of this IP decodes 7 bits; the network decodes the others | `dtmcs.abits`; length of `dmi` (`PARA_DMI_ABITS` + 34); width of `o_dmi_req_data` (`PARA_DMI_ABITS` + 35) |
+| `PARA_DMI_ERR_EN` | Reports a failed DMI response (unit: none) | 0 | 0, 1 | — | 1: response op 2 sets `dmistat` = 2; one more flop, `reg_fail_seen` |
+
 | Localparam | Value | Use |
 |---|---|---|
 | `LPARA_DATACOUNT` | (`PARA_XLEN` / 32) × (1 + `PARA_ABS_MEM_EN`) | Number of `data` words: 1, 2 or 4 |
 | `LPARA_EXT_TRIGGER_W` | `PARA_EXT_TRIGGER_NUM` when it is above 0, otherwise 1 | Width of the trigger ports |
 | `LPARA_HART_IDX_W` | 5 | Width of the hart index (32 harts) |
-| `LPARA_DMI_ABITS` | 7 | `dtmcs.abits` |
 | `LPARA_GATE_W` | 4 when `PARA_GATE_HARDEN` = 1, otherwise 1 | Width of `i_ctrl_debug_en` and `i_auth_ok` |
 | `LPARA_GATE_OPEN` | 4'b1010 when `PARA_GATE_HARDEN` = 1, otherwise 1'b1 | Value of `i_ctrl_debug_en` that permits debug and of `i_auth_ok` that authenticates |
 | `LPARA_MEM_WDATA_W` | 32 when `PARA_DMEM_WR_SPLIT` = 1, otherwise 32 × `LPARA_DATACOUNT` | Width of the data-word write port between `u_dm_mem` and `u_dm_ctrl` (DEC-025) |
@@ -2011,7 +2053,7 @@ Purpose, owning block, clock and reset: the DMI request controller of `m_rvdbg_d
 | Source state | Destination state | Abstract transition event | Exact condition / priority |
 |---|---|---|---|
 | `ENUM_ST_DMI_IDLE` | `ENUM_ST_DMI_WAIT` | request launch | Update-DR with IR = DMI, scanned op 1 or 2, `dmistat` = 0 |
-| `ENUM_ST_DMI_WAIT` | `ENUM_ST_DMI_IDLE` | response | Response sequence bit equals the request sequence bit (a level compare; the bit differs from the launch until the response arrives); the response data is stored (the response op is always 0) |
+| `ENUM_ST_DMI_WAIT` | `ENUM_ST_DMI_IDLE` | response | Response sequence bit equals the request sequence bit (a level compare; the bit differs from the launch until the response arrives); the response data is stored (the response op is always 0 in `m_rvdbg_top`; section 6.7 for a failed response) |
 | `ENUM_ST_DMI_WAIT` | `ENUM_ST_DMI_DROP` | hard reset | Update-DR with IR = DTMCS and `dtmhardreset` = 1 (priority over a response in the same cycle: the response is then discarded) |
 | `ENUM_ST_DMI_DROP` | `ENUM_ST_DMI_IDLE` | response discarded | Response sequence bit equals the request sequence bit |
 
@@ -5612,6 +5654,7 @@ Specific to this IP:
 | `m_rvdbg_async_dbg` | Debug-block half of the asynchronous wrapper (section 6.6) | Not in `m_rvdbg_top`; instantiated by the SoC | CLK-DM | Bus ports of `m_rvdbg_top`; `cdc_*` channels | new | Section 6.6 |
 | `m_rvdbg_async_noc` | NoC-side half: outstanding control and NoC reset handling | Not in `m_rvdbg_top`; instantiated by the SoC | CLK-NOC | AXI4 and APB ports of the NoC; `cdc_*` channels | new | Section 6.6 |
 | `m_rvdbg_async_src`, `m_rvdbg_async_dst` | Valid/ready adapters of the IP 011 source and destination halves | Children of both wrapper halves | CLK-DM, CLK-NOC | One channel | new | Section 6.6 |
+| `m_rvdbg_dm_top` | DM with a DMI port, generated from `m_rvdbg_top` (section 6.7); the same children without `u_dtm` | Not in `m_rvdbg_top`; instantiated by the SoC | CLK-DMI, CLK-DM | DMI port; ports of `m_rvdbg_top` without JTAG | generated | Section 6.7 |
 | `m_vlsit_ahs2_top` | Two-phase handshake crossing (IP 011) | `m_rvdbg_top/u_dmi_req_cdc`, `m_rvdbg_top/u_dmi_resp_cdc` | CLK-TCK, CLK-DM | Section 7.2 | reused | [IP 011 specification](../../../011_Async2PhaseHandshake/spec/VLSIT_ASYNC_2_PHASE_HANDSHAKE_HDS.md) |
 | `m_vlsit_csr_rvdbg` | APB CSR block | `m_rvdbg_top/u_csr` | CLK-DM | APB; field ports | generated | [Workbook](VLSIT_RISCV_DEBUG_CSR.xlsx) |
 | `m_vlsit_rst_sync` | Reset synchronizer | `m_rvdbg_rst_ctrl/u_rst_sync_tck`, `u_rst_sync_dm` | CLK-TCK, CLK-DM | — | reused | [000_Common README](../../../000_Common/README.md) |
@@ -5692,6 +5735,8 @@ Every random test logs its seed. A regression runs each test with 10 seeds and t
 | TEST-037 | REQ-SEC-008 | `PARA_GATE_HARDEN` = 1: force one gate register, force each lock-code bit, while halted and idle | Alarm within 2 cycles, gate closed, forced resume, `o_sec_alarm` = `rvdbg_sts.gate_alarm` = 1 until RST-DM; with `PARA_GATE_HARDEN` = 0 both stay 0 | Directed with `force` | CFG-MAX, CFG-BASE |
 | TEST-038 | REQ-CLK-004 | All directed tests of the DM run through the wrapper, with several CLK-NOC to CLK-DM ratios; random traffic on all channels in a unit testbench of the two halves | Same results as with the synchronous ports; no protocol violation at the NoC ports or at the ports of `m_rvdbg_top` | Directed and random | All |
 | TEST-039 | REQ-RESET-003 | NoC reset at random times during debug memory, SBA and APB accesses, and `ndmreset` with halt on reset while a hart polls the debug memory | SBA accesses end with `sberror` = 7 or complete; no stale response; the next access is correct | Directed and random | All |
+| TEST-040 | REQ-IF-012, REQ-IF-005, REQ-IF-006 | `m_rvdbg_dtm` with 12 address bits and failed responses that arrive at every TCK cycle around the scans of an earlier busy; `dtmhardreset`, TRST* and the DMI reset; the default parameters with op 2 | No failure lost, none reported twice, operations ignored while sticky; default parameters ignore op 2 | Directed, unit testbench `tb_rvdbg_dtm_err` | FEAT-016 |
+| TEST-041 | REQ-IF-013 | All testcases of the IP testbench with `m_rvdbg_dtm` and `m_rvdbg_dm_top` connected by the DMI port | Same results as `m_rvdbg_top` | Directed and random | Configuration `dmi` |
 | TEST-034 | All host-visible requirements | OpenOCD `examine`, `halt`, `resume`, `step`, `reset halt`, `load_image`, `verify_image`, `mdw` with SBA, GDB `gdbserver.py` suite | All pass | Integration | CFG-BASE with the CVA6 cluster |
 
 Implementation status 2026-12-15: TEST-034 is not implemented in the testbench (`verification/dv_spec.md` section 12.2); TEST-036 is TC20 and TC32 (2026-12-24); the other tests are merged into TC01 to TC15 and the system tests SYS01 to SYS03.
@@ -5830,6 +5875,8 @@ The constraints of the asynchronous wrapper (EXC-007 to EXC-009) are in `sdc/m_r
 | REQ-IF-009 | `m_rvdbg_dm_mem` | TEST-020 | Simulation | All |
 | REQ-IF-010 | `m_rvdbg_dm_mem` ROM | TEST-005, TEST-034 | Simulation with CVA6 | CFG-BASE |
 | REQ-IF-011 | `m_rvdbg_sba` | TEST-011 to TEST-014, SVA-007 | Simulation, protocol checker | `PARA_SBA_EN` = 1 |
+| REQ-IF-012 | `m_rvdbg_dtm` `gen_dmi_err` | TEST-040 | Simulation | FEAT-016 |
+| REQ-IF-013 | `m_rvdbg_dm_top` | TEST-041 | Simulation, elaboration, lint | FEAT-016 |
 | REQ-FUNC-001 | `m_rvdbg_dm_ctrl` hart control | TEST-005, SVA-010 | Simulation | All |
 | REQ-FUNC-002 | `m_rvdbg_dm_ctrl` hart status | TEST-005, TEST-006 | Simulation | All |
 | REQ-FUNC-003 | `m_rvdbg_dm_ctrl` | TEST-006, TEST-026 | Simulation | All |
@@ -5944,6 +5991,7 @@ The constraints of the asynchronous wrapper (EXC-007 to EXC-009) are in `sdc/m_r
 | DEC-037 | Decision | RTL corrections of 2026-12-23, second batch (review PB-12 to PB-16, designer approval of the fix plan): (1) `dtmhardreset` clears the DTM copies of address, data, op and response (BUG-035); (2) the `hgwrite` target uses the effective `hgselect` (BUG-036); (3) a hart event needs byte 0 of its word strobed (BUG-037); (4) the unused codes of FSM `dmi`, `cmd` and `sba` behave as IDLE in every output, not only in the next state (BUG-038); (5) `sbaccess` and `sbautoincrement` are captured when an SBA access starts (BUG-039) | REQ-IF-005, REQ-IF-008, REQ-FUNC-020 | Approved by the designer 2026-12-23 |
 | DEC-038 | Decision | Closure of the remaining items of the implementation review of 2026-12-22 (PB-17 to PB-19, F-01 to F-16): specification wording, `sdc/m_rvdbg_top.sdc`, lint and elaboration scripts, `rtl/filelist_syn.f`, the `dft` files, TC32. RTL changes without a change of behavior, for lint only: local declarations in `m_rvdbg_dm_mem` and `m_rvdbg_dm_ctrl`, trigger loops over `LPARA_EXT_TRIGGER_W`, SBA address of `PARA_AXI_ADDR_W` bits. PB-18: no RTL change; the SoC resets the DM after scan (ASM-015). Not done: CDC and RDC tools, STA, netlist simulation, formal, OpenOCD | F-01 to F-16, PB-17 to PB-19 | Approved by the designer 2026-12-24 |
 | DEC-039 | Decision | The Access Memory post-increment is a prefix incrementer of 6 AND levels, the structure of DP-007 (DP-014). The function is unchanged for aligned and misaligned addresses: the 64-bit sum is proven by SAT, and `m_rvdbg_dm_ctrl` is proven equivalent to the former RTL for RV64 and RV32 with Access Memory and for RV64 without it (yosys). Correction of the reason: the 70 levels reported earlier for CFG-ALT came from the area recipe of the measurement; with a delay recipe the former `+` was not the deepest path, so the change adds margin on this path and does not change the depth of the IP (section 13.1). Cost: about 100 to 175 generic cells in CFG-ALT with the delay recipes | `m_rvdbg_dm_ctrl.sv`; section 13.2; TC12 extended | Recorded 2026-12-25 (designer request in chat) |
+| DEC-040 | Decision | Support for a debug network with several DMs (designer request 2026-12-29): (1) `m_rvdbg_dtm` has the parameters `PARA_DMI_ABITS` and `PARA_DMI_ERR_EN`; with the defaults it is proven equivalent to the former RTL (yosys, 266 of 266 equivalence cells); (2) a failure is held until a `dmi` scan has shown it, so that a `dmireset` for an earlier busy cannot hide it; (3) new module `m_rvdbg_dm_top`, generated from `m_rvdbg_top`, instead of an option in `m_rvdbg_top`, because constraints, DFT lists and testbenches use the hierarchy of `m_rvdbg_top`. No change of `m_rvdbg_top` | REQ-IF-005, REQ-IF-006, REQ-IF-012, REQ-IF-013; sections 6.7, 8, 14.2; TEST-040, TEST-041 | Recorded 2026-12-29 (designer request) |
 | TBD-006 | Closed 2026-12-15 | Redraw WF-005, WF-006 (2-cycle event latency, DEC-027) and WF-020 (WREADY in the cycle after AW, BVALID one cycle later) from simulation: done, WaveJSON and SVG updated; the inline WaveDrom blocks of section 10.3 (WF-001, WF-005, WF-006, WF-019, WF-020) were also replaced by the content of their WaveJSON files on 2026-12-15 | Waveforms of section 10.3 | RTL author |
 | ASM-012 | Assumption | The SoC address-region table of the VLSIT CPU (`PARA_ADDR_REGION_*`, type 0 = cached) does not mark the debug window 0x0 to 0xFFF as cached | A cached window would make the hart read stale flags | Integration check (DEC-020) |
 | ASM-013 | Assumption | FEAT-015: `i_rst_n_noc` comes from a CLK-NOC flop, stays low for at least 4 CLK-NOC cycles, and CLK-NOC runs during the NoC reset and while a debugger is connected | A shorter reset can be missed by the wrapper; without CLK-NOC no hart can enter or leave Debug Mode | Integration check |

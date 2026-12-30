@@ -1,7 +1,7 @@
 ---
 module: "m_rvdbg_dtm"
 top_specification: "../VLSIT_RISCV_DEBUG_HDS.md"
-revision: "0.2"
+revision: "0.3"
 ---
 
 # M01. m_rvdbg_dtm module specification
@@ -23,8 +23,10 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | Feature ID | Feature | Configuration or applicability | Requirement |
 |---|---|---|---|
 | MF-01 | TAP controller, IR length 5, IDCODE and BYPASS | Always | REQ-IF-001 to REQ-IF-004 |
-| MF-02 | `dtmcs`: version 1, abits 7, idle 2, `dmireset`, `dtmhardreset` | Always | REQ-IF-005 |
+| MF-02 | `dtmcs`: version 1, abits `PARA_DMI_ABITS`, idle 2, `dmireset`, `dtmhardreset` | Always | REQ-IF-005 |
 | MF-03 | `dmi` register, sticky busy, DMI request and response | Always | REQ-IF-006, REQ-IF-007 |
+| MF-04 | DMI address wider than 7 bits, for a debug network (TOP 6.7) | `PARA_DMI_ABITS` > 7 | REQ-IF-005, REQ-IF-006 |
+| MF-05 | Failed DMI response reported as `dmistat` = 2 (TOP 6.7) | `PARA_DMI_ERR_EN` = 1 | REQ-IF-012 |
 
 ## 3. Functions
 
@@ -34,7 +36,8 @@ This file is one section of the IP specification (rules R-081 to R-084). The TOP
 | MFN-02 | IDCODE and BYPASS scan | Shift-DR with IR = 0x01 or BYPASS | `o_jtag_tdo` shifts `PARA_IDCODE` LSB first, or one bypass bit | 1 per bit | REQ-IF-004 |
 | MFN-03 | `dtmcs` read and write | Capture-DR and Update-DR with IR = 0x10 | Constant fields captured; `dmireset` clears `dmistat`; `dtmhardreset` moves FSM `dmi` to DROP when a request is outstanding, clears `dmistat` and clears the copies of address, data, op and response, but keeps the sequence bit (BUG-035) | 1 | REQ-IF-005 |
 | MFN-04 | DMI request | Update-DR with IR = 0x11, op 1 or 2, FSM `dmi` IDLE, `dmistat` = 0 | `o_dmi_req` pulse with the payload and a toggled sequence bit | 1 | REQ-IF-007 |
-| MFN-05 | DMI response and busy | `i_dmi_resp_data[34]` equal to the request sequence bit; Capture-DR while waiting | Response stored; op 0 captured (op 2 is never returned, REQ-IF-006); op 3 and sticky `dmistat` = 3 while waiting | 1 | REQ-IF-006 |
+| MFN-05 | DMI response and busy | `i_dmi_resp_data[34]` equal to the request sequence bit; Capture-DR while waiting | Response stored; op 0 captured (op 2 only with `PARA_DMI_ERR_EN` = 1, MFN-06); op 3 and sticky `dmistat` = 3 while waiting | 1 | REQ-IF-006 |
+| MFN-06 | DMI failure (`PARA_DMI_ERR_EN` = 1) | Matching response with op 2 in state WAIT | Sticky `dmistat` = 2, also over a `dmireset` in the same cycle; `reg_fail_seen` records that a Capture-DR of `dmi` showed it, and only then `dmireset` clears it; `dtmhardreset` always clears it | 1 | REQ-IF-012 |
 
 ## 4. Architecture
 
@@ -384,8 +387,8 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | `o_jtag_tdo` | output | 1 | data (valid while `o_jtag_tdo_oe` = 1) | CLK-TCK | 0 | JTAG test data output TDO | TOP port of the same name |
 | `o_jtag_tdo_oe` | output | 1 | level | CLK-TCK | 0 | TDO output enable for the tri-state pad; 1 only in Shift-IR and Shift-DR | TOP port of the same name |
 | `o_dmi_req` | output | 1 | pulse (1 TCK cycle) | CLK-TCK | 0 | Launch of a DMI request; it rises at the Update-DR falling edge that accepts the scan | `u_dmi_req_cdc` `i_req` |
-| `o_dmi_req_data` | output | 42 | data (stable from `o_dmi_req` until the next launch) | CLK-TCK | 0 | Request payload: bit 41 sequence, 40:34 address, 33:2 data, 1:0 op | `u_dmi_req_cdc` `i_data` |
-| `i_dmi_resp_data` | input | 35 | data (new when bit 34 changes) | CLK-TCK | N/A: an input has no reset value | Response payload: bit 34 sequence, 33:2 data, 1:0 op (always 0; not read by the DTM) | `u_dmi_resp_cdc` `o_data` |
+| `o_dmi_req_data` | output | `PARA_DMI_ABITS` + 35 (42) | data (stable from `o_dmi_req` until the next launch) | CLK-TCK | 0 | Request payload: bit `PARA_DMI_ABITS` + 34 (41) sequence, address from bit 34 up, 33:2 data, 1:0 op | `u_dmi_req_cdc` `i_data` |
+| `i_dmi_resp_data` | input | 35 | data (new when bit 34 changes) | CLK-TCK | N/A: an input has no reset value | Response payload: bit 34 sequence, 33:2 data, 1:0 op (always 0 from the DM of this IP; read only with `PARA_DMI_ERR_EN` = 1) | `u_dmi_resp_cdc` `o_data` |
 
 ### 5.2 Interface groups and protocol
 
@@ -398,6 +401,10 @@ Function blocks are logic written directly in the RTL of this module (dashed out
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
 | `PARA_IDCODE` | 0x0000_0001 | Bit 0 = 1 | Constant loaded at Capture-DR of IDCODE (TOP ASM-001) |
+| `PARA_DMI_ABITS` | 7 | 7 to 32 | `dtmcs.abits`, length of `dmi`, width of `o_dmi_req_data`; no change of latency |
+| `PARA_DMI_ERR_EN` | 0 | 0, 1 | 1: `gen_dmi_err` with `reg_fail_seen`; 0: `gen_no_dmi_err` ties both controls to 0 (`m_vlsit_tie`) |
+
+The widths 41 and 42 in this file are those of the default `PARA_DMI_ABITS` = 7.
 
 ## 7. FSMs
 
@@ -449,7 +456,7 @@ Area and power estimate: About 160 flops (shift registers 33 + 32 + 41 + 5, IR 5
 
 ## 11. Reset, errors and corner cases
 
-RST-TCK puts FSM `tap` in Test-Logic-Reset and the IR to IDCODE. RST-DMI (the DM reset only) puts FSM `dmi` to IDLE, `dmistat` to 0 and the sequence bit to 0, so a TRST*-only reset keeps the DMI path in step with the DM and a DMI access in flight completes; a sticky `dmistat` is then cleared by `dmireset` or `dtmhardreset` (BUG-026). Five TCK cycles with TMS = 1 also reach Test-Logic-Reset. A response whose sequence bit does not match is discarded. The unused code of FSM `dmi` behaves as IDLE (BUG-038). Errors: busy (ERR-001); a scan with op 3 is treated as a nop.
+RST-TCK puts FSM `tap` in Test-Logic-Reset and the IR to IDCODE. RST-DMI (the DM reset only) puts FSM `dmi` to IDLE, `dmistat` to 0 and the sequence bit to 0, so a TRST*-only reset keeps the DMI path in step with the DM and a DMI access in flight completes; a sticky `dmistat` is then cleared by `dmireset` or `dtmhardreset` (BUG-026). Five TCK cycles with TMS = 1 also reach Test-Logic-Reset. A response whose sequence bit does not match is discarded. The unused code of FSM `dmi` behaves as IDLE (BUG-038). Errors: busy (ERR-001); a failed response with `PARA_DMI_ERR_EN` = 1 (MFN-06); a scan with op 3 is treated as a nop.
 
 ## 12. Verification notes
 
@@ -457,6 +464,7 @@ RST-TCK puts FSM `tap` in Test-Logic-Reset and the IR to IDCODE. RST-DMI (the DM
 |---|---|---|
 | MFN-01, MFN-02 | Simulation and formal | SVA-001, SVA-002, COV-001 |
 | MFN-03 to MFN-05 | Simulation | TEST-002, TEST-004, TEST-025, SVA-003 |
+| MFN-06, `PARA_DMI_ABITS` | Simulation | TEST-040 |
 
 ## 13. Open items
 

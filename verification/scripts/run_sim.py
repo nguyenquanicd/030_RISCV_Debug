@@ -6,19 +6,22 @@ Usage:
   python run_sim.py regress [--configs base,alt,rv32,min] [--meta base,alt] [--seeds 1,2,3] [--jobs 4]
   python run_sim.py faults [1,2,...] [--jobs 4]   (negative runs, R-096: each must be DETECTED)
   python run_sim.py ratios [--configs base] [--jobs 4]  (TEST-002: TC14 and TC15 at clock ratios 1, 2, 4, 8, 16)
+  python run_sim.py dtm     (unit test of m_rvdbg_dtm with a failing DMI response, DEC-040)
 
 Configurations (section 8 of the TOP specification plus the DEC-025/026 options):
   base  defaults (CFG-BASE)
   alt   ABS_MEM, AUTH, GATE_HARDEN, WR_SPLIT, EVENT_DUAL, PROGBUF 4
   rv32  CFG-RV32 (1 hart, XLEN 32, AXI 32/32, no external triggers)
   min   CFG-MIN (SBA, groups and triggers off)
+  dmi   defaults, DUT = m_rvdbg_dtm and m_rvdbg_dm_top connected by the DMI port (DEC-040)
 Branches: syn = -DVLSIT_SYNTHESIS with the library cell models (SIM-BRANCH: synthesis);
           meta = simulation models with the metastability window (+AFIFO_MSYNC_EN=1).
 Build trees go to verification/build/<config>_<branch>; logs to verification/sim/.
-Environment: VLSIT_VERILATOR_TOOL = folder with bin/verilator_bin(.exe) and share/verilator.
+Tools: found by tools/rvdbg_tools.py; "python tools/setup_env.py check" shows which ones are used.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,9 +33,13 @@ IP = VER.parent
 RTL = IP / "rtl"
 TB = VER / "tb"
 CELLS = IP.parent / "000_Common" / "rtl_cells"
-TOOL = Path(os.environ.get("VLSIT_VERILATOR_TOOL", "tools/msys64/ucrt64"))
-EXE = ".exe" if os.name == "nt" else ""
-INC = TOOL / "share/verilator/include"
+sys.path.insert(0, str(IP / "tools"))
+import rvdbg_tools                                 # noqa: E402
+
+EXE = rvdbg_tools.EXE
+VERILATOR, GXX = rvdbg_tools.find("verilator"), rvdbg_tools.find("gxx")
+VROOT = rvdbg_tools.verilator_root(VERILATOR)
+INC = VROOT / "include"
 
 CONFIGS = {
     "base": [],
@@ -47,6 +54,7 @@ CONFIGS = {
 # Configurations with the asynchronous wrapper (HDS 6.6): the same parameters, the bus models on
 # CLK-NOC. They also run TC31. +NOCPS=<ps> sets the CLK-NOC half period.
 CONFIGS.update({c + "_async": d + ["CFG_ASYNC=1"] for c, d in list(CONFIGS.items())})
+CONFIGS["dmi"] = ['CFG_NAME="CFG-DMI"']
 TESTS = ["TC%02d" % i for i in range(1, 31)] + ["TC32"]
 
 
@@ -55,9 +63,8 @@ def tests_of(cfg):
 
 
 def env():
-    e = dict(os.environ)
-    e["PATH"] = str(TOOL / "bin") + os.pathsep + e.get("PATH", "")
-    e["VERILATOR_ROOT"] = str(TOOL / "share/verilator").replace("\\", "/")
+    e = rvdbg_tools.child_env(GXX, VERILATOR)
+    e["VERILATOR_ROOT"] = str(VROOT).replace("\\", "/")
     return e
 
 
@@ -81,6 +88,22 @@ def rtl_files(branch, wrapper=False):
     return files
 
 
+def tb_files(cfg, out):
+    """Testbench folder and extra files. "dmi": a copy in the build folder that uses the DUT with the
+    DMI port; everything below the DM is one hierarchy level deeper there."""
+    if cfg != "dmi":
+        return TB, []
+    d = out / "tb"
+    d.mkdir()
+    for f in ("tb_rvdbg_top.sv", "tb_rvdbg_tests.svh"):
+        t = (TB / f).read_text(encoding="utf-8")
+        t = re.sub(r"\bdut\.(u_dm_ctrl|u_dm_mem|u_sec|u_csr|gen_sba|w_rst_n_dm\b|w_dmi_req_data_dm|w_dmi_resp_req|"
+                   r"w_dmi_resp_data_dm)", r"dut.u_dm.\1", t)
+        t = re.sub(r"\bm_rvdbg_top #\(", "tb_rvdbg_dmi_dut #(", t)
+        (d / f).write_text(t, encoding="utf-8")
+    return d, [RTL / "m_rvdbg_dm_top.sv", TB / "tb_rvdbg_dmi_dut.sv"]
+
+
 def bdir(cfg, branch, coverage=False, fault=0):
     return VER / "build" / ("%s_%s%s%s" % (cfg, branch, "_cov" if coverage else "", "_f%d" % fault if fault else ""))
 
@@ -91,14 +114,15 @@ def build(cfg, branch, coverage=False, fault=0):
         shutil.rmtree(out)
     out.mkdir(parents=True)
     log = out / "build.log"
+    top, extra = tb_files(cfg, out)
     defs = ["-D" + d for d in CONFIGS[cfg]] + (["-DVLSIT_SYNTHESIS"] if branch == "syn" else []) + (["-DTB_FAULT=%d" % fault] if fault else [])
     # -fno-gate: the V3Gate pass takes most of the Verilator time on this testbench (BUG-011).
-    args = [TOOL / ("bin/verilator_bin" + EXE), "--cc", "--main", "--timing", "--trace", "-fno-gate",
+    args = [VERILATOR, "--cc", "--main", "--timing", "--trace", "-fno-gate",
             "-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-TIMESCALEMOD", "-Wno-MULTIDRIVEN",
-            "--top-module", "tb_rvdbg_top", "-I" + str(TB), *defs,
+            "--top-module", "tb_rvdbg_top", "-I" + str(top), "-I" + str(TB), *defs,
             *(["--coverage-line"] if coverage else []),
-            *rtl_files(branch, cfg.endswith("_async")), TB / "tb_rvdbg_hart.sv", TB / "tb_rvdbg_dmem_mgr.sv",
-            TB / "tb_rvdbg_checkers.sv", TB / "tb_rvdbg_top.sv", "--Mdir", out]
+            *rtl_files(branch, cfg.endswith("_async")), *extra, TB / "tb_rvdbg_hart.sv", TB / "tb_rvdbg_dmem_mgr.sv",
+            TB / "tb_rvdbg_checkers.sv", top / "tb_rvdbg_top.sv", "--Mdir", out]
     if sh(args, out, log):
         print("BUILD-FAIL %s (verilator), see %s" % (out.name, log))
         return None
@@ -108,7 +132,7 @@ def build(cfg, branch, coverage=False, fault=0):
     if coverage:
         srcs.append(INC / "verilated_cov.cpp")
     exe = out / ("sim" + EXE)
-    gpp = [TOOL / ("bin/g++" + EXE), "-std=c++20", "-O1", "-DVL_TIME_CONTEXT", "-DVM_TIMING=1", "-DVM_TRACE=1",
+    gpp = [GXX, "-std=c++20", "-O1", "-DVL_TIME_CONTEXT", "-DVM_TIMING=1", "-DVM_TRACE=1",
            "-DVM_TRACE_VCD=1", *(["-DVM_COVERAGE=1"] if coverage else []),
            "-I" + str(INC), "-I" + str(INC / "vltstd"), "-I" + str(out), *srcs, "-o", exe]
     if sh(gpp, out, log):
@@ -116,6 +140,32 @@ def build(cfg, branch, coverage=False, fault=0):
         return None
     print("BUILD-OK %s" % out.name)
     return exe
+
+
+def unit_dtm():
+    """Build and run tb_rvdbg_dtm_err; the log goes to verification/sim/unit_dtm/sim.log."""
+    out, d = VER / "build" / "unit_dtm", VER / "sim" / "unit_dtm"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    d.mkdir(parents=True, exist_ok=True)
+    log = out / "build.log"
+    args = [VERILATOR, "--cc", "--main", "--timing", "-Wno-fatal", "-Wno-lint", "-Wno-style",
+            "--top-module", "tb_rvdbg_dtm_err", "--prefix", "Vtb", IP.parent / "000_Common/rtl_lib/m_vlsit_tie.sv",
+            RTL / "m_rvdbg_dtm.sv", TB / "tb_rvdbg_dtm_err.sv", "--Mdir", out]
+    exe = out / ("sim" + EXE)
+    if sh(args, out, log) or sh([GXX, "-std=c++20", "-O1", "-DVL_TIME_CONTEXT", "-DVM_TIMING=1",
+                                 "-I" + str(INC), "-I" + str(INC / "vltstd"), "-I" + str(out), *sorted(out.glob("Vtb*.cpp")),
+                                 *[INC / n for n in ("verilated.cpp", "verilated_threads.cpp", "verilated_timing.cpp")],
+                                 "-o", exe], out, log):
+        print("BUILD-FAIL unit_dtm, see %s" % log)
+        return False
+    (d / "sim.log").write_bytes(b"")
+    rc = sh([exe], d, d / "sim.log")
+    rvdbg_tools.relative_paths(d / "sim.log")
+    text = (d / "sim.log").read_text(errors="replace")
+    print("\n".join(x for x in text.splitlines() if "CHECK-FAIL" in x or "checks" in x or "RESULT" in x))
+    return rc == 0 and "RESULT: PASS" in text
 
 
 def run(cfg, test, branch="syn", seed=1, wave=False, fault=0, tag=None, coverage=False, extra=None):
@@ -132,6 +182,7 @@ def run(cfg, test, branch="syn", seed=1, wave=False, fault=0, tag=None, coverage
         args += ["+AFIFO_MSYNC_EN=1", "+AFIFO_MSYNC_SEED=%d" % seed, "+AFIFO_MSYNC_WIN_PCT=50"]
     args += extra or []
     rc = sh(args, d, log)
+    rvdbg_tools.relative_paths(log)
     text = log.read_text(errors="replace")
     ok = rc == 0 and "RESULT: PASS" in text
     return ok, d
@@ -178,6 +229,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "build":
         sys.exit(0 if build(a.args[0], a.branch, a.coverage, a.fault) else 1)
+    if a.cmd == "dtm":
+        sys.exit(0 if unit_dtm() else 1)
     if a.cmd == "run":
         ok, d = run(a.args[0], a.args[1], a.branch, a.seed, a.wave, a.fault, coverage=a.coverage)
         print("%s %s" % ("PASS" if ok else "FAIL", d))

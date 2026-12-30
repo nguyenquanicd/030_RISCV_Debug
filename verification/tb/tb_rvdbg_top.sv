@@ -126,7 +126,18 @@ module tb_rvdbg_top;
   logic auth_wr_valid, auth_rd_valid, auth_busy, auth_fail;
   logic [31:0] auth_wr_data, auth_rd_data;
   logic [GW-1:0] auth_ok, debug_en;
+  string test_name;
   logic sec_alarm, scan_mode, int_rvdbg;
+// Hardened-gate injection for TEST-037 (REQ-SEC-008), used by TC09 in configurations with
+// PARA_GATE_HARDEN = 1: a rising edge of inj_gate makes the gate pair equal for 3 cycles, a rising
+// edge of inj_lock writes an illegal lock code. Both must raise the sticky alarm.
+  logic inj_gate = 1'b0, inj_lock = 1'b0;
+// TC32: a rising edge of inj_req forces one register of the hardened gate for 3 cycles.
+// inj_kind 0: reg_gate_n equal to reg_gate; 1: reg_gate inverted; 2: lock code inj_code;
+// 3: alarm register set.
+  logic       inj_req = 1'b0;
+  int         inj_kind = 0;
+  logic [3:0] inj_code = 4'h0;
   logic [15:0] paddr; logic psel, penable, pwrite; logic [31:0] pwdata, prdata; logic [3:0] pstrb;
   logic [2:0] pprot; logic pready, pslverr;
   // debug memory AXI
@@ -845,16 +856,7 @@ module tb_rvdbg_top;
   // Each fault is compiled in by -DTB_FAULT=<n> (a separate build): Verilator 5 does not finish
   // optimizing a model that holds all the force statements at once.
   int fault_id = 0;
-// Hardened-gate injection for TEST-037 (REQ-SEC-008), used by TC09 in configurations with
-// PARA_GATE_HARDEN = 1: a rising edge of inj_gate makes the gate pair equal for 3 cycles, a rising
-// edge of inj_lock writes an illegal lock code. Both must raise the sticky alarm.
-  logic inj_gate = 1'b0, inj_lock = 1'b0;
-// TC32: a rising edge of inj_req forces one register of the hardened gate for 3 cycles.
-// inj_kind 0: reg_gate_n equal to reg_gate; 1: reg_gate inverted; 2: lock code inj_code;
-// 3: alarm register set.
-  logic       inj_req = 1'b0;
-  int         inj_kind = 0;
-  logic [3:0] inj_code = 4'h0;
+// Hardened-gate injection: the signals inj_* are declared with the DUT signals.
 // Value to force, captured once before the force. A force that selects its value from the forced
 // register becomes 'force r = ~r' in Verilator, which is evaluated again and toggles.
   logic       inj_val = 1'b0;
@@ -914,7 +916,6 @@ module tb_rvdbg_top;
   // ---------------------------------------------------------------------------------------------
   // Main
   // ---------------------------------------------------------------------------------------------
-  string test_name;
   int seed;
   initial begin
     if (!$value$plusargs("SEED=%d", seed)) seed = 1;

@@ -19,3 +19,7 @@ attribute CLK_POLARITY = 0).
 | `reg_tdo` | 1 | `i_rst_n_tck` |
 | `reg_tdo_oe` | 1 | `i_rst_n_tck` |
 | Total | 86 | |
+
+When `m_rvdbg_dtm` is instantiated with other parameters (HDS section 6.7): `reg_req_addr` has
+`PARA_DMI_ABITS` bits, and `PARA_DMI_ERR_EN` = 1 adds `gen_dmi_err.reg_fail_seen` (1 bit,
+`i_rst_n_dmi`). `m_rvdbg_dm_top` has no falling-edge flop.

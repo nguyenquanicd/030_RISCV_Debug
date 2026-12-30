@@ -600,11 +600,12 @@
     apb_wr(16'h18, 32'h0);
     apb_wr(16'h10, 32'hF);
     // Scan mode forces the debug enable to 0 (REQ-DFT-001).
-    scan_mode = 1;
+    // Changed at the falling edge, so that both gate comparators sample the same value.
+    @(negedge clk_dm); scan_mode = 1;
     repeat (60) @(posedge clk_dm);
     dmi_rd(A_DMSTS, v);
     chk(v[7] == 1'b0, "scan mode closes the debug gate (REQ-DFT-001)");
-    scan_mode = 0;
+    @(negedge clk_dm); scan_mode = 0;
     repeat (60) @(posedge clk_dm);
     dmi_rd(A_DMSTS, v);
     chk(v[7] == 1'b1, "the gate opens again after scan mode");

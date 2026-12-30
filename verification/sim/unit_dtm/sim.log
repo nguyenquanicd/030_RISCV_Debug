@@ -1,0 +1,6 @@
+402 checks, 0 errors
+RESULT: PASS
+- verification/tb/tb_rvdbg_dtm_err.sv:143: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 1ms; walltime 0.619 s; speed 2.410 ms/s
+- Verilator: cpu 0.078 s on 1 threads; allocated 6 MB

@@ -1,6 +1,6 @@
 == Verilator, expected: elaborates
 command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_top -GPARA_ABS_MEM_EN=1 -F filelist.f
-- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-666-g82c52b78e (mod)
-- Verilator: Built from 1.634 MB sources in 19 modules, into 0.881 MB in 6 C++ files needing 0.000 MB
-- Verilator: Walltime 1.997 s (elab=0.388, cvt=1.196, bld=0.000); cpu 0.000 s on 1 threads; allocated 30.398 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-681-gd0b4a4a45 (mod)
+- Verilator: Built from 1.607 MB sources in 19 modules, into 0.881 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 4.450 s (elab=1.930, cvt=0.292, bld=0.000); cpu 0.000 s on 1 threads; allocated 33.434 MB
 exit code 0

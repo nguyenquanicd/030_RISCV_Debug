@@ -15,10 +15,11 @@ AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync seed
 AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync seed=3 enable=1 window=50% stages=2
 AFIFO_MSYNC: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync seed=3 enable=1 window=50% stages=2
 RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_dm.gen_sim_msync seed=1 enable=1 stages=2
+RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_dmi.gen_sim_msync seed=1 enable=1 stages=2
 RSTSYNC_MSYNC: tb_rvdbg_top.dut.u_rst_ctrl.u_rst_sync_tck.gen_sim_msync seed=1 enable=1 stages=2
 SIM-BRANCH: metastable seed=3
 CONFIG: CFG-BASE harts=4 xlen=64 progbuf=2 absmem=0 sba=1 auth=0 harden=0 groups=4 trig=2 aw=64 dw=64 split=0 dual=0
-TEST-START TC12 at 315000
+TEST-START TC12 at 376000
 SKIP TC12: PARA_ABS_MEM_EN = 0
 TEST-END TC12 PASS checks=1 failures=0
 ASSERT J1 hits=12 fails=0
@@ -56,10 +57,10 @@ ASSERT D10 hits=0 fails=0
 ASSERT D11 hits=0 fails=0
 ASSERT D12 hits=0 fails=0
 ASSERT D13 hits=0 fails=0
-ASSERT D14 hits=231 fails=0
+ASSERT D14 hits=237 fails=0
 ASSERT D15 hits=0 fails=0
 ASSERT D16 hits=0 fails=0
-ASSERT D17 hits=21 fails=0
+ASSERT D17 hits=63 fails=0
 ASSERT D18 hits=0 fails=0
 ASSERT D19 hits=0 fails=0
 ASSERT D20 hits=0 fails=0
@@ -86,7 +87,7 @@ ASSERT S18 hits=0 fails=0
 ASSERT S19 hits=0 fails=0
 ASSERT S20 hits=0 fails=0
 ASSERT S21 hits=0 fails=0
-ASSERT S22 hits=21 fails=0
+ASSERT S22 hits=63 fails=0
 ASSERT A1 hits=0 fails=0
 ASSERT A2 hits=0 fails=0
 ASSERT A3 hits=0 fails=0
@@ -103,7 +104,7 @@ ASSERT A13 hits=0 fails=0
 ASSERT A14 hits=0 fails=0
 ASSERT A15 hits=0 fails=0
 ASSERT A16 hits=0 fails=0
-ASSERT A17 hits=231 fails=0
+ASSERT A17 hits=237 fails=0
 ASSERT A18 hits=0 fails=0
 ASSERT A19 hits=0 fails=0
 ASSERT A20 hits=0 fails=0
@@ -111,14 +112,14 @@ ASSERT M1 hits=0 fails=0
 ASSERT M2 hits=0 fails=0
 ASSERT M3 hits=0 fails=0
 ASSERT M4 hits=0 fails=0
-ASSERT M5 hits=231 fails=0
-ASSERT M6 hits=231 fails=0
+ASSERT M5 hits=237 fails=0
+ASSERT M6 hits=237 fails=0
 ASSERT M7 hits=0 fails=0
 ASSERT M8 hits=0 fails=0
 SUMMARY test=TC12 checks=1 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- verification/tb/tb_rvdbg_top.sv:710: Verilog $finish
+- verification/tb/tb_rvdbg_top.sv:937: Verilog $finish
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0
@@ -135,6 +136,6 @@ AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_dst.u_sync_req.gen_sim_msync
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_resp_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_dst.u_sync_req.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_dmi_req_cdc.u_src.u_sync_ack.gen_sim_msync window_captures=0 old_value_captures=0
-- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 315ns; walltime 0.012 s; speed 27.119 us/s
-- Verilator: cpu 0.000 s on 1 threads; allocated 7 MB
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 376ns; walltime 0.061 s; speed 6.202 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

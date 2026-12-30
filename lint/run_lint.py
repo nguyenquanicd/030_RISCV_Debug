@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Lint m_rvdbg_top with Verilator -Wall in the configurations of HDS section 8.
+"""Lint m_rvdbg_top with Verilator -Wall in the configurations of HDS section 8, and the two tops of
+DEC-040: m_rvdbg_dm_top (dm) and m_rvdbg_dtm with a 12-bit DMI address and failure status (dtm_net).
 
 usage: python lint/run_lint.py [--verilator <path>] [--out <folder>]
 
@@ -8,6 +9,7 @@ Nothing is waived: a warning of this IP that has no recorded reason in REASONS, 
 gives exit code 1. Warnings of the reused library 000_Common are counted, not judged.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -26,7 +28,10 @@ CONFIGS = {
             "PARA_EXT_TRIGGER_NUM": 0},
     "split": {"PARA_DMEM_WR_SPLIT": 1, "PARA_DMEM_EVENT_DUAL": 1},
     "notrig": {"PARA_EXT_TRIGGER_NUM": 0},
+    "dm": {},
+    "dtm_net": {"PARA_DMI_ABITS": 12, "PARA_DMI_ERR_EN": 1},
 }
+TOPS = {"dm": "m_rvdbg_dm_top", "dtm_net": "m_rvdbg_dtm"}     # the others: m_rvdbg_top
 # (file, signal pattern, configurations, reason why the RTL is not changed)
 ALL = "all"
 REASONS = [
@@ -42,9 +47,13 @@ REASONS = [
      "The upper word is used only with a 64-bit data bus"),
     ("m_rvdbg_top.sv", r"w_re(q|sp)_ack_data_nc$", ALL,
      "Unused acknowledge data output of the reused IP 011"),
+    ("m_rvdbg_dm_top.sv", r"w_re(q|sp)_ack_data_nc$", ALL,
+     "Unused acknowledge data output of the reused IP 011"),
+    ("m_rvdbg_dm_top.sv", r"w_rst_n_tck_nc$", ALL,
+     "TAP reset output of the reset controller; this top has no TAP (DEC-040)"),
     ("m_rvdbg_top.sv", r"(i_axi_sba_\w+|w_sba_\w+)$", {"min"},
      "SBA is not built; the ports stay in every configuration (DEC-033)"),
-    ("m_rvdbg_sec.sv", r"i_auth_fail$", {"base", "rv32", "min", "split", "notrig"},
+    ("m_rvdbg_sec.sv", r"i_auth_fail$", {"base", "rv32", "min", "split", "notrig", "dm"},
      "Authentication is not built; the port stays (DEC-033)"),
     ("m_rvdbg_sec.sv", r"i_ctrl_ext_trigger$", {"rv32", "min", "notrig"},
      "No external trigger is built; the port stays (DEC-033)"),
@@ -60,7 +69,8 @@ REASONS = [
 
 def lint(tool, name, out):
     gen = [f"-G{k}={v}" for k, v in CONFIGS[name].items()]
-    cmd = [tool, "--lint-only", "-Wall", "--top-module", "m_rvdbg_top", *gen, "-F", "filelist.f"]
+    cmd = [tool, "--lint-only", "-Wall", "--top-module", TOPS.get(name, "m_rvdbg_top"), *gen, "-F", "filelist.f",
+           *(["-F", "filelist_dm.f"] if name == "dm" else [])]
     run = subprocess.run(cmd, cwd=ROOT / "rtl", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, errors="replace")
     shown = " ".join(["verilator", *cmd[1:]])
@@ -87,9 +97,14 @@ def lint(tool, name, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--verilator", default="verilator")
+    ap.add_argument("--verilator", help="default: the program found by tools/rvdbg_tools.py")
     ap.add_argument("--out", default=str(ROOT / "lint"))
     a = ap.parse_args()
+    if not a.verilator:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import rvdbg_tools
+        a.verilator = str(rvdbg_tools.find("verilator"))
+        os.environ.update(rvdbg_tools.child_env(a.verilator), VERILATOR_ROOT=str(rvdbg_tools.verilator_root(a.verilator)))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     ver = subprocess.run([a.verilator, "--version"], stdout=subprocess.PIPE, text=True).stdout.strip()

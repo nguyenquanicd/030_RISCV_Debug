@@ -1,0 +1,6 @@
+== Verilator, expected: elaborates
+command (in rtl/): verilator_bin --lint-only -Wno-lint -Wno-style --top-module m_rvdbg_dm_top -GPARA_HART_NUM=2 -GPARA_XLEN=32 -GPARA_AXI_ADDR_W=32 -GPARA_AXI_DATA_W=32 -F filelist.f -F filelist_dm.f
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-681-gd0b4a4a45 (mod)
+- Verilator: Built from 1.854 MB sources in 20 modules, into 0.703 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 3.614 s (elab=1.869, cvt=0.293, bld=0.000); cpu 0.000 s on 1 threads; allocated 31.980 MB
+exit code 0

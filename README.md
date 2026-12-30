@@ -11,7 +11,7 @@ Features: JTAG DTM, up to 32 harts, abstract commands, program buffer, system bu
 ## Key documents
 
 - `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` — design specification; module specifications in `modules/`.
-- `rtl/filelist.f` — RTL of `m_rvdbg_top`; add `filelist_syn.f` when `VLSIT_SYNTHESIS` is defined and `filelist_async.f` for the wrapper.
+- `rtl/filelist.f` — RTL of `m_rvdbg_top`; add `filelist_syn.f` when `VLSIT_SYNTHESIS` is defined, `filelist_async.f` for the wrapper, and `filelist_dm.f` for `m_rvdbg_dm_top`, the DM with a DMI port instead of JTAG for a debug network (HDS section 6.7).
 - `sdc/`, `dft/` — timing constraints, scan-mode constraint and falling-edge flop list.
 - `lint/run_lint.py`, `rtl/param_elab/run_param_elab.py` — lint and parameter elaboration, with their summaries.
 - `verification/dv_spec.md`, `verification/bug_report.md` — verification specification with results, and bug report.
@@ -32,7 +32,7 @@ Hệ thống debug cho SoC RISC-V: JTAG TAP và DTM, bus DMI, Debug Module (DM) 
 ## Tài liệu chính
 
 - `spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_HDS.md` — đặc tả thiết kế; đặc tả từng module trong `modules/`.
-- `rtl/filelist.f` — RTL của `m_rvdbg_top`; thêm `filelist_syn.f` khi định nghĩa `VLSIT_SYNTHESIS`, thêm `filelist_async.f` cho wrapper.
+- `rtl/filelist.f` — RTL của `m_rvdbg_top`; thêm `filelist_syn.f` khi định nghĩa `VLSIT_SYNTHESIS`, thêm `filelist_async.f` cho wrapper, thêm `filelist_dm.f` cho `m_rvdbg_dm_top`, DM có cổng DMI thay cho JTAG để dùng với mạng debug (HDS mục 6.7).
 - `sdc/`, `dft/` — ràng buộc timing, ràng buộc scan và danh sách flop cạnh xuống.
 - `lint/run_lint.py`, `rtl/param_elab/run_param_elab.py` — lint và elaboration theo tham số, kèm bảng tổng kết.
 - `verification/dv_spec.md`, `verification/bug_report.md` — đặc tả kiểm chứng kèm kết quả, và báo cáo lỗi.

@@ -15,6 +15,9 @@
  *                14.x "TCK falling-edge flops"; the negedge form is chosen, so no clock-inverter
  *                cell is needed). Busy: a dmi scan with op 1 or 2 while a request is outstanding
  *                sets the sticky dmistat = 3 at Update-DR (REQ-IF-006, DEC-023).
+ *                DEC-040: PARA_DMI_ABITS sets the DMI address width; PARA_DMI_ERR_EN = 1 reports a
+ *                response with op = 2 (a DMI network could not complete the access) as the sticky
+ *                dmistat = 2, which dmireset clears only after a dmi scan has shown it.
  */
 `timescale 1ns/1ps
 
@@ -24,10 +27,17 @@ module m_rvdbg_dtm #(
   // Parameter values: any 32-bit value with bit 0 = 1; default is 0x0000_0001.
   // Parameter unit: none
   parameter logic [31:0] PARA_IDCODE = 32'h0000_0001,
+  // Parameter Description: DMI address width, reported as dtmcs.abits (DEC-040).
+  // Parameter values: 7 to 32; default is 7, the address width of one DM.
+  // Parameter unit: bits
+  parameter logic [31:0] PARA_DMI_ABITS = 32'd7,
+  // Parameter Description: reports a failed DMI response (op = 2) as dmistat = 2 (DEC-040).
+  // Parameter values: 0 off, 1 on; default is 0, because the DM of this IP never fails an access.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_DMI_ERR_EN = 32'd0,
   localparam logic [31:0] LPARA_IR_W = 32'd5,
-  localparam logic [31:0] LPARA_DMI_ABITS = 32'd7,
-  localparam logic [31:0] LPARA_DMI_W = 32'd41,
-  localparam logic [31:0] LPARA_REQ_W = 32'd42,
+  localparam logic [31:0] LPARA_DMI_W = PARA_DMI_ABITS + 32'd34,
+  localparam logic [31:0] LPARA_REQ_W = PARA_DMI_ABITS + 32'd35,
   localparam logic [31:0] LPARA_RESP_W = 32'd35,
   localparam logic [31:0] LPARA_DTM_VERSION = 32'd1,
   localparam logic [31:0] LPARA_DTM_IDLE = 32'd2,
@@ -37,6 +47,7 @@ module m_rvdbg_dtm #(
   localparam logic [31:0] LPARA_DMI_OP_NOP = 32'd0,
   localparam logic [31:0] LPARA_DMI_OP_RD = 32'd1,
   localparam logic [31:0] LPARA_DMI_OP_WR = 32'd2,
+  localparam logic [31:0] LPARA_DMI_OP_FAIL = 32'd2,
   localparam logic [31:0] LPARA_DMI_OP_BUSY = 32'd3
 ) (
   // JTAG clock and reset
@@ -101,7 +112,7 @@ module m_rvdbg_dtm #(
   logic [LPARA_DMI_W-1:0]   reg_dmi_shift;
   logic [1:0]               reg_dmistat;
   logic                     reg_req_seq;
-  logic [LPARA_DMI_ABITS-1:0] reg_req_addr;
+  logic [PARA_DMI_ABITS-1:0] reg_req_addr;
   logic [31:0]              reg_req_wdata;
   logic [1:0]               reg_req_op;
   logic                     reg_dmi_launch;
@@ -121,6 +132,17 @@ module m_rvdbg_dtm #(
   logic [1:0]               w_capture_op;
   logic [31:0]              w_dtmcs_capture;
   logic                     w_tdo_nxt;
+  logic                     w_dmi_fail;
+  logic                     w_fail_hold;
+
+  // Configuration check (DEC-040), simulation branch of SCP-03 as in m_rvdbg_top (DEC-029).
+`ifndef VLSIT_SYNTHESIS
+  generate
+    if ((PARA_DMI_ABITS < 7) || (PARA_DMI_ABITS > 32) || (PARA_DMI_ERR_EN > 1)) begin : gen_cfg_err
+      $fatal(1, "m_rvdbg_dtm: illegal parameter configuration (REQ-PARAM-001)");
+    end
+  endgenerate
+`endif
 
   // Data register select: decode of the parallel IR; BYPASS is every code without a register.
   assign w_sel_idcode = (reg_ir == LPARA_IR_IDCODE[4:0]);
@@ -218,9 +240,9 @@ module m_rvdbg_dtm #(
   end
 
   // dtmcs capture value (MFN-03, REQ-IF-005): errinfo [20:18] = 0, idle [14:12] = 2,
-  // dmistat [11:10], abits [9:4] = 7, version [3:0] = 1; write-only and reserved bits read 0.
+  // dmistat [11:10], abits [9:4], version [3:0] = 1; write-only and reserved bits read 0.
   assign w_dtmcs_capture = {11'd0, 3'd0, 1'b0, 1'b0, 1'b0, LPARA_DTM_IDLE[2:0], reg_dmistat,
-                            LPARA_DMI_ABITS[5:0], LPARA_DTM_VERSION[3:0]};
+                            PARA_DMI_ABITS[5:0], LPARA_DTM_VERSION[3:0]};
 
   // dtmcs shift register (MFN-03): captures the constant fields and dmistat, shifts when selected.
   always_ff @(posedge i_clk_tck, negedge i_rst_n_tck) begin : p_ff_dtmcs_shift
@@ -233,8 +255,8 @@ module m_rvdbg_dtm #(
   end
 
   // Captured dmi op (REQ-IF-006): the sticky dmistat when it is non-zero, otherwise 3 while a
-  // request is outstanding, otherwise 0; the DTM never returns op 2 (DEC-006). The unused state
-  // code counts as idle (BUG-038).
+  // request is outstanding, otherwise 0; op 2 only with PARA_DMI_ERR_EN = 1 (DEC-006, DEC-040).
+  // The unused state code counts as idle (BUG-038).
   assign w_dmi_outstanding = (reg_fsm_dmi_current_state == ENUM_ST_DMI_WAIT) |
                              (reg_fsm_dmi_current_state == ENUM_ST_DMI_DROP);
 
@@ -309,12 +331,51 @@ module m_rvdbg_dtm #(
       reg_fsm_dmi_current_state <= w_fsm_dmi_nxt_state;
   end
 
-  // Sticky dmistat (REQ-IF-005, REQ-IF-006, DEC-023): dmireset or dtmhardreset clears it; an op 1
-  // or 2 scanned while a request is outstanding sets 3; a clear and a set in one update: the
-  // dtmcs and dmi registers are never updated in the same edge, so they cannot meet.
+  // Failed response (DEC-040). w_dmi_fail: the matching response in WAIT carries op 2 and no
+  // dtmhardreset drops it. w_fail_hold: dmistat = 2 was not captured by a dmi scan yet.
+  // Without the hold, a dmireset sent for an earlier busy would clear a failure that arrived in
+  // the meantime, and the debugger would take the failed access as good. A dtmcs capture does not
+  // count: OpenOCD discards what it reads in the dtmcs scan that writes dmireset.
+  generate
+    if (PARA_DMI_ERR_EN != 0) begin : gen_dmi_err
+      logic reg_fail_seen;
+
+      // Response check: op field of the matching response.
+      assign w_dmi_fail = (reg_fsm_dmi_current_state == ENUM_ST_DMI_WAIT) & w_resp_match &
+                          (i_dmi_resp_data[1:0] == LPARA_DMI_OP_FAIL[1:0]) &
+                          ~(w_upd_dtmcs & reg_dtmcs_shift[17]);
+      assign w_fail_hold = (reg_dmistat == LPARA_DMI_OP_FAIL[1:0]) & ~reg_fail_seen;
+
+      // Failure seen: set in Capture-DR of a dmi scan that shows op 2, cleared by a new failure.
+      // The capture edge is half a cycle later, so a failure of this same edge is shown as well.
+      always_ff @(negedge i_clk_tck, negedge i_rst_n_dmi) begin : p_ff_fail_seen
+        if (!i_rst_n_dmi)
+          reg_fail_seen <= 1'b0;
+        else if ((reg_fsm_tap_current_state == ENUM_ST_CAPTURE_DR) && w_sel_dmi)
+          reg_fail_seen <= (w_dmistat_nxt == LPARA_DMI_OP_FAIL[1:0]);
+        else if (w_dmi_fail)
+          reg_fail_seen <= 1'b0;
+      end
+    end else begin : gen_no_dmi_err
+      // No failure source: both controls idle.
+      m_vlsit_tie #(
+        .PARA_TIE_WIDTH (32'd2),
+        .PARA_TIE_VALUE (32'd0)
+      ) u_tie_dmi_err (
+        .o_tie ({w_dmi_fail, w_fail_hold})
+      );
+    end
+  endgenerate
+
+  // Sticky dmistat (REQ-IF-005, REQ-IF-006, DEC-023, DEC-040): a failed response sets 2, also in
+  // the edge of a dmireset and over a busy status; dtmhardreset clears it, dmireset clears it
+  // unless it is a failure that was not captured; an op 1 or 2 scanned while a request is
+  // outstanding sets 3. The dtmcs and dmi registers are never updated in the same edge.
   always_comb begin : p_com_dmistat
     w_dmistat_nxt = reg_dmistat;
-    if (w_upd_dtmcs && (reg_dtmcs_shift[16] || reg_dtmcs_shift[17]))
+    if (w_dmi_fail)
+      w_dmistat_nxt = LPARA_DMI_OP_FAIL[1:0];
+    else if (w_upd_dtmcs && (reg_dtmcs_shift[17] || (reg_dtmcs_shift[16] && !w_fail_hold)))
       w_dmistat_nxt = LPARA_DMI_OP_NOP[1:0];
     else if (w_op_start && (reg_dmistat == LPARA_DMI_OP_NOP[1:0]) && w_dmi_outstanding)
       w_dmistat_nxt = LPARA_DMI_OP_BUSY[1:0];

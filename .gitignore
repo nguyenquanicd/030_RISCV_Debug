@@ -3,3 +3,6 @@
 /research/vlsit_sources/
 # Simulation build trees (run_sim.py).
 /verification/build/
+# Unpacked host tools (tools/setup_env.py install); the archives in tools/pkg are kept.
+/tools/host/
+/tools/host.new/

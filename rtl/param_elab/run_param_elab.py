@@ -4,7 +4,7 @@
 usage: python rtl/param_elab/run_param_elab.py [--verilator <path>]
 
 Legal sets must elaborate without an error; illegal sets must stop with the $fatal message of the
-top. One log per set and param_elab_summary.md are written next to this script. Exit code 1 when a
+top. The sets of m_rvdbg_dm_top and m_rvdbg_dtm (DEC-040) are named dm_* and dtm_*. One log per set and param_elab_summary.md are written next to this script. Exit code 1 when a
 set does not give the expected result. Icarus Verilog is not used: version 14 stops on
 m_rvdbg_dm_ctrl.sv with an internal assertion (elab_lval.cc), a tool limit.
 """
@@ -31,6 +31,10 @@ LEGAL = {
                 "PARA_HALT_GROUP_NUM": 0, "PARA_EXT_TRIGGER_NUM": 0, "PARA_AXI_DATA_W": 32,
                 "PARA_AXI_ADDR_W": 32},
     "hartid_base_max": {"PARA_HART_NUM": 32, "PARA_HARTID_BASE": 0xFFFE0},
+    "dm_default": {}, "dm_all_on": ON,
+    "dm_rv32_2h": {"PARA_HART_NUM": 2, "PARA_XLEN": 32, "PARA_AXI_ADDR_W": 32, "PARA_AXI_DATA_W": 32},
+    "dtm_default": {}, "dtm_net": {"PARA_DMI_ABITS": 12, "PARA_DMI_ERR_EN": 1},
+    "dtm_abits_32": {"PARA_DMI_ABITS": 32, "PARA_DMI_ERR_EN": 1},
 }
 ILLEGAL = {
     "bad_hart_num_0": {"PARA_HART_NUM": 0}, "bad_hart_num_33": {"PARA_HART_NUM": 33},
@@ -47,7 +51,15 @@ ILLEGAL = {
     "bad_trigger_no_group": {"PARA_HALT_GROUP_NUM": 0, "PARA_EXT_TRIGGER_NUM": 1},
     "bad_base_range": {"PARA_HART_NUM": 1, "PARA_HARTID_BASE": 0xFFFE1},
     "bad_base_wrap": {"PARA_HARTID_BASE": 0xFFFFFFFF},
+    "bad_dm_hart_num_0": {"PARA_HART_NUM": 0}, "bad_dm_base_wrap": {"PARA_HARTID_BASE": 0xFFFFFFFF},
+    "bad_dtm_abits_6": {"PARA_DMI_ABITS": 6}, "bad_dtm_abits_33": {"PARA_DMI_ABITS": 33},
+    "bad_dtm_err_2": {"PARA_DMI_ERR_EN": 2},
 }
+
+
+def top_of(name):
+    """Top module of a set: the part of its name after an optional bad_ (default m_rvdbg_top)."""
+    return {"dm": "m_rvdbg_dm_top", "dtm": "m_rvdbg_dtm"}.get(name.removeprefix("bad_").split("_")[0], "m_rvdbg_top")
 
 
 def run(cmd):
@@ -56,23 +68,29 @@ def run(cmd):
     return f"command (in rtl/): {' '.join([Path(cmd[0]).stem, *cmd[1:]])}\n{r.stdout}exit code {r.returncode}\n", r
 
 
-def verilator(tool, par):
-    text, r = run([tool, "--lint-only", "-Wno-lint", "-Wno-style", "--top-module", "m_rvdbg_top",
-                   *[f"-G{k}={v}" for k, v in par.items()], "-F", "filelist.f"])
+def verilator(tool, par, top):
+    text, r = run([tool, "--lint-only", "-Wno-lint", "-Wno-style", "--top-module", top,
+                   *[f"-G{k}={v}" for k, v in par.items()], "-F", "filelist.f",
+                   *(["-F", "filelist_dm.f"] if top == "m_rvdbg_dm_top" else [])])
     return text, r.returncode == 0 and "%Error" not in r.stdout, MSG in r.stdout
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--verilator", default="verilator")
+    ap.add_argument("--verilator", help="default: the program found by tools/rvdbg_tools.py")
     a = ap.parse_args()
+    if not a.verilator:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+        import rvdbg_tools
+        a.verilator = str(rvdbg_tools.find("verilator"))
+        os.environ.update(rvdbg_tools.child_env(a.verilator), VERILATOR_ROOT=str(rvdbg_tools.verilator_root(a.verilator)))
     tools = [("Verilator", verilator, a.verilator)]
 
     def one(item):
         name, par = item
         legal, text, ok = name in LEGAL, "", []
         for label, fn, tool in tools:
-            t, clean, fatal = fn(tool, par)
+            t, clean, fatal = fn(tool, par, top_of(name))
             text += f"== {label}, expected: {'elaborates' if legal else 'stops with $fatal'}\n{t}"
             ok.append((clean and not fatal) if legal else (fatal and not clean))
         (HERE / f"{name}.log").write_text(text, encoding="utf-8")
@@ -82,7 +100,8 @@ def main():
         res = list(p.map(one, {**LEGAL, **ILLEGAL}.items()))
     head = " | ".join(t[0] for t in tools)
     out = ["# Parameter elaboration of m_rvdbg_top (REQ-PARAM-001, TEST-033)", "",
-           "Written by `rtl/param_elab/run_param_elab.py`.", "",
+           "Written by `rtl/param_elab/run_param_elab.py`. Sets named dm_* and bad_dm_*: top `m_rvdbg_dm_top`; "
+           "dtm_* and bad_dtm_*: top `m_rvdbg_dtm` (DEC-040).", "",
            f"| Set | Parameters | Expected | {head} |", "|---|---|---|" + "---|" * len(tools)]
     for name, par, legal, ok in res:
         out.append(f"| {name} | {', '.join(f'`{k}` {v}' for k, v in par.items()) or 'defaults'} | "

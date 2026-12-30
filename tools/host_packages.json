@@ -1,0 +1,357 @@
+{
+ "description": "Windows host tools: OpenOCD and GDB for all targets, with the libraries they load. SHA-256 from the MSYS2 package index.",
+ "index": "https://mirror.msys2.org/mingw/ucrt64/ucrt64.db",
+ "read_on": "2026-12-30",
+ "left_out": [
+  "mingw-w64-ucrt-x86_64-openssl",
+  "mingw-w64-ucrt-x86_64-ca-certificates",
+  "mingw-w64-ucrt-x86_64-p11-kit",
+  "mingw-w64-ucrt-x86_64-libtasn1",
+  "mingw-w64-ucrt-x86_64-sqlite",
+  "mingw-w64-ucrt-x86_64-tcl",
+  "mingw-w64-ucrt-x86_64-tk"
+ ],
+ "left_out_reason": "Only for Python modules (ssl, sqlite3, tkinter) that GDB does not import",
+ "packages": [
+  {
+   "name": "mingw-w64-ucrt-x86_64-bzip2",
+   "version": "1.0.8-4",
+   "file": "mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst",
+   "bytes": 94396,
+   "sha256": "f03a2174034ddd2d96cecd34f617c5f8e2ef86c812b8d2bb3b8875257f2c8bfa",
+   "license": "custom",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-bzip2-1.0.8-4.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-capstone",
+   "version": "5.0.9-1",
+   "file": "mingw-w64-ucrt-x86_64-capstone-5.0.9-1-any.pkg.tar.zst",
+   "bytes": 1463394,
+   "sha256": "be5f6ef080c1ccc64f96572e52e9f025bf95d826e58de34775b443ce80edd079",
+   "license": "BSD-3-Clause",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-capstone-5.0.9-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-capstone-5.0.9-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-cc-libs",
+   "version": "16.2.0-9",
+   "file": "mingw-w64-ucrt-x86_64-cc-libs-16.2.0-9-any.pkg.tar.zst",
+   "bytes": 2248,
+   "sha256": "33b6ed4c8a3a43b89c63f41d6f0c03d5443f83d95a9259ea01eaa8478faba2b2",
+   "license": "GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-cc-libs-16.2.0-9-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gcc-16.2.0-9.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-confuse",
+   "version": "3.4-1",
+   "file": "mingw-w64-ucrt-x86_64-confuse-3.4-1-any.pkg.tar.zst",
+   "bytes": 94695,
+   "sha256": "d3e35627e56a87720d800f62d01cfaafdda4a309532662af77701f4a74813739",
+   "license": "custom",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-confuse-3.4-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-confuse-3.4-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-expat",
+   "version": "2.11.0-1",
+   "file": "mingw-w64-ucrt-x86_64-expat-2.11.0-1-any.pkg.tar.zst",
+   "bytes": 205658,
+   "sha256": "7bdbb4069fa5540252e03dd91e4914278d1f3735514da7adf45396fba071e7a7",
+   "license": "MIT",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-expat-2.11.0-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-expat-2.11.0-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-gdb",
+   "version": "18.1-5",
+   "file": "mingw-w64-ucrt-x86_64-gdb-18.1-5-any.pkg.tar.zst",
+   "bytes": 6539162,
+   "sha256": "049594964f792ef5bfaa17a51a91b19fe8d9dd2b5baa2fd943bd41b0069b9b71",
+   "license": "GPL-3.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gdb-18.1-5-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gdb-18.1-5.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-gdb-multiarch",
+   "version": "18.1-5",
+   "file": "mingw-w64-ucrt-x86_64-gdb-multiarch-18.1-5-any.pkg.tar.zst",
+   "bytes": 9109449,
+   "sha256": "6a134a570885dbd7a7fd567712d566dc538b44d874496572d869eaff55a5da47",
+   "license": "GPL-3.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gdb-multiarch-18.1-5-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gdb-18.1-5.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-gettext-runtime",
+   "version": "1.0-2",
+   "file": "mingw-w64-ucrt-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst",
+   "bytes": 487768,
+   "sha256": "9d52ec4e0105073e8926d23a4343a049749c7a266981ca103194951d2c49040b",
+   "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gettext-1.0-2.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-gmp",
+   "version": "6.3.0-3",
+   "file": "mingw-w64-ucrt-x86_64-gmp-6.3.0-3-any.pkg.tar.zst",
+   "bytes": 702295,
+   "sha256": "c9b9a57e997e450ce420adc8878aac8a5625b918f40eba399a38b0d2cbc5aa91",
+   "license": "LGPL-3.0-or-later AND GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gmp-6.3.0-3-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gmp-6.3.0-3.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-hidapi",
+   "version": "0.16.0-1",
+   "file": "mingw-w64-ucrt-x86_64-hidapi-0.16.0-1-any.pkg.tar.zst",
+   "bytes": 75746,
+   "sha256": "885f13bd11413bae705333404531441c94eb6f5604104895ea173fc50fb96639",
+   "license": "GPL-3.0-or-later ; BSD-3-Clause ; custom",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-hidapi-0.16.0-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-hidapi-0.16.0-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libffi",
+   "version": "3.8.3-1",
+   "file": "mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst",
+   "bytes": 55126,
+   "sha256": "b34142533d04a900377450afd19f634a520cb2bd22d44ab42bdd6de4c35191f5",
+   "license": "MIT",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libffi-3.8.3-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libftdi",
+   "version": "1.5-14",
+   "file": "mingw-w64-ucrt-x86_64-libftdi-1.5-14-any.pkg.tar.zst",
+   "bytes": 160717,
+   "sha256": "86e815eded989834f30f5fe7bd8defd060fdd5304fe83fe01c1c9ccf07f0e6fa",
+   "license": "LGPL-2.1-only AND GPL-2.0-only",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libftdi-1.5-14-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libftdi-1.5-14.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libgcc",
+   "version": "16.2.0-9",
+   "file": "mingw-w64-ucrt-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst",
+   "bytes": 89151,
+   "sha256": "26166b44c58f27b1425f58ef7d774dde170716cf1b2e4efd37e827a96e6fe8c7",
+   "license": "GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gcc-16.2.0-9.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libiconv",
+   "version": "1.19.1-1",
+   "file": "mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+   "bytes": 742799,
+   "sha256": "8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf",
+   "license": "LGPL-2.1-or-later ; documentation:GPL-3.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libiconv-1.19.1-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libjaylink",
+   "version": "0.5.0-1",
+   "file": "mingw-w64-ucrt-x86_64-libjaylink-0.5.0-1-any.pkg.tar.zst",
+   "bytes": 59404,
+   "sha256": "4c8bf13fb702867eda21308b2156e4e654b7880a047c42b24574e88bbf6f8854",
+   "license": "GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libjaylink-0.5.0-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libjaylink-0.5.0-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libstdc++",
+   "version": "16.2.0-9",
+   "file": "mingw-w64-ucrt-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst",
+   "bytes": 959666,
+   "sha256": "a5f84e7ef4c3509d92ece3600c8bea4330a4d49ca85050391e51d24205c21005",
+   "license": "GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-gcc-16.2.0-9.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libsystre",
+   "version": "1.0.2-3",
+   "file": "mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst",
+   "bytes": 8603,
+   "sha256": "62f564b1395d4862db1599b77f6588c32de5c80936845751cf369b31eee1560b",
+   "license": "BSD-2-Clause",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libsystre-1.0.2-3.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libtre",
+   "version": "0.9.0-2",
+   "file": "mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst",
+   "bytes": 82227,
+   "sha256": "d50f22545c50d7c0cd584474bba83f0c7a2cd8aab1aed1ad6c1f9c6452f3c4fc",
+   "license": "BSD",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libtre-0.9.0-2.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libusb",
+   "version": "1.0.30-1",
+   "file": "mingw-w64-ucrt-x86_64-libusb-1.0.30-1-any.pkg.tar.zst",
+   "bytes": 174097,
+   "sha256": "20106e6ff31b4581bb111b28a68b6b79a50dc3e5fc3033944e1c4b3ff8cd812e",
+   "license": "LGPL-2.1",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libusb-1.0.30-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libusb-1.0.30-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-libwinpthread",
+   "version": "14.0.0.r861.g1ab7bf398-1",
+   "file": "mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r861.g1ab7bf398-1-any.pkg.tar.zst",
+   "bytes": 38952,
+   "sha256": "4524960985a67245d4c7d2c6f4014e1bf329261edd8a254b7718360c5c779ded",
+   "license": "MIT AND BSD-3-Clause",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r861.g1ab7bf398-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-winpthreads-14.0.0.r861.g1ab7bf398-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-mpdecimal",
+   "version": "4.0.1-3",
+   "file": "mingw-w64-ucrt-x86_64-mpdecimal-4.0.1-3-any.pkg.tar.zst",
+   "bytes": 158639,
+   "sha256": "abf25c3869ba5e5bc3b69fdeb6cd49b060fc1a64d0d2de10918adeae9630a68d",
+   "license": "BSD-2-Clause",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpdecimal-4.0.1-3-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-mpdecimal-4.0.1-3.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-mpfr",
+   "version": "4.2.2-5",
+   "file": "mingw-w64-ucrt-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst",
+   "bytes": 683278,
+   "sha256": "54a8730cade5b615ad4c8dd8eb7eb3e064d69ad830b047f6b31c5e8c7d7b30ff",
+   "license": "LGPL-3.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-mpfr-4.2.2-5.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-ncurses",
+   "version": "6.6-5",
+   "file": "mingw-w64-ucrt-x86_64-ncurses-6.6-5-any.pkg.tar.zst",
+   "bytes": 1600511,
+   "sha256": "1b06207bdd4fb14f9d227775d29527ffc06bb75d7457a4796e00c6480677c432",
+   "license": "MIT",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-ncurses-6.6-5-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-ncurses-6.6-5.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-openocd",
+   "version": "0.12.0-4",
+   "file": "mingw-w64-ucrt-x86_64-openocd-0.12.0-4-any.pkg.tar.zst",
+   "bytes": 1822264,
+   "sha256": "77828e153e03960578fd25bbd9e261cce41585ca092811cefa5adb8ac1960edb",
+   "license": "GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openocd-0.12.0-4-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-openocd-0.12.0-4.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-pcre2",
+   "version": "10.50-2",
+   "file": "mingw-w64-ucrt-x86_64-pcre2-10.50-2-any.pkg.tar.zst",
+   "bytes": 2503111,
+   "sha256": "27d024ddb232d43f899f7f0e858a27606d4948b97b206d9cd1046b0bffc3e9c2",
+   "license": "BSD-3-Clause",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pcre2-10.50-2-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-pcre2-10.50-2.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-python",
+   "version": "3.14.11-1",
+   "file": "mingw-w64-ucrt-x86_64-python-3.14.11-1-any.pkg.tar.zst",
+   "bytes": 35791014,
+   "sha256": "3c41029e2900ec9336025b83d4fbe6bdddf94e84079edb11bb04d4369711ca43",
+   "license": "PSF-2.0",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-3.14.11-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-python-3.14.11-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-readline",
+   "version": "8.3.006-1",
+   "file": "mingw-w64-ucrt-x86_64-readline-8.3.006-1-any.pkg.tar.zst",
+   "bytes": 614198,
+   "sha256": "71fdb42a9ea7ec2595788d02f72a819e02d4fb5a92353628e0fa050698adf8eb",
+   "license": "GPL-3.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-readline-8.3.006-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-readline-8.3.006-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-termcap",
+   "version": "1.3.1-8",
+   "file": "mingw-w64-ucrt-x86_64-termcap-1.3.1-8-any.pkg.tar.zst",
+   "bytes": 19274,
+   "sha256": "c7891143e252568d8d46df72b3aefea932f4166771e17f22317218d7dd2af23c",
+   "license": "GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-termcap-1.3.1-8-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-termcap-1.3.1-8.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-tzdata",
+   "version": "2026f-1",
+   "file": "mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst",
+   "bytes": 225917,
+   "sha256": "dd8af2f770b3241d8c299343c12cd4d7e3b94c47195608158d28788a01575323",
+   "license": "custom: public domain",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-tzdata-2026f-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-wineditline",
+   "version": "2.208-1",
+   "file": "mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst",
+   "bytes": 61123,
+   "sha256": "b07b34de1669e16cfd6743691914f5a66ad4013500bbf0e4c7a7644046ae7b1c",
+   "license": "BSD-3-Clause",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-wineditline-2.208-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-xxhash",
+   "version": "0.8.4-1",
+   "file": "mingw-w64-ucrt-x86_64-xxhash-0.8.4-1-any.pkg.tar.zst",
+   "bytes": 154553,
+   "sha256": "a22d39e85edd6f0b4c7fe34733d28f17d49715f6c8dea67c142161c02bfbbde2",
+   "license": "BSD-2-Clause AND GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xxhash-0.8.4-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-xxhash-0.8.4-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-xz",
+   "version": "5.8.5-1",
+   "file": "mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst",
+   "bytes": 1136875,
+   "sha256": "7e4c5483916e2e8419c0804a570ddc1cf1e437f4ec88e245d8c4ebad8e30102d",
+   "license": "0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-xz-5.8.5-1.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-zlib",
+   "version": "1.4-4",
+   "file": "mingw-w64-ucrt-x86_64-zlib-1.4-4-any.pkg.tar.zst",
+   "bytes": 924213,
+   "sha256": "4c26806eacae4ee27e93030f928bb941a98028a7d3c39d8cb7c898c654ddb4a5",
+   "license": "Zlib",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zlib-1.4-4-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-zlib-1.4-4.src.tar.zst"
+  },
+  {
+   "name": "mingw-w64-ucrt-x86_64-zstd",
+   "version": "1.6.0-1",
+   "file": "mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+   "bytes": 564732,
+   "sha256": "d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5",
+   "license": "BSD-3-Clause OR GPL-2.0-or-later",
+   "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst",
+   "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-zstd-1.6.0-1.src.tar.zst"
+  }
+ ]
+}

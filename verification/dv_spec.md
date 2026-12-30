@@ -260,6 +260,8 @@ Every figure is a draw.io file with an SVG export; the legend of each figure is 
 | `tb/tb_rvdbg_dmem_mgr.sv` | 200 | AXI4 manager for the harts' debug memory accesses |
 | `tb/tb_rvdbg_checkers.sv` | 395 | Checkers `tb_chk_jtag`, `tb_chk_axi_sub`, `tb_chk_axi_mgr`, `tb_chk_apb`, `tb_chk_dmi` |
 | `tb/tb_rvdbg_async.sv` | 418 | Unit testbench of the two halves of the asynchronous wrapper back to back: random traffic on all channels, random NoC resets, scoreboards |
+| `tb/tb_rvdbg_dtm_err.sv` | 146 | Unit testbench of `m_rvdbg_dtm` with a wide DMI address and failed responses (TEST-040); `run_sim.py dtm` |
+| `tb/tb_rvdbg_dmi_dut.sv` | 320 | DUT of the configuration `dmi`: `m_rvdbg_dtm` and `m_rvdbg_dm_top` connected by the DMI port (TEST-041) |
 | `scripts/run_sim.py` | 218 | Build, run, regression, clock-ratio and negative-run driver |
 | `scripts/wf_extract.py` | 225 | Cuts waveform windows into VCD, WaveJSON and SVG |
 | `scripts/rom_asm.py` | 40 | Assembler that produced the ROM words of DEC-024 |
@@ -678,6 +680,7 @@ Unexercised checkers: an assertion with zero hits in an ALL run fails the run (`
 | TC30 (`PARA_SBA_EN` = 1, 64-bit bus) | REQ-FUNC-020, REF-001 3.14.22 | `sbaccess` changed while an auto-increment read is held: `sbaddress` + 4, `sbdata1` kept | 6 checks | BUG-039, DEC-037 | SBA subordinate stall | RTL before the fix (2 checks fail) | none | pass, 2026-12-23; SKIP in CFG-RV32 and CFG-MIN |
 | TC32 (`PARA_GATE_HARDEN` = 1) | REQ-SEC-007, REQ-SEC-008, TEST-036, TEST-037 | All 16 enable codes and all 16 `i_auth_ok` codes; faults of 3 cycles on both gate registers (gate open and closed), the alarm register and all 14 illegal lock codes; after each a `data0` write, a `data0` read and `dmstatus.authenticated` | 127 checks | Review F-03, DEC-038 | `u_sec` force, `auth_ovr` | Changed `m_rvdbg_sec`, faults 1 to 4 below (all fail) | none | pass, 2026-12-24; SKIP without `PARA_GATE_HARDEN` |
 | TC31 (`CFG_ASYNC` builds) | REQ-RESET-003, TEST-039 | NoC reset during an SBA access in 4 phases, 12 `ndmreset` pulses with halt on reset while the hart polls the debug memory, 10 NoC resets during APB accesses; normal access after each | 72 checks (60 in CFG-MIN) | HDS 6.6, RDC-004, DEC-036 | `noc_rst_req`, checkers on both sides | NoC reset at random times | none | pass, 4 configurations, 2026-12-23 |
+| `tb_rvdbg_dtm_err` (`run_sim.py dtm`) | REQ-IF-012, TEST-040 | Failed responses at 190 different delays around a busy and its `dmireset`; `dtmhardreset`, TRST*, DMI reset; default parameters | 402 checks | HDS 6.7, DEC-040 | Response model in the testbench | Response delay | An earlier version of `reg_fail_seen` that missed a failure in the capture cycle (2 checks failed) | pass, 2026-12-29 |
 
 ---
 
@@ -698,6 +701,11 @@ Read from the run logs `sim/{cfg}_syn_ALL_s1/sim.log`, `system/runs/*/sim.log` a
 | Waveform evidence (R-033) | 2026-12-14 | 31 | 12 match | 19 different (explained in Appendix E) | 0; not regenerated after the 2026-12-15 test additions (the WF windows were not changed) |
 | System tests with two CVA6 harts (Appendix F; rerun on the DEC-031, DEC-032, DEC-034 RTL) | 2026-12-15 | 3 | 3 | 0 | SYS03W (load watchpoint) fails, known CPU defect BUG-014 |
 | System negative runs (Appendix F; rerun on the DEC-031, DEC-032, DEC-034 RTL) | 2026-12-15 | 6 | 6 detected | 0 missed | 0 |
+| Regression with the DEC-040 RTL and the corrected TC09, synthesis branch (CFG-BASE, CFG-ALT, CFG-RV32, CFG-MIN and configuration `dmi`, seed 1) | 2026-12-30 | 155 | 155 | 0 | 0 (SKIP rows listed in section 9) |
+| Regression with the DEC-040 RTL and the corrected TC09, metastability branch (CFG-BASE, CFG-ALT and `dmi`, seeds 1, 2, 3) | 2026-12-30 | 279 | 279 | 0 | 0 |
+| Unit testbench `tb_rvdbg_dtm_err` (TEST-040) | 2026-12-30 | 402 checks | 402 | 0 | 0 |
+
+Note: the first run with the DEC-040 RTL (2026-12-29) had 4 failures, all of TC09 in CFG-ALT. The cause was the testbench: it changed `scan_mode` at the rising edge of `clk_dm`, so the two gate comparators could sample different values and the alarm was set; the RTL before DEC-040 failed in the same way. Since 2026-12-30 TC09 changes `scan_mode` at the falling edge, and all 434 runs pass. The declarations of `inj_*` and `test_name` were moved before their first use, so Verilator 5.055 needs no `-Wno-USEBEFOREDECL`.
 
 ### 10.2 Failing tests
 
@@ -766,7 +774,7 @@ Recommendations are ordered by the risk they remove.
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.4 | Pending (Nguyen Quan, designer) | - | Pending | - |
+| as-built | 0.4 | Nguyen Quan, designer | 2026-12-30 | Approved | Decision given in chat, recorded by the author. The approval covers the document as it was on that day; the open items of sections 12 and 13 stay open |
 
 ---
 
@@ -1568,20 +1576,19 @@ When OpenOCD sends nothing, `ocd_next()` returns at once and the clock of the ha
 4. OpenOCD connects, runs the test script and closes the connection. The simulation waits for the application to finish and checks its signatures.
 5. Compare: exit code of OpenOCD, `OCD_RESULT PASS`, no unexpected `Error:` line, and `RESULT: PASS` of the simulation.
 
-**Commands on this laptop.** Set the paths once in a PowerShell window; `CPU_COPY` and `OCD_DIR` stand for the folder of the CPU checkout (commit c86ee47) and the folder of the unpacked packages of G.2:
+**Commands.** The programs and libraries are in `tools/pkg/`; `tools/README.md` describes the set-up of a new computer. In a PowerShell window:
 
 ```powershell
-cd 030_RISCV_Debug/verification/system
-$env:VLSIT_TOOLS      = 'tools'
-$env:VLSIT_GXX        = 'msys64/ucrt64/bin/g++.exe'
-$env:VLSIT_RV32_CPU   = 'CPU_COPY'
-$env:VLSIT_RISCV_ROOT = $env:VLSIT_RV32_CPU
-$env:VLSIT_OPENOCD    = 'OCD_DIR/ucrt64/bin/openocd.exe'
-$env:PATH = 'tools/oss-cad-suite/bin;tools/oss-cad-suite/lib;msys64/ucrt64/bin;' + $env:PATH
-python scripts/sys_run.py build --jobs 8
-python scripts/ocd_run.py run OCD01
-python scripts/ocd_run.py run ALL --jobs 4
-python scripts/ocd_run.py faults
+cd 030_RISCV_Debug
+python tools/setup_env.py install
+python tools/setup_env.py check
+python verification/system/scripts/sys_run.py build --jobs 8
+python verification/system/scripts/ocd_run.py run OCD01
+python verification/system/scripts/ocd_run.py run ALL --jobs 4
+python verification/system/scripts/ocd_run.py faults
+python verification/system/scripts/gdb_run.py run ALL
 ```
+
+`VLSIT_RV32_CPU` is needed only when the CPU repository is not next to `VLSIT_OPEN_IP_CORE`.
 
 The build is needed again only after a change of the RTL or of the testbench. A change of a `.tcl` or `.cfg` file needs no build.
