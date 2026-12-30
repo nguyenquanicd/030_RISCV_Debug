@@ -1,4 +1,4 @@
-RUN C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/system/runs/SYS01 test=SYS01
+RUN verification/system/runs/SYS01 test=SYS01
 [5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
 [200005000] cycle 20000 phase=SYS01 halt done=00 checks 23/0 dm rd/wr 2515/23
 CHECK h0 #0 PASS c0de0000
@@ -13,7 +13,7 @@ signature checks passed: 4, failed: 0
 debugger checks passed: 46, failed: 0
 testbench errors: 0
 RESULT: PASS cycles=40951
-- C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:554: Verilog $finish
+- verification/system/tb/tb_rvdbg_sys.sv:554: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.053 devel
 - Verilator: $finish at 410us; walltime 1.619 s; speed 253.007 us/s
 - Verilator: cpu 1.453 s on 1 threads; allocated 10 MB

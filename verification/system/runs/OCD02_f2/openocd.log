@@ -25,7 +25,7 @@ Info : gdb port disabled
 Info : gdb port disabled
 OCD_RESULT FAIL OCD02: hart 1 keeps running (0x2123 -> 0x2123)
 shutdown command invoked
-C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd_lib.tcl:11: Error: 
-in procedure 'check' called at file "C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd02.tcl", line 9
-at file "C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd_lib.tcl", line 11
+work/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd_lib.tcl:11: Error: 
+in procedure 'check' called at file "work/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd02.tcl", line 9
+at file "work/data/VLSIT/030_RISCV_Debug/verification/system/ocd/ocd_lib.tcl", line 11
 Info : remote_bitbang interface quit

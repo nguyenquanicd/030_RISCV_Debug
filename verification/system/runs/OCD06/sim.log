@@ -1,4 +1,4 @@
-RUN C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/output/ocd/runs/OCD06 test=OCD06
+RUN work/output/ocd/runs/OCD06 test=OCD06
 [5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
 [100000] OCD: connected
 [153805000] RESET 0 hart 0 first halt after 8125 commit cycles
@@ -36,7 +36,7 @@ signature checks passed: 8, failed: 0
 debugger checks passed: 2, failed: 0
 testbench errors: 0
 RESULT: PASS cycles=221131
-- C:\AIUsage\sessions\2026-12-27_rvdbg-openocd\data\VLSIT\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:593: Verilog $finish
+- work/data/VLSIT/030_RISCV_Debug/verification/system/tb/tb_rvdbg_sys.sv:593: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
 - Verilator: $finish at 2ms; walltime 60.676 s; speed 36.444 us/s
 - Verilator: cpu 17.344 s on 1 threads; allocated 11 MB

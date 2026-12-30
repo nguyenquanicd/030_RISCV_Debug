@@ -1341,7 +1341,7 @@ Nothing suitable is installed (checked on 2026-12-27: no OpenOCD and no RISC-V G
 
 Version note: the host study read commit `ff85231e`; option A is the 0.12.0 release. The points checked in the 0.12.0 source: `dmstatus.version` 2 and 3 are accepted; `reset halt` uses `haltreq` with `ndmreset`, not `resethaltreq`; an unreadable `tselect` means "no triggers" and is not an error; the three memory access methods `progbuf`, `sysbus` and `abstract` can be selected.
 
-Handling of the files: each package is downloaded into its own empty folder below `C:\AIUsage\sessions\2026-12-27_rvdbg-openocd\downloads\`, its SHA-256 is compared with the value published on `packages.msys2.org`, and all of them are unpacked into `downloads\ucrt64\`. The installation in `C:\msys64` is not changed, because other work uses its compiler. OpenOCD is licensed GPL-2.0-or-later: it runs as a separate program and no part of it is copied into this repository.
+Handling of the files: each package is downloaded into its own empty folder below `work/downloads/`, its SHA-256 is compared with the value published on `packages.msys2.org`, and all of them are unpacked into `downloads\ucrt64\`. The installation in `msys64` is not changed, because other work uses its compiler. OpenOCD is licensed GPL-2.0-or-later: it runs as a separate program and no part of it is copied into this repository.
 
 | Package (`mingw-w64-ucrt-x86_64-`) | SHA-256 published by MSYS2 (read on 2026-12-27) |
 |---|---|
@@ -1444,7 +1444,7 @@ Planned commands:
 ```powershell
 cd 030_RISCV_Debug/verification/system
 python scripts/sys_run.py build --jobs 4
-python scripts/ocd_run.py run ALL --openocd C:/AIUsage/sessions/2026-12-27_rvdbg-openocd/downloads/ucrt64/bin/openocd.exe
+python scripts/ocd_run.py run ALL --openocd work/downloads/ucrt64/bin/openocd.exe
 python scripts/ocd_run.py faults
 python scripts/ocd_run.py replay OCD04
 ```
@@ -1572,12 +1572,12 @@ When OpenOCD sends nothing, `ocd_next()` returns at once and the clock of the ha
 
 ```powershell
 cd 030_RISCV_Debug/verification/system
-$env:VLSIT_TOOLS      = 'C:/Tools'
-$env:VLSIT_GXX        = 'C:/msys64/ucrt64/bin/g++.exe'
+$env:VLSIT_TOOLS      = 'tools'
+$env:VLSIT_GXX        = 'msys64/ucrt64/bin/g++.exe'
 $env:VLSIT_RV32_CPU   = 'CPU_COPY'
 $env:VLSIT_RISCV_ROOT = $env:VLSIT_RV32_CPU
 $env:VLSIT_OPENOCD    = 'OCD_DIR/ucrt64/bin/openocd.exe'
-$env:PATH = 'C:/Tools/oss-cad-suite/bin;C:/Tools/oss-cad-suite/lib;C:/msys64/ucrt64/bin;' + $env:PATH
+$env:PATH = 'tools/oss-cad-suite/bin;tools/oss-cad-suite/lib;msys64/ucrt64/bin;' + $env:PATH
 python scripts/sys_run.py build --jobs 8
 python scripts/ocd_run.py run OCD01
 python scripts/ocd_run.py run ALL --jobs 4

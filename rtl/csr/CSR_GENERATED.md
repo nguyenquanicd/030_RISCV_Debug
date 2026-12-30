@@ -4,9 +4,9 @@ Do not edit these files by hand (rule R-073). Change the workbook and run `vlsit
 
 | Item | Value |
 |---|---|
-| Generator | C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\APB-CSR-Generator\CSR_Generation.py |
+| Generator | ../APB-CSR-Generator/CSR_Generation.py |
 | Generator commit | a5ec92e |
-| Workbook | C:\HQuan\102_MyGithub\VLSIT_OPEN_IP_CORE\030_RISCV_Debug\spec\VLSIT_RISCV_DEBUG_HDS\VLSIT_RISCV_DEBUG_CSR.xlsx |
+| Workbook | spec/VLSIT_RISCV_DEBUG_HDS/VLSIT_RISCV_DEBUG_CSR.xlsx |
 | Workbook SHA-256 | ab66bc39dffb3ac952bb5e4d97e2f45791b56807101ca0b71dd4cf67bf75492d |
 | Sheet | CSR |
 | Module | m_vlsit_csr_rvdbg |

@@ -157,7 +157,7 @@ The user selected "open IP for many SoCs" (2026-12-12): the applications below c
 6. The exact protocol revisions, roles and optional signals are recorded in section 2.3. No signal absent from the selected profile is a port.
 7. Conflicts are resolved by an explicit product decision in section 20.
 
-**Naming rule:** the default naming rule of vlsit-rtl-generator, VLSIT RTL Design Rules v2 section 2, path `C:\Users\PC\.claude\skills\vlsit-asic-ip-microspec\reference\templates\VLSIT_RTL_Design_Rule.md`, version 2 (rule R-026; user answer "A: VLSIT v2", 2026-12-12). Two ports of the same protocol carry the interface name after the protocol tag (`i_axi_dmem_*`, `o_axi_sba_*`), by analogy with NAM-10 (DEC-002).
+**Naming rule:** the default naming rule of vlsit-rtl-generator, VLSIT RTL Design Rules v2 section 2, path `tools/.claude/skills/vlsit-asic-ip-microspec/reference/templates/VLSIT_RTL_Design_Rule.md`, version 2 (rule R-026; user answer "A: VLSIT v2", 2026-12-12). Two ports of the same protocol carry the interface name after the protocol tag (`i_axi_dmem_*`, `o_axi_sba_*`), by analogy with NAM-10 (DEC-002).
 
 ### 2.3 Compliance declaration
 

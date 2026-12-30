@@ -1,28 +1,28 @@
 {
-  "folder": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl",
+  "folder": "rtl",
   "files": [
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_tie.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_afifo_cell_sync.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_rst_sync.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_src.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_dst.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_top.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_AND2.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_MUX2.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_ctrl.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_mem.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dtm.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_rst_ctrl.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sba.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sec.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_sync.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_rvdbg.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_top.sv"
+    "../000_Common/rtl_lib/m_vlsit_tie.sv",
+    "../000_Common/rtl_lib/m_vlsit_afifo_cell_sync.sv",
+    "../000_Common/rtl_lib/m_vlsit_rst_sync.sv",
+    "../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_src.sv",
+    "../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_dst.sv",
+    "../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_top.sv",
+    "../000_Common/rtl_cells/VLSIT_CELL_AND2.sv",
+    "../000_Common/rtl_cells/VLSIT_CELL_MUX2.sv",
+    "rtl/m_rvdbg_dm_ctrl.sv",
+    "rtl/m_rvdbg_dm_mem.sv",
+    "rtl/m_rvdbg_dtm.sv",
+    "rtl/m_rvdbg_rst_ctrl.sv",
+    "rtl/m_rvdbg_sba.sv",
+    "rtl/m_rvdbg_sec.sv",
+    "rtl/csr/m_vlsit_csr_sync.sv",
+    "rtl/csr/m_vlsit_csr_rvdbg.sv",
+    "rtl/m_rvdbg_top.sv"
   ],
   "modules": [
     {
       "name": "m_vlsit_tie",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_tie.sv",
+      "file": "../000_Common/rtl_lib/m_vlsit_tie.sv",
       "line": 17,
       "ports": [
         {
@@ -51,7 +51,7 @@
     },
     {
       "name": "m_vlsit_afifo_cell_sync",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_afifo_cell_sync.sv",
+      "file": "../000_Common/rtl_lib/m_vlsit_afifo_cell_sync.sv",
       "line": 25,
       "ports": [
         {
@@ -119,7 +119,7 @@
     },
     {
       "name": "m_vlsit_rst_sync",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_lib\\m_vlsit_rst_sync.sv",
+      "file": "../000_Common/rtl_lib/m_vlsit_rst_sync.sv",
       "line": 23,
       "ports": [
         {
@@ -171,7 +171,7 @@
     },
     {
       "name": "m_vlsit_ahs2_src",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_src.sv",
+      "file": "../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_src.sv",
       "line": 17,
       "ports": [
         {
@@ -258,7 +258,7 @@
     },
     {
       "name": "m_vlsit_ahs2_dst",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_dst.sv",
+      "file": "../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_dst.sv",
       "line": 17,
       "ports": [
         {
@@ -363,7 +363,7 @@
     },
     {
       "name": "m_vlsit_ahs2_top",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\011_Async2PhaseHandshake\\rtl\\m_vlsit_ahs2_top.sv",
+      "file": "../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_top.sv",
       "line": 17,
       "ports": [
         {
@@ -461,7 +461,7 @@
     },
     {
       "name": "VLSIT_CELL_AND2",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_AND2.sv",
+      "file": "../000_Common/rtl_cells/VLSIT_CELL_AND2.sv",
       "line": 16,
       "ports": [
         {
@@ -491,7 +491,7 @@
     },
     {
       "name": "VLSIT_CELL_MUX2",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\000_Common\\rtl_cells\\VLSIT_CELL_MUX2.sv",
+      "file": "../000_Common/rtl_cells/VLSIT_CELL_MUX2.sv",
       "line": 16,
       "ports": [
         {
@@ -527,7 +527,7 @@
     },
     {
       "name": "m_rvdbg_dm_ctrl",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_ctrl.sv",
+      "file": "rtl/m_rvdbg_dm_ctrl.sv",
       "line": 41,
       "ports": [
         {
@@ -1161,7 +1161,7 @@
     },
     {
       "name": "m_rvdbg_dm_mem",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dm_mem.sv",
+      "file": "rtl/m_rvdbg_dm_mem.sv",
       "line": 26,
       "ports": [
         {
@@ -1630,7 +1630,7 @@
     },
     {
       "name": "m_rvdbg_dtm",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_dtm.sv",
+      "file": "rtl/m_rvdbg_dtm.sv",
       "line": 21,
       "ports": [
         {
@@ -1830,7 +1830,7 @@
     },
     {
       "name": "m_rvdbg_rst_ctrl",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_rst_ctrl.sv",
+      "file": "rtl/m_rvdbg_rst_ctrl.sv",
       "line": 17,
       "ports": [
         {
@@ -1906,7 +1906,7 @@
     },
     {
       "name": "m_rvdbg_sba",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sba.sv",
+      "file": "rtl/m_rvdbg_sba.sv",
       "line": 18,
       "ports": [
         {
@@ -2311,7 +2311,7 @@
     },
     {
       "name": "m_rvdbg_sec",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_sec.sv",
+      "file": "rtl/m_rvdbg_sec.sv",
       "line": 21,
       "ports": [
         {
@@ -2730,7 +2730,7 @@
     },
     {
       "name": "m_vlsit_csr_sync",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_sync.sv",
+      "file": "rtl/csr/m_vlsit_csr_sync.sv",
       "line": 17,
       "ports": [
         {
@@ -2772,7 +2772,7 @@
     },
     {
       "name": "m_vlsit_csr_rvdbg",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\csr\\m_vlsit_csr_rvdbg.sv",
+      "file": "rtl/csr/m_vlsit_csr_rvdbg.sv",
       "line": 15,
       "ports": [
         {
@@ -3236,7 +3236,7 @@
     },
     {
       "name": "m_rvdbg_top",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\030_RISCV_Debug\\rtl\\m_rvdbg_top.sv",
+      "file": "rtl/m_rvdbg_top.sv",
       "line": 21,
       "ports": [
         {

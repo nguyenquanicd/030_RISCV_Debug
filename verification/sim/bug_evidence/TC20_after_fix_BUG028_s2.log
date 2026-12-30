@@ -122,7 +122,7 @@ ASSERT M8 hits=3 fails=0
 SUMMARY test=TC20 checks=3 check_failures=0 assertions=94
 assertion failures: 0, assertions never exercised: 0
 RESULT: PASS
-- /mnt/c/AIUsage/sessions/2026-12-22_rvdbg-impl-review/work/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:710: Verilog $finish
+- /mntwork/sessions/2026-12-22_rvdbg-impl-review/work/VLSIT/030_RISCV_Debug/verification/tb/tb_rvdbg_top.sv:710: Verilog $finish
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[1].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_trigger.gen_sync_trig[0].u_sync.gen_sim_msync window_captures=0 old_value_captures=0
 AFIFO_MSYNC_STAT: tb_rvdbg_top.dut.u_sec.gen_sync_hart[3].u_sync_unavail.gen_sim_msync window_captures=0 old_value_captures=0

@@ -3053,8 +3053,8 @@ Optimizing module m_rvdbg_top.
 
 2.22. Executing TECHMAP pass (map to technology primitives).
 
-2.22.1. Executing Verilog-2005 frontend: C:\Tools\oss-cad-suite\bin\../share/yosys/techmap.v
-Parsing Verilog input from `C:\Tools\oss-cad-suite\bin\../share/yosys/techmap.v' to AST representation.
+2.22.1. Executing Verilog-2005 frontend: tools/oss-cad-suite/bin/../share/yosys/techmap.v
+Parsing Verilog input from `tools/oss-cad-suite/bin/../share/yosys/techmap.v' to AST representation.
 Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
 Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
 Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
@@ -3392,7 +3392,7 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 2.24.29.2. Re-integrating ABC results.
-C:\Users\PC\AppData\Local\Temp\\yosys-abc-6Jd6fd\output.blif - The process cannot access the file because it is being used by another process.
+tools/Temp/yosys-abc-6Jd6fd/output.blif - The process cannot access the file because it is being used by another process.
 ABC RESULTS:               AND cells:        1
 ABC RESULTS:            ANDNOT cells:        2
 ABC RESULTS:              NAND cells:        2
@@ -5644,7 +5644,7 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 2.24.94.2. Re-integrating ABC results.
-C:\Users\PC\AppData\Local\Temp\\yosys-abc-HpW2hK\output.blif - The process cannot access the file because it is being used by another process.
+tools/Temp/yosys-abc-HpW2hK/output.blif - The process cannot access the file because it is being used by another process.
 ABC RESULTS:               AND cells:       62
 ABC RESULTS:               MUX cells:       31
 ABC RESULTS:              NAND cells:       12
@@ -6515,7 +6515,7 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 2.24.96.2. Re-integrating ABC results.
-C:\Users\PC\AppData\Local\Temp\\yosys-abc-jTfsT1\output.blif - The process cannot access the file because it is being used by another process.
+tools/Temp/yosys-abc-jTfsT1/output.blif - The process cannot access the file because it is being used by another process.
 ABC RESULTS:               AND cells:      122
 ABC RESULTS:            ANDNOT cells:      116
 ABC RESULTS:               MUX cells:       15
@@ -8862,7 +8862,7 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 3.65.2. Re-integrating ABC results.
-C:\Users\PC\AppData\Local\Temp\\yosys-abc-rgxlwC\output.blif - The process cannot access the file because it is being used by another process.
+tools/Temp/yosys-abc-rgxlwC/output.blif - The process cannot access the file because it is being used by another process.
 ABC RESULTS:               AND cells:      339
 ABC RESULTS:            ANDNOT cells:       14
 ABC RESULTS:               MUX cells:        1

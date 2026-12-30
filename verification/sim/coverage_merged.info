@@ -1,12 +1,12 @@
 TN:verilator_coverage
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/000_Common/rtl_cells\VLSIT_CELL_MUX2.sv
+SF:../000_Common/rtl_cells/VLSIT_CELL_MUX2.sv
 DA:25,46347080
 BRDA:25,0,cond_then,79644
 BRDA:25,0,cond_else,46347080
 BRF:2
 BRH:2
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/000_Common/rtl_cells\VLSIT_CELL_SYNC_2FF_RN.sv
+SF:../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_RN.sv
 DA:35,51964173
 DA:36,51937074
 BRDA:36,0,if,27099
@@ -16,7 +16,7 @@ DA:39,51937074
 BRF:2
 BRH:2
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/011_Async2PhaseHandshake/rtl\m_vlsit_ahs2_dst.sv
+SF:../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_dst.sv
 DA:104,4148374
 BRDA:104,0,block,257296
 BRDA:104,0,block,4148374
@@ -43,7 +43,7 @@ BRDA:110,0,if,2177
 BRF:16
 BRH:16
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/011_Async2PhaseHandshake/rtl\m_vlsit_ahs2_src.sv
+SF:../011_Async2PhaseHandshake/rtl/m_vlsit_ahs2_src.sv
 DA:75,4148374
 BRDA:75,0,block,4148374
 BRDA:75,0,block,257296
@@ -75,7 +75,7 @@ BRDA:82,0,if,2172
 BRF:20
 BRH:20
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/rtl/csr\m_vlsit_csr_rvdbg.sv
+SF:rtl/csr/m_vlsit_csr_rvdbg.sv
 DA:169,4
 BRDA:169,0,cond_then,0
 BRDA:169,0,cond_else,4
@@ -293,7 +293,7 @@ DA:610,54
 BRF:64
 BRH:46
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/rtl\m_rvdbg_dm_ctrl.sv
+SF:rtl/m_rvdbg_dm_ctrl.sv
 DA:205,2135918
 BRDA:205,0,block,2135918
 BRDA:205,0,block,187096
@@ -2188,7 +2188,7 @@ BRDA:1421,0,cond_else,4064
 BRF:1342
 BRH:1057
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/rtl\m_rvdbg_dm_mem.sv
+SF:rtl/m_rvdbg_dm_mem.sv
 DA:243,6682837
 BRDA:243,0,block,6682837
 BRDA:243,0,block,2412061
@@ -2779,7 +2779,7 @@ BRDA:643,0,if,22
 BRF:416
 BRH:404
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/rtl\m_rvdbg_dtm.sv
+SF:rtl/m_rvdbg_dtm.sv
 DA:129,23213451
 DA:130,23213451
 DA:131,23213451
@@ -3015,7 +3015,7 @@ DA:365,256881
 BRF:84
 BRH:81
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/rtl\m_rvdbg_sba.sv
+SF:rtl/m_rvdbg_sba.sv
 DA:179,8986641
 BRDA:179,0,block,8986641
 BRDA:179,0,block,2039424
@@ -3350,7 +3350,7 @@ BRDA:333,0,cond_else,2039416
 BRF:232
 BRH:208
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/rtl\m_rvdbg_sec.sv
+SF:rtl/m_rvdbg_sec.sv
 DA:156,2
 BRDA:156,0,block,1
 BRDA:156,0,block,1
@@ -3517,7 +3517,7 @@ BRDA:365,0,else,1833133
 BRF:112
 BRH:105
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_checkers.sv
+SF:verification/tb/tb_rvdbg_checkers.sv
 DA:49,257797
 DA:50,257797
 DA:51,39062
@@ -4698,7 +4698,7 @@ DA:386,4146163
 BRF:1000
 BRH:517
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_dmem_mgr.sv
+SF:verification/tb/tb_rvdbg_dmem_mgr.sv
 DA:70,2
 BRDA:70,0,block,2
 BRDA:70,0,block,2
@@ -5012,7 +5012,7 @@ BRDA:195,0,block,4
 BRF:218
 BRH:158
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_hart.sv
+SF:verification/tb/tb_rvdbg_hart.sv
 DA:66,2
 BRDA:66,0,block,2
 BRDA:66,0,block,2
@@ -6161,7 +6161,7 @@ BRDA:276,0,if,5
 BRF:980
 BRH:552
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_tests.svh
+SF:verification/tb/tb_rvdbg_tests.svh
 DA:12,4
 DA:13,4
 DA:14,4
@@ -7370,7 +7370,7 @@ DA:1172,4
 BRF:270
 BRH:108
 end_of_record
-SF:C:/HQuan/102_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/verification/tb\tb_rvdbg_top.sv
+SF:verification/tb/tb_rvdbg_top.sv
 DA:95,4
 BRDA:95,0,block,4
 BRDA:95,0,block,4

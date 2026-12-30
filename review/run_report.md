@@ -12,10 +12,10 @@
 - Gate: `vlsit_review_gate.py` metrics PASS (no Critical, 0 waivers, closure 100 %, sampling 26 %), 35 rows Pending engineer decision.
 
 ## Simulation run during the review (disclosure, rule R-024)
-One reviewer agent, before any test plan was presented, built a reduced Icarus model in the session folder (`C:\AIUsage\sessions\2026-12-22_rvdbg-impl-review\scripts\tb_a01`): `u_rst_ctrl`, `u_dtm` (a copy with 16 enum ternaries rewritten as if/else for Icarus), both `m_vlsit_ahs2_top` crossings wired as in the top, and a DM-response model copied from `m_rvdbg_dm_ctrl.sv:342-370`. It reproduced PB-01 (first read after TRST returned 0xAAAA5555 with op 0 instead of 0x00000001) and measured REQ-PERF-001 margin (first busy capture at a CLK-DM/TCK ratio of about 5.6). Nothing in the repository was changed. PB-01 still needs confirmation on the full testbench.
+One reviewer agent, before any test plan was presented, built a reduced Icarus model in the session folder (`work/scripts/tb_a01`): `u_rst_ctrl`, `u_dtm` (a copy with 16 enum ternaries rewritten as if/else for Icarus), both `m_vlsit_ahs2_top` crossings wired as in the top, and a DM-response model copied from `m_rvdbg_dm_ctrl.sv:342-370`. It reproduced PB-01 (first read after TRST returned 0xAAAA5555 with op 0 instead of 0x00000001) and measured REQ-PERF-001 margin (first busy capture at a CLK-DM/TCK ratio of about 5.6). Nothing in the repository was changed. PB-01 still needs confirmation on the full testbench.
 
 ## Approved test plan and results
-Approved by the user on 2026-12-22 ("Run T1-T6"). Run on a copy of the RTL and testbench under `C:\AIUsage\sessions\2026-12-22_rvdbg-impl-review\work`; the repository was not changed. The new testcases are in `tests/tb_rvdbg_review_tests.svh`, hooked into the copied `tb_rvdbg_top.sv` by one `include` line and into `run_one` by one dispatch line. Logs are in `tests/logs/`.
+Approved by the user on 2026-12-22 ("Run T1-T6"). Run on a copy of the RTL and testbench under `work/work`; the repository was not changed. The new testcases are in `tests/tb_rvdbg_review_tests.svh`, hooked into the copied `tb_rvdbg_top.sv` by one `include` line and into `run_one` by one dispatch line. Logs are in `tests/logs/`.
 
 Tools: Verilator 5.054 + g++ 13.3 (WSL Ubuntu 24.04) for simulation; Verilator 5.055 (OSS CAD Suite 2026-12-20) for elaboration and lint. Sanity run TC01 on the same CFG-BASE build: PASS.
 

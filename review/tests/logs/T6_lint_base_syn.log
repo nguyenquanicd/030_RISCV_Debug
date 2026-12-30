@@ -10,7 +10,7 @@
                         obj_dir\VLSIT_CELL_SYNC_2FF_RN
                         obj_dir\VLSIT_CELL_SYNC_2FF_RN.v
                         obj_dir\VLSIT_CELL_SYNC_2FF_RN.sv
-                   ... With current working directory 'C:\AIUsage\sessions\2026-12-22_rvdbg-impl-review\work\VLSIT\030_RISCV_Debug\rtl'
+                   ... With current working directory 'work/work/VLSIT/030_RISCV_Debug/rtl'
 %Error-MODMISSING: ../../000_Common/rtl_lib\m_vlsit_rst_sync.sv:47:3: Cannot find file containing module: 'VLSIT_CELL_TIEH'
    47 |   VLSIT_CELL_TIEH u_dont_touch_tieh (.Z (w_tie_hi));
       |   ^~~~~~~~~~~~~~~

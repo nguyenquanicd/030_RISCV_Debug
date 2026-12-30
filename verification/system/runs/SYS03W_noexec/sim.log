@@ -1,4 +1,4 @@
-RUN C:/AIUsage/sessions/2026-12-25_rvdbg-bug011-014/win_fix/runs/SYS03W_noexec test=SYS03W
+RUN work/win_fix/runs/SYS03W_noexec test=SYS03W
 [5000] cycle 0 phase=reset done=00 checks 0/0 dm rd/wr 0/0
 PROBE c=526 lsu_in v=1 we=1 va=80010300 | fireLA=0 cancel_q=0 act_q=00000000 stall=0 flush=0 | LU vin=0 st=0 dreq=0 gnt=0 kill=0 rvalid=0 vout=0 exv=0 cause=00000000 tid_o=0 ctrl_tid=5 ctrl_va=80010300 | ready=1
 PROBE c=530 lsu_in v=1 we=0 va=80010340 | fireLA=0 cancel_q=0 act_q=00000000 stall=0 flush=0 | LU vin=1 st=0 dreq=1 gnt=0 kill=0 rvalid=0 vout=0 exv=0 cause=00000000 tid_o=0 ctrl_tid=0 ctrl_va=80010340 | ready=1
@@ -2457,7 +2457,7 @@ signature checks passed: 3, failed: 0
 debugger checks passed: 59, failed: 2
 testbench errors: 0
 RESULT: FAIL cycles=52273
-- C:\AIUsage\sessions\2026-12-23_rvdbg-async-wrapper\VLSIT\030_RISCV_Debug\verification\system\tb\tb_rvdbg_sys.sv:555: Verilog $finish
+- work/VLSIT/030_RISCV_Debug/verification/system/tb/tb_rvdbg_sys.sv:555: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
 - Verilator: $finish at 523us; walltime 13.420 s; speed 38.953 us/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 10 MB

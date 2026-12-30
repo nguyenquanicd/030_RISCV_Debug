@@ -30,7 +30,7 @@ IP = VER.parent
 RTL = IP / "rtl"
 TB = VER / "tb"
 CELLS = IP.parent / "000_Common" / "rtl_cells"
-TOOL = Path(os.environ.get("VLSIT_VERILATOR_TOOL", "C:/Users/PC/Tools/msys64/ucrt64"))
+TOOL = Path(os.environ.get("VLSIT_VERILATOR_TOOL", "tools/msys64/ucrt64"))
 EXE = ".exe" if os.name == "nt" else ""
 INC = TOOL / "share/verilator/include"
 

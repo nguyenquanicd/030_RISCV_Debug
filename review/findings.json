@@ -1,5 +1,5 @@
 {
-  "report": "C:/HQuan/012_MyGithub/VLSIT_OPEN_IP_CORE/030_RISCV_Debug/review/REVIEW_RVDBG_IMPL.md",
+  "report": "review/REVIEW_RVDBG_IMPL.md",
   "findings": [
     {
       "id": "F-07",
