@@ -1618,7 +1618,7 @@ Each GDB and OpenOCD run also ends with the checks of the application (8 signatu
 
 **CPU without triggers.** Same tests on a model of the committed CPU aa958c9 (`Sdtrig` = 0): SYS01 and SYS02 PASS with the same cycle counts, OCD08 PASS (24 checks: a hardware breakpoint is refused), GDB02 PASS (22 checks); SYS03, SYS03W, SYS04, SYS05 and OCD10 are reported as SKIP; GDB03 and GDB04 are skipped by the same rule. Logs: `system/runs/no_sdtrig/`; logs of the table above: `system/runs/sdtrig/`.
 
-**Regression of the changed CPU.** CPU testbench `rv32_profile`, 32 bits, two harts, TC-01 to TC-10: 10 of 10 PASS. Four harts, 64 bits and the suite `rv32_dual` were still running when this section was written.
+**Regression of the changed CPU.** CPU testbench `rv32_profile`, 32 bits: TC-01 to TC-10 PASS with two harts and with four harts (10 of 10 each); 64 bits, two harts: the six applicable tests PASS (TC-01, TC-02, TC-03 and TC-08 are written for RV32 only). Suite `rv32_dual`, profile 0: 63 of 63 PASS; `t_rv32d_swp_csr` was changed first, because it expected an illegal instruction for the trigger CSRs. Not run: 64 bits with four harts, `rv32_dual` profiles 1 and 2, and the simulation of the pipeline profile (elaboration only). List: `system/runs/sdtrig/cpu_regression.txt`.
 
 **Findings.**
 

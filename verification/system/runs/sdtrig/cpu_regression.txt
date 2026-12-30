@@ -1,0 +1,102 @@
+Regression of VLSIT_RISCV_CPU aa958c9 with the changes of BUG-043 and BUG-044 (Sdtrig = 1 in the RV32 profile), 2026-12-30
+
+rv32_profile, 32 bits, 2 harts
+  TC-01 PASS 34 checks passed, 0 failed
+  TC-02 PASS 78 checks passed, 0 failed
+  TC-03 PASS 76 checks passed, 0 failed
+  TC-04 PASS 12 checks passed, 0 failed
+  TC-05 PASS 9 checks passed, 0 failed
+  TC-06 PASS 17 checks passed, 0 failed
+  TC-07 PASS 15 checks passed, 0 failed
+  TC-08 PASS 18 checks passed, 0 failed
+  TC-09 PASS 11 checks passed, 0 failed
+  TC-10 PASS 6 checks passed, 0 failed
+rv32_profile, 32 bits, 4 harts
+  TC-01 PASS 68 checks passed, 0 failed
+  TC-02 PASS 156 checks passed, 0 failed
+  TC-03 PASS 152 checks passed, 0 failed
+  TC-04 PASS 36 checks passed, 0 failed
+  TC-05 PASS 9 checks passed, 0 failed
+  TC-06 PASS 33 checks passed, 0 failed
+  TC-07 PASS 15 checks passed, 0 failed
+  TC-08 PASS 36 checks passed, 0 failed
+  TC-09 PASS 11 checks passed, 0 failed
+  TC-10 PASS 12 checks passed, 0 failed
+rv32_profile, 64 bits, 2 harts (TC-01, 02, 03 and 08 are written for RV32 only and are not applicable)
+  TC-01 N/A  4 checks passed, 8 failed
+  TC-02 N/A  48 checks passed, 29 failed
+  TC-03 N/A  72 checks passed, 2 failed
+  TC-04 PASS 12 checks passed, 0 failed
+  TC-05 PASS 9 checks passed, 0 failed
+  TC-06 PASS 17 checks passed, 0 failed
+  TC-07 PASS 15 checks passed, 0 failed
+  TC-08 N/A  0 checks passed, 3 failed
+  TC-09 PASS 11 checks passed, 0 failed
+  TC-10 PASS 6 checks passed, 0 failed
+
+rv32_dual, profile 0, 2 harts (63 tests)
+  t_rv32d_atomics_uncached PASS
+  t_rv32d_axil_csr_windows PASS
+  t_rv32d_boot_addr_hi_nonzero PASS
+  t_rv32d_boot_identity PASS
+  t_rv32d_cbo_fault_llc PASS
+  t_rv32d_cbo_matrix PASS
+  t_rv32d_coh_cmo_amo_stress PASS
+  t_rv32d_counters_pmu PASS
+  t_rv32d_cvc_debug_dcsr PASS
+  t_rv32d_cvc_debug_xret PASS
+  t_rv32d_cvc_fetch_kill PASS
+  t_rv32d_cvc_fp_pipeline PASS
+  t_rv32d_cvc_irq_vectored PASS
+  t_rv32d_cvc_lsu_burst PASS
+  t_rv32d_cvc_pmp_upper PASS
+  t_rv32d_cvl_fencei_storm PASS
+  t_rv32d_cvl_fencei_younger_load PASS
+  t_rv32d_cvl_miss_storm PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_cvl_probe_race PASS
+  t_rv32d_cvl_uc_error PASS
+  t_rv32d_cvl_wback_error PASS
+  t_rv32d_cvl_window_cbo PASS
+  t_rv32d_cvs_dir_victim_error PASS
+  t_rv32d_cvs_fencei_race PASS
+  t_rv32d_cvs_l1_evict_fatal PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_cvs_local_err_collision PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_cvs_miss_burst_flush PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_cvs_owner_wb_error PASS
+  t_rv32d_debug_halt PASS
+  t_rv32d_debug_step_mode PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_debug_step_store PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_dir_capacity PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_dir_pressure PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_evicted_owner PASS
+  t_rv32d_fatal_llc_eviction PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_fencei_smc PASS  (first run stopped by the free-memory guard of the testbench)
+  t_rv32d_fp32_divsqrt PASS
+  t_rv32d_hpdcache_word32_lanes PASS
+  t_rv32d_irq_matrix PASS
+  t_rv32d_irq_wfi_coherence PASS
+  t_rv32d_isa_ext_kat PASS
+  t_rv32d_isa_rv32_traps PASS
+  t_rv32d_llc_window PASS
+  t_rv32d_mesi_dirty_owner PASS
+  t_rv32d_mesi_random_litmus PASS
+  t_rv32d_mmio_axi PASS
+  t_rv32d_mmio_error PASS
+  t_rv32d_no_timeout_hold PASS
+  t_rv32d_pa34_alias PASS
+  t_rv32d_pmu_id_edges PASS
+  t_rv32d_pmu_scope_snapshot PASS
+  t_rv32d_region_routing PASS
+  t_rv32d_reset_inflight PASS
+  t_rv32d_smoke PASS
+  t_rv32d_sv32_mmu PASS
+  t_rv32d_swp_csr PASS  (first run FAIL: the test expected no trigger CSRs; updated, check CK-SCS-10)
+  t_rv32d_swp_debug PASS
+  t_rv32d_swp_events PASS
+  t_rv32d_swp_fp PASS
+  t_rv32d_swp_illegal PASS
+  t_rv32d_swp_isa_base PASS
+  t_rv32d_swp_mmu PASS
+  t_rv32d_swp_mmu_walk PASS
+
+Elaboration of the pipeline profile (Sdtrig = 0): RV32 with PARA_TIMING_PIPE 0 and 3, RV64 with 3: no error
