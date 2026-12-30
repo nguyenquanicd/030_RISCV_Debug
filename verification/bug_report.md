@@ -1273,7 +1273,7 @@ Regression on the change of DEC-040, 2026-12-30: 434 of 434 runs pass, TEST-040 
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-30, recorded by the author) |
 | Date | 2026-12-30 |
-| Resolution | Commit `2e1a0d1` "fix(rtl): keep the previous store when a store-address trigger matches" (VLSIT_RISCV_CPU local `main`, not pushed on 2026-12-30). Failing before: `system/runs/sdtrig/SYS05_before_fix/` and `GDB04_before_fix/`; passing after: `system/runs/sdtrig/SYS05/` and `GDB04/`. CPU regression: `system/runs/sdtrig/cpu_regression.txt`. Closed 2026-12-30 |
+| Resolution | Commit `35622e1` "fix(rtl): keep the previous store when a store-address trigger matches" (VLSIT_RISCV_CPU local `main`, not pushed on 2026-12-30). Failing before: `system/runs/sdtrig/SYS05_before_fix/` and `GDB04_before_fix/`; passing after: `system/runs/sdtrig/SYS05/` and `GDB04/`. CPU regression: `system/runs/sdtrig/cpu_regression.txt`. Closed 2026-12-30 |
 | Status | Closed |
 
 ---
@@ -1302,7 +1302,7 @@ Regression on the change of DEC-040, 2026-12-30: 434 of 434 runs pass, TEST-040 
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan (designer; decision given in chat 2026-12-30, recorded by the author) |
 | Date | 2026-12-30 |
-| Resolution | Commit `8068f76` "feat(rtl): hardware triggers for an external debugger in the RV32 profile" and commit `34f8d3a` (test of the trigger CSRs, CPU specification) (VLSIT_RISCV_CPU local `main`, not pushed on 2026-12-30). Failing before: `system/runs/sdtrig/OCD10_before_fix/`; passing after: `system/runs/sdtrig/OCD10/`, `OCD08/`, `GDB03/`, `SYS03/` and `SYS03W/`. CPU regression: `system/runs/sdtrig/cpu_regression.txt`. Closed 2026-12-30 |
+| Resolution | Commit `301d159` "feat(rtl): hardware triggers for an external debugger in the RV32 profile" and commit `95dd956` (test of the trigger CSRs, CPU specification) (VLSIT_RISCV_CPU local `main`, not pushed on 2026-12-30). Failing before: `system/runs/sdtrig/OCD10_before_fix/`; passing after: `system/runs/sdtrig/OCD10/`, `OCD08/`, `GDB03/`, `SYS03/` and `SYS03W/`. CPU regression: `system/runs/sdtrig/cpu_regression.txt`. Closed 2026-12-30 |
 | Status | Closed |
 
 ---

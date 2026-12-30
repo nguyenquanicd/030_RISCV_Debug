@@ -1595,7 +1595,7 @@ The build is needed again only after a change of the RTL or of the testbench. A 
 
 ### G.12 Results of stage 2 and of the hardware triggers (2026-12-30)
 
-**Setup.** GDB 18.1 and OpenOCD 0.12.0 from `tools/pkg/`, Verilator 5.055, the RTL of this repository. The designer agreed on 2026-12-30 to the download of GDB and to triggers in the CPU. The CPU is a private copy of VLSIT_RISCV_CPU aa958c9 with the changes of BUG-043 and BUG-044 and `Sdtrig` = 1; the same RTL is in the CPU repository since 2026-12-30 (local `main`, commit `34f8d3a`; TBD-005 closed).
+**Setup.** GDB 18.1 and OpenOCD 0.12.0 from `tools/pkg/`, Verilator 5.055, the RTL of this repository. The designer agreed on 2026-12-30 to the download of GDB and to triggers in the CPU. The CPU is a private copy of VLSIT_RISCV_CPU aa958c9 with the changes of BUG-043 and BUG-044 and `Sdtrig` = 1; the same RTL is in the CPU repository since 2026-12-30 (local `main`, commit `95dd956`; TBD-005 closed).
 
 GDB runs on the PC and connects to OpenOCD through TCP; OpenOCD connects to the simulated JTAG pins as in Figure G-1. `gdb_run.py` writes the application as an ELF file with symbols, starts the three programs, and ends OpenOCD through its Tcl port after GDB has detached.
 
@@ -1626,5 +1626,16 @@ Each GDB and OpenOCD run also ends with the checks of the application (8 signatu
 2. OpenOCD 0.12.0 crashes when a `gdb-detach` event handler resumes the hart. The scripts do not use such a handler.
 3. GDB needs an ELF file with symbols: without them it searches for the start of a function from address 0, which takes very long in simulation.
 4. GDB prints "keep_alive() was not invoked" because the simulation is slow; `set remotetimeout 600` prevents a time-out.
+
+**CPU commit names.** The history of VLSIT_RISCV_CPU on GitHub was rewritten on 2026-12-30 to remove internal paths and references; the commits kept their titles and dates and got new identifiers. The documents of this repository keep the identifier that was tested at the time:
+
+| Identifier in the documents | Identifier on GitHub | Title |
+|---|---|---|
+| c80a1de | 259ce42 | Add G23/G23R/G8b timing options |
+| b3d0539 | 8381343 | close BUG-023 |
+| c86ee47 | 92b904c | report a load-address trigger on the load that matched it |
+| 009dae1 | c9181ff | CSR, debug, MMU, coherence and arbiter defects |
+| 6f0ebc0 | 96fec41 | close BUG-024 to BUG-034 |
+| aa958c9 | 3e83739 | rv32_dual bug report: close BUG-035 |
 
 **Not covered.** SBA, 64-bit harts and four harts with a real debugger, a real JTAG probe, and the riscv-tests `gdbserver.py` suite, which needs a RISC-V compiler.
