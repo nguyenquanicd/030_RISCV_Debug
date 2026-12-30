@@ -742,7 +742,7 @@ Note: the first run with the DEC-040 RTL (2026-12-29) had 4 failures, all of TC0
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 and GDB 18.1 since 2026-12-30 (Appendix G: OCD01 to OCD10 and GDB01 to GDB05 with two CVA6 harts). TEST-034 stays open in part: no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite, no real probe | These parts are unproven with a real debugger. Hardware breakpoints and watchpoints work with the CPU changes of BUG-043 and BUG-044, which are not in the CPU repository yet (TBD-005) |
+| G1 | Real CPU in the loop since 2026-12-15 (Appendix F) and real OpenOCD 0.12.0 since 2026-12-27 and GDB 18.1 since 2026-12-30 (Appendix G: OCD01 to OCD10 and GDB01 to GDB05 with two CVA6 harts). TEST-034 stays open in part: no SBA, no 64-bit or 4-hart configuration, no `gdbserver.py` suite, no real probe | These parts are unproven with a real debugger. Hardware breakpoints and watchpoints work with the CPU changes of BUG-043 and BUG-044, which are in the RV32 profile of the CPU repository since 2026-12-30 (TBD-005 closed) |
 | G2 | Closed in part on 2026-12-15 by TC14 and TC15: five clock ratios (1-16) and 6 random resets per run; reset phases and ratios in between are sampled, not swept | A crossing defect that needs one exact reset phase can still go undetected |
 | G3 | Hardened gate: closed in part on 2026-12-24 by TC32 (all enable, authentication and illegal lock codes, faults on both gate registers and the alarm register). Faults last 3 cycles; one-cycle glitches at a chosen time and two faults at once are not modelled | A fault outside the forced cases can go undetected |
 | G4 | No self-test of the hart model | A model defect could hide a DUT defect of the same kind |
@@ -764,7 +764,7 @@ Note: the first run with the DEC-040 RTL (2026-12-29) had 4 failures, all of TC0
 | R3 | Gap G3 covers security requirements (G2 closed in part by TC14, TC15) | Closed by TC20 and TC32; two faults at once are outside the fault model | Verification |
 | R4 | The DEC-031 RTL change (CLK-DM depth), TC14/TC15 and the specification updates of 2026-12-15 were not committed when this item was written | Done: committed on 2026-12-15 (3ce6ee9, 4f5a5fe) | Designer |
 | R5 | Interoperability with a real debugger (G1) | Stage 1 done on 2026-12-27, stage 2 (GDB) on 2026-12-30 (Appendix G). Next: SBA and the 64-bit configuration | Verification |
-| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). SYS04 and SYS03W pass with `Sdtrig` = 1 (2026-12-30, G.12). The same kind of defect for stores is BUG-043. Open until the CPU repository contains the changes (TBD-005) | CPU designer |
+| R6 | Load-address watchpoints hang the CVA6 hart when the load is not in scoreboard entry 0 (BUG-014, CPU repository) | Load unit fix merged in VLSIT_RISCV_CPU on 2026-12-26 (c86ee47). SYS04 and SYS03W pass with `Sdtrig` = 1 (2026-12-30, G.12). The same kind of defect for stores is BUG-043. Closed 2026-12-30: the CPU repository contains the changes (TBD-005) | CPU designer |
 
 Recommendations are ordered by the risk they remove.
 
@@ -1595,7 +1595,7 @@ The build is needed again only after a change of the RTL or of the testbench. A 
 
 ### G.12 Results of stage 2 and of the hardware triggers (2026-12-30)
 
-**Setup.** GDB 18.1 and OpenOCD 0.12.0 from `tools/pkg/`, Verilator 5.055, the RTL of this repository. The designer agreed on 2026-12-30 to the download of GDB and to triggers in the CPU. The CPU is a private copy of VLSIT_RISCV_CPU aa958c9 with the changes of BUG-043 and BUG-044 and `Sdtrig` = 1; **the CPU repository does not contain these changes yet (TBD-005)**.
+**Setup.** GDB 18.1 and OpenOCD 0.12.0 from `tools/pkg/`, Verilator 5.055, the RTL of this repository. The designer agreed on 2026-12-30 to the download of GDB and to triggers in the CPU. The CPU is a private copy of VLSIT_RISCV_CPU aa958c9 with the changes of BUG-043 and BUG-044 and `Sdtrig` = 1; the same RTL is in the CPU repository since 2026-12-30 (local `main`, commit `34f8d3a`; TBD-005 closed).
 
 GDB runs on the PC and connects to OpenOCD through TCP; OpenOCD connects to the simulated JTAG pins as in Figure G-1. `gdb_run.py` writes the application as an ELF file with symbols, starts the three programs, and ends OpenOCD through its Tcl port after GDB has detached.
 

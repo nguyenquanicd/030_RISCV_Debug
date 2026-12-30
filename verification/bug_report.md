@@ -4,7 +4,7 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | VLSIT RISC-V debug system, top module `m_rvdbg_top`, RTL in `030_RISCV_Debug/rtl/` (git repository `030_RISCV_Debug`, branch `main`) |
-| Version | 13 |
+| Version | 14 |
 | Date | 2026-12-30 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | Claude Opus 5.5 (AI agent, model `claude-opus-5-5`), for Nguyen Quan |
@@ -68,8 +68,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-040 | TC32 fault on reg_gate uses a force that depends on the forced register | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
 | BUG-041 | CVA6 store buffer assertions fire when the debugger steps over a store (CPU repository, not this IP) | Low | Not a defect | Correct the assertions in VLSIT_RISCV_CPU (done) | Fix RTL | Closed |
 | BUG-042 | System testbench does not compile with a CPU that has no triggers | Low | Testbench defect | Fix testbench (done) | Update document | Closed |
-| BUG-043 | CVA6 store-address trigger loses the store before it, the hart hangs (CPU repository, not this IP) | High | Not a defect | Fix RTL in VLSIT_RISCV_CPU | Pending | Open |
-| BUG-044 | CVA6 trigger module cannot be used by an external debugger (CPU repository, not this IP) | Medium | Not a defect | Fix RTL in VLSIT_RISCV_CPU | Pending | Open |
+| BUG-043 | CVA6 store-address trigger loses the store before it, the hart hangs (CPU repository, not this IP) | High | Not a defect | Fix RTL in VLSIT_RISCV_CPU (done) | Fix RTL | Closed |
+| BUG-044 | CVA6 trigger module cannot be used by an external debugger (CPU repository, not this IP) | Medium | Not a defect | Fix RTL in VLSIT_RISCV_CPU (done) | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -80,10 +80,10 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 6 |
 | Medium | 11 |
 | Low | 26 |
-| Pending confirmation | 2 |
-| Engineer confirmed | 42 |
-| Closed | 42 |
-| Open | 2 (both in the CPU repository) |
+| Pending confirmation | 0 |
+| Engineer confirmed | 44 |
+| Closed | 44 |
+| Open | 0 |
 
 Regression on the final RTL and testbench (DEC-031, DEC-032 and DEC-034 fixes for BUG-019 to BUG-023, TC16 and TC17 added), 2026-12-15: 170 of 170 runs pass (`dv_spec.md` Appendix B), plus the four ALL runs with 0 assertion failures; system tests SYS01-SYS03 with two CVA6 harts pass, SYS03W fails on CPU defect BUG-014 (`dv_spec.md` Appendix F). The rows marked `Fixed - awaiting regression` stay so until the engineer confirms them and the change is committed (section 4).
 
@@ -1269,12 +1269,12 @@ Regression on the change of DEC-040, 2026-12-30: 434 of 434 runs pass, TEST-040 
 | Confidence | FACT |
 | Severity | High for the system: a write watchpoint stops the hart when another store is directly before the watched one. No effect on the 030 RTL |
 | Proposed action | Fix RTL in VLSIT_RISCV_CPU, `rtl/common/modified/cva6/core/store_unit.sv`: the report of the trigger waits for one cycle while the older store completes, and the matching store is removed from the LSU buffer when it is reported. With `Sdtrig` = 0 the added registers do not exist |
-| Conclusion | Not a defect of `m_rvdbg_top`. The change is tested in a private copy of the CPU repository and waits for the decision |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Conclusion | Not a defect of `m_rvdbg_top`. The change was tested in a private copy of the CPU repository and is now in that repository |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-30, recorded by the author) |
+| Date | 2026-12-30 |
+| Resolution | Commit `2e1a0d1` "fix(rtl): keep the previous store when a store-address trigger matches" (VLSIT_RISCV_CPU local `main`, not pushed on 2026-12-30). Failing before: `system/runs/sdtrig/SYS05_before_fix/` and `GDB04_before_fix/`; passing after: `system/runs/sdtrig/SYS05/` and `GDB04/`. CPU regression: `system/runs/sdtrig/cpu_regression.txt`. Closed 2026-12-30 |
+| Status | Closed |
 
 ---
 
@@ -1298,12 +1298,12 @@ Regression on the change of DEC-040, 2026-12-30: 434 of 434 runs pass, TEST-040 
 | Confidence | FACT |
 | Severity | Medium for the system: no hardware breakpoint or watchpoint with a debugger; software breakpoints work. No effect on the 030 RTL |
 | Proposed action | Fix RTL in VLSIT_RISCV_CPU: modified copy of `trigger_module.sv`, `csr_regfile.sv`, and the RV32 configuration with four `mcontrol6` triggers (execute, load and store address, actions 0 and 1). The pipe profile keeps `Sdtrig` = 0 with its own configuration package, because its elaboration check requires it; the 64-bit configuration also stays at 0 |
-| Conclusion | Not a defect of `m_rvdbg_top`. The change is tested in a private copy of the CPU repository and waits for the decision (TBD-005) |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Conclusion | Not a defect of `m_rvdbg_top`. The change was tested in a private copy of the CPU repository and is now in that repository (TBD-005 closed) |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan (designer; decision given in chat 2026-12-30, recorded by the author) |
+| Date | 2026-12-30 |
+| Resolution | Commit `8068f76` "feat(rtl): hardware triggers for an external debugger in the RV32 profile" and commit `34f8d3a` (test of the trigger CSRs, CPU specification) (VLSIT_RISCV_CPU local `main`, not pushed on 2026-12-30). Failing before: `system/runs/sdtrig/OCD10_before_fix/`; passing after: `system/runs/sdtrig/OCD10/`, `OCD08/`, `GDB03/`, `SYS03/` and `SYS03W/`. CPU regression: `system/runs/sdtrig/cpu_regression.txt`. Closed 2026-12-30 |
+| Status | Closed |
 
 ---
 
