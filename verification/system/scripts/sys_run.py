@@ -36,8 +36,8 @@ VERILATOR, GXX = rvdbg_tools.find('verilator'), rvdbg_tools.find('gxx')
 VROOT = rvdbg_tools.verilator_root(VERILATOR)
 BUILD = Path(os.environ.get('VLSIT_SYS_BUILD', str(SYS / 'build')))   # a second model, for example of another CPU
 RUNS = Path(os.environ.get('VLSIT_SYS_RUNS', str(SYS / 'runs')))
-TESTS = ['SYS01', 'SYS02', 'SYS03']
-KNOWN_FAIL = ['SYS03W', 'SYS04', 'SYS05']          # data triggers: need Sdtrig = 1 and the CPU fixes of BUG-014 and BUG-043
+FAULT_TESTS = ['SYS01', 'SYS02', 'SYS03']          # tests of the negative runs
+TESTS = FAULT_TESTS + ['SYS03W', 'SYS04', 'SYS05'] # ALL; the last three need the CPU fixes of BUG-014 and BUG-043
 TRIGGER_TESTS = ['SYS03', 'SYS03W', 'SYS04', 'SYS05', 'OCD10', 'GDB03', 'GDB04']   # use the hardware triggers of the CPU
 CPU_CFG = CPU / 'rtl/rv32_profile/cva6/cv32a6_imafc_sv32_hpdcache_wb_config_pkg.sv'
 WAVE = False                                       # --wave: write wave.vcd (large: about 30 kB per cycle)
@@ -604,7 +604,7 @@ def main():
         return 0 if all(ok) else 1
     if a.cmd == 'faults':                         # R-096: every fault must make every test fail
         rows = []
-        todo = [t for t in TESTS if not skipped(t)]
+        todo = [t for t in FAULT_TESTS if not skipped(t)]
         for f in (1, 2):
             for t in todo:
                 os.environ['SYS_TAG'] = f'_f{f}'
